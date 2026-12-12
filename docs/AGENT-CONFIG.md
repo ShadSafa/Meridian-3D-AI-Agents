@@ -38,3 +38,10 @@ Team members: on the member record (same place as their look and numbers, so it 
 **KPIs** – the core figures (monthly target, sales, items won, calls) plus any number of role KPIs. Each KPI has a name, a unit (number, money, percent), a current value and a target. "Add <role> KPIs" suggests a set from the agent's role (Sales, Support, Recruiting, Real estate, Marketing, Operations). KPIs show with progress bars on the agent's card.
 
 **Skills** – the overall skill multiplier (win rate at the final stage) and a list of named skills, each rated Beginner to Expert. Skills are added to the agent's prompts, so they shape how it writes and talks.
+
+## Where custom KPIs show up
+
+KPIs with the same name and unit are treated as one team KPI.
+- **Overview → Top performers** and **Team**: a *Rank by* menu switches the leaderboard from revenue to any KPI.
+- **Team**: team-wide KPI tiles (money and numbers are summed, percentages averaged) and each agent's KPIs with progress bars.
+- **Reports → KPI scorecard**: one bar chart per KPI, with the team total against target.

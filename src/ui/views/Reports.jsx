@@ -4,7 +4,8 @@ import { LOST, OPEN_STAGES, STAGES, WON } from '../../data/crm'
 import { PACK } from '../../pack'
 import { MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
 import { barPath, hbarPath, niceMax } from '../../lib/chart'
-import { fmtMoney, fmtShort, pctOf, pipelineStats, ranked, teamTotals } from '../../lib/stats'
+import { fmtKpi } from '../../agentCfg'
+import { fmtMoney, fmtShort, kpiCatalog, kpiOf, pctOf, pipelineStats, ranked, teamTotals } from '../../lib/stats'
 import { useStore } from '../../store'
 import { Card } from '../bits'
 import Icon from '../Icon'
@@ -84,6 +85,44 @@ function HBars({ rows, format = fmtMoney }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+// One chart per KPI the team carries: who is ahead, against the target.
+function KpiScorecard({ members }) {
+  const catalog = kpiCatalog(members)
+  if (!catalog.length) return null
+  return (
+    <Card className="span-2">
+      <div className="card-head">
+        <div>
+          <h3>KPI scorecard</h3>
+          <p>Custom KPIs set in each agent's Config → KPIs tab</p>
+        </div>
+      </div>
+      <div className="kpi-cards">
+        {catalog.map((k) => {
+          const rows = members
+            .map((m) => ({ m, k: kpiOf(m, k.key) }))
+            .filter((r) => r.k)
+            .sort((a, b) => b.k.value - a.k.value)
+            .map(({ m, k: mk }) => ({ label: m.name, value: Number(mk.value) || 0, note: mk.target ? `${pctOf(mk.value, mk.target)}% of target` : undefined }))
+          return (
+            <div key={k.key} className="kpi-card">
+              <h4>
+                {k.label}
+                <span>
+                  {fmtKpi(k, fmtMoney)}
+                  {k.target > 0 ? ` of ${fmtKpi({ ...k, value: k.target }, fmtMoney)}` : ''}
+                  {k.unit === 'percent' ? ' avg' : ''}
+                </span>
+              </h4>
+              <HBars rows={rows} format={(v) => fmtKpi({ ...k, value: v }, fmtMoney)} />
+            </div>
+          )
+        })}
+      </div>
+    </Card>
   )
 }
 
@@ -215,6 +254,7 @@ export default function Reports() {
           </div>
           <Funnel deals={deals} />
         </Card>
+        <KpiScorecard members={members} />
       </div>
     </div>
   )

@@ -1,11 +1,13 @@
 import { PACK, cap } from '../../pack'
 import { coach } from '../../ai/nova'
 import { OPEN_STAGES } from '../../data/crm'
-import { fmtMoney, pctOf, ranked, statusOf, teamTotals } from '../../lib/stats'
+import { fmtKpi } from '../../agentCfg'
+import { fmtMoney, kpiCatalog, kpiOf, pctOf, rankedBy, statusOf, teamTotals } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { selectMember, setTab, useStore } from '../../store'
 import { Avatar, Card } from '../bits'
 import Icon from '../Icon'
+import RankBy from '../RankBy'
 
 export default function Team() {
   const members = useStore((s) => s.members)
@@ -14,7 +16,10 @@ export default function Team() {
   const nova = useStore((s) => s.nova)
   const now = useNow(1000)
   const t = teamTotals(members)
-  const list = ranked(members)
+  const rankBy = useStore((s) => s.rankBy)
+  const catalog = kpiCatalog(members)
+  const rankKpi = catalog.find((k) => k.key === rankBy)
+  const list = rankedBy(members, rankKpi ? rankBy : 'sales')
 
   const summary = [
     { label: 'Team revenue', value: fmtMoney(t.sales), icon: 'dollar' },
@@ -22,6 +27,8 @@ export default function Team() {
     { label: 'Calls made', value: t.calls.toLocaleString(), icon: 'phone' },
     { label: 'Call → deal', value: `${pctOf(t.deals, t.calls)}%`, icon: 'activity' },
   ]
+  // Team-wide KPIs set on the agents (first few), shown after the core tiles.
+  const kpiTiles = catalog.slice(0, 4).map((k) => ({ label: k.label, value: fmtKpi(k, fmtMoney), icon: 'target', sub: k.target ? `${pctOf(k.value, k.target)}% of target` : null }))
 
   return (
     <div className="view">
@@ -30,6 +37,7 @@ export default function Team() {
           <h1>Team</h1>
           <p>{members.length} {PACK.terms.workers} on the floor. Coach anyone with {PACK.coach.name}, or jump to them in the 3D office.</p>
         </div>
+        <RankBy />
       </div>
 
       <div className="summary-row">
@@ -46,8 +54,26 @@ export default function Team() {
         ))}
       </div>
 
+      {kpiTiles.length > 0 && (
+        <div className="summary-row">
+          {kpiTiles.map((s) => (
+            <Card key={s.label} className="summary">
+              <i>
+                <Icon name={s.icon} size={18} />
+              </i>
+              <div>
+                <small>{s.label}</small>
+                <b>{s.value}</b>
+                {s.sub && <small>{s.sub}</small>}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
       <div className="team-grid">
         {list.map((m, i) => {
+          const rk = rankKpi ? kpiOf(m, rankBy) : null
           const pct = pctOf(m.sales, m.target)
           const status = statusOf(m, { meeting, nova }, now)
           const open = deals.filter((d) => d.ownerId === m.id && OPEN_STAGES.includes(d.stage))
@@ -91,6 +117,22 @@ export default function Team() {
                   <dd>{open.length}</dd>
                 </div>
               </dl>
+              {m.kpis?.some((k) => k.label) && (
+                <ul className="mp-kpis rep-kpis">
+                  {m.kpis
+                    .filter((k) => k.label)
+                    .map((k) => (
+                      <li key={k.id} className={rankKpi && rk && k.id === rk.id ? 'ranked' : ''}>
+                        <span>{k.label}</span>
+                        <b>
+                          {fmtKpi(k, fmtMoney)}
+                          {k.target > 0 && <small> / {fmtKpi({ ...k, value: k.target }, fmtMoney)}</small>}
+                        </b>
+                        {k.target > 0 && <i style={{ '--p': `${Math.min(100, Math.round((k.value / k.target) * 100))}%` }} />}
+                      </li>
+                    ))}
+                </ul>
+              )}
               <div className="rep-actions">
                 <button className="btn dark grow" onClick={() => coach(m.id)} disabled={coaching}>
                   <Icon name="sparkle" size={16} />

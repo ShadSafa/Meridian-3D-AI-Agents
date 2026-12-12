@@ -37,6 +37,7 @@ let state = {
   novaOpen: false,
   expanded: false,
   selectedId: null,
+  rankBy: 'sales', // leaderboard metric: 'sales' or a KPI key
   config: null, // { kind: 'member' | 'head' | 'coach', id?, draft? }: the Agent Config popup
   ctxMenu: null, // right-click menu { x, y, kind, id }
   agentsRev: 0,
@@ -108,6 +109,7 @@ export function toast(message) {
 export const setNova = (patch) => setState((s) => ({ nova: { ...s.nova, ...patch } }))
 export const setHead = (patch) => setState((s) => ({ head: { ...s.head, ...patch } }))
 export const selectMember = (id) => setState({ selectedId: id })
+export const setRankBy = (rankBy) => setState({ rankBy })
 export const openConfig = (config) => setState({ config, ctxMenu: null })
 export const closeConfig = () => setState({ config: null })
 export const openAgentMenu = (menu) => setState({ ctxMenu: menu })

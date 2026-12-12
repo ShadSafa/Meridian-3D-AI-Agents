@@ -24,6 +24,37 @@ export const pctOf = (value, total) => (total ? Math.round((value / total) * 100
 
 export const ranked = (members) => [...members].sort((a, b) => b.sales - a.sales)
 
+// ---- Custom KPIs (Agent Config → KPIs) ----
+// Agents can carry any KPIs. Ones sharing a name and unit are the same KPI
+// across the team, so they can be ranked and totalled.
+export const kpiKey = (k) => `${String(k.label ?? '').trim().toLowerCase()}|${k.unit}`
+
+export function kpiCatalog(members) {
+  const map = new Map()
+  for (const m of members) {
+    for (const k of m.kpis ?? []) {
+      if (!String(k.label ?? '').trim()) continue
+      const key = kpiKey(k)
+      const row = map.get(key) ?? { key, label: k.label.trim(), unit: k.unit, value: 0, target: 0, count: 0 }
+      row.value += Number(k.value) || 0
+      row.target += Number(k.target) || 0
+      row.count += 1
+      map.set(key, row)
+    }
+  }
+  // Percentages average across agents; numbers and money add up.
+  return [...map.values()].map((r) => (r.unit === 'percent' ? { ...r, value: Math.round(r.value / r.count), target: Math.round(r.target / r.count) } : r))
+}
+
+export const kpiOf = (member, key) => (member.kpis ?? []).find((k) => kpiKey(k) === key)
+
+// Members ranked by revenue ('sales') or by one KPI key. Agents without that KPI go last.
+export function rankedBy(members, by = 'sales') {
+  if (by === 'sales') return ranked(members)
+  const val = (m) => (kpiOf(m, by) ? Number(kpiOf(m, by).value) || 0 : -1)
+  return [...members].sort((a, b) => val(b) - val(a))
+}
+
 export function teamTotals(members) {
   const sales = members.reduce((sum, m) => sum + m.sales, 0)
   const target = members.reduce((sum, m) => sum + m.target, 0)

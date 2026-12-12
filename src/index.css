@@ -4032,3 +4032,43 @@ kbd {
   background: var(--soft);
   font-size: 11px;
 }
+
+/* ---- Custom KPIs on leaderboard / team / reports ---- */
+.rank-by {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 13px;
+  max-width: 170px;
+}
+
+.rep-kpis {
+  margin: 12px 0;
+}
+
+.rep-kpis li.ranked span,
+.rep-kpis li.ranked b {
+  color: var(--accent);
+}
+
+.kpi-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 22px 28px;
+}
+
+.kpi-card h4 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+}
+
+.kpi-card h4 span {
+  font-weight: 500;
+  color: var(--ink-3, #8a8a93);
+  font-size: 12.5px;
+}

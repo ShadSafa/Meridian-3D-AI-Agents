@@ -5,7 +5,8 @@ import { approve } from '../../ai/agents'
 import { draftEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
 import { CURRENT_MONTH, MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
-import { fmtDate, fmtMoney, fmtShort, pctOf, pipelineStats, ranked, teamTotals, timeAgo } from '../../lib/stats'
+import { fmtDate, fmtMoney, fmtShort, pctOf, kpiCatalog, kpiOf, pipelineStats, rankedBy, teamTotals, timeAgo } from '../../lib/stats'
+import { fmtKpi } from '../../agentCfg'
 import { useNow } from '../../lib/useNow'
 import { barPath } from '../../lib/chart'
 import { useAnimatedNumber } from '../../lib/useAnimatedNumber'
@@ -14,6 +15,7 @@ import { openModal, selectMember, setState, setTab, updateSettings, useStore } f
 import { Avatar, Card, CompanyLogo, Delta, StagePill } from '../bits'
 import Icon from '../Icon'
 import OfficeCard from '../OfficeCard'
+import RankBy from '../RankBy'
 import { PANELS } from '../panels'
 
 function RevenueCard() {
@@ -191,21 +193,26 @@ function RevenueChart() {
 
 function TopPerformers() {
   const members = useStore((s) => s.members)
-  const list = useMemo(() => ranked(members), [members])
+  const rankBy = useStore((s) => s.rankBy)
+  const kpi = rankBy === 'sales' ? null : kpiCatalog(members).find((k) => k.key === rankBy)
+  const by = kpi ? rankBy : 'sales'
+  const list = useMemo(() => rankedBy(members, by), [members, by])
   return (
     <Card className="performers">
       <div className="card-head">
         <div>
           <h3>Top performers</h3>
-          <p>Ranked by revenue this month</p>
+          <p>Ranked by {kpi ? kpi.label.toLowerCase() : 'revenue this month'}</p>
         </div>
+        <RankBy />
         <button className="link" onClick={() => setTab('team')}>
           View all
         </button>
       </div>
       <ol>
         {list.map((m, i) => {
-          const pct = pctOf(m.sales, m.target)
+          const k = kpi ? kpiOf(m, by) : null
+          const pct = kpi ? (k?.target ? pctOf(k.value, k.target) : 0) : pctOf(m.sales, m.target)
           return (
             <li key={m.id}>
               <button onClick={() => selectMember(m.id)}>
@@ -218,8 +225,8 @@ function TopPerformers() {
                   </span>
                 </span>
                 <span className="amt">
-                  <b>{fmtShort(m.sales)}</b>
-                  <small>{pct}%</small>
+                  <b>{kpi ? (k ? fmtKpi(k, fmtShort) : '–') : fmtShort(m.sales)}</b>
+                  <small>{kpi && !k?.target ? '' : `${pct}%`}</small>
                 </span>
               </button>
             </li>

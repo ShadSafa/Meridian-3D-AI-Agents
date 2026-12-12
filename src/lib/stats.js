@@ -1,0 +1,96 @@
+let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+let symbol = '$'
+
+export function setMoneyFormat(currency = 'USD', locale = 'en-US') {
+  try {
+    money = new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 })
+    symbol = money.formatToParts(0).find((p) => p.type === 'currency')?.value ?? currency
+  } catch {
+    // Unknown currency code: keep the previous format.
+  }
+}
+
+export const fmtMoney = (n) => money.format(n)
+
+export function fmtShort(n) {
+  if (n >= 1e6) return `${symbol}${(n / 1e6).toFixed(2)}M`
+  if (n >= 1e3) return `${symbol}${(n / 1e3).toFixed(1)}k`
+  return `${symbol}${Math.round(n)}`
+}
+
+export const pctOf = (value, total) => (total ? Math.round((value / total) * 100) : 0)
+
+export const ranked = (members) => [...members].sort((a, b) => b.sales - a.sales)
+
+export function teamTotals(members) {
+  const sales = members.reduce((sum, m) => sum + m.sales, 0)
+  const target = members.reduce((sum, m) => sum + m.target, 0)
+  const deals = members.reduce((sum, m) => sum + m.deals, 0)
+  const calls = members.reduce((sum, m) => sum + m.calls, 0)
+  return { sales, target, deals, calls, avgDeal: deals ? sales / deals : 0, progress: pctOf(sales, target) }
+}
+
+export function statusOf(member, { meeting, nova }, now) {
+  if (now < member.celebrateUntil) return { label: 'Deal closed!', tone: 'win' }
+  if (meeting) return { label: 'In meeting', tone: 'meet' }
+  if (nova.mode === 'guiding' && nova.targetId === member.id) return { label: 'Nova coaching', tone: 'ai' }
+  if (now < member.guidedUntil) return { label: 'Boosted by Nova', tone: 'ai' }
+  return member.task === 'calling' ? { label: 'On a call', tone: 'call' } : { label: 'Working', tone: 'work' }
+}
+
+export function timeAgo(at, now) {
+  const s = Math.max(0, Math.round((now - at) / 1000))
+  if (s < 5) return 'just now'
+  if (s < 60) return `${s}s ago`
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}m ago`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}h ago`
+  return `${Math.floor(h / 24)}d ago`
+}
+
+// Small deterministic PRNG, so render code can scatter things without Math.random.
+export function seeded(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function pipelineStats(deals) {
+  const byStage = {}
+  for (const d of deals) {
+    byStage[d.stage] ??= { count: 0, value: 0 }
+    byStage[d.stage].count++
+    byStage[d.stage].value += d.value
+  }
+  const get = (stage) => byStage[stage] ?? { count: 0, value: 0 }
+  const open = ['Lead', 'Qualified', 'Proposal', 'Negotiation'].reduce(
+    (acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }),
+    { count: 0, value: 0 },
+  )
+  const won = get('Won')
+  const lost = get('Lost')
+  return { get, open, won, lost, winRate: pctOf(won.count, won.count + lost.count) }
+}
+
+const dateFmt = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+export const fmtDate = (t) => dateFmt.format(t)
+
+export function greeting(date = new Date()) {
+  const h = date.getHours()
+  if (h < 12) return 'Good morning'
+  if (h < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
+export const initials = (name) =>
+  name
+    .split(' ')
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join('')

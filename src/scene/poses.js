@@ -1,0 +1,138 @@
+import { MathUtils } from 'three'
+
+const { damp } = MathUtils
+const SIT = -1.45
+
+// Each pose returns target joint angles: [rotation.x, rotation.z] per arm,
+// rotation.x per leg, head pitch/yaw and a vertical body bob.
+const POSES = {
+  type: (t) => ({
+    legs: [SIT, SIT],
+    armL: [-1.15 + Math.sin(t * 16) * 0.08, 0.16],
+    armR: [-1.15 + Math.sin(t * 16 + 2) * 0.08, -0.16],
+    head: [0.14 + Math.sin(t * 0.7) * 0.04, Math.sin(t * 0.4) * 0.15],
+    bob: 0,
+  }),
+  call: (t) => ({
+    legs: [SIT, SIT],
+    armL: [-1.1 + Math.sin(t * 9) * 0.05, 0.16],
+    armR: [-2.9, 0.35],
+    head: [-0.05, -0.15 + Math.sin(t * 0.9) * 0.25],
+    bob: 0,
+  }),
+  talk: (t) => ({
+    legs: [SIT, SIT],
+    armL: [-1.1 + Math.sin(t * 14) * 0.07, 0.16],
+    armR: [-1.55 + Math.sin(t * 3) * 0.3, -0.35 + Math.sin(t * 2.2) * 0.15],
+    head: [0.02 + Math.sin(t * 4) * 0.05, 0.25 + Math.sin(t * 0.8) * 0.2],
+    bob: 0,
+  }),
+  cheer: (t) => ({
+    legs: [SIT + Math.sin(t * 14) * 0.2, SIT - Math.sin(t * 14) * 0.2],
+    armL: [-2.9 + Math.sin(t * 14) * 0.2, -0.45],
+    armR: [-2.9 + Math.sin(t * 14 + 1) * 0.2, 0.45],
+    head: [-0.25, 0],
+    bob: Math.abs(Math.sin(t * 10)) * 0.08,
+  }),
+  listen: (t) => ({
+    legs: [SIT, SIT],
+    armL: [-0.55, 0.12],
+    armR: [-0.55, -0.12],
+    head: [-0.42, 0.5 + Math.sin(t * 2) * 0.05],
+    bob: 0,
+  }),
+  meeting: (t) => ({
+    legs: [SIT, SIT],
+    armL: [-1.0, 0.12],
+    armR: [-1.0 + Math.max(0, Math.sin(t * 0.8)) * -0.9, -0.12],
+    head: [0.05, Math.sin(t * 0.5) * 0.4],
+    bob: 0,
+  }),
+  briefing: () => ({
+    legs: [SIT, SIT],
+    armL: [-1.0, 0.12],
+    armR: [-1.0, -0.12],
+    head: [-0.5, 0],
+    bob: 0,
+  }),
+  walk: (t) => {
+    const s = Math.sin(t * 11)
+    return {
+      legs: [s * 0.65, -s * 0.65],
+      armL: [-s * 0.55, -0.08],
+      armR: [s * 0.55, 0.08],
+      head: [0, 0],
+      bob: Math.abs(s) * 0.035,
+    }
+  },
+  sip: (t) => ({
+    legs: [0, 0],
+    armL: [0.05, -0.1],
+    armR: [-2.15 + Math.max(0, Math.sin(t * 1.3)) * 0.35, -0.3],
+    head: [-0.05 + Math.max(0, Math.sin(t * 1.3)) * -0.1, 0.2],
+    bob: 0,
+  }),
+  stand: (t) => ({
+    legs: [0, 0],
+    armL: [0.05, -0.1],
+    armR: [0.05, 0.1],
+    head: [-0.1, Math.sin(t * 0.6) * 0.15],
+    bob: 0,
+  }),
+  standTalk: (t) => ({
+    legs: [0, 0],
+    armL: [-0.6 + Math.sin(t * 3) * 0.25, -0.2],
+    armR: [-0.9 + Math.sin(t * 2.4 + 1) * 0.3, 0.25],
+    head: [-0.12 + Math.sin(t * 4) * 0.04, Math.sin(t * 0.9) * 0.15],
+    bob: 0,
+  }),
+  meetingTalk: (t) => ({
+    legs: [SIT, SIT],
+    armL: [-1.2 + Math.sin(t * 3) * 0.3, 0.1],
+    armR: [-1.5 + Math.sin(t * 2.3 + 1) * 0.35, -0.25],
+    head: [-0.05 + Math.sin(t * 4) * 0.05, Math.sin(t * 0.8) * 0.2],
+    bob: 0,
+  }),
+  wave: (t) => ({
+    legs: [0, 0],
+    armL: [0, -0.08],
+    armR: [-2.75, 0.35 + Math.sin(t * 8) * 0.35],
+    head: [0, Math.sin(t * 1.2) * 0.2],
+    bob: 0,
+  }),
+  champion: (t) => ({
+    legs: [0, 0],
+    armL: [-2.85 + Math.sin(t * 6) * 0.15, -0.5],
+    armR: [-2.85 + Math.sin(t * 6 + 1.5) * 0.15, 0.5],
+    head: [-0.15, 0],
+    bob: Math.abs(Math.sin(t * 3)) * 0.05,
+  }),
+}
+
+export function applyPose(rig, name, t, dt) {
+  if (!rig?.body) return
+  const p = POSES[name](t)
+  const k = 12
+  rig.legL.rotation.x = damp(rig.legL.rotation.x, p.legs[0], k, dt)
+  rig.legR.rotation.x = damp(rig.legR.rotation.x, p.legs[1], k, dt)
+  rig.armL.rotation.x = damp(rig.armL.rotation.x, p.armL[0], k, dt)
+  rig.armL.rotation.z = damp(rig.armL.rotation.z, p.armL[1], k, dt)
+  rig.armR.rotation.x = damp(rig.armR.rotation.x, p.armR[0], k, dt)
+  rig.armR.rotation.z = damp(rig.armR.rotation.z, p.armR[1], k, dt)
+  rig.head.rotation.x = damp(rig.head.rotation.x, p.head[0], 6, dt)
+  rig.head.rotation.y = damp(rig.head.rotation.y, p.head[1], 6, dt)
+  rig.body.position.y = damp(rig.body.position.y, p.bob, 18, dt)
+
+  const excited = name === 'cheer' || name === 'champion'
+  const curious = name === 'listen' || name === 'briefing' || name === 'stand'
+  if (rig.smile) rig.smile.visible = !excited
+  if (rig.mouthOpen) rig.mouthOpen.visible = excited
+  if (rig.brows) rig.brows.position.y = damp(rig.brows.position.y, excited ? 0.02 : curious ? 0.01 : 0, 10, dt)
+  if (rig.phone) rig.phone.visible = name === 'call'
+  if (rig.cup) rig.cup.visible = name === 'sip'
+}
+
+export function blink(rig, t) {
+  if (!rig?.eyes) return
+  rig.eyes.scale.y = t % 4.3 < 0.12 ? 0.12 : 1
+}

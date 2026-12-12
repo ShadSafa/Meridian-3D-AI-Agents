@@ -1,0 +1,24 @@
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location = /healthz { access_log off; return 200 'ok'; }
+
+  # Client branding must never be cached, so edits apply on reload.
+  location = /client.config.json {
+    add_header Cache-Control "no-store";
+    # Mounted from ./client.config.json in docker-compose.yml.
+  }
+
+  # Local AI (Ollama). Mirrors the Vite dev proxy in vite.config.js.
+  location /ollama/ {
+    proxy_pass ${OLLAMA_HOST}/;
+    proxy_set_header Host $proxy_host;
+    proxy_set_header Origin "";
+    proxy_read_timeout 300s;
+  }
+
+  location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+  location / { try_files $uri /index.html; }
+}

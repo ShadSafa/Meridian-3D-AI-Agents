@@ -1,0 +1,516 @@
+import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { batchMeshes } from './batch'
+
+const UP = new THREE.Vector3(0, 1, 0)
+const alignTo = (x, y, z) => new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(x, y, z).normalize())
+const HEAD = 0.3
+// z of the head surface at (x, y), so face parts sit right on the skin.
+const onHead = (x, y, r = HEAD) => Math.sqrt(Math.max(0, r * r - x * x - y * y))
+const shade = (hex, k) => new THREE.Color(hex).multiplyScalar(k)
+
+function useMaterials({ skin, color, hairColor, hair }) {
+  const mats = useMemo(
+    () => ({
+      skin: new THREE.MeshStandardMaterial({ color: skin, roughness: 0.5 }),
+      skinShade: new THREE.MeshStandardMaterial({ color: shade(skin, 0.86), roughness: 0.5 }),
+      shirt: new THREE.MeshStandardMaterial({ color, roughness: 0.45 }),
+      shirtShade: new THREE.MeshStandardMaterial({ color: shade(color, 0.72), roughness: 0.5 }),
+      hair: new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.55, side: THREE.DoubleSide }),
+      brow: new THREE.MeshStandardMaterial({ color: hair === 'hijab' ? '#3a2416' : hairColor, roughness: 0.6 }),
+      pants: new THREE.MeshStandardMaterial({ color: '#2d3346', roughness: 0.7 }),
+      shoe: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35 }),
+      sole: new THREE.MeshStandardMaterial({ color, roughness: 0.4 }),
+      eye: new THREE.MeshStandardMaterial({ color: '#1b1430', roughness: 0.1 }),
+      lash: new THREE.MeshStandardMaterial({ color: '#120d1c', roughness: 0.4 }),
+      mouth: new THREE.MeshStandardMaterial({ color: '#7a1f35', roughness: 0.6 }),
+      tongue: new THREE.MeshStandardMaterial({ color: '#ff7a90', roughness: 0.6 }),
+      white: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 }),
+      shine: new THREE.MeshBasicMaterial({ color: '#ffffff' }),
+      blush: new THREE.MeshBasicMaterial({ color: '#ff7fa8', transparent: true, opacity: 0.45, depthWrite: false }),
+      gear: new THREE.MeshStandardMaterial({ color: '#23263a', roughness: 0.35, metalness: 0.4 }),
+      accent: new THREE.MeshStandardMaterial({ color, roughness: 0.35 }),
+    }),
+    [skin, color, hairColor, hair],
+  )
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats])
+  return mats
+}
+
+// Spread n points over the top of the head (golden-angle spiral).
+function crownPoints(n, maxTheta) {
+  return Array.from({ length: n }, (_, i) => {
+    const theta = Math.sqrt((i + 0.5) / n) * maxTheta
+    const phi = i * 2.399963
+    return [Math.sin(theta) * Math.cos(phi), Math.cos(theta), Math.sin(theta) * Math.sin(phi)]
+  })
+}
+
+const SPIKES = crownPoints(20, 1.55).filter(([, , z]) => z < 0.55)
+const CURLS = crownPoints(16, 1.3)
+const SIDE_CURLS = Array.from({ length: 9 }, (_, i) => {
+  const phi = Math.PI * 0.75 + (i / 8) * Math.PI * 1.5
+  return [Math.cos(phi) * 0.29, -0.02 + (i % 2) * 0.05, Math.sin(phi) * 0.29]
+}).filter(([, , z]) => z < 0.12)
+
+// Fringe tufts: [x, y, scaleX, scaleY, tiltZ]
+const FRINGES = {
+  straight: [
+    [-0.17, 0.155, 1, 0.75, 0.25],
+    [-0.06, 0.17, 1.05, 0.75, 0.05],
+    [0.06, 0.17, 1.05, 0.75, -0.05],
+    [0.17, 0.155, 1, 0.75, -0.25],
+  ],
+  side: [
+    [-0.12, 0.19, 1.3, 0.6, 0.2],
+    [0.03, 0.175, 1.4, 0.62, -0.25],
+    [0.16, 0.14, 1.1, 0.7, -0.6],
+  ],
+  parted: [
+    [-0.14, 0.165, 1.35, 0.62, 0.45],
+    [0.14, 0.165, 1.35, 0.62, -0.45],
+  ],
+}
+
+function Fringe({ kind, mat }) {
+  return FRINGES[kind].map(([x, y, sx, sy, tilt], i) => (
+    <mesh key={i} material={mat} position={[x, y, onHead(x, y) * 0.93]} rotation={[-0.5, 0, tilt]} scale={[sx, sy, 0.55]}>
+      <sphereGeometry args={[0.1, 16, 12]} />
+    </mesh>
+  ))
+}
+
+// A sphere shell with an opening cut out over the face (+z).
+function Wrap({ radius, opening, depth, mat }) {
+  return (
+    <mesh material={mat}>
+      <sphereGeometry args={[radius, 36, 20, Math.PI / 2 + opening, Math.PI * 2 - opening * 2, 0, depth]} />
+    </mesh>
+  )
+}
+
+function Cap({ mat }) {
+  return (
+    <mesh material={mat} rotation={[-0.32, 0, 0]}>
+      <sphereGeometry args={[0.316, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.47]} />
+    </mesh>
+  )
+}
+
+function Hair({ style, mat, accentMat, capped }) {
+  switch (style) {
+    case 'spiky':
+      return (
+        <>
+          <Cap mat={mat} />
+          {SPIKES.map(([x, y, z], i) => (
+            <mesh key={i} material={mat} position={[x * 0.33, y * 0.33, z * 0.33]} quaternion={alignTo(x, y + 0.2, z - 0.45)}>
+              <coneGeometry args={[0.095, 0.28, 8]} />
+            </mesh>
+          ))}
+          {[-0.15, -0.05, 0.06, 0.16].map((x, i) => (
+            <mesh key={x} material={mat} position={[x, 0.19, onHead(x, 0.19) - 0.01]} quaternion={alignTo(x * 1.2, 0.5 + (i % 2) * 0.25, 1)}>
+              <coneGeometry args={[0.07, 0.2, 8]} />
+            </mesh>
+          ))}
+        </>
+      )
+    case 'bun':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Fringe kind="parted" mat={mat} />
+          <mesh material={mat} position={[0, 0.3, -0.13]}>
+            <sphereGeometry args={[0.13, 20, 16]} />
+          </mesh>
+          <mesh material={accentMat} position={[0, 0.235, -0.09]} rotation-x={Math.PI / 2 + 0.6}>
+            <torusGeometry args={[0.075, 0.016, 8, 24]} />
+          </mesh>
+        </>
+      )
+    case 'long':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Fringe kind="straight" mat={mat} />
+          <mesh material={mat} position={[0, -0.16, -0.12]} scale={[1.3, 1, 0.78]}>
+            <capsuleGeometry args={[0.21, 0.32, 8, 16]} />
+          </mesh>
+          {[-1, 1].map((side) => (
+            <mesh key={side} material={mat} position={[side * 0.255, -0.13, 0.03]} rotation-z={side * 0.08}>
+              <capsuleGeometry args={[0.075, 0.3, 6, 12]} />
+            </mesh>
+          ))}
+        </>
+      )
+    case 'bob':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Wrap radius={0.33} opening={0.95} depth={Math.PI * 0.62} mat={mat} />
+          <Fringe kind="straight" mat={mat} />
+        </>
+      )
+    case 'curly':
+      return (
+        <>
+          <mesh material={mat} rotation={[-0.3, 0, 0]}>
+            <sphereGeometry args={[0.31, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.45]} />
+          </mesh>
+          {[...CURLS, ...SIDE_CURLS].map(([x, y, z], i) => (
+            <mesh key={i} material={mat} position={[x * 0.3, y * 0.3 + 0.03, z * 0.3 - 0.02]}>
+              <sphereGeometry args={[0.092, 12, 10]} />
+            </mesh>
+          ))}
+        </>
+      )
+    case 'hijab':
+      return (
+        <>
+          <mesh material={mat}>
+            <sphereGeometry args={[0.338, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.36]} />
+          </mesh>
+          <Wrap radius={0.335} opening={0.78} depth={Math.PI * 0.9} mat={mat} />
+          <mesh material={mat} position={[0, -0.31, -0.01]}>
+            <cylinderGeometry args={[0.21, 0.31, 0.22, 28]} />
+          </mesh>
+          <mesh material={accentMat} position={[0.13, -0.36, 0.255]}>
+            <sphereGeometry args={[0.022, 12, 12]} />
+          </mesh>
+        </>
+      )
+    default:
+      return (
+        <>
+          <Cap mat={mat} />
+          {!capped && <Fringe kind="side" mat={mat} />}
+          {[-1, 1].map((side) => (
+            <mesh key={side} material={mat} position={[side * 0.272, -0.01, 0.07]}>
+              <boxGeometry args={[0.04, 0.11, 0.07]} />
+            </mesh>
+          ))}
+        </>
+      )
+  }
+}
+
+const MIC_FROM = new THREE.Vector3(-0.31, -0.04, 0.04)
+const MIC_TO = new THREE.Vector3(-0.1, -0.15, 0.25)
+const MIC_DIR = MIC_TO.clone().sub(MIC_FROM)
+const MIC_MID = MIC_FROM.clone().add(MIC_TO).multiplyScalar(0.5)
+const MIC_ROT = alignTo(MIC_DIR.x, MIC_DIR.y, MIC_DIR.z)
+
+function Accessory({ kind, hair, mats }) {
+  if (kind === 'headset') {
+    const r = hair === 'hijab' ? 0.352 : hair === 'curly' ? 0.37 : 0.33
+    return (
+      <>
+        <mesh material={mats.gear}>
+          <torusGeometry args={[r, 0.022, 8, 32, Math.PI]} />
+        </mesh>
+        {[-1, 1].map((side) => (
+          <group key={side} position={[side * r, -0.03, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <mesh material={mats.gear}>
+              <cylinderGeometry args={[0.085, 0.085, 0.07, 24]} />
+            </mesh>
+            <mesh material={mats.accent} position={[0, side * 0.037, 0]}>
+              <cylinderGeometry args={[0.055, 0.055, 0.01, 24]} />
+            </mesh>
+          </group>
+        ))}
+        <mesh material={mats.gear} position={MIC_MID} quaternion={MIC_ROT}>
+          <capsuleGeometry args={[0.012, MIC_DIR.length(), 4, 6]} />
+        </mesh>
+        <mesh material={mats.accent} position={MIC_TO}>
+          <sphereGeometry args={[0.026, 10, 10]} />
+        </mesh>
+      </>
+    )
+  }
+  if (kind === 'glasses') {
+    return (
+      <group position={[0, -0.03, 0.302]}>
+        {[-1, 1].map((side) => (
+          <mesh key={side} material={mats.gear} position={[side * 0.11, 0, 0]}>
+            <torusGeometry args={[0.072, 0.012, 8, 28]} />
+          </mesh>
+        ))}
+        <mesh material={mats.gear} position={[0, 0.012, 0.004]}>
+          <boxGeometry args={[0.07, 0.014, 0.014]} />
+        </mesh>
+        {[-1, 1].map((side) => (
+          <mesh key={side} material={mats.gear} position={[side * 0.19, 0.01, -0.13]} rotation-y={side * 0.35}>
+            <boxGeometry args={[0.012, 0.014, 0.26]} />
+          </mesh>
+        ))}
+      </group>
+    )
+  }
+  if (kind === 'cap') {
+    return (
+      <>
+        <mesh material={mats.shirt} rotation={[-0.18, 0, 0]}>
+          <sphereGeometry args={[0.33, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.46]} />
+        </mesh>
+        <mesh material={mats.shirtShade} position={[0, 0.13, 0.31]} rotation={[0.22, 0, 0]} scale={[1, 1, 0.85]}>
+          <cylinderGeometry args={[0.18, 0.18, 0.025, 28]} />
+        </mesh>
+        <mesh material={mats.white} position={[0, 0.33, -0.03]}>
+          <sphereGeometry args={[0.032, 10, 10]} />
+        </mesh>
+        <mesh material={mats.white} position={[0, 0.22, 0.24]} rotation-x={-0.75}>
+          <circleGeometry args={[0.05, 20]} />
+        </mesh>
+      </>
+    )
+  }
+  return null
+}
+
+function Face({ mats, eyesRef, browsRef, smileRef, mouthRef, lashes, ears }) {
+  const eyeY = -0.03
+  const browY = 0.078
+  return (
+    <>
+      {ears &&
+        [-1, 1].map((side) => (
+          <mesh key={side} material={mats.skin} position={[side * 0.288, -0.03, 0]} scale={[0.55, 1, 0.85]}>
+            <sphereGeometry args={[0.065, 14, 12]} />
+          </mesh>
+        ))}
+      <group ref={eyesRef} position={[0, eyeY, 0]}>
+        {[-1, 1].map((side) => (
+          <group key={side} position={[side * 0.11, 0, onHead(0.11, eyeY) - 0.008]}>
+            <mesh material={mats.eye} scale={[0.85, 1.2, 0.45]}>
+              <sphereGeometry args={[0.056, 20, 16]} />
+            </mesh>
+            <mesh material={mats.shine} position={[0.016, 0.026, 0.022]}>
+              <sphereGeometry args={[0.017, 10, 10]} />
+            </mesh>
+            <mesh material={mats.shine} position={[-0.015, -0.022, 0.022]}>
+              <sphereGeometry args={[0.008, 8, 8]} />
+            </mesh>
+            <mesh material={mats.lash} position={[0, 0.006, 0.006]} scale={[0.95, 1.18, 1]}>
+              <torusGeometry args={[0.05, 0.008, 6, 20, Math.PI]} />
+            </mesh>
+            {lashes && (
+              <mesh material={mats.lash} position={[side * 0.05, 0.045, 0.006]} rotation-z={-side * 0.9}>
+                <capsuleGeometry args={[0.007, 0.03, 3, 6]} />
+              </mesh>
+            )}
+          </group>
+        ))}
+      </group>
+      <group ref={browsRef}>
+        {[-1, 1].map((side) => (
+          <mesh
+            key={side}
+            material={mats.brow}
+            position={[side * 0.11, browY, onHead(0.11, browY) + 0.004]}
+            rotation={[-0.25, 0, Math.PI / 2 - side * 0.14]}
+          >
+            <capsuleGeometry args={[0.012, 0.05, 4, 8]} />
+          </mesh>
+        ))}
+      </group>
+      <mesh material={mats.skinShade} position={[0, -0.075, onHead(0, -0.075) - 0.004]} scale={[1.2, 0.8, 0.8]}>
+        <sphereGeometry args={[0.022, 12, 10]} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh key={side} material={mats.blush} position={[side * 0.175, -0.1, onHead(0.175, -0.1) - 0.02]} scale={[1, 0.6, 0.35]}>
+          <sphereGeometry args={[0.048, 14, 10]} />
+        </mesh>
+      ))}
+      <mesh ref={smileRef} material={mats.mouth} position={[0, -0.14, onHead(0, -0.14) - 0.005]} rotation={[0.5, 0, Math.PI]}>
+        <torusGeometry args={[0.04, 0.011, 8, 20, Math.PI]} />
+      </mesh>
+      <group ref={mouthRef} position={[0, -0.13, onHead(0, -0.13) - 0.012]} rotation-x={0.5} visible={false}>
+        <mesh material={mats.mouth} scale={[1, 0.95, 0.5]}>
+          <sphereGeometry args={[0.05, 16, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
+        </mesh>
+        <mesh material={mats.tongue} position={[0, -0.03, 0.006]} scale={[1, 0.5, 0.5]}>
+          <sphereGeometry args={[0.025, 12, 10]} />
+        </mesh>
+      </group>
+    </>
+  )
+}
+
+function Outfit({ kind, mats }) {
+  if (kind === 'blazer') {
+    return (
+      <>
+        <mesh material={mats.white} position={[0, 0.715, 0.152]} rotation={[-0.4, 0, -Math.PI / 2]}>
+          <circleGeometry args={[0.09, 3]} />
+        </mesh>
+        <mesh material={mats.gear} position={[0, 0.7, 0.163]}>
+          <sphereGeometry args={[0.019, 10, 10]} />
+        </mesh>
+        <mesh material={mats.gear} position={[0, 0.63, 0.17]} rotation-x={-0.12}>
+          <boxGeometry args={[0.032, 0.12, 0.012]} />
+        </mesh>
+        {[-1, 1].map((side) => (
+          <mesh key={side} material={mats.shirtShade} position={[side * 0.052, 0.665, 0.163]} rotation={[-0.25, 0, side * 0.42]}>
+            <boxGeometry args={[0.024, 0.17, 0.012]} />
+          </mesh>
+        ))}
+        {[0.53, 0.47].map((y) => (
+          <mesh key={y} material={mats.gear} position={[0, y, 0.171]}>
+            <sphereGeometry args={[0.012, 8, 8]} />
+          </mesh>
+        ))}
+      </>
+    )
+  }
+  if (kind === 'hoodie') {
+    return (
+      <>
+        <mesh material={mats.shirtShade} position={[0, 0.79, -0.05]} rotation-x={Math.PI / 2 + 0.45}>
+          <torusGeometry args={[0.12, 0.055, 10, 24]} />
+        </mesh>
+        {[-1, 1].map((side) => (
+          <mesh key={side} material={mats.white} position={[side * 0.04, 0.69, 0.162]} rotation-x={-0.2}>
+            <capsuleGeometry args={[0.008, 0.09, 3, 6]} />
+          </mesh>
+        ))}
+        <mesh material={mats.shirtShade} position={[0, 0.48, 0.158]} rotation-x={0.1}>
+          <boxGeometry args={[0.2, 0.085, 0.03]} />
+        </mesh>
+      </>
+    )
+  }
+  return (
+    <>
+      <mesh material={mats.white} position={[0, 0.8, 0]} rotation-x={Math.PI / 2}>
+        <torusGeometry args={[0.078, 0.018, 8, 24]} />
+      </mesh>
+      <mesh material={mats.accent} position={[0, 0.62, 0.171]}>
+        <circleGeometry args={[0.042, 24]} />
+      </mesh>
+      <mesh material={mats.white} position={[0, 0.62, 0.172]}>
+        <circleGeometry args={[0.022, 3]} />
+      </mesh>
+    </>
+  )
+}
+
+const LASHES = new Set(['bun', 'long', 'bob', 'hijab'])
+
+// A full 3D chibi office worker built from primitives, standing on y = 0 and
+// facing +z. The joints are exposed through `ref` so poses can drive them.
+function Chibi({ look, ref, ...props }) {
+  const mats = useMaterials(look)
+  const legL = useRef()
+  const legR = useRef()
+  const body = useRef()
+  const armL = useRef()
+  const armR = useRef()
+  const phone = useRef()
+  const cup = useRef()
+  const head = useRef()
+  const eyes = useRef()
+  const brows = useRef()
+  const smile = useRef()
+  const mouthOpen = useRef()
+  useImperativeHandle(ref, () => {
+    const parts = { legL, legR, body, armL, armR, phone, cup, head, eyes, brows, smile, mouthOpen }
+    return Object.fromEntries(Object.entries(parts).map(([k, r]) => [k, r.current]))
+  })
+
+  // Merge the meshes that move together (one draw call per material per
+  // joint) while keeping every animated joint separate.
+  useLayoutEffect(() => {
+    const moving = new Set([armL, armR, head, eyes, brows, smile, mouthOpen, phone, cup].map((r) => r.current))
+    const skip = (o) => moving.has(o)
+    const undo = [body, head, eyes, brows, armL, armR].map((r) => batchMeshes(r.current, { skip: (o) => o !== r.current && skip(o) }))
+    return () => undo.forEach((fn) => fn())
+  }, [mats, look.hair, look.accessory, look.outfit])
+  const cuffMat = look.outfit === 'blazer' ? mats.white : mats.shirtShade
+
+  return (
+    <group {...props}>
+      {[-1, 1].map((side) => (
+        <group key={side} ref={side < 0 ? legL : legR} position={[side * 0.09, 0.34, 0]}>
+          <mesh material={mats.pants} position={[0, -0.13, 0]} castShadow>
+            <capsuleGeometry args={[0.068, 0.14, 4, 10]} />
+          </mesh>
+          <mesh material={mats.shoe} position={[0, -0.282, 0.035]} rotation-x={Math.PI / 2}>
+            <capsuleGeometry args={[0.062, 0.1, 6, 12]} />
+          </mesh>
+          <mesh material={mats.sole} position={[0, -0.328, 0.035]}>
+            <boxGeometry args={[0.13, 0.026, 0.23]} />
+          </mesh>
+        </group>
+      ))}
+
+      <group ref={body}>
+        <mesh material={mats.pants} position={[0, 0.38, 0]}>
+          <cylinderGeometry args={[0.16, 0.15, 0.12, 20]} />
+        </mesh>
+        <mesh material={mats.shirt} position={[0, 0.57, 0]} castShadow>
+          <capsuleGeometry args={[0.17, 0.16, 8, 20]} />
+        </mesh>
+        <mesh material={mats.gear} position={[0, 0.43, 0]} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[0.163, 0.016, 8, 32]} />
+        </mesh>
+        <mesh material={mats.skin} position={[0, 0.8, 0]}>
+          <cylinderGeometry args={[0.07, 0.075, 0.1, 14]} />
+        </mesh>
+        <Outfit kind={look.outfit} mats={mats} />
+
+        {[-1, 1].map((side) => (
+          <group key={side} ref={side < 0 ? armL : armR} position={[side * 0.215, 0.73, 0]}>
+            <mesh material={mats.shirt} position={[0, -0.11, 0]}>
+              <capsuleGeometry args={[0.056, 0.15, 4, 10]} />
+            </mesh>
+            <mesh material={cuffMat} position={[0, -0.205, 0]} rotation-x={Math.PI / 2}>
+              <torusGeometry args={[0.05, 0.013, 6, 16]} />
+            </mesh>
+            <mesh material={mats.skin} position={[0, -0.265, 0]}>
+              <sphereGeometry args={[0.062, 14, 12]} />
+            </mesh>
+            {side > 0 && (
+              <group ref={cup} position={[-0.01, -0.31, 0.06]} visible={false}>
+                <mesh material={mats.white}>
+                  <cylinderGeometry args={[0.045, 0.038, 0.1, 14]} />
+                </mesh>
+                <mesh material={mats.accent} position-y={-0.005}>
+                  <cylinderGeometry args={[0.047, 0.042, 0.035, 14]} />
+                </mesh>
+              </group>
+            )}
+            {side > 0 && (
+              <group ref={phone} position={[-0.045, -0.28, 0.01]} visible={false}>
+                <mesh material={mats.gear}>
+                  <boxGeometry args={[0.022, 0.13, 0.065]} />
+                </mesh>
+                <mesh material={mats.accent} position={[-0.012, 0, 0]}>
+                  <boxGeometry args={[0.002, 0.11, 0.05]} />
+                </mesh>
+              </group>
+            )}
+          </group>
+        ))}
+
+        <group ref={head} position={[0, 1.06, 0]}>
+          <mesh material={mats.skin} castShadow>
+            <sphereGeometry args={[HEAD, 40, 28]} />
+          </mesh>
+          <Face
+            mats={mats}
+            eyesRef={eyes}
+            browsRef={brows}
+            smileRef={smile}
+            mouthRef={mouthOpen}
+            lashes={LASHES.has(look.hair)}
+            ears={look.hair !== 'hijab'}
+          />
+          <Hair style={look.hair} mat={mats.hair} accentMat={mats.accent} capped={look.accessory === 'cap'} />
+          <Accessory kind={look.accessory} hair={look.hair} mats={mats} />
+        </group>
+      </group>
+    </group>
+  )
+}
+
+export default memo(Chibi)

@@ -1,0 +1,101 @@
+import { createPortal } from 'react-dom'
+import { usePortalTarget } from '../lib/usePortalTarget'
+import { useState } from 'react'
+import { addDeal } from '../crm'
+import { COMPANIES, DEAL_TITLES, OPEN_STAGES } from '../data/crm'
+import { closeModal, useStore } from '../store'
+import Icon from './Icon'
+
+function DealForm({ stage, onDone }) {
+  const members = useStore((s) => s.members)
+  const deals = useStore((s) => s.deals)
+  const companies = [...new Set([...COMPANIES.map((c) => c.name), ...deals.map((d) => d.company)])]
+  const [form, setForm] = useState({ title: '', company: '', value: '', ownerId: members[0]?.id ?? '', stage })
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
+  const valid = form.title.trim() && form.company.trim() && Number(form.value) > 0 && form.ownerId
+
+  return (
+    <form
+      className="modal"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!valid) return
+        addDeal({ ...form, title: form.title.trim(), company: form.company.trim() })
+        onDone()
+      }}
+    >
+      <header>
+        <div>
+          <h3>{stage === 'Lead' ? 'Add a lead' : 'New deal'}</h3>
+          <p>It appears in the pipeline right away. Win it and the owner celebrates on the 3D floor.</p>
+        </div>
+        <button type="button" className="icon-btn ghost" onClick={onDone} aria-label="Close">
+          <Icon name="x" size={18} />
+        </button>
+      </header>
+      <div className="form-grid">
+        <label className="span-2">
+          <span>Deal title</span>
+          <input autoFocus list="deal-titles" value={form.title} onChange={set('title')} placeholder="e.g. Annual SaaS License" />
+          <datalist id="deal-titles">
+            {DEAL_TITLES.map((t) => (
+              <option key={t} value={t} />
+            ))}
+          </datalist>
+        </label>
+        <label>
+          <span>Company</span>
+          <input list="companies" value={form.company} onChange={set('company')} placeholder="Client company" />
+          <datalist id="companies">
+            {companies.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </label>
+        <label>
+          <span>Value</span>
+          <input type="number" min="1" step="10" value={form.value} onChange={set('value')} placeholder="5000" />
+        </label>
+        <label>
+          <span>Owner</span>
+          <select value={form.ownerId} onChange={set('ownerId')}>
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Stage</span>
+          <select value={form.stage} onChange={set('stage')}>
+            {OPEN_STAGES.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <footer>
+        <button type="button" className="btn light" onClick={onDone}>
+          Cancel
+        </button>
+        <button type="submit" className="btn dark" disabled={!valid}>
+          <Icon name="plus" size={16} />
+          Create deal
+        </button>
+      </footer>
+    </form>
+  )
+}
+
+export default function DealModal() {
+  const modal = useStore((s) => s.modal)
+  const target = usePortalTarget()
+  if (!modal) return null
+  return createPortal(
+    <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && closeModal()}>
+      <DealForm key={modal.stage} stage={modal.stage ?? 'Lead'} onDone={closeModal} />
+    </div>,
+    target,
+  )
+}

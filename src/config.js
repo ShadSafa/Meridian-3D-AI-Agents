@@ -1,0 +1,26 @@
+// Product defaults. Everything here can also be changed at runtime from the
+// Settings page; those changes are saved in the browser (localStorage).
+export const DEFAULT_SETTINGS = {
+  brand: 'Neon HQ',
+  wordmark: 'neon',
+  accent: '#F26B3A',
+  currency: 'USD',
+  locale: 'en-US',
+  adminName: 'Admin',
+  adminRole: 'Sales Manager',
+  // When true, a simulated CRM feed moves deals and adds leads so the floor is alive.
+  // Turn it off when you connect real data.
+  demo: true,
+  // What the AI rep agents may do: 'auto' applies their work to the CRM,
+  // 'approve' queues it for you to approve, 'off' disables them.
+  agentMode: 'auto',
+}
+
+// The 3D office has 10 desks; extra reps still appear everywhere else in the dashboard.
+export const FLOOR_SEATS = 10
+
+// Per-client storage key so two deployments on one domain never share data.
+export let STORAGE_KEY = 'neon-hq:v3'
+export const setStorageKey = (key) => {
+  STORAGE_KEY = key
+}

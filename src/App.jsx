@@ -1,0 +1,73 @@
+import { useEffect } from 'react'
+import { useNova } from './ai/useNova'
+import { installApi } from './api'
+import { useSimulation } from './sim/useSimulation'
+import { selectMember, setState, useStore } from './store'
+import DealModal from './ui/DealModal'
+import EmailModal from './ui/EmailModal'
+import Header from './ui/Header'
+import NovaDrawer from './ui/NovaDrawer'
+import Sidebar from './ui/Sidebar'
+import { TABS } from './ui/tabs'
+import Toasts from './ui/Toasts'
+import Contacts from './ui/views/Contacts'
+import Overview from './ui/views/Overview'
+import Pipeline from './ui/views/Pipeline'
+import Reports from './ui/views/Reports'
+import Settings from './ui/views/Settings'
+import Team from './ui/views/Team'
+
+const VIEWS = { pipeline: Pipeline, contacts: Contacts, team: Team, reports: Reports, settings: Settings }
+
+export default function App() {
+  useSimulation()
+  useNova()
+  const tab = useStore((s) => s.tab)
+  const accent = useStore((s) => s.settings.accent)
+  const brand = useStore((s) => s.settings.brand)
+  const View = VIEWS[tab]
+
+  useEffect(() => installApi(), [])
+
+  // Tabs live in the URL hash (#pipeline, #reports…) so links and Back work.
+  useEffect(() => {
+    const sync = () => {
+      const id = window.location.hash.slice(1)
+      setState({ tab: TABS.some((t) => t.id === id) ? id : 'overview', expanded: false })
+    }
+    sync()
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty('--accent', accent)
+    document.title = `${brand} · Sales dashboard`
+  }, [accent, brand])
+
+  // Deep link straight to someone, e.g. /?focus=emma
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('focus')
+    if (!id) return
+    const timer = setTimeout(() => selectMember(id), 800)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return (
+    <div className="app">
+      <Sidebar />
+      <div className="main">
+        <Header />
+        <main className="content">
+          {/* Unmounting the 3D office off-tab avoids a zero-size canvas breaking the camera. */}
+          {tab === 'overview' ? <Overview /> : View && <View />}
+        </main>
+      </div>
+      <NovaDrawer />
+      <DealModal />
+      <EmailModal />
+      <Toasts />
+    </div>
+  )
+}

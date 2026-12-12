@@ -1,0 +1,13 @@
+{
+  "_comment": "Per-client branding. Loaded at startup, so it can be edited on the server without rebuilding. Any key from DEFAULT_SETTINGS in src/config.js can be overridden here.",
+  "brand": "Meridian 3D AI Agents",
+  "wordmark": "meridian",
+  "accent": "#F26B3A",
+  "currency": "USD",
+  "locale": "en-US",
+  "adminName": "Admin",
+  "adminRole": "Sales Manager",
+  "demo": true,
+  "agentMode": "approve",
+  "storageKey": "meridian-3d:v1"
+}

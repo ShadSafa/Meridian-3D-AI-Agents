@@ -1,0 +1,137 @@
+import { useSyncExternalStore } from 'react'
+import { DEFAULT_SETTINGS, STORAGE_KEY } from './config'
+import { SEED_DEALS, syncDealCounter } from './data/crm'
+import { SEED_MEMBERS } from './data/team'
+import { setMoneyFormat } from './lib/stats'
+
+function load(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key))
+  } catch {
+    return null
+  }
+}
+
+const saved = load(STORAGE_KEY) ?? {}
+const settings = { ...DEFAULT_SETTINGS, ...saved.settings }
+setMoneyFormat(settings.currency, settings.locale)
+if (saved.deals) syncDealCounter(saved.deals)
+
+// A tiny global store. React components subscribe with useStore(selector);
+// the 3D scene reads getState() every frame without re-rendering.
+let state = {
+  settings,
+  // Transient on-floor state never survives a reload.
+  members: (saved.members ?? SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false })),
+  deals: saved.deals ?? SEED_DEALS,
+  activity: [],
+  toasts: [],
+  tab: 'overview',
+  modal: null,
+  panel: null,
+  focusDeal: null,
+  contactQuery: '',
+  novaOpen: false,
+  expanded: false,
+  selectedId: null,
+  meeting: false,
+  autoCoach: true,
+  nova: { mode: 'patrol', targetId: null, bubble: null },
+  head: { bubble: null, busy: false },
+  agentLog: [],
+  emails: (saved.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
+  emailOpen: null,
+  approvals: [],
+  meetings: [],
+  ai: { status: 'checking', model: null },
+  chat: [
+    {
+      id: 0,
+      role: 'assistant',
+      content:
+        "Hi, I'm Neon, your AI Head of Sales. I run this office: tell me to call a meeting, have a rep follow up a client, assign a new lead, move a deal or coach someone, and the team will do it.",
+    },
+  ],
+  chatBusy: false,
+}
+
+const listeners = new Set()
+
+export const getState = () => state
+
+export function setState(update) {
+  const patch = typeof update === 'function' ? update(state) : update
+  state = { ...state, ...patch }
+  listeners.forEach((listener) => listener())
+}
+
+function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+// The selector must return something already in the state (not a new object),
+// otherwise useSyncExternalStore re-renders forever.
+export function useStore(selector) {
+  return useSyncExternalStore(subscribe, () => selector(state))
+}
+
+let lastId = 0
+export const nextId = () => ++lastId
+
+export function updateMember(id, patch) {
+  setState((s) => ({
+    members: s.members.map((m) => (m.id === id ? { ...m, ...(typeof patch === 'function' ? patch(m) : patch) } : m)),
+  }))
+}
+
+export function pushActivity(entry) {
+  setState((s) => ({ activity: [{ id: nextId(), at: Date.now(), ...entry }, ...s.activity].slice(0, 60) }))
+}
+
+export function pushChat(message) {
+  setState((s) => ({ chat: [...s.chat, { id: nextId(), ...message }].slice(-60) }))
+}
+
+export function toast(message) {
+  const id = nextId()
+  setState((s) => ({ toasts: [...s.toasts, { id, ...message }].slice(-4) }))
+  setTimeout(() => setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 4500)
+}
+
+export const setNova = (patch) => setState((s) => ({ nova: { ...s.nova, ...patch } }))
+export const setHead = (patch) => setState((s) => ({ head: { ...s.head, ...patch } }))
+export const selectMember = (id) => setState({ selectedId: id })
+export const findMember = (id) => state.members.find((m) => m.id === id)
+export function setTab(tab) {
+  setState({ tab, expanded: false })
+  if (window.location.hash.slice(1) !== tab) window.history.pushState(null, '', tab === 'overview' ? window.location.pathname + window.location.search : `#${tab}`)
+}
+export const openModal = (modal) => setState({ modal })
+export const togglePanel = (panel) => setState((s) => ({ panel: s.panel === panel ? null : panel }))
+export const closeModal = () => setState({ modal: null })
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Private mode or full storage: the dashboard still works, it just won't persist.
+  }
+}
+
+export function updateSettings(patch) {
+  const next = { ...state.settings, ...patch }
+  setMoneyFormat(next.currency, next.locale)
+  setState({ settings: next })
+}
+
+// Persist the workspace (team, deals, settings) a moment after it changes.
+let saveTimer
+let lastSaved = {}
+subscribe(() => {
+  const { members, deals, settings, emails } = state
+  if (members === lastSaved.members && deals === lastSaved.deals && settings === lastSaved.settings && emails === lastSaved.emails) return
+  lastSaved = { members, deals, settings, emails }
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => save(STORAGE_KEY, { members, deals, settings, emails }), 400)
+})

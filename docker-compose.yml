@@ -1,0 +1,15 @@
+# One folder per client on the VPS, e.g. /docker/meridian3d-acme/
+services:
+  dashboard:
+    build: .
+    container_name: meridian3d-${CLIENT_SLUG:-demo}
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8090}:80"
+    environment:
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Edit this file to re-brand the client without rebuilding.
+      - ./public/client.config.json:/usr/share/nginx/html/client.config.json:ro

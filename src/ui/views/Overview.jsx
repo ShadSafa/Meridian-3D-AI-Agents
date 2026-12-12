@@ -1,0 +1,643 @@
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { approve } from '../../ai/agents'
+import { draftEmail } from '../../ai/email'
+import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
+import { CURRENT_MONTH, MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
+import { fmtDate, fmtMoney, fmtShort, pctOf, pipelineStats, ranked, teamTotals, timeAgo } from '../../lib/stats'
+import { useNow } from '../../lib/useNow'
+import { barPath } from '../../lib/chart'
+import { useAnimatedNumber } from '../../lib/useAnimatedNumber'
+import { useClickOutside } from '../../lib/useClickOutside'
+import { openModal, selectMember, setState, setTab, updateSettings, useStore } from '../../store'
+import { Avatar, Card, CompanyLogo, Delta, StagePill } from '../bits'
+import Icon from '../Icon'
+import OfficeCard from '../OfficeCard'
+import { PANELS } from '../panels'
+
+function RevenueCard() {
+  const members = useStore((s) => s.members)
+  const deals = useStore((s) => s.deals)
+  const t = teamTotals(members)
+  const p = pipelineStats(deals)
+  const shown = useAnimatedNumber(t.sales)
+  const prev = PAST_REVENUE[PAST_REVENUE.length - 1]
+  const stages = [
+    { stage: 'Proposal', note: 'Awaiting reply' },
+    { stage: 'Negotiation', note: 'Closing soon' },
+    { stage: 'Won', note: 'Closed' },
+  ]
+
+  return (
+    <Card className="revenue-card">
+      <div className="rc-top">
+        <span className="label">Total revenue</span>
+        <span className="chip">
+          {CURRENT_MONTH}
+          <Icon name="chevron" size={14} />
+        </span>
+      </div>
+      <div className="big-number">
+        {fmtMoney(shown)}
+        <small>.00</small>
+      </div>
+      <div className="rc-delta">
+        <Delta value={((t.sales - prev) / prev) * 100} />
+        <span>than last month</span>
+      </div>
+      <div className="rc-actions">
+        <button className="btn dark grow" onClick={() => openModal({ stage: 'Qualified' })}>
+          <Icon name="plus" size={16} />
+          New deal
+        </button>
+        <button className="btn soft grow" onClick={() => openModal({ stage: 'Lead' })}>
+          <Icon name="contacts" size={16} />
+          Add lead
+        </button>
+      </div>
+      <div className="wallets">
+        <div className="wallets-head">
+          <b>Pipeline</b>
+          <span>Total {p.open.count} open deals</span>
+        </div>
+        <div className="wallet-row">
+          {stages.map(({ stage, note }) => (
+            <button key={stage} className="wallet" onClick={() => setTab('pipeline')}>
+              <span className={`wallet-name tone-${stage === 'Won' ? 'green' : 'amber'}`}>
+                <i />
+                {stage}
+              </span>
+              <b>{fmtShort(p.get(stage).value)}</b>
+              <small>{p.get(stage).count} deals</small>
+              <em className={stage === 'Won' ? 'ok' : ''}>{note}</em>
+            </button>
+          ))}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+function KpiGrid() {
+  const members = useStore((s) => s.members)
+  const deals = useStore((s) => s.deals)
+  const activity = useStore((s) => s.activity)
+  const t = teamTotals(members)
+  const p = pipelineStats(deals)
+  const winsToday = activity.filter((a) => a.type === 'won').length
+  const wonCount = useAnimatedNumber(t.deals)
+  const items = [
+    { key: 'won', label: 'Deals won', value: Math.round(wonCount), icon: 'trophy', note: `+${winsToday} today`, featured: true },
+    { key: 'pipe', label: 'Open pipeline', value: fmtShort(p.open.value), icon: 'layers', note: `${p.open.count} open deals` },
+    { key: 'rate', label: 'Win rate', value: `${p.winRate}%`, icon: 'target', note: `${p.won.count} won · ${p.lost.count} lost` },
+    { key: 'avg', label: 'Avg deal size', value: fmtMoney(t.avgDeal), icon: 'dollar', note: `${t.calls.toLocaleString()} calls` },
+  ]
+  return (
+    <div className="kpi-grid">
+      {items.map((k) => (
+        <Card key={k.key} className={`kpi${k.featured ? ' featured' : ''}`}>
+          <div className="kpi-top">
+            <span>{k.label}</span>
+            <i>
+              <Icon name={k.icon} size={16} />
+            </i>
+          </div>
+          <b>{k.value}</b>
+          <small>{k.note}</small>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+function RevenueChart() {
+  const members = useStore((s) => s.members)
+  const t = teamTotals(members)
+  const [hover, setHover] = useState(null)
+  const id = useId().replace(/:/g, '')
+  const revenue = [...PAST_REVENUE, t.sales].slice(-8)
+  const targets = [...PAST_TARGET, t.target].slice(-8)
+  const months = MONTHS.slice(-8)
+  const W = 420
+  const H = 220
+  const pad = { l: 34, r: 6, t: 10, b: 24 }
+  const max = Math.ceil(Math.max(...targets) / 100000) * 100000
+  const y = (v) => pad.t + (1 - v / max) * (H - pad.t - pad.b)
+  const slot = (W - pad.l - pad.r) / revenue.length
+  const bw = Math.min(26, slot * 0.5)
+
+  return (
+    <Card className="chart-card">
+      <div className="card-head">
+        <div>
+          <h3>Revenue overview</h3>
+          <p>Revenue against the monthly target</p>
+        </div>
+      </div>
+      <div className="chart-box">
+        <div className="chart-legend">
+          <b>Revenue vs target</b>
+          <span>
+            <i className="lg-ink" />
+            Revenue
+          </span>
+          <span>
+            <i className="lg-hatch" />
+            To target
+          </span>
+        </div>
+        <svg viewBox={`0 0 ${W} ${H}`} className="bars" onMouseLeave={() => setHover(null)}>
+          <defs>
+            <pattern id={`hatch-${id}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" className="hatch-bg" />
+              <line x1="0" y1="0" x2="0" y2="6" className="hatch-line" />
+            </pattern>
+          </defs>
+          {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+            <g key={f}>
+              <line x1={pad.l} x2={W - pad.r} y1={y(max * f)} y2={y(max * f)} className="grid-line" />
+              <text x={pad.l - 6} y={y(max * f) + 3} className="axis" textAnchor="end">
+                {f === 0 ? '0' : `${Math.round((max * f) / 1000)}k`}
+              </text>
+            </g>
+          ))}
+          {revenue.map((v, i) => {
+            const x = pad.l + slot * i + (slot - bw) / 2
+            const gap = Math.max(0, targets[i] - v)
+            return (
+              <g key={i} onMouseEnter={() => setHover(i)}>
+                <rect x={pad.l + slot * i} y={pad.t} width={slot} height={H - pad.t - pad.b} fill="transparent" />
+                {gap > 0 && <path d={barPath(x, y(v + gap), bw, y(v) - y(v + gap) - 2)} fill={`url(#hatch-${id})`} />}
+                <path d={gap > 0 ? `M${x},${y(0)}V${y(v)}H${x + bw}V${y(0)}Z` : barPath(x, y(v), bw, y(0) - y(v))} className={i === revenue.length - 1 ? 'bar-now' : 'bar-ink'} />
+                <text x={x + bw / 2} y={H - 6} className="axis" textAnchor="middle">
+                  {months[i]}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+        {hover !== null && (
+          <div className="chart-tip" style={{ left: `${((pad.l + slot * hover + slot / 2) / W) * 100}%` }}>
+            <b>{months[hover]}</b>
+            <span>Revenue {fmtMoney(revenue[hover])}</span>
+            <span>Target {fmtMoney(targets[hover])}</span>
+          </div>
+        )}
+      </div>
+    </Card>
+  )
+}
+
+function TopPerformers() {
+  const members = useStore((s) => s.members)
+  const list = useMemo(() => ranked(members), [members])
+  return (
+    <Card className="performers">
+      <div className="card-head">
+        <div>
+          <h3>Top performers</h3>
+          <p>Ranked by revenue this month</p>
+        </div>
+        <button className="link" onClick={() => setTab('team')}>
+          View all
+        </button>
+      </div>
+      <ol>
+        {list.map((m, i) => {
+          const pct = pctOf(m.sales, m.target)
+          return (
+            <li key={m.id}>
+              <button onClick={() => selectMember(m.id)}>
+                <span className={`rank${i < 3 ? ' top' : ''}`}>{i + 1}</span>
+                <Avatar name={m.name} color={m.color} size={34} />
+                <span className="grow">
+                  <b>{m.name}</b>
+                  <span className="meter">
+                    <i style={{ width: `${Math.min(100, pct)}%` }} />
+                  </span>
+                </span>
+                <span className="amt">
+                  <b>{fmtShort(m.sales)}</b>
+                  <small>{pct}%</small>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </Card>
+  )
+}
+
+function TargetCard() {
+  const members = useStore((s) => s.members)
+  const t = teamTotals(members)
+  return (
+    <Card className="target-card">
+      <h3>Monthly target</h3>
+      <div className="target-bar">
+        <i style={{ width: `${Math.min(100, t.progress)}%` }} />
+      </div>
+      <div className="target-meta">
+        <span>
+          <b>{fmtMoney(t.sales)}</b> achieved of
+        </span>
+        <b>{fmtMoney(t.target)}</b>
+      </div>
+    </Card>
+  )
+}
+
+const MODES = [
+  ['auto', 'Auto'],
+  ['approve', 'Approve'],
+  ['off', 'Off'],
+]
+
+function MinutesModal({ meeting, onClose }) {
+  return (
+    <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal">
+        <header>
+          <div>
+            <h3>Stand-up minutes</h3>
+            <p>{fmtDate(meeting.at)} · chaired by Neon</p>
+          </div>
+          <button className="icon-btn ghost" onClick={onClose} aria-label="Close">
+            <Icon name="x" size={18} />
+          </button>
+        </header>
+        <ol className="minutes">
+          {meeting.lines.map((l, i) => (
+            <li key={i}>
+              <b>{l.speaker}</b>
+              <p>{l.text}</p>
+            </li>
+          ))}
+        </ol>
+        <h4 className="minutes-h">Action items</h4>
+        <ul className="minutes-actions">
+          {meeting.actions.map((a) => (
+            <li key={a.dealId}>
+              <Icon name="check" size={14} />
+              {a.text}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+function WorkforceCard() {
+  const ai = useStore((s) => s.ai)
+  const mode = useStore((s) => s.settings.agentMode)
+  const log = useStore((s) => s.agentLog)
+  const approvals = useStore((s) => s.approvals)
+  const meetings = useStore((s) => s.meetings)
+  const members = useStore((s) => s.members)
+  const [minutes, setMinutes] = useState(null)
+  const now = useNow(10000)
+  const rep = (id) => members.find((m) => m.id === id)
+
+  return (
+    <Card className="nova-card">
+      <div className="card-head">
+        <div className="nc-title">
+          <span className="nc-icon">
+            <Icon name="sparkle" size={16} />
+          </span>
+          <div>
+            <h3>AI workforce</h3>
+            <p>
+              <span className={`pulse ${ai.status}`} />
+              {ai.model ? `Local · ${ai.model}` : 'Built-in agents'}
+            </p>
+          </div>
+        </div>
+        <div className="segmented small">
+          {MODES.map(([key, label]) => (
+            <button key={key} className={mode === key ? 'active' : ''} onClick={() => updateSettings({ agentMode: key })} title={`Agents: ${label}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {approvals.length > 0 && (
+        <div className="approvals">
+          <b>{approvals.length} waiting for your approval</b>
+          {approvals.slice(0, 3).map((a) => (
+            <div key={a.id} className="approval">
+              <Avatar name={rep(a.repId)?.name ?? '?'} color={rep(a.repId)?.color} size={26} />
+              <span className="grow">
+                <b>
+                  {a.company}: {a.from} → {a.to}
+                </b>
+                <small>“{a.text}”</small>
+              </span>
+              <button className="icon-btn sm" onClick={() => approve(a.id, true)} aria-label="Approve">
+                <Icon name="check" size={14} />
+              </button>
+              <button className="icon-btn sm" onClick={() => approve(a.id, false)} aria-label="Reject">
+                <Icon name="x" size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <ul className="agent-log">
+        {log.length === 0 && <li className="muted-row">Reps will start working their deals in a few seconds…</li>}
+        {log.slice(0, 4).map((e) => (
+          <li key={e.id} onClick={() => (setTab('pipeline'), setState({ focusDeal: e.dealId }))} title="Open this deal in the pipeline">
+            <Avatar name={rep(e.repId)?.name ?? '?'} color={rep(e.repId)?.color} size={28} />
+            <span className="grow">
+              <b>
+                {rep(e.repId)?.name} · {e.title}
+                <em>{timeAgo(e.at, now)}</em>
+              </b>
+              <small>
+                {e.company}
+                {e.to ? ` · ${e.from} → ${e.to}` : ''}
+              </small>
+              <q>{e.text}</q>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="row-actions">
+        <button className="btn light grow" onClick={() => setState({ novaOpen: true })}>
+          <Icon name="sparkle" size={16} />
+          Command Neon
+        </button>
+        <button className="btn soft grow" disabled={!meetings.length} onClick={() => setMinutes(meetings[0])}>
+          Last minutes
+        </button>
+      </div>
+      {minutes && <MinutesModal meeting={minutes} onClose={() => setMinutes(null)} />}
+    </Card>
+  )
+}
+
+const FILTERS = [
+  ['all', 'All deals'],
+  ['open', 'Open'],
+  ['Won', 'Won'],
+  ['Lost', 'Lost'],
+]
+
+function RowMenu({ deal, onClose }) {
+  const ref = useRef()
+  useClickOutside(ref, onClose)
+  const open = deal.stage !== 'Won' && deal.stage !== 'Lost'
+  const act = (fn) => () => {
+    fn()
+    onClose()
+  }
+  return (
+    <div className="menu" ref={ref}>
+      {open && <button onClick={act(() => advanceDeal(deal.id))}>Move to next stage</button>}
+      {open && <button onClick={act(() => moveDeal(deal.id, 'Won'))}>Mark as won</button>}
+      {open && <button onClick={act(() => moveDeal(deal.id, 'Lost'))}>Mark as lost</button>}
+      <button onClick={act(() => draftEmail(deal.id))}>Write email</button>
+      <button onClick={act(() => selectMember(deal.ownerId))}>Show rep on floor</button>
+    </div>
+  )
+}
+
+function DealsTable() {
+  const deals = useStore((s) => s.deals)
+  const members = useStore((s) => s.members)
+  const [q, setQ] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [menu, setMenu] = useState(null)
+  const [checked, setChecked] = useState(() => new Set())
+  const filterRef = useRef()
+  const closeFilter = useCallback(() => setFilterOpen(false), [])
+  useClickOutside(filterRef, closeFilter, filterOpen)
+  const ownerOf = (id) => members.find((m) => m.id === id)
+
+  const rows = useMemo(() => {
+    const query = q.trim().toLowerCase()
+    return [...deals]
+      .filter((d) => (filter === 'all' ? true : filter === 'open' ? !['Won', 'Lost'].includes(d.stage) : d.stage === filter))
+      .filter((d) => !query || [d.id, d.title, d.company, members.find((m) => m.id === d.ownerId)?.name ?? ''].some((v) => v.toLowerCase().includes(query)))
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+  }, [deals, members, q, filter])
+  const visible = rows.slice(0, 7)
+
+  const toggle = (id) =>
+    setChecked((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const bulk = (fn) => {
+    checked.forEach((id) => fn(id))
+    setChecked(new Set())
+  }
+
+  return (
+    <Card className="deals-card">
+      <div className="card-head">
+        <div>
+          <h3>Recent activities</h3>
+          <p>Latest deal updates across the team</p>
+        </div>
+        <div className="head-actions">
+          <label className="search-field sm">
+            <Icon name="search" size={16} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" />
+          </label>
+          <button className="icon-btn" onClick={() => exportDealsCsv(deals, members)} aria-label="Export CSV" title="Export CSV">
+            <Icon name="download" size={16} />
+          </button>
+          <div className="filter-wrap" ref={filterRef}>
+            <button className={`btn light${filter !== 'all' ? ' on' : ''}`} onClick={() => setFilterOpen((o) => !o)}>
+              {filter === 'all' ? 'Filter' : FILTERS.find((f) => f[0] === filter)[1]}
+              <Icon name="filter" size={16} />
+            </button>
+            {filterOpen && (
+              <div className="menu right">
+                {FILTERS.map(([key, label]) => (
+                  <button
+                    key={key}
+                    className={filter === key ? 'active' : ''}
+                    onClick={() => {
+                      setFilter(key)
+                      setFilterOpen(false)
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {checked.size > 0 && (
+        <div className="bulk-bar">
+          <b>{checked.size} selected</b>
+          <button onClick={() => bulk((id) => advanceDeal(id))}>Advance stage</button>
+          <button onClick={() => bulk((id) => moveDeal(id, 'Won'))}>Mark won</button>
+          <button onClick={() => setChecked(new Set())}>Clear</button>
+        </div>
+      )}
+
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th className="cb">
+                <input
+                  type="checkbox"
+                  aria-label="Select all"
+                  checked={visible.length > 0 && visible.every((d) => checked.has(d.id))}
+                  onChange={(e) => setChecked(e.target.checked ? new Set(visible.map((d) => d.id)) : new Set())}
+                />
+              </th>
+              <th>Deal ID</th>
+              <th>Activity</th>
+              <th>Value</th>
+              <th>Status</th>
+              <th>Owner</th>
+              <th>Date</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((d) => {
+              const owner = ownerOf(d.ownerId)
+              return (
+                <tr key={d.id} className={checked.has(d.id) ? 'selected' : ''}>
+                  <td className="cb">
+                    <input type="checkbox" aria-label={`Select ${d.id}`} checked={checked.has(d.id)} onChange={() => toggle(d.id)} />
+                  </td>
+                  <td className="mono">{d.id}</td>
+                  <td>
+                    <span className="deal-cell">
+                      <CompanyLogo name={d.company} size={28} />
+                      <span>
+                        <b>{d.title}</b>
+                        <small>{d.company}</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td className="num">{fmtMoney(d.value)}</td>
+                  <td>
+                    <StagePill stage={d.stage} />
+                  </td>
+                  <td>
+                    {owner && (
+                      <span className="owner-cell">
+                        <Avatar name={owner.name} color={owner.color} size={24} />
+                        {owner.name}
+                      </span>
+                    )}
+                  </td>
+                  <td className="muted">{fmtDate(d.updatedAt)}</td>
+                  <td className="menu-cell">
+                    <button className="icon-btn ghost" onClick={() => setMenu(menu === d.id ? null : d.id)} aria-label="Row actions">
+                      <Icon name="dots" size={18} stroke={3} />
+                    </button>
+                    {menu === d.id && <RowMenu deal={d} onClose={() => setMenu(null)} />}
+                  </td>
+                </tr>
+              )
+            })}
+            {visible.length === 0 && (
+              <tr>
+                <td colSpan={8} className="empty-row">
+                  No deals match your search.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div className="table-foot">
+        <span>
+          Showing {visible.length} of {rows.length} deals
+        </span>
+        <button className="link" onClick={() => setTab('pipeline')}>
+          Open pipeline <Icon name="arrow" size={14} />
+        </button>
+      </div>
+    </Card>
+  )
+}
+
+function EmailsPanel() {
+  const emails = useStore((s) => s.emails)
+  const members = useStore((s) => s.members)
+  const now = useNow(10000)
+  const rep = (id) => members.find((m) => m.id === id)
+  return (
+    <Card className="emails-card">
+      <div className="card-head">
+        <div>
+          <h3>Email drafts</h3>
+          <p>Written by your reps with the local AI. Open one to edit and send.</p>
+        </div>
+      </div>
+      {emails.length === 0 ? (
+        <p className="empty-note">
+          No emails yet. Use <b>Write email</b> on any deal (Pipeline, Recent activities, or a rep in the office), or tell Neon “Chloe, email Sora Travel”.
+        </p>
+      ) : (
+        <ul className="email-list">
+          {emails.map((e) => (
+            <li key={e.id}>
+              <button onClick={() => setState({ emailOpen: e.id })}>
+                <Avatar name={rep(e.repId)?.name ?? '?'} color={rep(e.repId)?.color} size={32} />
+                <span className="grow">
+                  <b>{e.status === 'writing' ? 'Writing…' : e.subject}</b>
+                  <small>
+                    {rep(e.repId)?.name} → {e.contact || e.company} · {e.company}
+                  </small>
+                </span>
+                <span className={`pill ${e.status === 'sent' ? 'tone-green' : e.status === 'writing' ? 'tone-amber' : 'tone-gray'}`}>{e.status === 'sent' ? 'Sent' : e.status === 'writing' ? 'Writing' : 'Draft'}</span>
+                <em>{timeAgo(e.at, now)}</em>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+const WIDGETS = { revenue: RevenueCard, kpis: KpiGrid, chart: RevenueChart, performers: TopPerformers, target: TargetCard, deals: DealsTable, emails: EmailsPanel, workforce: WorkforceCard }
+
+function WidgetPanel() {
+  const open = useStore((s) => s.panel)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setState({ panel: null })
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+  const meta = PANELS.find((p) => p.id === open)
+  const Widget = WIDGETS[open]
+  if (!Widget) return null
+  return (
+    <div key={open} className={`floating-panel${meta.wide ? ' wide' : ''}`}>
+      <button className="panel-close icon-btn sm" onClick={() => setState({ panel: null })} aria-label="Close panel">
+        <Icon name="x" size={14} />
+      </button>
+      <Widget />
+    </div>
+  )
+}
+
+export default function Overview() {
+  return (
+    <div className="floor-view">
+      <OfficeCard panel={<WidgetPanel />} />
+    </div>
+  )
+}

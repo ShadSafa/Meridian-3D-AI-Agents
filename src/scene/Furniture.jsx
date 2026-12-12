@@ -143,36 +143,37 @@ export function Desk({ position, color, variant }) {
   )
 }
 
+// A four-seat sofa: one cushion per person, 0.8 apart (see SOFA_SEATS in nav.js).
 export function Sofa({ position }) {
   const accent = useAccent()
   const body = <meshStandardMaterial color="#3a3a40" roughness={0.85} />
   return (
     <group position={position}>
       <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.6, 0.3, 0.9]} />
+        <boxGeometry args={[3.4, 0.3, 0.9]} />
         {body}
       </mesh>
-      {[-0.64, 0.64].map((x) => (
+      {[-1.2, -0.4, 0.4, 1.2].map((x) => (
         <mesh key={x} position={[x, 0.43, 0.05]} castShadow>
-          <boxGeometry args={[1.22, 0.14, 0.78]} />
+          <boxGeometry args={[0.78, 0.14, 0.78]} />
           <meshStandardMaterial color="#4a4a51" roughness={0.9} />
         </mesh>
       ))}
       <mesh position={[0, 0.66, -0.36]} castShadow>
-        <boxGeometry args={[2.6, 0.62, 0.22]} />
+        <boxGeometry args={[3.4, 0.62, 0.22]} />
         {body}
       </mesh>
-      {[-1.36, 1.36].map((x) => (
+      {[-1.76, 1.76].map((x) => (
         <mesh key={x} position={[x, 0.42, 0]} castShadow>
           <boxGeometry args={[0.18, 0.5, 0.9]} />
           {body}
         </mesh>
       ))}
-      <mesh position={[0.7, 0.62, -0.16]} rotation={[0.2, 0.3, 0.1]} castShadow>
+      <mesh position={[1.45, 0.62, -0.16]} rotation={[0.2, 0.3, 0.1]} castShadow>
         <boxGeometry args={[0.36, 0.36, 0.1]} />
         <meshStandardMaterial color={accent} roughness={0.8} />
       </mesh>
-      <mesh position={[-0.75, 0.62, -0.16]} rotation={[0.2, -0.2, -0.08]} castShadow>
+      <mesh position={[-1.45, 0.62, -0.16]} rotation={[0.2, -0.2, -0.08]} castShadow>
         <boxGeometry args={[0.34, 0.34, 0.1]} />
         <meshStandardMaterial color="#f1f1f3" roughness={0.8} />
       </mesh>

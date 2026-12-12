@@ -263,12 +263,12 @@ export default function Office() {
         <BackCabinet />
 
         <group position={[-7.4, 0, 4.2]}>
-          <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0.5]} receiveShadow>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0.5]} scale={[1.65, 1, 1]} receiveShadow>
             <circleGeometry args={[1.5, 48]} />
             <meshStandardMaterial color={c.zone} roughness={0.95} />
           </mesh>
           <Sofa position={[0, 0, 0]} />
-          <CoffeeTable position={[0, 0, 1.05]} />
+          <CoffeeTable position={[0, 0, 1.45]} />
         </group>
         <CoffeeStation position={[-W / 2 + 0.4, 0, 1.6]} rotation={Math.PI / 2} />
         <WaterCooler position={[-W / 2 + 0.45, 0, -1]} />

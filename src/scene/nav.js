@@ -80,10 +80,10 @@ export function pathToCoffee(index) {
 }
 
 // The lounge sofa (placed in Office.jsx at x -7.4, z 4.2, facing the camera).
-// Two seats, one per cushion. The back of the sofa faces the desks, so people
+// Four seats, one per cushion, 0.8 apart. The back of the sofa faces the desks, so people
 // walk round its right-hand end and sit down from the front.
 const SOFA = { x: -7.4, z: 4.2 }
-export const SOFA_SEATS = 2
+export const SOFA_SEATS = 4
 const sofaSeats = Array(SOFA_SEATS).fill(null)
 export const SOFA_SEAT_HEIGHT = 0.2 // the cushion is higher than an office chair
 
@@ -100,12 +100,12 @@ export function releaseSofa(id) {
   if (i !== -1) sofaSeats[i] = null
 }
 
-export const sofaSeat = (seat) => ({ x: SOFA.x + (seat === 0 ? -0.64 : 0.64), z: SOFA.z + 0.1, yaw: 0 })
+export const sofaSeat = (seat) => ({ x: SOFA.x + (seat - (SOFA_SEATS - 1) / 2) * 0.8, z: SOFA.z + 0.1, yaw: 0 })
 
 export function pathToSofa(index, seat = 0) {
   const side = toOpenFloor(index)[0]
   const spot = sofaSeat(seat)
-  return [side, { x: side.x, z: SOFA.z - 1.1 }, { x: SOFA.x + 1.9, z: SOFA.z - 1.1 }, { x: SOFA.x + 1.9, z: SOFA.z + 0.85 }, { x: spot.x, z: SOFA.z + 0.85 }, { x: spot.x, z: spot.z }]
+  return [side, { x: side.x, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z + 0.75 }, { x: spot.x, z: SOFA.z + 0.75 }, { x: spot.x, z: spot.z }]
 }
 
 export function pathToCabin(index) {

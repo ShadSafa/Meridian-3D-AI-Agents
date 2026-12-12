@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { COMPANIES, DEAL_TITLES, LOST, OPEN_STAGES, WON } from '../data/crm'
 import { addDeal, moveDeal } from '../crm'
 import { FLOOR_SEATS } from '../config'
-import { walking } from '../scene/nav'
+import { SOFA_SEATS, walking } from '../scene/nav'
 import { isLeader } from '../sync'
 import { getState, setState, updateMember } from '../store'
 import { randomValue } from '../metrics'
@@ -37,10 +37,10 @@ function step() {
       setTimeout(() => updateMember(rep.id, { coffee: false }), 11000)
     }
   }
-  // Idle agents take a break on the lounge sofa (two seats), those with nothing
+  // Idle agents take a break on the lounge sofa (SOFA_SEATS of them), those with nothing
   // to work on first.
   const onSofa = s.members.filter((m) => m.lounge).length
-  if (!s.meeting && onSofa < 2 && Math.random() < 0.2) {
+  if (!s.meeting && onSofa < SOFA_SEATS && Math.random() < 0.2) {
     const openBy = new Set(s.deals.filter((d) => OPEN_STAGES.includes(d.stage)).map((d) => d.ownerId))
     const idle = s.members.slice(0, FLOOR_SEATS).filter((m) => !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !walking.has(m.id) && m.active !== false)
     const bored = idle.filter((m) => !openBy.has(m.id))

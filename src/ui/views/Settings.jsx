@@ -6,7 +6,9 @@ import { PACK, cap } from '../../pack'
 import { getState, openConfig, setState, toast, updateSettings, useStore } from '../../store'
 import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty } from '../../workspace'
 import { Avatar, Card } from '../bits'
+import AccessCard from '../AccessCard'
 import AiProviderForm from '../AiProviderForm'
+import { session } from '../../session'
 import { Choice, Swatches } from '../controls'
 import Icon from '../Icon'
 
@@ -192,7 +194,7 @@ export default function Settings() {
             <div>
               <h3>Data</h3>
               <p>
-                {deals.length} {PACK.terms.items} stored in this browser. Import your own CRM export, or connect your backend with the JavaScript API.
+                {deals.length} {PACK.terms.items} {session.server ? 'stored on the server and shared with your team' : 'stored in this browser'}. Import your own CRM export, or connect your backend with the JavaScript API.
               </p>
             </div>
           </div>
@@ -233,6 +235,8 @@ MeridianHQ.command('Emma, follow up Nimbus Labs')   // natural-language order to
 MeridianHQ.work('sophie')                      // Sophie's AI agent works the next deal
 MeridianHQ.importWorkspace({ members, deals })`}</pre>
         </Card>
+
+        <AccessCard />
       </div>
 
     </div>

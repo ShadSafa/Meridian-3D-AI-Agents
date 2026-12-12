@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS, STORAGE_KEY } from './config'
 import { SEED_DEALS, syncDealCounter } from './data/crm'
 import { SEED_MEMBERS } from './data/team'
 import { setMoneyFormat } from './lib/stats'
+import { session } from './session'
 
 function load(key) {
   try {
@@ -14,7 +15,9 @@ function load(key) {
   }
 }
 
-const saved = load(STORAGE_KEY) ?? {}
+// Shared data from the server when there is one (a brand-new server starts
+// from this browser's data, or the demo data), else browser storage.
+const saved = session.workspace ?? load(STORAGE_KEY) ?? {}
 const settings = { ...DEFAULT_SETTINGS, ...saved.settings }
 setMoneyFormat(settings.currency, settings.locale)
 applyAgentOverrides(settings.agents)
@@ -73,7 +76,7 @@ export function setState(update) {
   listeners.forEach((listener) => listener())
 }
 
-function subscribe(listener) {
+export function subscribe(listener) {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
@@ -154,5 +157,32 @@ subscribe(() => {
   if (members === lastSaved.members && deals === lastSaved.deals && settings === lastSaved.settings && emails === lastSaved.emails) return
   lastSaved = { members, deals, settings, emails }
   clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => save(STORAGE_KEY, { members, deals, settings, emails }), 400)
+  // With the server, sync.js saves to it instead.
+  if (!session.server) saveTimer = setTimeout(() => save(STORAGE_KEY, { members, deals, settings, emails }), 400)
 })
+
+// The persisted part of a member: everything except what only exists on the 3D floor.
+export const TRANSIENT = ['bubble', 'visiting', 'working', 'coffee']
+export const persistable = ({ members, deals, emails, settings }) => ({
+  members: members.map((m) => Object.fromEntries(Object.entries(m).filter(([k]) => !TRANSIENT.includes(k)))),
+  deals,
+  emails,
+  settings,
+})
+
+// Replaces the shared data with what the server has (changes from other
+// people), keeping each member's on-floor state.
+export function applyWorkspace(data) {
+  const prev = JSON.stringify(state.settings.agents ?? {})
+  const nextSettings = { ...DEFAULT_SETTINGS, ...data.settings }
+  setMoneyFormat(nextSettings.currency, nextSettings.locale)
+  applyAgentOverrides(nextSettings.agents)
+  syncDealCounter(data.deals)
+  setState((s) => ({
+    settings: nextSettings,
+    deals: data.deals,
+    emails: (data.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
+    members: data.members.map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, ...s.members.find((x) => x.id === m.id), ...m })),
+    agentsRev: JSON.stringify(nextSettings.agents ?? {}) === prev ? s.agentsRev : s.agentsRev + 1,
+  }))
+}

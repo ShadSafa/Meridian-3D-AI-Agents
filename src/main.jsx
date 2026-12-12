@@ -2,15 +2,20 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { loadClientConfig } from './clientConfig'
+import { initSession } from './session'
 
-// Client branding loads first; App (and the store it imports) is loaded after,
-// so the first render already uses the client's settings.
+// Client branding loads first, then we find out whether the Meridian server
+// (shared data, login) is there. Only then is App (and the store it imports)
+// loaded, so the first render already has the client's settings and data.
+const render = (node) => createRoot(document.getElementById('root')).render(<StrictMode>{node}</StrictMode>)
+
 loadClientConfig()
-  .then(() => import('./App.jsx'))
-  .then(({ default: App }) => {
-    createRoot(document.getElementById('root')).render(
-      <StrictMode>
-        <App />
-      </StrictMode>,
-    )
+  .then(initSession)
+  .then(async (session) => {
+    if (session.server && session.auth && !session.user) {
+      const { default: Login } = await import('./Login.jsx')
+      return render(<Login />)
+    }
+    const { default: App } = await import('./App.jsx')
+    render(<App />)
   })

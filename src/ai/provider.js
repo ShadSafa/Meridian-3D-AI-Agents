@@ -1,10 +1,12 @@
 // Client for the Meridian LLM gateway (server/). The browser never sees an API
 // key: the gateway holds it and talks to Claude (default) or to the client's
 // own provider. See docs/LLM-PROVIDERS.md.
+import { apiFetch } from '../lib/http'
+
 const BASE = '/api/llm'
 
 export async function getStatus() {
-  const res = await fetch(`${BASE}/status`, { cache: 'no-store' })
+  const res = await apiFetch(`${BASE}/status`, { cache: 'no-store' })
   if (!res.ok) throw new Error(`Gateway responded ${res.status}`)
   return res.json()
 }
@@ -46,7 +48,7 @@ function pump() {
 export function llmChat({ messages, tools, options, priority = 1, model }) {
   return new Promise((resolve, reject) => {
     const run = async () => {
-      const res = await fetch(`${BASE}/chat`, {
+      const res = await apiFetch(`${BASE}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages, tools, options, model }),

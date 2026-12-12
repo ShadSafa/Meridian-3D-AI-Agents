@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNova } from './ai/useNova'
 import { installApi } from './api'
 import { useSimulation } from './sim/useSimulation'
+import { startSync } from './sync'
 import { selectMember, setState, useStore } from './store'
 import AgentConfig from './ui/AgentConfig'
 import AgentMenu from './ui/AgentMenu'
@@ -24,6 +25,7 @@ const VIEWS = { pipeline: Pipeline, contacts: Contacts, team: Team, reports: Rep
 
 export default function App() {
   useSimulation()
+  useEffect(startSync, [])
   useNova()
   const tab = useStore((s) => s.tab)
   const accent = useStore((s) => s.settings.accent)

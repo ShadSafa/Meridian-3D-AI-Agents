@@ -3,6 +3,7 @@ import { COMPANIES, DEAL_TITLES, LOST, OPEN_STAGES, WON } from '../data/crm'
 import { addDeal, moveDeal } from '../crm'
 import { FLOOR_SEATS } from '../config'
 import { walking } from '../scene/nav'
+import { isLeader } from '../sync'
 import { getState, setState, updateMember } from '../store'
 
 const TICK_MS = 2500
@@ -11,6 +12,7 @@ const TICK_MS = 2500
 // down the pipeline (later stages move more often), and new leads arrive.
 // Nova's coaching makes a rep's deals progress faster for a while.
 function step() {
+  if (!isLeader()) return
   const s = getState()
   const now = Date.now()
 

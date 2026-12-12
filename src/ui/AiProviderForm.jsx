@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { getStatus } from '../ai/provider'
+import { apiFetch } from '../lib/http'
+import { session } from '../session'
 import { PACK } from '../pack'
 import { setState, toast } from '../store'
 
 const TOKEN_KEY = 'meridian-admin-token'
 
 async function call(method, path, token, body) {
-  const res = await fetch(path, {
+  const res = await apiFetch(path, {
     method,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: body ? JSON.stringify(body) : undefined,
@@ -76,7 +78,14 @@ export default function AiProviderForm({ adminEnabled }) {
 
   if (!open)
     return (
-      <button className="btn light" onClick={() => setOpen(true)}>
+      <button
+        className="btn light"
+        onClick={() => {
+          setOpen(true)
+          // Signed-in admins don't need the ADMIN_TOKEN.
+          if (session.user?.role === 'admin') unlock()
+        }}
+      >
         Change AI provider or API key
       </button>
     )

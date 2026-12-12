@@ -4,7 +4,9 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
+import { authEnabled, clearCookie, createUser, deleteUser, listUsers, sessionCookie, sessionUser, updateUser, verifyLogin, verifyOwn } from './auth.js'
 import { chat, clearSaved, publicStatus, saveConfig } from './llm.js'
+import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
 const DIST = path.resolve(process.env.DIST_DIR ?? 'dist')
@@ -61,10 +63,32 @@ function allowChat(ip) {
   return true
 }
 
+// An admin is someone with the ADMIN_TOKEN, or a signed-in admin user.
 const isAdmin = (req) => {
   const token = (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '')
-  return Boolean(ADMIN_TOKEN) && safeEqual(token, ADMIN_TOKEN)
+  if (Boolean(ADMIN_TOKEN) && safeEqual(token, ADMIN_TOKEN)) return true
+  return sessionUser(req)?.role === 'admin'
 }
+
+const secure = (req) => req.headers['x-forwarded-proto'] === 'https'
+
+// Failed sign-ins per address and name: 8 in 10 minutes, then wait.
+const fails = new Map()
+function loginAllowed(key) {
+  const now = Date.now()
+  const recent = (fails.get(key) ?? []).filter((t) => now - t < 600_000)
+  fails.set(key, recent)
+  return recent.length < 8
+}
+
+// Open sessions that stream workspace changes to every browser.
+const streams = new Set()
+onWorkspaceChange((evt) => {
+  for (const res of streams) res.write(`event: rev\ndata: ${JSON.stringify(evt)}\n\n`)
+})
+setInterval(() => {
+  for (const res of streams) res.write(': keep-alive\n\n')
+}, 25_000).unref()
 
 function basicAuthOk(req) {
   if (!ACCESS_PASSWORD) return true
@@ -76,6 +100,78 @@ function basicAuthOk(req) {
 
 async function api(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/healthz') return send(res, 200, { ok: true })
+
+  // ---- sign-in and sessions ----
+  const user = sessionUser(req)
+  if (req.method === 'GET' && url.pathname === '/api/session') return send(res, 200, { auth: authEnabled(), user, storage: 'server' })
+  if (req.method === 'POST' && url.pathname === '/api/login') {
+    const ip = req.socket.remoteAddress ?? 'unknown'
+    const body = await readJson(req)
+    const key = `${ip}|${String(body.username ?? '').toLowerCase()}`
+    if (!loginAllowed(key)) return send(res, 429, { error: 'Too many attempts. Try again in a few minutes.' })
+    const found = verifyLogin(body.username, body.password)
+    if (!found) {
+      fails.get(key).push(Date.now())
+      return send(res, 401, { error: 'Wrong username or password.' })
+    }
+    return send(res, 200, { user: found }, { 'set-cookie': sessionCookie(found, secure(req)) })
+  }
+  if (req.method === 'POST' && url.pathname === '/api/logout') return send(res, 200, { ok: true }, { 'set-cookie': clearCookie() })
+  // Creating the first admin is what switches login on.
+  if (req.method === 'POST' && url.pathname === '/api/setup') {
+    if (authEnabled()) return send(res, 409, { error: 'Login is already set up.' })
+    const created = createUser({ ...(await readJson(req)), role: 'admin' })
+    return send(res, 200, { user: created }, { 'set-cookie': sessionCookie(created, secure(req)) })
+  }
+
+  if (authEnabled()) {
+    if (!user) return send(res, 401, { error: 'Sign in required.', login: true })
+    // A custom header on every change request keeps other sites from acting with the cookie.
+    if (req.method !== 'GET' && req.headers['x-mhq'] !== '1') return send(res, 403, { error: 'Missing request header.' })
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/password') {
+    const { current, next } = await readJson(req)
+    if (!user || !verifyOwn(user.id, current)) return send(res, 403, { error: 'Your current password is wrong.' })
+    updateUser(user.id, { password: next })
+    return send(res, 200, { ok: true })
+  }
+  if (url.pathname === '/api/users' || url.pathname.startsWith('/api/users/')) {
+    if (!isAdmin(req)) return send(res, 403, { error: 'Admins only.' })
+    const id = url.pathname.split('/')[3]
+    if (req.method === 'GET' && !id) return send(res, 200, { users: listUsers() })
+    if (req.method === 'POST' && !id) return send(res, 200, { user: createUser(await readJson(req)) })
+    if (req.method === 'PATCH' && id) return send(res, 200, { user: updateUser(id, await readJson(req)) })
+    if (req.method === 'DELETE' && id) {
+      if (id === user?.id) return send(res, 400, { error: "You can't remove your own account." })
+      deleteUser(id)
+      return send(res, 200, { ok: true })
+    }
+  }
+
+  // ---- the shared workspace ----
+  if (url.pathname === '/api/workspace') {
+    if (req.method === 'GET') {
+      const ws = getWorkspace()
+      return ws ? send(res, 200, ws) : send(res, 200, { rev: 0, data: null })
+    }
+    if (req.method === 'PUT') {
+      const body = await readJson(req, 8_000_000)
+      const out = putWorkspace(body.data, body.rev, user?.name ?? 'someone')
+      return out.ok ? send(res, 200, { rev: out.workspace.rev }) : send(res, 409, { error: 'Someone else saved first.', workspace: out.workspace })
+    }
+  }
+  if (req.method === 'GET' && url.pathname === '/api/events') {
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' })
+    res.write('retry: 3000\n\n')
+    streams.add(res)
+    req.on('close', () => streams.delete(res))
+    return
+  }
+  if (req.method === 'POST' && url.pathname === '/api/lease') {
+    const { clientId } = await readJson(req)
+    return send(res, 200, { leader: claimLease(String(clientId ?? '')) })
+  }
   if (req.method === 'GET' && url.pathname === '/api/llm/status') {
     const { keyHint, baseUrl, providers, label, ...pub } = publicStatus()
     // Visitors only learn whether AI is on. Admins see the full picture.
@@ -87,8 +183,8 @@ async function api(req, res, url) {
     return send(res, 200, await chat(await readJson(req)))
   }
   if (url.pathname.startsWith('/api/admin/')) {
-    if (!ADMIN_TOKEN) return send(res, 404, { error: 'Admin is disabled (set ADMIN_TOKEN).' })
-    if (!isAdmin(req)) return send(res, 401, { error: 'Invalid admin token.' })
+    if (!ADMIN_TOKEN && !authEnabled()) return send(res, 404, { error: 'Admin is disabled (set ADMIN_TOKEN or turn on login).' })
+    if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required.' })
     if (req.method === 'POST' && url.pathname === '/api/admin/llm') {
       saveConfig(await readJson(req))
       return send(res, 200, publicStatus())

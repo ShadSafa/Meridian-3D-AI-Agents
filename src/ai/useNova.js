@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { getState, setState } from '../store'
 import { agentTick } from './agents'
+import { isLeader } from '../sync'
 import { coachSomeone } from './nova'
 import { getStatus } from './provider'
 
@@ -19,7 +20,7 @@ async function probe() {
 
 function autopilot() {
   const s = getState()
-  if (s.autoCoach && !s.meeting && s.nova.mode === 'patrol') coachSomeone()
+  if (isLeader() && s.autoCoach && !s.meeting && s.nova.mode === 'patrol') coachSomeone()
 }
 
 // Watches the AI gateway and lets the coach robot coach the team on its own.
@@ -29,7 +30,7 @@ export function useNova() {
     const probeId = setInterval(probe, 30000)
     const firstRun = setTimeout(autopilot, 6000)
     const loopId = setInterval(autopilot, 18000)
-    const agentsId = setInterval(agentTick, 3000)
+    const agentsId = setInterval(() => isLeader() && agentTick(), 3000)
     return () => {
       clearInterval(probeId)
       clearTimeout(firstRun)

@@ -71,7 +71,7 @@ Not done in Phase 1, moved on:
 
 **Phase 2: data and product plumbing (1 to 2 weeks)**
 - `DataAdapter` interface (`getAgents`, `getTasks`, `subscribe`, `command`) with a mock adapter and a REST/webhook adapter. This replaces the `window.MeridianHQ` approach for production use.
-- Persistence on the server (SQLite or Postgres) so state is shared across users, and basic login.
+- **Done:** persistence on the server so state is shared across users, and basic login (see [SHARED-DATA.md](SHARED-DATA.md)). It is a JSON file, not SQLite or Postgres, which is enough for one client's team; swap `server/store.js` if one outgrows it.
 - Configurable metrics so non-sales offices (support, operations) fit.
 
 **Phase 3: sell it (1 week)**

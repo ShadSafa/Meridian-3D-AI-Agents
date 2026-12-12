@@ -7,6 +7,7 @@ import { LAYOUT } from '../data/team'
 import { getState, openAgentMenu, useStore } from '../store'
 import { useAccent } from './materials'
 import { dampAngle, positions } from './nav'
+import { useLabelReady } from './useLabelReady'
 
 const UP = new THREE.Vector3(0, 1, 0)
 const goal = new THREE.Vector3()
@@ -26,6 +27,7 @@ export default function Nova() {
   const beam = useRef()
   const hands = useRef()
   const bubble = useStore((s) => s.nova.bubble)
+  const labelReady = useLabelReady()
   const mode = useStore((s) => s.nova.mode)
   const target = useStore((s) => s.members.find((m) => m.id === s.nova.targetId))
 
@@ -157,16 +159,18 @@ export default function Nova() {
         </mesh>
         <pointLight position-y={-0.6} color={accent} intensity={1.2} distance={2.5} decay={1.5} />
 
-        <Html position={[0, 0.85, 0]} center zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
-          {bubble ? (
-            <div className="nova-bubble">
-              <b>{mode === 'meeting' ? `${PACK.coach.name} · Team briefing` : `${PACK.coach.name} → ${target?.name ?? 'team'}`}</b>
-              <p>{bubble}</p>
-            </div>
-          ) : (
-            <div className="nova-tag">{mode === 'guiding' ? `Flying to ${target?.name ?? '…'}` : `${PACK.coach.name.toUpperCase()} · AI`}</div>
-          )}
-        </Html>
+        {labelReady && (
+          <Html position={[0, 0.85, 0]} center zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
+            {bubble ? (
+              <div className="nova-bubble">
+                <b>{mode === 'meeting' ? `${PACK.coach.name} · Team briefing` : `${PACK.coach.name} → ${target?.name ?? 'team'}`}</b>
+                <p>{bubble}</p>
+              </div>
+            ) : (
+              <div className="nova-tag">{mode === 'guiding' ? `Flying to ${target?.name ?? '…'}` : `${PACK.coach.name.toUpperCase()} · AI`}</div>
+            )}
+          </Html>
+        )}
       </group>
     </>
   )

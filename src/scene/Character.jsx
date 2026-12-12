@@ -8,6 +8,7 @@ import { dampAngle, placeOf, positions, route, walking } from './nav'
 import { getState, openAgentMenu, selectMember, useStore } from '../store'
 import { fmtMoney, fmtShort, seeded, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
+import { useLabelReady } from './useLabelReady'
 
 const SPEED = 2.4
 
@@ -94,6 +95,7 @@ export default function Character({ member, index }) {
   const boostRing = useRef()
   const nav = useRef(null)
 
+  const labelReady = useLabelReady()
   const selected = useStore((s) => s.selectedId === member.id)
   const meeting = useStore((s) => s.meeting)
   const nova = useStore((s) => s.nova)
@@ -207,17 +209,19 @@ export default function Character({ member, index }) {
       </mesh>
       {/* One label that changes content. Swapping two separate <Html> elements
           (tag <-> bubble) made React throw removeChild errors and lose tags. */}
-      <Html position={[0, member.bubble ? 2.05 : 1.78, 0]} center zIndexRange={member.bubble ? [14, 0] : [10, 0]} style={{ pointerEvents: 'none' }}>
-        {member.bubble ? (
-          <SpeechBody text={member.bubble} who={member.name} />
-        ) : (
-          <div className={`tag tone-${status.tone}${selected ? ' is-selected' : ''}`} style={{ '--c': member.color }}>
-            <i />
-            <b>{member.name}</b>
-            <span>{member.working ? member.working.label : fmtShort(member.sales)}</span>
-          </div>
-        )}
-      </Html>
+      {labelReady && (
+        <Html position={[0, member.bubble ? 2.05 : 1.78, 0]} center zIndexRange={member.bubble ? [14, 0] : [10, 0]} style={{ pointerEvents: 'none' }}>
+          {member.bubble ? (
+            <SpeechBody text={member.bubble} who={member.name} />
+          ) : (
+            <div className={`tag tone-${status.tone}${selected ? ' is-selected' : ''}`} style={{ '--c': member.color }}>
+              <i />
+              <b>{member.name}</b>
+              <span>{member.working ? member.working.label : fmtShort(member.sales)}</span>
+            </div>
+          )}
+        </Html>
+      )}
       {member.lastDeal && <DealBurst key={member.lastDeal.at} seed={member.lastDeal.at} color={member.color} amount={member.lastDeal.amount} />}
     </group>
   )

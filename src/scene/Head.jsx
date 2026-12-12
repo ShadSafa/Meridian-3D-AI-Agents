@@ -7,6 +7,7 @@ import { SpeechBody } from './Character'
 import Chibi from './Chibi'
 import { dampAngle, headRoute, headSeat, HEAD_SEAT, meetingSeat, positions, walking } from './nav'
 import { applyPose, blink } from './poses'
+import { useLabelReady } from './useLabelReady'
 
 const SPEED = 2.2
 
@@ -18,6 +19,7 @@ export default function Head() {
   const nav = useRef(null)
   const bubble = useStore((s) => s.head.bubble)
   const busy = useStore((s) => s.head.busy)
+  const labelReady = useLabelReady()
 
   useLayoutEffect(() => {
     group.current.position.set(headSeat.x, 0, headSeat.z)
@@ -92,17 +94,19 @@ export default function Head() {
       }}
     >
       <Chibi look={HEAD.look} ref={rig} scale={1.08} />
-      <Html position={[0, bubble ? 2.15 : 1.9, 0]} center zIndexRange={bubble ? [14, 0] : [10, 0]} style={{ pointerEvents: 'none' }}>
-        {bubble ? (
-          <SpeechBody text={bubble} who={`${HEAD.name} · AI Head`} />
-        ) : (
-          <div className="tag head">
-            <i />
-            <b>{HEAD.name}</b>
-            <span>{busy ? 'Thinking…' : 'AI Head'}</span>
-          </div>
-        )}
-      </Html>
+      {labelReady && (
+        <Html position={[0, bubble ? 2.15 : 1.9, 0]} center zIndexRange={bubble ? [14, 0] : [10, 0]} style={{ pointerEvents: 'none' }}>
+          {bubble ? (
+            <SpeechBody text={bubble} who={`${HEAD.name} · AI Head`} />
+          ) : (
+            <div className="tag head">
+              <i />
+              <b>{HEAD.name}</b>
+              <span>{busy ? 'Thinking…' : 'AI Head'}</span>
+            </div>
+          )}
+        </Html>
+      )}
     </group>
   )
 }

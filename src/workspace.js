@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS } from './config'
-import { SEED_DEALS, STAGES, nextDealId, syncDealCounter } from './data/crm'
+import { OPEN_STAGES, SEED_DEALS, STAGES, nextDealId, syncDealCounter } from './data/crm'
 import { makeMember } from './data/looks'
 import { SEED_MEMBERS } from './data/team'
 import { getState, setState, toast, updateSettings } from './store'
@@ -15,8 +15,8 @@ function download(name, text, type) {
 
 export function exportWorkspace() {
   const { settings, members, deals } = getState()
-  const data = { app: 'neon-hq', version: 1, exportedAt: new Date().toISOString(), settings, members, deals }
-  download(`neon-hq-workspace-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json')
+  const data = { app: 'meridian-hq', version: 1, exportedAt: new Date().toISOString(), settings, members, deals }
+  download(`meridian-hq-workspace-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json')
 }
 
 function normaliseDeal(d, members) {
@@ -27,7 +27,7 @@ function normaliseDeal(d, members) {
     title: String(d.title ?? 'Untitled deal'),
     company: String(d.company ?? 'Unknown company'),
     value: Number(String(d.value ?? 0).replace(/[^0-9.]/g, '')) || 0,
-    stage: STAGES.find((s) => s.toLowerCase() === String(d.stage ?? '').toLowerCase()) ?? 'Lead',
+    stage: STAGES.find((s) => s.toLowerCase() === String(d.stage ?? '').toLowerCase()) ?? OPEN_STAGES[0],
     ownerId: owner?.id,
     createdAt: created,
     updatedAt: Date.parse(d.updatedAt ?? '') || created,
@@ -111,7 +111,7 @@ export function resetDemo() {
 }
 
 export function startEmpty() {
-  setState({ members: [makeMember({ name: getState().settings.adminName || 'You', role: 'Sales Rep' })], deals: [], activity: [], selectedId: null })
+  setState({ members: [makeMember({ name: getState().settings.adminName || 'You' })], deals: [], activity: [], selectedId: null })
   updateSettings({ demo: false, agentMode: 'approve' })
   toast({ tone: 'info', title: 'Fresh workspace', body: 'Add your team and deals to get started.' })
 }

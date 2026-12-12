@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { exportDealsCsv } from '../../crm'
-import { STAGES } from '../../data/crm'
+import { LOST, OPEN_STAGES, STAGES, WON } from '../../data/crm'
+import { PACK } from '../../pack'
 import { MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
 import { barPath, hbarPath, niceMax } from '../../lib/chart'
 import { fmtMoney, fmtShort, pctOf, pipelineStats, ranked, teamTotals } from '../../lib/stats'
@@ -87,8 +88,8 @@ function HBars({ rows, format = fmtMoney }) {
 }
 
 function Funnel({ deals }) {
-  const reached = (idx) => deals.filter((d) => (d.stage === 'Lost' ? 3 : STAGES.indexOf(d.stage)) >= idx).length
-  const steps = ['Lead', 'Qualified', 'Proposal', 'Negotiation', 'Won'].map((stage, i) => ({ stage, count: reached(i) }))
+  const reached = (idx) => deals.filter((d) => (d.stage === LOST ? OPEN_STAGES.length - 1 : STAGES.indexOf(d.stage)) >= idx).length
+  const steps = [...OPEN_STAGES, WON].map((stage, i) => ({ stage, count: reached(i) }))
   const top = Math.max(1, steps[0].count)
   const W = 1240
   const H = 200
@@ -101,7 +102,7 @@ function Funnel({ deals }) {
         const x = slot * i + (slot - bw) / 2
         return (
           <g key={s.stage}>
-            <path d={barPath(x, H - h, bw, h, 4)} className={s.stage === 'Won' ? 'bar-now' : 'bar-ink'} />
+            <path d={barPath(x, H - h, bw, h, 4)} className={s.stage === WON ? 'bar-now' : 'bar-ink'} />
             <text x={x + bw / 2} y={H - h - 8} className="value-label" textAnchor="middle">
               {s.count}
             </text>
@@ -128,14 +129,14 @@ export default function Reports() {
   const revenue = [...PAST_REVENUE, t.sales]
   const targets = [...PAST_TARGET, t.target]
   const byRep = useMemo(() => ranked(members).map((m) => ({ label: m.name, value: m.sales, note: `${pctOf(m.sales, m.target)}% of target` })), [members])
-  const byStage = STAGES.map((stage) => ({ label: stage, value: p.get(stage).value, note: `${p.get(stage).count} deals`, highlight: false }))
+  const byStage = STAGES.map((stage) => ({ label: stage, value: p.get(stage).value, note: `${p.get(stage).count} ${PACK.terms.items}`, highlight: false }))
   const ytd = revenue.reduce((a, b) => a + b, 0)
 
   const tiles = [
     { label: 'Revenue, last 12 months', value: fmtMoney(ytd) },
     { label: 'Best month', value: fmtShort(Math.max(...revenue)) },
     { label: 'Win rate', value: `${p.winRate}%` },
-    { label: 'Avg deal size', value: fmtMoney(t.avgDeal) },
+    { label: `Avg ${PACK.terms.item} size`, value: fmtMoney(t.avgDeal) },
   ]
 
   return (
@@ -190,7 +191,7 @@ export default function Reports() {
         <Card>
           <div className="card-head">
             <div>
-              <h3>Revenue by rep</h3>
+              <h3>Revenue by {PACK.terms.worker}</h3>
               <p>This month</p>
             </div>
           </div>
@@ -200,7 +201,7 @@ export default function Reports() {
           <div className="card-head">
             <div>
               <h3>Pipeline value by stage</h3>
-              <p>All deals in the CRM</p>
+              <p>All {PACK.terms.items} in the CRM</p>
             </div>
           </div>
           <HBars rows={byStage} />
@@ -209,7 +210,7 @@ export default function Reports() {
           <div className="card-head">
             <div>
               <h3>Conversion funnel</h3>
-              <p>How many deals reached each stage</p>
+              <p>How many {PACK.terms.items} reached each stage</p>
             </div>
           </div>
           <Funnel deals={deals} />

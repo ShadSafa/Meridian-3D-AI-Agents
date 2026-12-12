@@ -1,3 +1,4 @@
+import { PACK } from '../pack'
 import { createPortal } from 'react-dom'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -20,8 +21,8 @@ export default function NovaDrawer() {
 
   const weakest = useMemo(() => [...members].sort((a, b) => a.sales / a.target - b.sales / b.target)[0], [members])
   const target = members.find((m) => m.id === nova.targetId)
-  const quick = [meeting ? 'End the meeting' : 'Run the daily stand-up', 'Summarise the pipeline', weakest ? `${weakest.name}, follow up your biggest deal` : null, weakest ? `Coach ${weakest.name}` : null].filter(Boolean)
-  const doing = meeting ? 'Chairing the stand-up' : nova.mode === 'guiding' ? `Nova is coaching ${target?.name ?? '…'}` : 'Running the sales floor'
+  const quick = [meeting ? 'End the meeting' : 'Run the daily stand-up', 'Summarise the pipeline', weakest ? `${weakest.name}, follow up your biggest ${PACK.terms.item}` : null, weakest ? `Coach ${weakest.name}` : null].filter(Boolean)
+  const doing = meeting ? 'Chairing the stand-up' : nova.mode === 'guiding' ? `${PACK.coach.name} is coaching ${target?.name ?? '…'}` : `Running the ${PACK.terms.office}`
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' })
@@ -48,13 +49,13 @@ export default function NovaDrawer() {
             <Icon name="sparkle" size={18} />
           </span>
           <div className="grow">
-            <b>Neon · AI Head of Sales</b>
+            <b>{PACK.head.name} · {PACK.head.role}</b>
             <small>
               <span className={`pulse ${ai.status}`} />
               {doing}
             </small>
           </div>
-          <label className="switch" title="Let Nova coach reps on its own">
+          <label className="switch" title={`Let ${PACK.coach.name} coach ${PACK.terms.workers} on its own`}>
             <input type="checkbox" checked={autoCoach} onChange={(e) => setState({ autoCoach: e.target.checked })} />
             <span />
             Auto-coach
@@ -94,12 +95,12 @@ export default function NovaDrawer() {
             send(text)
           }}
         >
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Command Neon… English or Roman Urdu" />
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Command ${PACK.head.name}…`} />
           <button type="submit" disabled={busy || !text.trim()} aria-label="Send">
             <Icon name="send" size={16} />
           </button>
         </form>
-        <footer className="drawer-foot">{ai.status === 'online' ? `Runs locally on Ollama · ${ai.model}` : 'Ollama not detected · using the built-in assistant'}</footer>
+        <footer className="drawer-foot">{ai.status === 'online' ? `Powered by ${ai.provider} · ${ai.model}` : 'No AI provider configured · using the built-in assistant'}</footer>
       </aside>
     </>,
     portal,

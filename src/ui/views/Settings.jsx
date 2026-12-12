@@ -2,9 +2,11 @@ import { useRef, useState } from 'react'
 import { FLOOR_SEATS } from '../../config'
 import { ACCESSORIES, HAIR_COLORS, HAIR_STYLES, OUTFITS, SHIRT_COLORS, SKIN_TONES, makeMember } from '../../data/looks'
 import { fmtMoney } from '../../lib/stats'
+import { PACK, cap } from '../../pack'
 import { getState, setState, toast, updateSettings, useStore } from '../../store'
 import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty } from '../../workspace'
 import { Avatar, Card } from '../bits'
+import AiProviderForm from '../AiProviderForm'
 import CharacterPreview from '../CharacterPreview'
 import Icon from '../Icon'
 
@@ -48,7 +50,7 @@ function RepEditor({ initial, onClose }) {
   const isNew = !getState().members.some((m) => m.id === initial.id)
 
   const save = () => {
-    const rep = { ...draft, name: draft.name.trim() || 'New rep', target: Number(draft.target) || 0, accessory: draft.accessory || null }
+    const rep = { ...draft, name: draft.name.trim() || `New ${PACK.terms.worker}`, target: Number(draft.target) || 0, accessory: draft.accessory || null }
     setState((s) => ({ members: isNew ? [...s.members, rep] : s.members.map((m) => (m.id === rep.id ? { ...m, ...rep } : m)) }))
     toast({ tone: 'info', title: isNew ? `${rep.name} joined the team` : `${rep.name} updated` })
     onClose()
@@ -59,7 +61,7 @@ function RepEditor({ initial, onClose }) {
       <div className="modal studio">
         <header>
           <div>
-            <h3>{isNew ? 'Add a rep' : `Edit ${initial.name}`}</h3>
+            <h3>{isNew ? `Add a ${PACK.terms.worker}` : `Edit ${initial.name}`}</h3>
             <p>Design the 3D character that works on your sales floor.</p>
           </div>
           <button type="button" className="icon-btn ghost" onClick={onClose} aria-label="Close">
@@ -171,7 +173,7 @@ export default function Settings() {
       <div className="view-head">
         <div>
           <h1>Settings</h1>
-          <p>Make Neon HQ yours: brand, team, characters and data. Changes save automatically in this browser.</p>
+          <p>Make {settings.brand} yours: brand, team, characters and data. Changes save automatically in this browser.</p>
         </div>
       </div>
 
@@ -225,20 +227,21 @@ export default function Settings() {
           <div className="card-head">
             <div>
               <h3>AI assistant</h3>
-              <p>Nova runs on Ollama on this machine. No data leaves your network.</p>
+              <p>{PACK.head.name} and the team run on {ai.provider ?? 'a built-in assistant'}. The API key stays on the server.</p>
             </div>
           </div>
           <div className="ai-status">
             <span className={`pulse ${ai.status}`} />
             <div className="grow">
-              <b>{ai.status === 'online' ? 'Connected to Ollama' : ai.status === 'checking' ? 'Looking for Ollama…' : 'Ollama not running'}</b>
-              <small>{ai.model ? `Model: ${ai.model}` : 'Install Ollama and run `ollama pull qwen2.5:3b`. Nova uses a built-in assistant until then.'}</small>
+              <b>{ai.status === 'online' ? `Connected to ${ai.provider}` : ai.status === 'checking' ? 'Checking the AI service…' : 'No AI provider configured'}</b>
+              <small>{ai.model ? `Model: ${ai.model}` : `Set an API key on the server (see docs/LLM-PROVIDERS.md). ${PACK.coach.name} uses a built-in assistant until then.`}</small>
             </div>
           </div>
+          <AiProviderForm adminEnabled />
           <label className="toggle-row">
             <span>
               <b>Auto-coach</b>
-              <small>Nova flies to the reps furthest from target and coaches them.</small>
+              <small>{PACK.coach.name} flies to the {PACK.terms.workers} furthest from target and coaches them.</small>
             </span>
             <span className="switch">
               <input type="checkbox" checked={autoCoach} onChange={(e) => setState({ autoCoach: e.target.checked })} />
@@ -247,8 +250,8 @@ export default function Settings() {
           </label>
           <div className="toggle-row">
             <span>
-              <b>AI rep agents</b>
-              <small>Reps qualify leads, write proposals and follow-ups with the local model. Approve mode asks before any deal changes stage.</small>
+              <b>AI {PACK.terms.worker} agents</b>
+              <small>{cap(PACK.terms.workers)} work their {PACK.terms.items}, write drafts and follow-ups with the AI model. Approve mode asks before any {PACK.terms.item} changes stage.</small>
             </span>
             <Choice
               options={[
@@ -263,7 +266,7 @@ export default function Settings() {
           <label className="toggle-row">
             <span>
               <b>Demo activity</b>
-              <small>Simulated deals and leads keep the floor busy. Turn off when using real data.</small>
+              <small>Simulated {PACK.terms.items} keep the floor busy. Turn off when using real data.</small>
             </span>
             <span className="switch">
               <input type="checkbox" checked={settings.demo} onChange={(e) => updateSettings({ demo: e.target.checked })} />
@@ -277,12 +280,12 @@ export default function Settings() {
             <div>
               <h3>Team & characters</h3>
               <p>
-                {members.length} reps · the first {FLOOR_SEATS} sit on the 3D floor. Click Edit to open the Character Studio.
+                {members.length} {PACK.terms.workers} · the first {FLOOR_SEATS} sit on the 3D floor. Click Edit to open the Character Studio.
               </p>
             </div>
             <button className="btn dark" onClick={() => setEditing(makeMember({ name: '' }))}>
               <Icon name="plus" size={16} />
-              Add rep
+              Add {PACK.terms.worker}
             </button>
           </div>
           <div className="rep-list">
@@ -299,7 +302,7 @@ export default function Settings() {
                 <button className="btn light sm" onClick={() => setEditing(m)}>
                   Edit
                 </button>
-                <button className="icon-btn ghost" disabled={members.length <= 1} onClick={() => removeRep(m.id)} aria-label={`Remove ${m.name}`} title="Remove rep">
+                <button className="icon-btn ghost" disabled={members.length <= 1} onClick={() => removeRep(m.id)} aria-label={`Remove ${m.name}`} title={`Remove ${PACK.terms.worker}`}>
                   <Icon name="x" size={16} />
                 </button>
               </div>
@@ -312,25 +315,25 @@ export default function Settings() {
             <div>
               <h3>Data</h3>
               <p>
-                {deals.length} deals stored in this browser. Import your own CRM export, or connect your backend with the JavaScript API.
+                {deals.length} {PACK.terms.items} stored in this browser. Import your own CRM export, or connect your backend with the JavaScript API.
               </p>
             </div>
           </div>
           <div className="data-actions">
             <button className="data-tile" onClick={() => csvInput.current.click()}>
               <Icon name="download" size={20} />
-              <b>Import deals (CSV)</b>
+              <b>Import {PACK.terms.items} (CSV)</b>
               <small>Columns: title, company, value, stage, owner, created</small>
             </button>
             <button className="data-tile" onClick={() => jsonInput.current.click()}>
               <Icon name="layers" size={20} />
               <b>Import workspace (JSON)</b>
-              <small>A file exported from Neon HQ</small>
+              <small>A file exported from {settings.brand}</small>
             </button>
             <button className="data-tile" onClick={exportWorkspace}>
               <Icon name="download" size={20} />
               <b>Export workspace</b>
-              <small>Back up team, deals and settings</small>
+              <small>Back up team, {PACK.terms.items} and settings</small>
             </button>
             <button className="data-tile" onClick={startEmpty}>
               <Icon name="plus" size={20} />
@@ -340,18 +343,18 @@ export default function Settings() {
             <button className="data-tile" onClick={resetDemo}>
               <Icon name="reset" size={20} />
               <b>Restore demo</b>
-              <small>Bring back the sample team and deals</small>
+              <small>Bring back the sample team and {PACK.terms.items}</small>
             </button>
           </div>
           <input ref={csvInput} type="file" accept=".csv,text/csv" hidden onChange={(e) => (readFile(e.target.files[0], importDealsCsv), (e.target.value = ''))} />
           <input ref={jsonInput} type="file" accept=".json,application/json" hidden onChange={(e) => (readFile(e.target.files[0], importWorkspace), (e.target.value = ''))} />
           <pre className="code">{`// Push live events from your backend (WebSocket, polling, webhooks…)
-NeonHQ.addDeal({ title: 'CRM Migration', company: 'Acme', value: 4200, owner: 'Emma' })
-NeonHQ.moveDeal('DL-1042', 'Won')        // the owner celebrates on the 3D floor
-NeonHQ.setRepTask('emma', 'calling')   // 'calling' | 'typing'
-NeonHQ.command('Emma, follow up Nimbus Labs')   // natural-language order to Neon
-NeonHQ.work('sophie')                      // Sophie's AI agent works the next deal
-NeonHQ.importWorkspace({ members, deals })`}</pre>
+MeridianHQ.addDeal({ title: 'CRM Migration', company: 'Acme', value: 4200, owner: 'Emma' })
+MeridianHQ.moveDeal('DL-1042', 'Won')        // the owner celebrates on the 3D floor
+MeridianHQ.setRepTask('emma', 'calling')   // 'calling' | 'typing'
+MeridianHQ.command('Emma, follow up Nimbus Labs')   // natural-language order to the head agent
+MeridianHQ.work('sophie')                      // Sophie's AI agent works the next deal
+MeridianHQ.importWorkspace({ members, deals })`}</pre>
         </Card>
       </div>
 

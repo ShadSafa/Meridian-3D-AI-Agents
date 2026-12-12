@@ -1,39 +1,16 @@
-import { companyOf, emailOf } from '../data/crm'
+import { companyOf, emailOf, stageOf } from '../data/crm'
+import { PACK, cap, fill } from '../pack'
 import { fmtMoney } from '../lib/stats'
 import { findMember, getState, nextId, pushActivity, setState, updateMember } from '../store'
 import { online } from './nova'
-import { ollamaChat } from './ollama'
+import { llmChat } from './provider'
 
-// What the email should achieve at each pipeline stage.
-const GOALS = {
-  Lead: 'a friendly first-touch email introducing yourself and asking for a 15-minute discovery call',
-  Qualified: 'an email sharing a short proposal summary with the price and a timeline, asking for their feedback',
-  Proposal: 'a follow-up email checking whether they reviewed the proposal and offering a quick walkthrough call',
-  Negotiation: 'a closing email aiming to get the contract signed this week, with one clear next step (a 15-minute call or sending the contract)',
-  Won: 'a thank-you email welcoming them as a customer and outlining the onboarding next steps',
-  Lost: 'a gracious email thanking them for their time and leaving the door open for the future',
-}
-
+// Email goals, subjects and offline fallbacks come from the office pack
+// (stages[].email), so each vertical writes in its own voice.
 function fallback(rep, deal, first) {
-  const value = fmtMoney(deal.value)
-  const sign = `Best,\n${rep?.name ?? 'The team'}`
-  const bodies = {
-    Lead: `Hi ${first},\n\nI noticed ${deal.company} is exploring ${deal.title.toLowerCase()}. We help teams like yours get it live quickly and without disruption.\n\nWould you be open to a 15-minute call this week to see if it's a fit?\n\n${sign}`,
-    Qualified: `Hi ${first},\n\nThanks for the great conversation. Here's a quick summary: ${deal.title} for ${deal.company} at ${value}, live within two weeks, onboarding included.\n\nI'd love your thoughts before I send the full proposal.\n\n${sign}`,
-    Proposal: `Hi ${first},\n\nJust checking in on the ${deal.title} proposal. Did you get a chance to review it? I'm happy to walk you through it in a quick 15-minute call.\n\n${sign}`,
-    Negotiation: `Hi ${first},\n\nWe're very close on ${deal.title}. If we sign this week we can lock in ${value} and start right away.\n\nShall I send the contract over, or would a 15-minute call help first?\n\n${sign}`,
-    Won: `Hi ${first},\n\nWelcome aboard! Thank you for choosing us for ${deal.title}. I'll send the onboarding plan and set up our kickoff call this week.\n\n${sign}`,
-    Lost: `Hi ${first},\n\nThank you for considering us for ${deal.title}. If anything changes, I'd be glad to help in the future.\n\n${sign}`,
-  }
-  const subjects = {
-    Lead: `Quick idea for ${deal.company}`,
-    Qualified: `${deal.title}: proposal summary`,
-    Proposal: `Following up on the ${deal.title} proposal`,
-    Negotiation: `Next steps for ${deal.title}`,
-    Won: `Welcome aboard, ${deal.company}!`,
-    Lost: `Thank you, ${first}`,
-  }
-  return { subject: subjects[deal.stage], body: bodies[deal.stage] }
+  const email = stageOf(deal.stage)?.email
+  const vars = { company: deal.company, title: deal.title, titleLower: deal.title.toLowerCase(), value: fmtMoney(deal.value), first, sign: `Best,\n${rep?.name ?? 'The team'}` }
+  return { subject: fill(email?.subject ?? 'Following up', vars), body: fill(email?.body ?? 'Hi {first},\n\nJust following up.\n\n{sign}', vars) }
 }
 
 function parse(text) {
@@ -48,18 +25,17 @@ async function generate(deal, rep) {
   const first = companyOf(deal.company).contact?.split(' ')[0] || 'there'
   if (online()) {
     try {
-      const msg = await ollamaChat({
-        model: getState().ai.model,
+      const msg = await llmChat({
         priority: 2,
         options: { temperature: 0.7, num_predict: 360 },
         messages: [
           {
             role: 'system',
-            content: `You are ${rep?.name ?? 'a sales rep'}, ${rep?.role ?? 'Sales Rep'} at ${getState().settings.brand}. You write short, warm, professional sales emails. Output only the email: a 'Subject:' line, a blank line, then the body with greeting and sign-off. Under 140 words. No placeholders in square brackets.`,
+            content: `You are ${rep?.name ?? `a ${PACK.terms.worker}`}, ${rep?.role ?? PACK.defaultRole} at ${getState().settings.brand}. You write short, warm, professional emails to ${PACK.terms.client}s. Output only the email: a 'Subject:' line, a blank line, then the body with greeting and sign-off. Under 140 words. No placeholders in square brackets.`,
           },
           {
             role: 'user',
-            content: `Write ${GOALS[deal.stage]} to ${first} at ${deal.company}. Deal: ${deal.title}, ${fmtMoney(deal.value)}, stage ${deal.stage}. Mention one concrete benefit for ${deal.company}. Sign off as ${rep?.name ?? 'the team'}.`,
+            content: `Write ${stageOf(deal.stage)?.email?.goal ?? 'a short follow-up email'} to ${first} at ${deal.company}. ${cap(PACK.terms.item)}: ${deal.title}, ${fmtMoney(deal.value)}, stage ${deal.stage}. Mention one concrete benefit for ${deal.company}. Sign off as ${rep?.name ?? 'the team'}.`,
           },
         ],
       })

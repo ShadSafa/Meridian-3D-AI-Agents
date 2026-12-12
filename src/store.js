@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { PACK } from './pack'
 import { DEFAULT_SETTINGS, STORAGE_KEY } from './config'
 import { SEED_DEALS, syncDealCounter } from './data/crm'
 import { SEED_MEMBERS } from './data/team'
@@ -43,13 +44,13 @@ let state = {
   emailOpen: null,
   approvals: [],
   meetings: [],
-  ai: { status: 'checking', model: null },
+  ai: { status: 'checking', model: null, provider: null },
   chat: [
     {
       id: 0,
       role: 'assistant',
       content:
-        "Hi, I'm Neon, your AI Head of Sales. I run this office: tell me to call a meeting, have a rep follow up a client, assign a new lead, move a deal or coach someone, and the team will do it.",
+        `Hi, I'm ${PACK.head.name}, your ${PACK.head.role}. I run this office: tell me to call a meeting, have a ${PACK.terms.worker} follow up a ${PACK.terms.client}, assign a new ${PACK.terms.item}, move a ${PACK.terms.item} or coach someone, and the team will do it.`,
     },
   ],
   chatBusy: false,

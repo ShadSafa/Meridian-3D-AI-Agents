@@ -1,5 +1,6 @@
+import { PACK, cap } from '../../pack'
 import { useMemo, useState } from 'react'
-import { COMPANIES, emailOf } from '../../data/crm'
+import { CLOSED, COMPANIES, OPEN_STAGES, WON, emailOf } from '../../data/crm'
 import { fmtMoney, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openModal, setState, useStore } from '../../store'
@@ -21,13 +22,13 @@ export default function Contacts() {
     () =>
       COMPANIES.map((c) => {
         const mine = deals.filter((d) => d.company === c.name)
-        const won = mine.filter((d) => d.stage === 'Won')
-        const open = mine.filter((d) => !['Won', 'Lost'].includes(d.stage))
+        const won = mine.filter((d) => d.stage === WON)
+        const open = mine.filter((d) => !CLOSED.includes(d.stage))
         const latest = [...mine].sort((a, b) => b.updatedAt - a.updatedAt)[0]
         return {
           ...c,
           email: emailOf(c.name),
-          status: won.length ? 'Customer' : open.some((d) => d.stage !== 'Lead') ? 'Prospect' : 'Lead',
+          status: won.length ? 'Customer' : open.some((d) => d.stage !== OPEN_STAGES[0]) ? 'Prospect' : 'Lead',
           value: won.reduce((s, d) => s + d.value, 0),
           openValue: open.reduce((s, d) => s + d.value, 0),
           deals: mine.length,
@@ -51,16 +52,16 @@ export default function Contacts() {
       <div className="view-head">
         <div>
           <h1>Contacts</h1>
-          <p>Every client account, with its deals, value and owner.</p>
+          <p>Every {PACK.terms.client} account, with its {PACK.terms.items}, value and owner.</p>
         </div>
         <div className="hello-actions">
           <label className="search-field">
             <Icon name="search" size={16} />
             <input value={query} onChange={(e) => setState({ contactQuery: e.target.value })} placeholder="Search contacts" />
           </label>
-          <button className="btn dark" onClick={() => openModal({ stage: 'Lead' })}>
+          <button className="btn dark" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
             <Icon name="plus" size={16} />
-            Add lead
+            Add {PACK.terms.item}
           </button>
         </div>
       </div>
@@ -89,7 +90,7 @@ export default function Contacts() {
                 <th>Phone</th>
                 <th>Owner</th>
                 <th>Status</th>
-                <th>Deals</th>
+                <th>{cap(PACK.terms.items)}</th>
                 <th>Open</th>
                 <th>Lifetime value</th>
                 <th>Last activity</th>

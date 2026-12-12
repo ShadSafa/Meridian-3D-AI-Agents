@@ -1,3 +1,5 @@
+import { PACK } from '../pack'
+
 // Everything the Character Studio can change about a rep's 3D look.
 export const SKIN_TONES = ['#f6d2b8', '#f3c9a8', '#e9b892', '#d8a27c', '#c58a63', '#b67852', '#8d5a3b', '#6b4029']
 export const HAIR_STYLES = [
@@ -25,13 +27,14 @@ export const SHIRT_COLORS = ['#F26B3A', '#2F6FEB', '#1FA971', '#0EA5E9', '#7B61F
 
 let counter = 0
 
+
 // Fills in anything missing so imported or new reps always render.
 export function makeMember(partial = {}) {
-  const name = partial.name?.trim() || 'New rep'
+  const name = partial.name?.trim() || `New ${PACK.terms.worker}`
   return {
     id: partial.id ?? `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}${counter++}`,
     name,
-    role: partial.role ?? 'Sales Rep',
+    role: partial.role ?? PACK.defaultRole ?? 'Team member',
     color: partial.color ?? SHIRT_COLORS[counter % SHIRT_COLORS.length],
     skin: partial.skin ?? SKIN_TONES[2],
     hair: partial.hair ?? 'short',

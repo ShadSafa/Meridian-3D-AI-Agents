@@ -87,12 +87,12 @@ export default function Head() {
     >
       <Chibi look={HEAD.look} ref={rig} scale={1.08} />
       {bubble ? (
-        <SpeechBubble text={bubble} who="Neon · AI Head" y={2.15} />
+        <SpeechBubble text={bubble} who={`${HEAD.name} · AI Head`} y={2.15} />
       ) : (
         <Html position={[0, 1.9, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
           <div className="tag head">
             <i />
-            <b>Neon</b>
+            <b>{HEAD.name}</b>
             <span>{busy ? 'Thinking…' : 'AI Head'}</span>
           </div>
         </Html>

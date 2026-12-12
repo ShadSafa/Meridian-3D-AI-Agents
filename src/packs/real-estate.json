@@ -1,0 +1,351 @@
+{
+ "id": "real-estate",
+ "name": "Real estate agency",
+ "terms": {
+  "item": "listing",
+  "items": "listings",
+  "worker": "agent",
+  "workers": "agents",
+  "client": "client",
+  "office": "agency floor",
+  "idPrefix": "LS-",
+  "unit": "commission volume"
+ },
+ "persona": "You work inside \"{brand}\", a 3D {office}. {head} is the {headRole} who runs the floor; {coach} is the flying AI coach robot; the {workers} are AI-assisted team members.\nBe concise, warm and specific: use real names and numbers, and refer to people by name rather than he/she.",
+ "headPrompt": "You are {head}, the {headRole}. You manage the {workers} and {coach} from your glass office.\nReply in the same language and style the user writes in, in under 70 words.\nOnly call a tool when the user asks you to do something in the office.",
+ "head": {
+  "id": "head",
+  "name": "Atlas",
+  "role": "AI Head of Agency",
+  "look": {
+   "skin": "#e2b48c",
+   "color": "#2A2A2E",
+   "hair": "short",
+   "hairColor": "#9a9aa1",
+   "accessory": "glasses",
+   "outfit": "blazer"
+  }
+ },
+ "coach": {
+  "name": "Echo",
+  "role": "AI coach"
+ },
+ "wallTagline": "Find the right home, faster.",
+ "defaultRole": "Property Agent",
+ "roster": [
+  {
+   "id": "maya",
+   "name": "Maya",
+   "role": "Senior Agent",
+   "color": "#F26B3A",
+   "skin": "#f3c9a8",
+   "hair": "bun",
+   "hairColor": "#2b1a12",
+   "accessory": "headset",
+   "outfit": "blazer",
+   "sales": 81000,
+   "target": 90000,
+   "deals": 14,
+   "calls": 186,
+   "skill": 1.3
+  },
+  {
+   "id": "oliver",
+   "name": "Oliver",
+   "role": "Listing Agent",
+   "color": "#2F6FEB",
+   "skin": "#d8a27c",
+   "hair": "spiky",
+   "hairColor": "#17171c",
+   "accessory": "glasses",
+   "outfit": "tee",
+   "sales": 68880,
+   "target": 84000,
+   "deals": 12,
+   "calls": 164,
+   "skill": 1.15
+  },
+  {
+   "id": "priya",
+   "name": "Priya",
+   "role": "Buyer's Agent",
+   "color": "#1FA971",
+   "skin": "#f7d6bd",
+   "hair": "long",
+   "hairColor": "#6b3a22",
+   "accessory": null,
+   "outfit": "hoodie",
+   "sales": 60000,
+   "target": 80000,
+   "deals": 13,
+   "calls": 241,
+   "skill": 1.1
+  },
+  {
+   "id": "noah",
+   "name": "Noah",
+   "role": "Rental Agent",
+   "color": "#0EA5E9",
+   "skin": "#c58a63",
+   "hair": "short",
+   "hairColor": "#121212",
+   "accessory": "cap",
+   "outfit": "hoodie",
+   "sales": 33000,
+   "target": 60000,
+   "deals": 8,
+   "calls": 133,
+   "skill": 0.85
+  },
+  {
+   "id": "lucia",
+   "name": "Lucia",
+   "role": "Luxury Specialist",
+   "color": "#7B61FF",
+   "skin": "#efc3a0",
+   "hair": "bob",
+   "hairColor": "#3B2A4F",
+   "accessory": null,
+   "outfit": "tee",
+   "sales": 74800,
+   "target": 110000,
+   "deals": 10,
+   "calls": 171,
+   "skill": 1.0
+  },
+  {
+   "id": "ethan",
+   "name": "Ethan",
+   "role": "Commercial Agent",
+   "color": "#1F2A44",
+   "skin": "#b67852",
+   "hair": "short",
+   "hairColor": "#2a1c12",
+   "accessory": "glasses",
+   "outfit": "blazer",
+   "sales": 80000,
+   "target": 100000,
+   "deals": 7,
+   "calls": 98,
+   "skill": 1.05
+  },
+  {
+   "id": "amira",
+   "name": "Amira",
+   "role": "Property Manager",
+   "color": "#14B8A6",
+   "skin": "#e9b892",
+   "hair": "hijab",
+   "hairColor": "#E8DCCB",
+   "accessory": "headset",
+   "outfit": "blazer",
+   "sales": 42000,
+   "target": 70000,
+   "deals": 9,
+   "calls": 152,
+   "skill": 0.95
+  },
+  {
+   "id": "sam",
+   "name": "Sam",
+   "role": "Showing Assistant",
+   "color": "#4F46E5",
+   "skin": "#c8916a",
+   "hair": "short",
+   "hairColor": "#1a1a1a",
+   "accessory": "headset",
+   "outfit": "hoodie",
+   "sales": 25000,
+   "target": 50000,
+   "deals": 7,
+   "calls": 204,
+   "skill": 0.9
+  },
+  {
+   "id": "zoe",
+   "name": "Zoe",
+   "role": "Junior Agent",
+   "color": "#E9B949",
+   "skin": "#d39e75",
+   "hair": "curly",
+   "hairColor": "#3a2416",
+   "accessory": "headset",
+   "outfit": "hoodie",
+   "sales": 18000,
+   "target": 45000,
+   "deals": 6,
+   "calls": 119,
+   "skill": 0.8
+  }
+ ],
+ "companies": [
+  {
+   "name": "Harper Family",
+   "color": "#2F6FEB",
+   "contact": "Olivia Harper",
+   "phone": "+1 415 555 0101"
+  },
+  {
+   "name": "Nakamura Trust",
+   "color": "#F26B3A",
+   "contact": "Ken Nakamura",
+   "phone": "+1 415 555 0102"
+  },
+  {
+   "name": "Brightwater LLC",
+   "color": "#1F2A44",
+   "contact": "Sara Bright",
+   "phone": "+1 415 555 0103"
+  },
+  {
+   "name": "Okafor Household",
+   "color": "#14B8A6",
+   "contact": "Chidi Okafor",
+   "phone": "+1 415 555 0104"
+  },
+  {
+   "name": "Silva & Co",
+   "color": "#0EA5E9",
+   "contact": "Marta Silva",
+   "phone": "+1 415 555 0105"
+  },
+  {
+   "name": "Reyes Properties",
+   "color": "#E9B949",
+   "contact": "Diego Reyes",
+   "phone": "+1 415 555 0106"
+  },
+  {
+   "name": "Lindqvist Group",
+   "color": "#7B61FF",
+   "contact": "Elsa Lindqvist",
+   "phone": "+1 415 555 0107"
+  },
+  {
+   "name": "Carter Holdings",
+   "color": "#2A2A2E",
+   "contact": "Tom Carter",
+   "phone": "+1 415 555 0108"
+  },
+  {
+   "name": "Haddad Family",
+   "color": "#1FA971",
+   "contact": "Rami Haddad",
+   "phone": "+1 415 555 0109"
+  },
+  {
+   "name": "Bloom Ventures",
+   "color": "#E5484D",
+   "contact": "Anna Bloom",
+   "phone": "+1 415 555 0110"
+  }
+ ],
+ "titles": [
+  "3-bed family home",
+  "Downtown loft",
+  "Waterfront condo",
+  "Commercial unit",
+  "Townhouse",
+  "Studio rental",
+  "Villa with pool",
+  "Office floor lease",
+  "Duplex investment",
+  "Retirement bungalow"
+ ],
+ "stages": [
+  {
+   "id": "Inquiry",
+   "label": "New inquiry",
+   "tone": "blue",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Qualifying inquiry",
+    "prompt": "A new inquiry: {company} is interested in \"{title}\" around {value}. In ONE short sentence (max 22 words) say if they are a serious buyer or renter and your next step.",
+    "fallback": "{company} looks like a serious prospect for the {title}. Booking a viewing this week.",
+    "dropIf": "not serious|skip|unlikely|nurture|pass"
+   },
+   "email": {
+    "goal": "a friendly first-touch email introducing yourself and offering to arrange a viewing",
+    "subject": "About the {titleLower}",
+    "body": "Hi {first},\n\nThanks for your interest in the {titleLower}. I'd love to show it to you and learn what matters most in your search.\n\nWould a viewing this week suit you?\n\n{sign}"
+   }
+  },
+  {
+   "id": "Viewing",
+   "label": "Viewing booked",
+   "tone": "violet",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Arranging viewing",
+    "prompt": "Write the ONE-sentence confirmation of a viewing of \"{title}\" for {company} (max 25 words).",
+    "fallback": "Viewing of the {titleLower} confirmed for {company}, with the key facts and neighbourhood notes ready."
+   },
+   "email": {
+    "goal": "an email confirming the viewing time and sharing key facts about the property",
+    "subject": "Your viewing of the {titleLower}",
+    "body": "Hi {first},\n\nYour viewing of the {titleLower} is confirmed. I'll bring the floor plan, recent comparable sales and answers to any questions.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Offer",
+   "label": "Offer made",
+   "tone": "amber",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Preparing offer",
+    "prompt": "Write a short, friendly follow-up line to {first} about the offer on \"{title}\" at {value} (max 25 words).",
+    "fallback": "Hi {first}, any thoughts on the offer for the {titleLower}? Happy to talk through the next steps.",
+    "email": true
+   },
+   "email": {
+    "goal": "a follow-up email asking whether they have reviewed the offer and offering a quick call",
+    "subject": "Your offer on the {titleLower}",
+    "body": "Hi {first},\n\nJust checking in on the offer for the {titleLower}. Did you get a chance to review it? I'm happy to talk it through in a quick call.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Negotiation",
+   "label": "In negotiation",
+   "tone": "amber",
+   "kind": "open",
+   "weight": 4,
+   "job": {
+    "title": "Closing the sale",
+    "prompt": "Write ONE confident closing line to {company} to agree terms on \"{title}\" this week (max 22 words).",
+    "fallback": "We can agree terms on the {titleLower} at {value} this week. Shall I send the contract over?"
+   },
+   "email": {
+    "goal": "a closing email aiming to agree terms this week, with one clear next step",
+    "subject": "Next steps for the {titleLower}",
+    "body": "Hi {first},\n\nWe're very close on the {titleLower}. If we agree terms this week we can move to contract at {value}.\n\nShall I send the paperwork over?\n\n{sign}"
+   }
+  },
+  {
+   "id": "Closed",
+   "label": "Closed",
+   "tone": "green",
+   "kind": "won",
+   "weight": 6,
+   "email": {
+    "goal": "a thank-you email congratulating them and outlining the move-in steps",
+    "subject": "Congratulations, {company}!",
+    "body": "Hi {first},\n\nCongratulations on the {titleLower}! I'll send the closing checklist and keep in touch through the move.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Fell through",
+   "label": "Fell through",
+   "tone": "red",
+   "kind": "lost",
+   "weight": 2,
+   "email": {
+    "goal": "a gracious email thanking them for their time and offering to keep searching",
+    "subject": "Thank you, {first}",
+    "body": "Hi {first},\n\nThank you for considering the {titleLower}. I'll keep an eye out for places that fit what you want.\n\n{sign}"
+   }
+  }
+ ]
+}

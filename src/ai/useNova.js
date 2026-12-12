@@ -2,15 +2,18 @@ import { useEffect } from 'react'
 import { getState, setState } from '../store'
 import { agentTick } from './agents'
 import { coachSomeone } from './nova'
-import { detectModel, warmUp } from './ollama'
+import { getStatus } from './provider'
 
+// Asks the gateway whether an AI provider is configured. Without one, the
+// built-in rule-based assistant keeps everything working.
 async function probe() {
-  const model = await detectModel().catch(() => null)
-  const status = model ? 'online' : 'offline'
+  const info = await getStatus().catch(() => null)
+  const status = info?.configured ? 'online' : 'offline'
+  const model = info?.configured ? info.model : null
+  const provider = info?.configured ? info.label : null
   const { ai } = getState()
-  if (ai.status === status && ai.model === model) return
-  setState({ ai: { status, model } })
-  if (model) warmUp(model)
+  if (ai.status === status && ai.model === model && ai.provider === provider) return
+  setState({ ai: { status, model, provider } })
 }
 
 function autopilot() {
@@ -18,7 +21,7 @@ function autopilot() {
   if (s.autoCoach && !s.meeting && s.nova.mode === 'patrol') coachSomeone()
 }
 
-// Watches the local Ollama server and lets Nova coach the team on its own.
+// Watches the AI gateway and lets the coach robot coach the team on its own.
 export function useNova() {
   useEffect(() => {
     probe()

@@ -1,3 +1,4 @@
+import { PACK } from '../pack'
 import { useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
@@ -151,11 +152,11 @@ export default function Nova() {
         <Html position={[0, 0.85, 0]} center zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
           {bubble ? (
             <div className="nova-bubble">
-              <b>{mode === 'meeting' ? 'Nova · Team briefing' : `Nova → ${target?.name ?? 'team'}`}</b>
+              <b>{mode === 'meeting' ? `${PACK.coach.name} · Team briefing` : `${PACK.coach.name} → ${target?.name ?? 'team'}`}</b>
               <p>{bubble}</p>
             </div>
           ) : (
-            <div className="nova-tag">{mode === 'guiding' ? `Flying to ${target?.name ?? '…'}` : 'NOVA · AI'}</div>
+            <div className="nova-tag">{mode === 'guiding' ? `Flying to ${target?.name ?? '…'}` : `${PACK.coach.name.toUpperCase()} · AI`}</div>
           )}
         </Html>
       </group>

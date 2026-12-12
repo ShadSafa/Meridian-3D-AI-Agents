@@ -3734,3 +3734,21 @@ kbd {
     padding: 0 8px;
   }
 }
+
+/* AI provider form (Settings) */
+.ai-provider {
+  margin: 14px 0 6px;
+  display: grid;
+  gap: 12px;
+}
+.ai-provider .ai-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted, #6b6b72);
+  line-height: 1.5;
+}
+.ai-provider .ai-note code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 5px;
+  border-radius: 5px;
+}

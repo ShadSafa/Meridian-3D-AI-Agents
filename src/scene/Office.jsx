@@ -1,3 +1,4 @@
+import { PACK } from '../pack'
 import { useEffect, useMemo } from 'react'
 import { FLOOR_SEATS } from '../config'
 import { LAYOUT } from '../data/team'
@@ -179,7 +180,7 @@ function Shell({ c }) {
       <Window position={[-W / 2 + 0.02, 2.5, -3.9]} seed={3} />
       <Window position={[-W / 2 + 0.02, 2.5, 3.3]} seed={7} />
       <Brand c={c} />
-      <WallText text="Sell smarter, together." color={c.muted} position={[-W / 2 + 0.03, 2.3, -0.3]} rotation={[0, Math.PI / 2, 0]} width={3.2} size={64} weight={600} />
+      <WallText text={PACK.wallTagline} color={c.muted} position={[-W / 2 + 0.03, 2.3, -0.3]} rotation={[0, Math.PI / 2, 0]} width={3.2} size={64} weight={600} />
     </>
   )
 }
@@ -213,7 +214,7 @@ function NeonOffice({ c }) {
       <GlassWall from={[cabin.x0, cabin.z1]} to={[cabin.doorX - 0.45, cabin.z1]} />
       <GlassWall from={[cabin.doorX + 0.45, cabin.z1]} to={[x1, cabin.z1]} />
       <GlassWall from={[cabin.x0, z0]} to={[cabin.x0, cabin.z1]} />
-      <WallText text="Neon · Head of Sales" color={c.text} position={[7.6, 2.35, cabin.z1 + 0.03]} width={2.4} size={70} weight={700} />
+      <WallText text={`${PACK.head.name} · ${PACK.head.role.replace(/^AI /, "")}`} color={c.text} position={[7.6, 2.35, cabin.z1 + 0.03]} width={2.4} size={70} weight={700} />
       <ExecDesk position={[cabin.desk.x, 0, cabin.desk.z]} accent={accent} />
       <Chair position={[headSeat.x, 0, headSeat.z]} color={accent} scale={1.15} />
       <Bookshelf position={[9.45, 0, -4.2]} rotation={-Math.PI / 2} />

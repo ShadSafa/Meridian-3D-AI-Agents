@@ -1,8 +1,8 @@
 // Product defaults. Everything here can also be changed at runtime from the
 // Settings page; those changes are saved in the browser (localStorage).
 export const DEFAULT_SETTINGS = {
-  brand: 'Neon HQ',
-  wordmark: 'neon',
+  brand: 'Meridian HQ',
+  wordmark: 'meridian',
   accent: '#F26B3A',
   currency: 'USD',
   locale: 'en-US',
@@ -20,7 +20,7 @@ export const DEFAULT_SETTINGS = {
 export const FLOOR_SEATS = 10
 
 // Per-client storage key so two deployments on one domain never share data.
-export let STORAGE_KEY = 'neon-hq:v3'
+export let STORAGE_KEY = 'meridian-hq:v1'
 export const setStorageKey = (key) => {
   STORAGE_KEY = key
 }

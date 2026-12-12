@@ -1,3 +1,4 @@
+import { PACK, cap } from '../pack'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { COMPANIES } from '../data/crm'
 import { fmtMoney, timeAgo } from '../lib/stats'
@@ -69,7 +70,7 @@ function NotificationsPopover() {
         <small>{activity.length} updates this session</small>
       </header>
       <ul className="pop-list">
-        {activity.length === 0 && <li className="muted-row">Nothing yet. Deals will show up here.</li>}
+        {activity.length === 0 && <li className="muted-row">Nothing yet. {cap(PACK.terms.items)} will show up here.</li>}
         {activity.slice(0, 8).map((a) => (
           <li key={a.id} className="notif">
             <span className={`notif-dot ${a.type}`} />
@@ -143,7 +144,7 @@ export default function Header() {
             <Icon name="bell" />
             {unread > 0 && <i className="badge-dot">{Math.min(9, unread)}</i>}
           </button>
-          <button onClick={() => setState({ novaOpen: true })} aria-label="Ask Nova">
+          <button onClick={() => setState({ novaOpen: true })} aria-label={`Ask ${PACK.head.name}`}>
             <Icon name="sparkle" />
           </button>
         </div>

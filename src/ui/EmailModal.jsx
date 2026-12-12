@@ -1,3 +1,4 @@
+import { PACK, cap } from '../pack'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { composeLinks, regenerateEmail, updateEmail } from '../ai/email'
@@ -40,7 +41,7 @@ export default function EmailModal() {
           <div className="email-from">
             {rep && <Avatar name={rep.name} color={rep.color} size={40} />}
             <div>
-              <h3>{writing ? `${rep?.name ?? 'Rep'} is writing…` : 'Email draft'}</h3>
+              <h3>{writing ? `${rep?.name ?? cap(PACK.terms.worker)} is writing…` : 'Email draft'}</h3>
               <p>
                 {rep?.name} → {email.contact || email.company} · {email.company}
               </p>

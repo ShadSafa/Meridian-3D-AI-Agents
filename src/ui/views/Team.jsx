@@ -1,3 +1,4 @@
+import { PACK, cap } from '../../pack'
 import { coach } from '../../ai/nova'
 import { OPEN_STAGES } from '../../data/crm'
 import { fmtMoney, pctOf, ranked, statusOf, teamTotals } from '../../lib/stats'
@@ -27,7 +28,7 @@ export default function Team() {
       <div className="view-head">
         <div>
           <h1>Team</h1>
-          <p>{members.length} reps on the floor. Coach anyone with Nova, or jump to them in the 3D office.</p>
+          <p>{members.length} {PACK.terms.workers} on the floor. Coach anyone with {PACK.coach.name}, or jump to them in the 3D office.</p>
         </div>
       </div>
 
@@ -74,7 +75,7 @@ export default function Team() {
               </div>
               <dl className="rep-stats">
                 <div>
-                  <dt>Deals</dt>
+                  <dt>{cap(PACK.terms.items)}</dt>
                   <dd>{m.deals}</dd>
                 </div>
                 <div>

@@ -43,7 +43,7 @@ export default function App() {
   useEffect(() => {
     const root = document.documentElement
     root.style.setProperty('--accent', accent)
-    document.title = `${brand} · Sales dashboard`
+    document.title = `${brand} · 3D AI agents`
   }, [accent, brand])
 
   // Deep link straight to someone, e.g. /?focus=emma

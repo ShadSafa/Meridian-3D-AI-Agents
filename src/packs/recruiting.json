@@ -1,0 +1,351 @@
+{
+ "id": "recruiting",
+ "name": "Recruitment agency",
+ "terms": {
+  "item": "placement",
+  "items": "placements",
+  "worker": "recruiter",
+  "workers": "recruiters",
+  "client": "client",
+  "office": "recruitment floor",
+  "idPrefix": "PL-",
+  "unit": "placement fees"
+ },
+ "persona": "You work inside \"{brand}\", a 3D {office}. {head} is the {headRole} who runs the floor; {coach} is the flying AI coach robot; the {workers} are AI-assisted team members.\nBe concise, warm and specific: use real names and numbers, and refer to people by name rather than he/she.",
+ "headPrompt": "You are {head}, the {headRole}. You manage the {workers} and {coach} from your glass office.\nReply in the same language and style the user writes in, in under 70 words.\nOnly call a tool when the user asks you to do something in the office.",
+ "head": {
+  "id": "head",
+  "name": "Orion",
+  "role": "AI Head of Talent",
+  "look": {
+   "skin": "#e2b48c",
+   "color": "#2A2A2E",
+   "hair": "short",
+   "hairColor": "#9a9aa1",
+   "accessory": "glasses",
+   "outfit": "blazer"
+  }
+ },
+ "coach": {
+  "name": "Pulse",
+  "role": "AI coach"
+ },
+ "wallTagline": "The right people, right now.",
+ "defaultRole": "Recruiter",
+ "roster": [
+  {
+   "id": "hannah",
+   "name": "Hannah",
+   "role": "Senior Recruiter",
+   "color": "#F26B3A",
+   "skin": "#f3c9a8",
+   "hair": "bun",
+   "hairColor": "#2b1a12",
+   "accessory": "headset",
+   "outfit": "blazer",
+   "sales": 54000,
+   "target": 60000,
+   "deals": 14,
+   "calls": 186,
+   "skill": 1.3
+  },
+  {
+   "id": "marcus",
+   "name": "Marcus",
+   "role": "Tech Recruiter",
+   "color": "#2F6FEB",
+   "skin": "#d8a27c",
+   "hair": "spiky",
+   "hairColor": "#17171c",
+   "accessory": "glasses",
+   "outfit": "tee",
+   "sales": 45920,
+   "target": 56000,
+   "deals": 12,
+   "calls": 164,
+   "skill": 1.15
+  },
+  {
+   "id": "leila",
+   "name": "Leila",
+   "role": "Executive Search",
+   "color": "#1FA971",
+   "skin": "#f7d6bd",
+   "hair": "long",
+   "hairColor": "#6b3a22",
+   "accessory": null,
+   "outfit": "hoodie",
+   "sales": 54000,
+   "target": 72000,
+   "deals": 13,
+   "calls": 241,
+   "skill": 1.1
+  },
+  {
+   "id": "tom",
+   "name": "Tom",
+   "role": "Sourcer",
+   "color": "#0EA5E9",
+   "skin": "#c58a63",
+   "hair": "short",
+   "hairColor": "#121212",
+   "accessory": "cap",
+   "outfit": "hoodie",
+   "sales": 22000,
+   "target": 40000,
+   "deals": 8,
+   "calls": 133,
+   "skill": 0.85
+  },
+  {
+   "id": "isabel",
+   "name": "Isabel",
+   "role": "Healthcare Recruiter",
+   "color": "#7B61FF",
+   "skin": "#efc3a0",
+   "hair": "bob",
+   "hairColor": "#3B2A4F",
+   "accessory": null,
+   "outfit": "tee",
+   "sales": 35360,
+   "target": 52000,
+   "deals": 10,
+   "calls": 171,
+   "skill": 1.0
+  },
+  {
+   "id": "kwame",
+   "name": "Kwame",
+   "role": "Finance Recruiter",
+   "color": "#1F2A44",
+   "skin": "#b67852",
+   "hair": "short",
+   "hairColor": "#2a1c12",
+   "accessory": "glasses",
+   "outfit": "blazer",
+   "sales": 52800,
+   "target": 66000,
+   "deals": 7,
+   "calls": 98,
+   "skill": 1.05
+  },
+  {
+   "id": "yuki",
+   "name": "Yuki",
+   "role": "Account Manager",
+   "color": "#14B8A6",
+   "skin": "#e9b892",
+   "hair": "hijab",
+   "hairColor": "#E8DCCB",
+   "accessory": "headset",
+   "outfit": "blazer",
+   "sales": 28800,
+   "target": 48000,
+   "deals": 9,
+   "calls": 152,
+   "skill": 0.95
+  },
+  {
+   "id": "ben",
+   "name": "Ben",
+   "role": "Resourcer",
+   "color": "#4F46E5",
+   "skin": "#c8916a",
+   "hair": "short",
+   "hairColor": "#1a1a1a",
+   "accessory": "headset",
+   "outfit": "hoodie",
+   "sales": 18000,
+   "target": 36000,
+   "deals": 7,
+   "calls": 204,
+   "skill": 0.9
+  },
+  {
+   "id": "nina",
+   "name": "Nina",
+   "role": "Junior Recruiter",
+   "color": "#E9B949",
+   "skin": "#d39e75",
+   "hair": "curly",
+   "hairColor": "#3a2416",
+   "accessory": "headset",
+   "outfit": "hoodie",
+   "sales": 12800,
+   "target": 32000,
+   "deals": 6,
+   "calls": 119,
+   "skill": 0.8
+  }
+ ],
+ "companies": [
+  {
+   "name": "Northwind Tech",
+   "color": "#2F6FEB",
+   "contact": "Grace Lin",
+   "phone": "+1 212 555 0111"
+  },
+  {
+   "name": "Orchid Health",
+   "color": "#F26B3A",
+   "contact": "Dr. Sam Patel",
+   "phone": "+1 212 555 0112"
+  },
+  {
+   "name": "Summit Capital",
+   "color": "#1F2A44",
+   "contact": "Lena Fischer",
+   "phone": "+1 212 555 0113"
+  },
+  {
+   "name": "Greenleaf Foods",
+   "color": "#14B8A6",
+   "contact": "Omar Aziz",
+   "phone": "+1 212 555 0114"
+  },
+  {
+   "name": "Pioneer Energy",
+   "color": "#0EA5E9",
+   "contact": "Jack Morton",
+   "phone": "+1 212 555 0115"
+  },
+  {
+   "name": "Crescent Retail",
+   "color": "#E9B949",
+   "contact": "Rosa Delgado",
+   "phone": "+1 212 555 0116"
+  },
+  {
+   "name": "Helix Biotech",
+   "color": "#7B61FF",
+   "contact": "Ivy Chen",
+   "phone": "+1 212 555 0117"
+  },
+  {
+   "name": "Ironbridge Build",
+   "color": "#2A2A2E",
+   "contact": "Paul Ward",
+   "phone": "+1 212 555 0118"
+  },
+  {
+   "name": "Lumina Media",
+   "color": "#1FA971",
+   "contact": "Tess Moore",
+   "phone": "+1 212 555 0119"
+  },
+  {
+   "name": "Vantage Legal",
+   "color": "#E5484D",
+   "contact": "Raj Kapoor",
+   "phone": "+1 212 555 0120"
+  }
+ ],
+ "titles": [
+  "Senior Backend Engineer",
+  "Head of Finance",
+  "Registered Nurse (x3)",
+  "Sales Director",
+  "Product Designer",
+  "Operations Manager",
+  "Data Scientist",
+  "Site Manager",
+  "Marketing Lead",
+  "Customer Success Manager"
+ ],
+ "stages": [
+  {
+   "id": "Sourced",
+   "label": "Sourced",
+   "tone": "blue",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Screening candidate",
+    "prompt": "A new candidate is sourced for \"{title}\" at {company}, placement fee {value}. In ONE short sentence (max 22 words) say if the candidate is worth progressing and your next step.",
+    "fallback": "The candidate looks like a strong match for {company}'s {titleLower}. Booking a screening call this week.",
+    "dropIf": "not a fit|skip|unlikely|pass|reject"
+   },
+   "email": {
+    "goal": "a friendly first-touch email to the client introducing a strong candidate for the role",
+    "subject": "A strong candidate for your {titleLower}",
+    "body": "Hi {first},\n\nI've identified a candidate who looks like a strong match for your {titleLower}. Would you like me to share their profile?\n\n{sign}"
+   }
+  },
+  {
+   "id": "Screened",
+   "label": "Screened",
+   "tone": "violet",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Preparing shortlist",
+    "prompt": "Write the ONE-sentence summary of your shortlist for {company}'s \"{title}\" role (max 25 words).",
+    "fallback": "Shortlist for {company}'s {titleLower}: three screened candidates, ready to interview this week."
+   },
+   "email": {
+    "goal": "an email sharing a short shortlist summary and asking which candidates they want to interview",
+    "subject": "Shortlist for your {titleLower}",
+    "body": "Hi {first},\n\nHere's a short summary of the shortlist for your {titleLower}. Let me know who you'd like to meet and I'll arrange the interviews.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Interview",
+   "label": "Interviewing",
+   "tone": "amber",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Chasing feedback",
+    "prompt": "Write a short, friendly follow-up line to {first} at {company} asking for interview feedback on \"{title}\" (max 25 words).",
+    "fallback": "Hi {first}, how did the interviews for the {titleLower} go? Happy to move quickly on next steps.",
+    "email": true
+   },
+   "email": {
+    "goal": "a follow-up email asking for interview feedback and next steps",
+    "subject": "Feedback on the {titleLower} interviews",
+    "body": "Hi {first},\n\nHow did the interviews for the {titleLower} go? Any feedback on the candidates would help me move quickly.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Offer",
+   "label": "Offer stage",
+   "tone": "amber",
+   "kind": "open",
+   "weight": 4,
+   "job": {
+    "title": "Closing the offer",
+    "prompt": "Write ONE confident line encouraging {company} to extend the offer for \"{title}\" this week (max 22 words).",
+    "fallback": "The candidate is keen and available now. Shall we put the offer for the {titleLower} together this week?"
+   },
+   "email": {
+    "goal": "a closing email encouraging them to extend the offer this week",
+    "subject": "Next steps for the {titleLower}",
+    "body": "Hi {first},\n\nThe candidate is keen on the {titleLower}. If we extend the offer this week, we can secure them before other offers land.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Placed",
+   "label": "Placed",
+   "tone": "green",
+   "kind": "won",
+   "weight": 6,
+   "email": {
+    "goal": "a thank-you email confirming the placement and outlining the onboarding support",
+    "subject": "Welcome to the team",
+    "body": "Hi {first},\n\nThank you for trusting us with the {titleLower}. I'll check in during the first weeks to make sure everything goes smoothly.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Withdrawn",
+   "label": "Withdrawn",
+   "tone": "red",
+   "kind": "lost",
+   "weight": 2,
+   "email": {
+    "goal": "a gracious email thanking them and offering to keep searching",
+    "subject": "Thank you, {first}",
+    "body": "Hi {first},\n\nThank you for the opportunity on the {titleLower}. If the need comes back, I'd be glad to help.\n\n{sign}"
+   }
+  }
+ ]
+}

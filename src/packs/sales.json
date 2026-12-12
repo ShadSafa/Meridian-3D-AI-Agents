@@ -1,0 +1,365 @@
+{
+ "id": "sales",
+ "name": "B2B Sales office",
+ "terms": {
+  "item": "deal",
+  "items": "deals",
+  "worker": "rep",
+  "workers": "reps",
+  "client": "client",
+  "office": "sales floor",
+  "idPrefix": "DL-",
+  "unit": "revenue"
+ },
+ "persona": "You work inside \"{brand}\", a 3D {office}. {head} is the {headRole} who runs the floor; {coach} is the flying AI coach robot; the {workers} are AI-assisted team members.\nBe concise, warm and specific: use real names and numbers, and refer to people by name rather than he/she.",
+ "headPrompt": "You are {head}, the {headRole}. You manage the {workers} and {coach} from your glass office.\nReply in the same language and style the user writes in (English, Urdu or Roman Urdu), in under 70 words.\nOnly call a tool when the user asks you to do something in the office.",
+ "head": {
+  "id": "neon",
+  "name": "Neon",
+  "role": "AI Head of Sales",
+  "look": {
+   "skin": "#e2b48c",
+   "color": "#2A2A2E",
+   "hair": "short",
+   "hairColor": "#9a9aa1",
+   "accessory": "glasses",
+   "outfit": "blazer"
+  }
+ },
+ "coach": {
+  "name": "Nova",
+  "role": "AI coach"
+ },
+ "wallTagline": "Sell smarter, together.",
+ "defaultRole": "Sales Rep",
+ "roster": [
+  {
+   "id": "emma",
+   "name": "Emma",
+   "role": "Senior Closer",
+   "color": "#F26B3A",
+   "skin": "#f3c9a8",
+   "hair": "bun",
+   "hairColor": "#2b1a12",
+   "accessory": "headset",
+   "outfit": "blazer",
+   "sales": 41250,
+   "target": 45000,
+   "deals": 14,
+   "calls": 186,
+   "skill": 1.3
+  },
+  {
+   "id": "jake",
+   "name": "Jake",
+   "role": "Account Executive",
+   "color": "#2F6FEB",
+   "skin": "#d8a27c",
+   "hair": "spiky",
+   "hairColor": "#17171c",
+   "accessory": "glasses",
+   "outfit": "tee",
+   "sales": 37480,
+   "target": 42000,
+   "deals": 12,
+   "calls": 164,
+   "skill": 1.15
+  },
+  {
+   "id": "sophie",
+   "name": "Sophie",
+   "role": "SDR Lead",
+   "color": "#1FA971",
+   "skin": "#f7d6bd",
+   "hair": "long",
+   "hairColor": "#6b3a22",
+   "accessory": null,
+   "outfit": "hoodie",
+   "sales": 33900,
+   "target": 40000,
+   "deals": 13,
+   "calls": 241,
+   "skill": 1.1
+  },
+  {
+   "id": "ryan",
+   "name": "Ryan",
+   "role": "Account Executive",
+   "color": "#0EA5E9",
+   "skin": "#c58a63",
+   "hair": "short",
+   "hairColor": "#121212",
+   "accessory": "cap",
+   "outfit": "hoodie",
+   "sales": 22640,
+   "target": 40000,
+   "deals": 8,
+   "calls": 133,
+   "skill": 0.85
+  },
+  {
+   "id": "chloe",
+   "name": "Chloe",
+   "role": "Growth Rep",
+   "color": "#7B61FF",
+   "skin": "#efc3a0",
+   "hair": "bob",
+   "hairColor": "#3B2A4F",
+   "accessory": null,
+   "outfit": "tee",
+   "sales": 28870,
+   "target": 38000,
+   "deals": 10,
+   "calls": 171,
+   "skill": 1.0
+  },
+  {
+   "id": "daniel",
+   "name": "Daniel",
+   "role": "Enterprise AE",
+   "color": "#1F2A44",
+   "skin": "#b67852",
+   "hair": "short",
+   "hairColor": "#2a1c12",
+   "accessory": "glasses",
+   "outfit": "blazer",
+   "sales": 39960,
+   "target": 50000,
+   "deals": 7,
+   "calls": 98,
+   "skill": 1.05
+  },
+  {
+   "id": "grace",
+   "name": "Grace",
+   "role": "Sales Rep",
+   "color": "#14B8A6",
+   "skin": "#e9b892",
+   "hair": "hijab",
+   "hairColor": "#E8DCCB",
+   "accessory": "headset",
+   "outfit": "blazer",
+   "sales": 25310,
+   "target": 36000,
+   "deals": 9,
+   "calls": 152,
+   "skill": 0.95
+  },
+  {
+   "id": "leo",
+   "name": "Leo",
+   "role": "SDR",
+   "color": "#4F46E5",
+   "skin": "#c8916a",
+   "hair": "short",
+   "hairColor": "#1a1a1a",
+   "accessory": "headset",
+   "outfit": "hoodie",
+   "sales": 19650,
+   "target": 32000,
+   "deals": 7,
+   "calls": 204,
+   "skill": 0.9
+  },
+  {
+   "id": "max",
+   "name": "Max",
+   "role": "Junior Rep",
+   "color": "#E9B949",
+   "skin": "#d39e75",
+   "hair": "curly",
+   "hairColor": "#3a2416",
+   "accessory": "headset",
+   "outfit": "hoodie",
+   "sales": 14780,
+   "target": 30000,
+   "deals": 6,
+   "calls": 119,
+   "skill": 0.8
+  }
+ ],
+ "companies": [
+  {
+   "name": "Nimbus Labs",
+   "color": "#2F6FEB",
+   "contact": "Sana Khan",
+   "phone": "+92 300 412 7781"
+  },
+  {
+   "name": "Arc Retail",
+   "color": "#F26B3A",
+   "contact": "Ali Raza",
+   "phone": "+92 321 556 0192"
+  },
+  {
+   "name": "BlueOak Bank",
+   "color": "#1F2A44",
+   "contact": "Mehwish Iqbal",
+   "phone": "+92 333 870 2210"
+  },
+  {
+   "name": "Zentra Health",
+   "color": "#14B8A6",
+   "contact": "David Chen",
+   "phone": "+1 415 555 0143"
+  },
+  {
+   "name": "Kite Logistics",
+   "color": "#0EA5E9",
+   "contact": "Usman Tariq",
+   "phone": "+92 345 220 9984"
+  },
+  {
+   "name": "Mira Foods",
+   "color": "#E9B949",
+   "contact": "Maria Lopez",
+   "phone": "+34 612 555 019"
+  },
+  {
+   "name": "Pixel Forge",
+   "color": "#7B61FF",
+   "contact": "Hira Sheikh",
+   "phone": "+92 312 778 4410"
+  },
+  {
+   "name": "Atlas Motors",
+   "color": "#2A2A2E",
+   "contact": "James Carter",
+   "phone": "+44 7700 900 412"
+  },
+  {
+   "name": "Lumen Edu",
+   "color": "#1FA971",
+   "contact": "Noor Fatima",
+   "phone": "+92 301 665 2307"
+  },
+  {
+   "name": "Sora Travel",
+   "color": "#E5484D",
+   "contact": "Kiran Shah",
+   "phone": "+971 50 555 0187"
+  },
+  {
+   "name": "Vertex Cloud",
+   "color": "#4F46E5",
+   "contact": "Farhan Malik",
+   "phone": "+92 322 119 6650"
+  },
+  {
+   "name": "Harbor Homes",
+   "color": "#B45309",
+   "contact": "Ahmed Farooq",
+   "phone": "+92 336 404 7712"
+  }
+ ],
+ "titles": [
+  "Annual SaaS License",
+  "Website Redesign",
+  "CRM Migration",
+  "Cloud Hosting Plan",
+  "Mobile App Build",
+  "Support Retainer",
+  "Analytics Suite",
+  "Security Audit",
+  "Marketing Automation",
+  "Hardware Refresh",
+  "Team Training",
+  "API Integration"
+ ],
+ "stages": [
+  {
+   "id": "Lead",
+   "label": "New lead",
+   "tone": "blue",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Qualifying lead",
+    "prompt": "A new lead: {company} is interested in \"{title}\" worth {value}. In ONE short sentence (max 22 words) say if it's worth pursuing and your next step.",
+    "fallback": "{company} fits our ideal customer for {title}. Booking a discovery call this week.",
+    "dropIf": "not worth|skip|unlikely|nurture|pass"
+   },
+   "email": {
+    "goal": "a friendly first-touch email introducing yourself and asking for a 15-minute discovery call",
+    "subject": "Quick idea for {company}",
+    "body": "Hi {first},\n\nI noticed {company} is exploring {titleLower}. We help teams like yours get it live quickly and without disruption.\n\nWould you be open to a 15-minute call this week to see if it's a fit?\n\n{sign}"
+   }
+  },
+  {
+   "id": "Qualified",
+   "label": "Qualified",
+   "tone": "violet",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Writing proposal",
+    "prompt": "Write the ONE-sentence summary of your proposal to {company} for \"{title}\" at {value} (max 25 words).",
+    "fallback": "Proposal for {company}: {title} at {value}, live in two weeks with onboarding included."
+   },
+   "email": {
+    "goal": "an email sharing a short proposal summary with the price and a timeline, asking for their feedback",
+    "subject": "{title}: proposal summary",
+    "body": "Hi {first},\n\nThanks for the great conversation. Here's a quick summary: {title} for {company} at {value}, live within two weeks, onboarding included.\n\nI'd love your thoughts before I send the full proposal.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Proposal",
+   "label": "In progress",
+   "tone": "amber",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Following up",
+    "prompt": "Write a short, friendly follow-up email line to {first} at {company} about the \"{title}\" proposal (max 25 words).",
+    "fallback": "Hi {first}, did you get a chance to review the {title} proposal? Happy to walk you through it this week.",
+    "email": true
+   },
+   "email": {
+    "goal": "a follow-up email checking whether they reviewed the proposal and offering a quick walkthrough call",
+    "subject": "Following up on the {title} proposal",
+    "body": "Hi {first},\n\nJust checking in on the {title} proposal. Did you get a chance to review it? I'm happy to walk you through it in a quick 15-minute call.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Negotiation",
+   "label": "In progress",
+   "tone": "amber",
+   "kind": "open",
+   "weight": 4,
+   "job": {
+    "title": "Closing deal",
+    "prompt": "Write ONE confident closing line to {company} to sign the \"{title}\" deal today (max 22 words).",
+    "fallback": "We can lock in {value} for {title} if we sign this week. Shall I send the contract over?"
+   },
+   "email": {
+    "goal": "a closing email aiming to get the contract signed this week, with one clear next step (a 15-minute call or sending the contract)",
+    "subject": "Next steps for {title}",
+    "body": "Hi {first},\n\nWe're very close on {title}. If we sign this week we can lock in {value} and start right away.\n\nShall I send the contract over, or would a 15-minute call help first?\n\n{sign}"
+   }
+  },
+  {
+   "id": "Won",
+   "label": "Completed",
+   "tone": "green",
+   "kind": "won",
+   "weight": 6,
+   "email": {
+    "goal": "a thank-you email welcoming them as a customer and outlining the onboarding next steps",
+    "subject": "Welcome aboard, {company}!",
+    "body": "Hi {first},\n\nWelcome aboard! Thank you for choosing us for {title}. I'll send the onboarding plan and set up our kickoff call this week.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Lost",
+   "label": "Lost",
+   "tone": "red",
+   "kind": "lost",
+   "weight": 2,
+   "email": {
+    "goal": "a gracious email thanking them for their time and leaving the door open for the future",
+    "subject": "Thank you, {first}",
+    "body": "Hi {first},\n\nThank you for considering us for {title}. If anything changes, I'd be glad to help in the future.\n\n{sign}"
+   }
+  }
+ ]
+}

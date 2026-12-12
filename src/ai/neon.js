@@ -6,24 +6,25 @@ import { walking } from '../scene/nav'
 import { findMember, getState, nextId, pushActivity, pushChat, setHead, setNova, setState, updateMember } from '../store'
 import { runAgentTask } from './agents'
 import { draftEmail } from './email'
-import { PERSONA, cancelCoaching, coach, everyoneSeated, llm, online, pipelineLine, readTime, sleep, teamSnapshot, tidy } from './nova'
-import { ollamaChat } from './ollama'
+import { cancelCoaching, coach, everyoneSeated, llm, online, persona, pipelineLine, readTime, sleep, teamSnapshot, tidy } from './nova'
+import { PACK, cap, fill, packVars } from '../pack'
+import { llmChat } from './provider'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
-const NEON = `${PERSONA}
-You are Neon, the AI Head of Sales. You manage the reps and Nova from your glass office.
-Reply in the same language and style the user writes in (English, Urdu or Roman Urdu), in under 70 words.
-Only call a tool when the user asks you to do something in the office.`
+// The head agent's name and role come from the office pack.
+const HEAD_NAME = PACK.head.name
+const { item, items, worker } = PACK.terms
+const headSystem = () => `${persona()}\n${fill(PACK.headPrompt, packVars())}`
 
 const TOOLS = [
   ['call_meeting', 'Gather the whole team at the meeting table for a stand-up meeting.', {}],
   ['end_meeting', 'End the meeting and send everyone back to their desks.', {}],
-  ['coach_member', 'Send Nova to coach one rep.', { name: 'First name of the rep' }],
-  ['follow_up', 'Call a rep into your office and have them work on a client deal right away.', { name: 'First name of the rep', company: 'Client company (optional)' }],
-  ['assign_lead', 'Create a new lead and assign it to a rep.', { name: 'First name of the rep', company: 'Client company', value: 'Deal value as a number' }],
-  ['move_deal', 'Move a deal to another pipeline stage.', { deal_id: 'Deal id like DL-1042', stage: STAGES.join(' | ') }],
+  ['coach_member', `Send ${PACK.coach.name} to coach one ${worker}.`, { name: `First name of the ${worker}` }],
+  ['follow_up', `Call a ${worker} into your office and have them work on a ${PACK.terms.client} ${item} right away.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company (optional)` }],
+  ['assign_lead', `Create a new ${item} and assign it to a ${worker}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company`, value: `${cap(item)} value as a number` }],
+  ['move_deal', `Move a ${item} to another pipeline stage.`, { deal_id: `${cap(item)} id like ${PACK.terms.idPrefix}1042`, stage: STAGES.join(' | ') }],
   ['show_panel', 'Open a dashboard panel over the office so the user can see it.', { panel: PANELS.map((p) => p.id).join(' | ') }],
-  ['write_email', 'Have a rep write a full email to a client about one of their deals.', { name: 'First name of the rep', company: 'Client company (optional)' }],
+  ['write_email', `Have a ${worker} write a full email to a ${PACK.terms.client} about one of their ${items}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company (optional)` }],
 ].map(([name, description, props]) => ({
   type: 'function',
   function: {
@@ -43,7 +44,7 @@ async function say(text, ms = readTime(text)) {
   if (getState().head.bubble === text) setHead({ bubble: null })
 }
 
-async function gen(prompt, fallback, system = NEON) {
+async function gen(prompt, fallback, system = headSystem()) {
   if (!online()) return fallback
   try {
     return (await llm(prompt, { temperature: 0.7, num_predict: 90 }, system, { priority: 2 })) || fallback
@@ -63,7 +64,7 @@ async function waitUntil(check, timeout = 15000) {
   while (!check() && Date.now() - start < timeout) await sleep(250)
 }
 
-// The rep walks into Neon's office, gets the brief, walks back and does the work.
+// The rep walks into the head agent's office, gets the brief, walks back and does the work.
 export async function delegate(repId, brief, work) {
   const rep = findMember(repId)
   if (!rep || rep.visiting) return
@@ -102,11 +103,11 @@ export async function callMeeting() {
   cancelCoaching()
   setState({ meeting: true, selectedId: null })
   setNova({ mode: 'meeting', targetId: null, bubble: null })
-  pushActivity({ type: 'meeting', color: '#6e56cf', text: 'Neon called a team stand-up' })
+  pushActivity({ type: 'meeting', color: '#6e56cf', text: `${HEAD_NAME} called a team stand-up` })
   const lines = []
   const speak = async (who, text) => {
     if (!live()) return
-    lines.push({ speaker: who === 'neon' ? 'Neon' : findMember(who)?.name, text })
+    lines.push({ speaker: who === 'neon' ? HEAD_NAME : findMember(who)?.name, text })
     if (who === 'neon') await say(text)
     else {
       updateMember(who, { bubble: text })
@@ -133,7 +134,7 @@ export async function callMeeting() {
     const update = await gen(
       `You are ${rep.name}. Give your stand-up update in ONE first-person sentence (max 25 words): you're at ${pctOf(rep.sales, rep.target)}% of target and your focus is ${focus}.`,
       `I'm at ${pctOf(rep.sales, rep.target)}% of target. Today I'm focused on ${focus}.`,
-      `${PERSONA}\nYou are ${rep.name}, ${rep.role}. Reply with just the sentence.`,
+      `${persona()}\nYou are ${rep.name}, ${rep.role}. Reply with just the sentence.`,
     )
     await speak(rep.id, update)
   }
@@ -169,21 +170,21 @@ function runTool(name, args) {
     case 'coach_member':
       if (!rep) return null
       coach(rep.id)
-      return `Sending Nova to coach ${rep.name}.`
+      return `Sending ${PACK.coach.name} to coach ${rep.name}.`
     case 'follow_up': {
       if (!rep) return null
       const deal = getState()
         .deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage))
         .find((d) => !args.company || d.company.toLowerCase().includes(String(args.company).toLowerCase()))
-      if (!deal) return `${rep.name} has no open deal${args.company ? ` with ${args.company}` : ''}.`
+      if (!deal) return `${rep.name} has no open ${item}${args.company ? ` with ${args.company}` : ''}.`
       delegate(rep.id, `${rep.name}, please push ${deal.company} forward today.`, () => runAgentTask(rep.id, deal.id))
       return `Calling ${rep.name} in to work on ${deal.company}.`
     }
     case 'assign_lead': {
       if (!rep || !args.company) return null
-      const deal = addDeal({ title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)], company: String(args.company), value: Number(args.value) || 5000, ownerId: rep.id }, 'Neon')
-      delegate(rep.id, `${rep.name}, new lead for you: ${deal.company}. Qualify it.`, () => runAgentTask(rep.id, deal.id))
-      return `New lead ${deal.company} assigned to ${rep.name}.`
+      const deal = addDeal({ title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)], company: String(args.company), value: Number(args.value) || 5000, ownerId: rep.id }, HEAD_NAME)
+      delegate(rep.id, `${rep.name}, new ${item} for you: ${deal.company}. Qualify it.`, () => runAgentTask(rep.id, deal.id))
+      return `New ${item} ${deal.company} assigned to ${rep.name}.`
     }
     case 'write_email': {
       if (!rep) return null
@@ -192,7 +193,7 @@ function runTool(name, args) {
         mine.find((d) => args.company && d.company.toLowerCase().includes(String(args.company).toLowerCase())) ??
         [...mine].filter((d) => OPEN_STAGES.includes(d.stage)).sort((a, b) => b.value - a.value)[0] ??
         mine[0]
-      if (!deal) return `${rep.name} has no deals to email about yet.`
+      if (!deal) return `${rep.name} has no ${items} to email about yet.`
       draftEmail(deal.id)
       return `${rep.name} is writing an email to ${deal.company}.`
     }
@@ -206,7 +207,7 @@ function runTool(name, args) {
       const deal = getState().deals.find((d) => d.id.toLowerCase() === String(args.deal_id).toLowerCase())
       const stage = STAGES.find((st) => st.toLowerCase() === String(args.stage).toLowerCase())
       if (!deal || !stage) return null
-      moveDeal(deal.id, stage, 'Neon')
+      moveDeal(deal.id, stage, HEAD_NAME)
       return `${deal.id} moved to ${stage}.`
     }
     default:
@@ -233,7 +234,7 @@ function offline(text) {
   if (rep && /(coach|help|madad|tip|guide)/.test(q)) return runTool('coach_member', { name: rep.name })
   if (/(pipeline|deals|summar|report)/.test(q)) return pipelineLine(getState().deals)
   const list = ranked(getState().members)
-  return `${list[0].name} leads with ${fmtMoney(list[0].sales)}. ${pipelineLine(getState().deals)} (Ollama is offline, so I'm using my built-in brain.)`
+  return `${list[0].name} leads with ${fmtMoney(list[0].sales)}. ${pipelineLine(getState().deals)} (The AI service is offline, so I'm using my built-in brain.)`
 }
 
 export async function askNeon(text) {
@@ -251,9 +252,8 @@ export async function askNeon(text) {
     if (isOffline) reply = offline(text)
     else {
       const s = getState()
-      const msg = await ollamaChat({
-        model: s.ai.model,
-        messages: [{ role: 'system', content: `${NEON}\n\nLive data:\n${teamSnapshot(s)}` }, ...s.chat.slice(-8).map(({ role, content }) => ({ role, content }))],
+      const msg = await llmChat({
+        messages: [{ role: 'system', content: `${headSystem()}\n\nLive data:\n${teamSnapshot(s)}` }, ...s.chat.slice(-8).map(({ role, content }) => ({ role, content }))],
         tools: TOOLS,
         options: { temperature: 0.5, num_predict: 220 },
         priority: 2,
@@ -269,7 +269,7 @@ export async function askNeon(text) {
         }
         return runTool(call.function?.name, args)
       })
-      reply = tidy(msg.content) || notes.filter(Boolean).join(' ') || "I couldn't work out who you meant. Try a rep's name."
+      reply = tidy(msg.content) || notes.filter(Boolean).join(' ') || `I couldn't work out who you meant. Try a ${worker}'s name.`
     }
   } catch {
     isOffline = true

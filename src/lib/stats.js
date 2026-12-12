@@ -1,3 +1,5 @@
+import { PACK, cap } from '../pack'
+import { LOST, OPEN_STAGES, WON } from '../data/crm'
 let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 let symbol = '$'
 
@@ -31,10 +33,10 @@ export function teamTotals(members) {
 }
 
 export function statusOf(member, { meeting, nova }, now) {
-  if (now < member.celebrateUntil) return { label: 'Deal closed!', tone: 'win' }
+  if (now < member.celebrateUntil) return { label: `${cap(PACK.terms.item)} closed!`, tone: 'win' }
   if (meeting) return { label: 'In meeting', tone: 'meet' }
-  if (nova.mode === 'guiding' && nova.targetId === member.id) return { label: 'Nova coaching', tone: 'ai' }
-  if (now < member.guidedUntil) return { label: 'Boosted by Nova', tone: 'ai' }
+  if (nova.mode === 'guiding' && nova.targetId === member.id) return { label: `${PACK.coach.name} coaching`, tone: 'ai' }
+  if (now < member.guidedUntil) return { label: `Boosted by ${PACK.coach.name}`, tone: 'ai' }
   return member.task === 'calling' ? { label: 'On a call', tone: 'call' } : { label: 'Working', tone: 'work' }
 }
 
@@ -69,12 +71,12 @@ export function pipelineStats(deals) {
     byStage[d.stage].value += d.value
   }
   const get = (stage) => byStage[stage] ?? { count: 0, value: 0 }
-  const open = ['Lead', 'Qualified', 'Proposal', 'Negotiation'].reduce(
+  const open = OPEN_STAGES.reduce(
     (acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }),
     { count: 0, value: 0 },
   )
-  const won = get('Won')
-  const lost = get('Lost')
+  const won = get(WON)
+  const lost = get(LOST)
   return { get, open, won, lost, winRate: pctOf(won.count, won.count + lost.count) }
 }
 

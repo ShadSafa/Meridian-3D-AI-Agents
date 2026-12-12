@@ -1,17 +1,20 @@
 import { DEFAULT_SETTINGS, setStorageKey } from './config'
+import { loadPack } from './pack'
 
-// Loads /client.config.json (per-client branding) and merges it over the
-// product defaults. Must finish before the store module is imported, because
-// the store reads the settings once at startup. See main.jsx.
+// Loads /client.config.json (per-client branding and office pack) and merges
+// it over the product defaults. Must finish before the store module is
+// imported, because the store reads the settings and pack once at startup.
 export async function loadClientConfig() {
+  let config = {}
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}client.config.json`, { cache: 'no-store' })
-    if (!res.ok) return
-    const { storageKey, ...overrides } = await res.json()
-    delete overrides._comment
-    Object.assign(DEFAULT_SETTINGS, overrides)
-    if (storageKey) setStorageKey(storageKey)
+    if (res.ok) config = await res.json()
   } catch {
     // No client file (or invalid JSON): the built-in defaults are used.
   }
+  const { storageKey, pack, packUrl, ...overrides } = config
+  delete overrides._comment
+  Object.assign(DEFAULT_SETTINGS, overrides)
+  if (storageKey) setStorageKey(storageKey)
+  await loadPack({ pack, packUrl })
 }

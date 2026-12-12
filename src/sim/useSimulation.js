@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { COMPANIES, DEAL_TITLES, OPEN_STAGES } from '../data/crm'
+import { COMPANIES, DEAL_TITLES, LOST, OPEN_STAGES, WON } from '../data/crm'
 import { addDeal, moveDeal } from '../crm'
 import { FLOOR_SEATS } from '../config'
 import { walking } from '../scene/nav'
@@ -47,7 +47,7 @@ function step() {
     const deal = open.find((_, i) => (x -= weights[i]) < 0)
     if (deal) {
       const owner = members.find((m) => m.id === deal.ownerId)
-      if (deal.stage === 'Negotiation') moveDeal(deal.id, Math.random() < 0.55 + (owner?.skill ?? 1) * 0.15 ? 'Won' : 'Lost', 'rep')
+      if (deal.stage === OPEN_STAGES[OPEN_STAGES.length - 1]) moveDeal(deal.id, Math.random() < 0.55 + (owner?.skill ?? 1) * 0.15 ? WON : LOST, 'rep')
       else moveDeal(deal.id, OPEN_STAGES[OPEN_STAGES.indexOf(deal.stage) + 1], 'rep')
     }
   }

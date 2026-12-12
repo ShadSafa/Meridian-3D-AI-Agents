@@ -1,3 +1,4 @@
+import { PACK } from '../pack'
 import { setState, setTab, useStore } from '../store'
 import Icon from './Icon'
 import { TABS } from './tabs'
@@ -15,7 +16,7 @@ export default function Sidebar() {
         ))}
       </nav>
       <div className="side-group">
-        <button onClick={() => setState({ novaOpen: true })} aria-label="Ask Nova for help" title="Ask Nova">
+        <button onClick={() => setState({ novaOpen: true })} aria-label={`Ask ${PACK.head.name} for help`} title={`Ask ${PACK.head.name}`}>
           <Icon name="help" />
         </button>
       </div>

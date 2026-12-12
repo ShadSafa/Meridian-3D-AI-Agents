@@ -1,4 +1,6 @@
+import { PACK, cap } from '../../pack'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { CLOSED, LOST, OPEN_STAGES, WON } from '../../data/crm'
 import { approve } from '../../ai/agents'
 import { draftEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
@@ -22,9 +24,9 @@ function RevenueCard() {
   const shown = useAnimatedNumber(t.sales)
   const prev = PAST_REVENUE[PAST_REVENUE.length - 1]
   const stages = [
-    { stage: 'Proposal', note: 'Awaiting reply' },
-    { stage: 'Negotiation', note: 'Closing soon' },
-    { stage: 'Won', note: 'Closed' },
+    { stage: OPEN_STAGES[Math.max(0, OPEN_STAGES.length - 2)], note: 'Awaiting reply' },
+    { stage: OPEN_STAGES[OPEN_STAGES.length - 1], note: 'Closing soon' },
+    { stage: WON, note: 'Closed' },
   ]
 
   return (
@@ -47,28 +49,28 @@ function RevenueCard() {
       <div className="rc-actions">
         <button className="btn dark grow" onClick={() => openModal({ stage: 'Qualified' })}>
           <Icon name="plus" size={16} />
-          New deal
+          New {PACK.terms.item}
         </button>
-        <button className="btn soft grow" onClick={() => openModal({ stage: 'Lead' })}>
+        <button className="btn soft grow" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
           <Icon name="contacts" size={16} />
-          Add lead
+          Add {PACK.terms.item}
         </button>
       </div>
       <div className="wallets">
         <div className="wallets-head">
           <b>Pipeline</b>
-          <span>Total {p.open.count} open deals</span>
+          <span>Total {p.open.count} open {PACK.terms.items}</span>
         </div>
         <div className="wallet-row">
           {stages.map(({ stage, note }) => (
             <button key={stage} className="wallet" onClick={() => setTab('pipeline')}>
-              <span className={`wallet-name tone-${stage === 'Won' ? 'green' : 'amber'}`}>
+              <span className={`wallet-name tone-${stage === WON ? 'green' : 'amber'}`}>
                 <i />
                 {stage}
               </span>
               <b>{fmtShort(p.get(stage).value)}</b>
-              <small>{p.get(stage).count} deals</small>
-              <em className={stage === 'Won' ? 'ok' : ''}>{note}</em>
+              <small>{p.get(stage).count} {PACK.terms.items}</small>
+              <em className={stage === WON ? 'ok' : ''}>{note}</em>
             </button>
           ))}
         </div>
@@ -86,10 +88,10 @@ function KpiGrid() {
   const winsToday = activity.filter((a) => a.type === 'won').length
   const wonCount = useAnimatedNumber(t.deals)
   const items = [
-    { key: 'won', label: 'Deals won', value: Math.round(wonCount), icon: 'trophy', note: `+${winsToday} today`, featured: true },
-    { key: 'pipe', label: 'Open pipeline', value: fmtShort(p.open.value), icon: 'layers', note: `${p.open.count} open deals` },
+    { key: 'won', label: `${cap(PACK.terms.items)} ${PACK.stages.find((x) => x.id === WON).label.toLowerCase()}`, value: Math.round(wonCount), icon: 'trophy', note: `+${winsToday} today`, featured: true },
+    { key: 'pipe', label: 'Open pipeline', value: fmtShort(p.open.value), icon: 'layers', note: `${p.open.count} open ${PACK.terms.items}` },
     { key: 'rate', label: 'Win rate', value: `${p.winRate}%`, icon: 'target', note: `${p.won.count} won · ${p.lost.count} lost` },
-    { key: 'avg', label: 'Avg deal size', value: fmtMoney(t.avgDeal), icon: 'dollar', note: `${t.calls.toLocaleString()} calls` },
+    { key: 'avg', label: `Avg ${PACK.terms.item} size`, value: fmtMoney(t.avgDeal), icon: 'dollar', note: `${t.calls.toLocaleString()} calls` },
   ]
   return (
     <div className="kpi-grid">
@@ -260,7 +262,7 @@ function MinutesModal({ meeting, onClose }) {
         <header>
           <div>
             <h3>Stand-up minutes</h3>
-            <p>{fmtDate(meeting.at)} · chaired by Neon</p>
+            <p>{fmtDate(meeting.at)} · chaired by {PACK.head.name}</p>
           </div>
           <button className="icon-btn ghost" onClick={onClose} aria-label="Close">
             <Icon name="x" size={18} />
@@ -347,7 +349,7 @@ function WorkforceCard() {
       )}
 
       <ul className="agent-log">
-        {log.length === 0 && <li className="muted-row">Reps will start working their deals in a few seconds…</li>}
+        {log.length === 0 && <li className="muted-row">{cap(PACK.terms.workers)} will start working their {PACK.terms.items} in a few seconds…</li>}
         {log.slice(0, 4).map((e) => (
           <li key={e.id} onClick={() => (setTab('pipeline'), setState({ focusDeal: e.dealId }))} title="Open this deal in the pipeline">
             <Avatar name={rep(e.repId)?.name ?? '?'} color={rep(e.repId)?.color} size={28} />
@@ -368,7 +370,7 @@ function WorkforceCard() {
       <div className="row-actions">
         <button className="btn light grow" onClick={() => setState({ novaOpen: true })}>
           <Icon name="sparkle" size={16} />
-          Command Neon
+          Command {PACK.head.name}
         </button>
         <button className="btn soft grow" disabled={!meetings.length} onClick={() => setMinutes(meetings[0])}>
           Last minutes
@@ -380,16 +382,16 @@ function WorkforceCard() {
 }
 
 const FILTERS = [
-  ['all', 'All deals'],
+  ['all', `All ${PACK.terms.items}`],
   ['open', 'Open'],
-  ['Won', 'Won'],
-  ['Lost', 'Lost'],
+  [WON, WON],
+  [LOST, LOST],
 ]
 
 function RowMenu({ deal, onClose }) {
   const ref = useRef()
   useClickOutside(ref, onClose)
-  const open = deal.stage !== 'Won' && deal.stage !== 'Lost'
+  const open = !CLOSED.includes(deal.stage)
   const act = (fn) => () => {
     fn()
     onClose()
@@ -397,8 +399,8 @@ function RowMenu({ deal, onClose }) {
   return (
     <div className="menu" ref={ref}>
       {open && <button onClick={act(() => advanceDeal(deal.id))}>Move to next stage</button>}
-      {open && <button onClick={act(() => moveDeal(deal.id, 'Won'))}>Mark as won</button>}
-      {open && <button onClick={act(() => moveDeal(deal.id, 'Lost'))}>Mark as lost</button>}
+      {open && <button onClick={act(() => moveDeal(deal.id, WON))}>Mark as {PACK.stages.find((x) => x.id === WON).label.toLowerCase()}</button>}
+      {open && <button onClick={act(() => moveDeal(deal.id, LOST))}>Mark as {PACK.stages.find((x) => x.id === LOST).label.toLowerCase()}</button>}
       <button onClick={act(() => draftEmail(deal.id))}>Write email</button>
       <button onClick={act(() => selectMember(deal.ownerId))}>Show rep on floor</button>
     </div>
@@ -421,7 +423,7 @@ function DealsTable() {
   const rows = useMemo(() => {
     const query = q.trim().toLowerCase()
     return [...deals]
-      .filter((d) => (filter === 'all' ? true : filter === 'open' ? !['Won', 'Lost'].includes(d.stage) : d.stage === filter))
+      .filter((d) => (filter === 'all' ? true : filter === 'open' ? !CLOSED.includes(d.stage) : d.stage === filter))
       .filter((d) => !query || [d.id, d.title, d.company, members.find((m) => m.id === d.ownerId)?.name ?? ''].some((v) => v.toLowerCase().includes(query)))
       .sort((a, b) => b.updatedAt - a.updatedAt)
   }, [deals, members, q, filter])
@@ -444,7 +446,7 @@ function DealsTable() {
       <div className="card-head">
         <div>
           <h3>Recent activities</h3>
-          <p>Latest deal updates across the team</p>
+          <p>Latest {PACK.terms.item} updates across the team</p>
         </div>
         <div className="head-actions">
           <label className="search-field sm">
@@ -483,7 +485,7 @@ function DealsTable() {
         <div className="bulk-bar">
           <b>{checked.size} selected</b>
           <button onClick={() => bulk((id) => advanceDeal(id))}>Advance stage</button>
-          <button onClick={() => bulk((id) => moveDeal(id, 'Won'))}>Mark won</button>
+          <button onClick={() => bulk((id) => moveDeal(id, WON))}>Mark {PACK.stages.find((x) => x.id === WON).label.toLowerCase()}</button>
           <button onClick={() => setChecked(new Set())}>Clear</button>
         </div>
       )}
@@ -500,7 +502,7 @@ function DealsTable() {
                   onChange={(e) => setChecked(e.target.checked ? new Set(visible.map((d) => d.id)) : new Set())}
                 />
               </th>
-              <th>Deal ID</th>
+              <th>{cap(PACK.terms.item)} ID</th>
               <th>Activity</th>
               <th>Value</th>
               <th>Status</th>
@@ -552,7 +554,7 @@ function DealsTable() {
             {visible.length === 0 && (
               <tr>
                 <td colSpan={8} className="empty-row">
-                  No deals match your search.
+                  No {PACK.terms.items} match your search.
                 </td>
               </tr>
             )}
@@ -561,7 +563,7 @@ function DealsTable() {
       </div>
       <div className="table-foot">
         <span>
-          Showing {visible.length} of {rows.length} deals
+          Showing {visible.length} of {rows.length} {PACK.terms.items}
         </span>
         <button className="link" onClick={() => setTab('pipeline')}>
           Open pipeline <Icon name="arrow" size={14} />
@@ -586,7 +588,7 @@ function EmailsPanel() {
       </div>
       {emails.length === 0 ? (
         <p className="empty-note">
-          No emails yet. Use <b>Write email</b> on any deal (Pipeline, Recent activities, or a rep in the office), or tell Neon “Chloe, email Sora Travel”.
+          No emails yet. Use <b>Write email</b> on any {PACK.terms.item} (Pipeline, Recent activities, or a {PACK.terms.worker} in the office), or tell {PACK.head.name} “{PACK.roster[4].name}, email {PACK.companies[5].name}”.
         </p>
       ) : (
         <ul className="email-list">

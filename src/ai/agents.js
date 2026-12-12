@@ -1,41 +1,28 @@
 import { FLOOR_SEATS } from '../config'
 import { moveDeal } from '../crm'
-import { OPEN_STAGES, companyOf } from '../data/crm'
+import { LOST, OPEN_STAGES, WON, companyOf, stageOf } from '../data/crm'
+import { fill } from '../pack'
 import { fmtMoney } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, nextId, setState, toast, updateMember } from '../store'
 import { draftEmail } from './email'
-import { PERSONA, llm, online, readTime, sleep } from './nova'
+import { llm, online, persona, readTime, sleep } from './nova'
 
 const contactOf = (deal) => companyOf(deal.company).contact?.split(' ')[0] || 'there'
 
-// What a rep does with a deal at each stage, and where a success moves it.
-const JOBS = {
-  Lead: {
-    title: 'Qualifying lead',
-    next: 'Qualified',
-    prompt: (d) => `A new lead: ${d.company} is interested in "${d.title}" worth ${fmtMoney(d.value)}. In ONE short sentence (max 22 words) say if it's worth pursuing and your next step.`,
-    fallback: (d) => `${d.company} fits our ideal customer for ${d.title}. Booking a discovery call this week.`,
-  },
-  Qualified: {
-    title: 'Writing proposal',
-    next: 'Proposal',
-    prompt: (d) => `Write the ONE-sentence summary of your proposal to ${d.company} for "${d.title}" at ${fmtMoney(d.value)} (max 25 words).`,
-    fallback: (d) => `Proposal for ${d.company}: ${d.title} at ${fmtMoney(d.value)}, live in two weeks with onboarding included.`,
-  },
-  Proposal: {
-    title: 'Following up',
-    next: 'Negotiation',
-    prompt: (d) => `Write a short, friendly follow-up email line to ${contactOf(d)} at ${d.company} about the "${d.title}" proposal (max 25 words).`,
-    fallback: (d) => `Hi ${contactOf(d)}, did you get a chance to review the ${d.title} proposal? Happy to walk you through it this week.`,
-  },
-  Negotiation: {
-    title: 'Closing deal',
-    next: 'Won',
-    prompt: (d) => `Write ONE confident closing line to ${d.company} to sign the "${d.title}" deal today (max 22 words).`,
-    fallback: (d) => `We can lock in ${fmtMoney(d.value)} for ${d.title} if we sign this week. Shall I send the contract over?`,
-  },
-}
+// What a rep does with a deal at each stage comes from the office pack
+// (stages[].job). The last open stage ends in a win or a loss; the others
+// move the deal to the next open stage.
+const jobOf = (stage) => stageOf(stage)?.job
+const dealVars = (d, extra = {}) => ({
+  company: d.company,
+  title: d.title,
+  titleLower: d.title.toLowerCase(),
+  value: fmtMoney(d.value),
+  first: contactOf(d),
+  stage: d.stage,
+  ...extra,
+})
 
 function pickDeal(rep, deals) {
   const mine = deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage))
@@ -43,40 +30,43 @@ function pickDeal(rep, deals) {
   return mine[Math.floor(Math.random() * Math.min(2, mine.length))]
 }
 
-// One unit of real work: the rep reads a deal, the local model writes the
+// One unit of real work: the rep reads a deal, the AI model writes the
 // message, and the CRM is updated (or the change waits for approval).
 export async function runAgentTask(repId, dealId) {
   const rep = findMember(repId)
   if (!rep || rep.working) return false
   const deal = dealId ? getState().deals.find((d) => d.id === dealId) : pickDeal(rep, getState().deals)
   if (!deal || !OPEN_STAGES.includes(deal.stage)) return false
-  const job = JOBS[deal.stage]
+  const job = jobOf(deal.stage)
+  if (!job) return false
+  const vars = dealVars(deal)
   updateMember(repId, { working: { label: `${job.title}…`, dealId: deal.id } })
 
   let text = null
-  if (deal.stage === 'Proposal') {
+  if (job.email) {
     // A follow-up is a real email: draft it in full so it can be reviewed and sent.
     const email = await draftEmail(deal.id, { open: false, quiet: true })
     if (email) text = `✉ ${email.subject}: ${email.body.split('\n').find((l) => l.length > 30 && !/^(hi|hello|dear)\b/i.test(l)) ?? ''}`.trim()
   }
   if (!text && online()) {
     try {
-      text = await llm(job.prompt(deal), { temperature: 0.8, num_predict: 70 }, `${PERSONA}\nYou are ${rep.name}, ${rep.role}. Reply with just the sentence, no quotes.`, { context: false, priority: 0 })
+      text = await llm(fill(job.prompt, vars), { temperature: 0.8, num_predict: 70 }, `${persona()}\nYou are ${rep.name}, ${rep.role}. Reply with just the sentence, no quotes.`, { context: false, priority: 0 })
     } catch {
       text = null
     }
   }
   if (!text) {
     await sleep(2200)
-    text = job.fallback(deal)
+    text = fill(job.fallback, vars)
   }
 
-  let to = job.next
-  if (deal.stage === 'Negotiation') {
+  const idx = OPEN_STAGES.indexOf(deal.stage)
+  let to = OPEN_STAGES[idx + 1] ?? WON
+  if (idx === OPEN_STAGES.length - 1) {
     const boost = Date.now() < rep.guidedUntil ? 0.15 : 0
-    to = Math.random() < 0.5 + rep.skill * 0.15 + boost ? 'Won' : 'Lost'
+    to = Math.random() < 0.5 + rep.skill * 0.15 + boost ? WON : LOST
   }
-  if (deal.stage === 'Lead' && /\b(not worth|skip|unlikely|nurture|pass)\b/i.test(text)) to = null
+  if (idx === 0 && job.dropIf && new RegExp(`\\b(${job.dropIf})\\b`, 'i').test(text)) to = null
 
   const entry = { id: nextId(), at: Date.now(), repId, dealId: deal.id, company: deal.company, title: job.title, text, from: deal.stage, to }
   updateMember(repId, { working: null, bubble: text.length > 170 ? `${text.slice(0, 167)}…` : text })

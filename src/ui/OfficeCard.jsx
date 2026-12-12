@@ -1,8 +1,10 @@
+import { PACK } from '../pack'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { NeutralToneMapping } from 'three'
 import { runAgentTask } from '../ai/agents'
 import { draftEmail } from '../ai/email'
+import { CLOSED, OPEN_STAGES } from '../data/crm'
 import { callMeeting, delegate, endMeeting } from '../ai/neon'
 import { coach } from '../ai/nova'
 import { fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
@@ -23,7 +25,7 @@ function MemberPopup() {
   const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { meeting, nova }, now)
   const coaching = nova.mode === 'guiding' && nova.targetId === member.id
   const busy = Boolean(member.working || member.visiting || meeting)
-  const mine = openDeals.filter((d) => d.ownerId === member.id && !['Won', 'Lost'].includes(d.stage))
+  const mine = openDeals.filter((d) => d.ownerId === member.id && !CLOSED.includes(d.stage))
   const open = mine.length
   const top = [...mine].sort((a, b) => b.value - a.value)[0]
   return (
@@ -57,15 +59,15 @@ function MemberPopup() {
           <dd>{member.calls}</dd>
         </div>
       </dl>
-      {member.lastTip && <p className="tip">Nova: “{member.lastTip}”</p>}
+      {member.lastTip && <p className="tip">{PACK.coach.name}: “{member.lastTip}”</p>}
       <div className="mp-actions">
         <button className="btn dark full" onClick={() => runAgentTask(member.id)} disabled={busy || !open}>
           <Icon name="activity" size={16} />
-          Work next deal
+          Work next {PACK.terms.item}
         </button>
         <div className="row">
           <button className="btn light grow" onClick={() => delegate(member.id, `${member.name}, let's review your pipeline.`, () => runAgentTask(member.id))} disabled={busy}>
-            Call to Neon
+            Call to {PACK.head.name}
           </button>
           <button className="btn light grow" onClick={() => coach(member.id)} disabled={coaching || meeting}>
             Coach
@@ -133,15 +135,15 @@ export default function OfficeCard({ panel }) {
           </h1>
           <p>
             <span className="live-dot" />
-            {count} AI reps · {working ? `${working} working on deals` : meeting ? 'stand-up in progress' : 'Neon is running the floor'}
+            {count} AI {PACK.terms.workers} · {working ? `${working} working on ${PACK.terms.items}` : meeting ? 'stand-up in progress' : `${PACK.head.name} is running the floor`}
           </p>
         </div>
         <div className="head-actions">
           <button className="btn light" onClick={() => setState({ novaOpen: true })}>
             <span className="neon-dot" />
-            Ask Neon
+            Ask {PACK.head.name}
           </button>
-          <button className="btn dark" onClick={() => openModal({ stage: 'Lead' })}>
+          <button className="btn dark" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
             <Icon name="plus" size={16} />
             New deal
           </button>
@@ -187,7 +189,7 @@ export default function OfficeCard({ panel }) {
           <kbd>Q</kbd>
           <kbd>E</kbd> rotate
         </span>
-        <span>Drag to rotate · Right-drag to pan · Scroll to zoom · Click Neon to give orders</span>
+        <span>Drag to rotate · Right-drag to pan · Scroll to zoom · Click {PACK.head.name} to give orders</span>
       </div>
     </section>
   )

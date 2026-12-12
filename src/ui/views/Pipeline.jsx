@@ -1,5 +1,6 @@
+import { PACK } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
-import { STAGES, STAGE_TONE } from '../../data/crm'
+import { CLOSED as DONE, OPEN_STAGES, STAGES, STAGE_TONE, WON } from '../../data/crm'
 import { draftEmail } from '../../ai/email'
 import { exportDealsCsv, moveDeal } from '../../crm'
 import { fmtMoney, fmtShort, pipelineStats, timeAgo } from '../../lib/stats'
@@ -8,7 +9,7 @@ import { openModal, setState, useStore } from '../../store'
 import { Avatar, CompanyLogo } from '../bits'
 import Icon from '../Icon'
 
-const CLOSED = new Set(['Won', 'Lost'])
+const CLOSED = new Set(DONE)
 
 function DealCard({ deal, owner, now, focused, drafts }) {
   const closed = CLOSED.has(deal.stage)
@@ -74,12 +75,12 @@ export default function Pipeline() {
         <div>
           <h1>Pipeline</h1>
           <p>
-            {stats.open.count} open deals worth {fmtMoney(stats.open.value)} · drag a card to move it. Dropping on <b>Won</b> credits the rep and they celebrate on the floor.
+            {stats.open.count} open {PACK.terms.items} worth {fmtMoney(stats.open.value)} · drag a card to move it. Dropping on <b>{WON}</b> credits the {PACK.terms.worker} and they celebrate on the floor.
           </p>
         </div>
         <div className="hello-actions">
           <select className="select" value={owner} onChange={(e) => setOwner(e.target.value)} aria-label="Filter by owner">
-            <option value="all">All reps</option>
+            <option value="all">All {PACK.terms.workers}</option>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
@@ -90,9 +91,9 @@ export default function Pipeline() {
             <Icon name="download" size={16} />
             Export CSV
           </button>
-          <button className="btn dark" onClick={() => openModal({ stage: 'Lead' })}>
+          <button className="btn dark" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
             <Icon name="plus" size={16} />
-            New deal
+            New {PACK.terms.item}
           </button>
         </div>
       </div>
@@ -127,7 +128,7 @@ export default function Pipeline() {
                   <DealCard deal={d} owner={members.find((m) => m.id === d.ownerId)} now={now} focused={focusDeal === d.id} drafts={emails.filter((e) => e.dealId === d.id).length} />
                 </div>
               ))}
-              {col.list.length === 0 && <p className="drop-hint">Drop deals here</p>}
+              {col.list.length === 0 && <p className="drop-hint">Drop {PACK.terms.items} here</p>}
             </div>
           </section>
         ))}

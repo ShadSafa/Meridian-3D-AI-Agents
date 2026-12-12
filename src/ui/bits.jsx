@@ -1,4 +1,4 @@
-import { STAGE_TONE, companyOf } from '../data/crm'
+import { STAGE_LABEL, STAGE_TONE, companyOf } from '../data/crm'
 import { initials } from '../lib/stats'
 import Icon from './Icon'
 
@@ -18,8 +18,6 @@ export function CompanyLogo({ name, size = 30 }) {
     </span>
   )
 }
-
-const STAGE_LABEL = { Won: 'Completed', Lost: 'Lost', Negotiation: 'In progress', Proposal: 'In progress', Qualified: 'Qualified', Lead: 'New lead' }
 
 export function StagePill({ stage, raw }) {
   return <span className={`pill tone-${STAGE_TONE[stage]}`}>{raw ? stage : STAGE_LABEL[stage]}</span>

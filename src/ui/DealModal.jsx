@@ -3,6 +3,7 @@ import { usePortalTarget } from '../lib/usePortalTarget'
 import { useState } from 'react'
 import { addDeal } from '../crm'
 import { COMPANIES, DEAL_TITLES, OPEN_STAGES } from '../data/crm'
+import { PACK, cap } from '../pack'
 import { closeModal, useStore } from '../store'
 import Icon from './Icon'
 
@@ -26,7 +27,7 @@ function DealForm({ stage, onDone }) {
     >
       <header>
         <div>
-          <h3>{stage === 'Lead' ? 'Add a lead' : 'New deal'}</h3>
+          <h3>{stage === OPEN_STAGES[0] ? `Add a ${PACK.terms.item}` : `New ${PACK.terms.item}`}</h3>
           <p>It appears in the pipeline right away. Win it and the owner celebrates on the 3D floor.</p>
         </div>
         <button type="button" className="icon-btn ghost" onClick={onDone} aria-label="Close">
@@ -35,8 +36,8 @@ function DealForm({ stage, onDone }) {
       </header>
       <div className="form-grid">
         <label className="span-2">
-          <span>Deal title</span>
-          <input autoFocus list="deal-titles" value={form.title} onChange={set('title')} placeholder="e.g. Annual SaaS License" />
+          <span>{cap(PACK.terms.item)} title</span>
+          <input autoFocus list="deal-titles" value={form.title} onChange={set('title')} placeholder={`e.g. ${DEAL_TITLES[0]}`} />
           <datalist id="deal-titles">
             {DEAL_TITLES.map((t) => (
               <option key={t} value={t} />
@@ -81,7 +82,7 @@ function DealForm({ stage, onDone }) {
         </button>
         <button type="submit" className="btn dark" disabled={!valid}>
           <Icon name="plus" size={16} />
-          Create deal
+          Create {PACK.terms.item}
         </button>
       </footer>
     </form>
@@ -94,7 +95,7 @@ export default function DealModal() {
   if (!modal) return null
   return createPortal(
     <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && closeModal()}>
-      <DealForm key={modal.stage} stage={modal.stage ?? 'Lead'} onDone={closeModal} />
+      <DealForm key={modal.stage} stage={modal.stage ?? OPEN_STAGES[0]} onDone={closeModal} />
     </div>,
     target,
   )

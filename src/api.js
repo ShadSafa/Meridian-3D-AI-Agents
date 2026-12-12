@@ -2,6 +2,7 @@ import { runAgentTask } from './ai/agents'
 import { askNeon, callMeeting, endMeeting } from './ai/neon'
 import { coach } from './ai/nova'
 import { addDeal, advanceDeal, moveDeal } from './crm'
+import { OPEN_STAGES } from './data/crm'
 import { makeMember } from './data/looks'
 import { getState, selectMember, setState, updateMember } from './store'
 import { exportWorkspace, importWorkspace } from './workspace'
@@ -11,14 +12,14 @@ const findRep = (key) => {
   return getState().members.find((m) => m.id === key || m.name.toLowerCase() === k)
 }
 
-// window.NeonHQ: a small API so a host app can feed real CRM events into the
+// window.MeridianHQ: a small API so a host app can feed real CRM events into the
 // dashboard (from a WebSocket, polling loop, webhook relay, etc.).
 export function installApi() {
-  window.NeonHQ = {
+  window.MeridianHQ = {
     getState,
     addDeal({ owner, ownerId, ...deal }) {
       const rep = findRep(ownerId ?? owner) ?? getState().members[0]
-      return addDeal({ stage: 'Lead', ...deal, ownerId: rep.id }, 'api')
+      return addDeal({ stage: OPEN_STAGES[0], ...deal, ownerId: rep.id }, 'api')
     },
     moveDeal: (id, stage) => moveDeal(id, stage, 'api'),
     advanceDeal: (id) => advanceDeal(id, 'api'),

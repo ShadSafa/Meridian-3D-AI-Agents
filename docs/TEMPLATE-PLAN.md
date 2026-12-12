@@ -10,7 +10,7 @@ A single-page, browser-only app. No backend.
 |---|---|---|
 | 3D office | `src/scene/` | Characters are built from primitives (`Chibi.jsx`, `poses.js`), so there are no model files. Light, fast and easy to restyle. The floor plan is in `data/team.js` (`LAYOUT`). |
 | State | `src/store.js` | A tiny global store persisted to `localStorage`. The 3D scene reads it every frame. |
-| Agents | `src/ai/` | `neon.js` is the head agent with tool calls, `agents.js` runs per-rep jobs, `nova.js` is the coach, `email.js` drafts email. All use a local Ollama model, with rule-based fallbacks when offline. |
+| Agents | `src/ai/` | `neon.js` is the head agent with tool calls, `agents.js` runs per-rep jobs, `nova.js` is the coach, `email.js` drafts email. Originally Ollama only; now LLM calls go through `provider.js` and the server gateway, with rule-based fallbacks when offline. |
 | Integration | `src/api.js` | `window.NeonHQ` lets a host page push deals, reps and commands in. |
 | Data | `src/data/`, `workspace.js` | Seed team and deals, CSV and JSON import and export. |
 
@@ -25,10 +25,10 @@ Health: `npm run build` and `npm run lint` pass. Bundle is about 1.4 MB (400 KB 
 - Approve mode keeps a human in the loop for AI actions.
 
 **Gaps (in priority order)**
-1. **It is a sales CRM.** Roles, deal stages, prompts and the "Neon" persona are hard-coded to sales. Clients will want other offices: support, recruiting, operations, real estate. The domain must become configuration.
-2. **"Neon" and "Nova" are hard-coded in about 60 places.** The head agent and coach names, prompts and UI text need to come from config.
+1. **It is a sales CRM.** Phase 1 made roles, stages, prompts and wording pack-driven (Sales, Real Estate, Recruiting). Offices with different metrics, such as support, still need Phase 2.
+2. ~~"Neon" and "Nova" hard-coded in about 60 places.~~ Fixed in Phase 1: they come from the office pack.
 3. **Browser-only data.** Settings and workspace live in `localStorage`. Two staff members cannot share a workspace and clearing the browser loses data. A real client needs a backend.
-4. **AI runs through a local Ollama proxy.** That works on a laptop. For clients it needs a server-side AI gateway, with provider choice (Ollama, Claude API, OpenAI) and the key kept off the browser.
+4. ~~AI runs through a local Ollama proxy.~~ Fixed in Phase 1: server-side gateway, Claude by default, client's own provider and key supported.
 5. **No auth, no multi-tenancy.** Fine for one deployment per client, not for shared hosting.
 6. **Single 1.4 MB chunk.** Needs code-splitting, mainly the three.js scene.
 7. **Floor plan fixed at 10 desks.** Larger teams do not appear in the 3D scene.
@@ -55,25 +55,29 @@ AI gateway:  Ollama (local)  |  Claude API  |  OpenAI, behind a small server rou
 
 ## 4. Roadmap
 
-**Phase 0: done in this commit**
-- Original dashboard imported, rebranded to "Meridian 3D AI Agents".
-- Runtime client config: `public/client.config.json` (brand, accent, currency, storage key) loaded at startup, no rebuild needed.
-- Deployment: `Dockerfile`, `docker-compose.yml`, nginx with an Ollama proxy and health check. One folder per client on the VPS.
+**Phase 0: done**
+- Original dashboard imported and rebranded to "Meridian HQ".
+- Runtime client config (`public/client.config.json`) and Docker/VPS deployment.
 
-**Phase 1: make it generic (about 1 week)**
-- Move persona names (Neon, Nova), role titles and deal stages into the client config, and replace the 60 hard-coded references.
-- "Office packs": JSON files holding the roster, looks, stages, prompts and sample data. Ship packs for Sales, Support and Operations, plus a Paperclip-style demo pack.
-- Make the wall logo, floor colours and the office layout (seats beyond 10) configurable.
+**Phase 1: make it generic (done)**
+- **Office packs** (`src/packs/*.json`, see [OFFICE-PACKS.md](OFFICE-PACKS.md)): head and coach names, roles, pipeline stages, agent prompts, email templates, roster and wording now come from a pack. Shipped: B2B Sales, Real Estate, Recruiting. About 60 hard-coded "Neon", "Nova", "deal" and "rep" references replaced.
+- **LLM gateway** (`server/`, see [LLM-PROVIDERS.md](LLM-PROVIDERS.md)): Claude by default using Meridian's key, kept on the server. A client can bring their own provider and key (OpenAI, OpenRouter, Ollama, any OpenAI-compatible endpoint) from the Settings page or `.env`. Replaces the Ollama proxy. Includes rate limits, a daily call cap and optional password protection.
+- Single Node container (app plus gateway) replaces the nginx image.
 
-**Phase 2: data and AI plumbing (1 to 2 weeks)**
-- `DataAdapter` interface (`getAgents`, `getTasks`, `subscribe`, `command`) with a mock adapter and a REST/webhook adapter. This replaces the `window.NeonHQ` approach for production use.
-- A small Node service next to nginx: AI gateway (provider switch, keys in env), plus persistence (SQLite or Postgres) so state is shared across users.
-- Simple auth (one login per client, then SSO later).
+Not done in Phase 1, moved on:
+- **Customer Support and Operations packs.** These need configurable metrics (tickets, SLAs) because the dashboard's numbers are still revenue and target based. Moved to Phase 2.
+- **A Paperclip-style demo pack.** Needs its real agent roster and workflows, which live on the VPS. Drop them into a pack file and it works.
+- Configurable floor layout beyond 10 desks, and the wall logo and colours per pack.
+
+**Phase 2: data and product plumbing (1 to 2 weeks)**
+- `DataAdapter` interface (`getAgents`, `getTasks`, `subscribe`, `command`) with a mock adapter and a REST/webhook adapter. This replaces the `window.MeridianHQ` approach for production use.
+- Persistence on the server (SQLite or Postgres) so state is shared across users, and basic login.
+- Configurable metrics so non-sales offices (support, operations) fit.
 
 **Phase 3: sell it (1 week)**
 - `scripts/new-client.sh`: copies the template, writes `client.config.json` and `.env`, picks a free port, brings the stack up on the VPS.
 - Setup guide, client onboarding checklist, pricing sheet and a demo URL for the agency site.
-- CI (lint, build, Docker build), and code-splitting.
+- CI (lint, build, Docker build), tests and code-splitting.
 
 ## 5. Commercial notes
 - Licence: keep the repo private. Add a licence file that grants each client a single-deployment right.

@@ -3,13 +3,14 @@ import { createPortal } from 'react-dom'
 import { draftEmail } from '../ai/email'
 import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
 import { CLOSED, LOST, OPEN_STAGES, WON, companyOf, emailOf } from '../data/crm'
-import { fmtMoney, timeAgo } from '../lib/stats'
+import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK, cap } from '../pack'
 import { closeDeal, setState, useStore } from '../store'
 import { Avatar, CompanyLogo, StagePill } from './bits'
 import Icon from './Icon'
+import { metric } from '../metrics'
 
 const TABS = [
   ['overview', 'Overview'],
@@ -24,7 +25,7 @@ const DAY = 864e5
 // What taking a won deal back does to the owner's numbers.
 function creditNote(deal, owner, verb) {
   const who = owner?.name ?? 'The owner'
-  return `${verb} takes back the credit for this win: ${fmtMoney(deal.value)} comes off ${who}'s sales and their closed deals drop by 1. The leaderboard, team figures and reports update right away.`
+  return `${verb} takes back the credit for this win: ${fmtMetric(deal.value)} comes off ${who}'s sales and their closed deals drop by 1. The leaderboard, team figures and reports update right away.`
 }
 
 function span(ms) {
@@ -127,8 +128,8 @@ function Overview({ deal, owner, now, emails, ask }) {
       <Progress deal={deal} now={now} owner={owner} ask={ask} />
       <div className="dp-facts">
         <div>
-          <small>Value</small>
-          <b>{fmtMoney(deal.value)}</b>
+          <small>{metric().valueLabel}</small>
+          <b>{fmtMetric(deal.value)}</b>
         </div>
         <div>
           <small>Owner</small>
@@ -195,8 +196,8 @@ function Details({ deal, members, owner, ask }) {
           <input value={form.company} onChange={set('company')} />
         </label>
         <label>
-          <span>Value</span>
-          <input type="number" min="0" step="1" value={form.value} onChange={set('value')} />
+          <span>{metric().valueLabel}</span>
+          <input type="number" min="0" step="any" value={form.value} onChange={set('value')} />
         </label>
         <label>
           <span>Owner</span>

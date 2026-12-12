@@ -4,11 +4,12 @@ import { LEVELS, SKILL_SUGGESTIONS, TONES, newKpi, presetFor, sourcesFor } from 
 import { ACCESSORIES, HAIR_COLORS, HAIR_STYLES, OUTFITS, SHIRT_COLORS, SKIN_TONES } from '../data/looks'
 import { PACK, cap } from '../pack'
 import { closeConfig, findMember, getState, saveAgentOverride, setState, toast, useStore } from '../store'
-import { fmtMoney } from '../lib/stats'
+import { fmtMetric } from '../lib/stats'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import CharacterPreview from './CharacterPreview'
 import { Choice, Swatches } from './controls'
 import Icon from './Icon'
+import { metric } from '../metrics'
 
 const TABS = {
   member: [['profile', 'Profile'], ['kpis', 'KPIs'], ['skills', 'Skills'], ['look', 'Look'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
@@ -74,16 +75,16 @@ function KpiTab({ draft, set }) {
         <h4>Core figures</h4>
         <p className="hint">These drive the leaderboard, charts and the agent's progress ring.</p>
         <div className="form-grid">
-          <Field label="Monthly target">
+          <Field label={metric().targetLabel}>
             <input type="number" min="0" step="1000" value={draft.target} onChange={(e) => set('target')(e.target.value)} />
           </Field>
-          <Field label={`Sales this month (${fmtMoney(draft.sales)})`}>
+          <Field label={`${metric().short} this month (${fmtMetric(draft.sales)})`}>
             <input type="number" min="0" step="100" value={draft.sales} onChange={(e) => set('sales')(Number(e.target.value) || 0)} />
           </Field>
-          <Field label={`${cap(PACK.terms.items)} won`}>
+          <Field label={`${cap(PACK.terms.items)} ${metric().wonWord}`}>
             <input type="number" min="0" value={draft.deals} onChange={(e) => set('deals')(Number(e.target.value) || 0)} />
           </Field>
-          <Field label="Calls made">
+          <Field label={`${metric().callsLabel} made`}>
             <input type="number" min="0" value={draft.calls} onChange={(e) => set('calls')(Number(e.target.value) || 0)} />
           </Field>
         </div>

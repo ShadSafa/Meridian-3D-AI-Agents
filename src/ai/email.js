@@ -1,6 +1,6 @@
 import { companyOf, emailOf, stageOf } from '../data/crm'
 import { PACK, cap, fill } from '../pack'
-import { fmtMoney } from '../lib/stats'
+import { fmtMetric } from '../lib/stats'
 import { findMember, getState, nextId, pushActivity, setState, updateMember } from '../store'
 import { online } from './nova'
 import { styleOf } from '../agentCfg'
@@ -11,7 +11,7 @@ import { bumpKpis } from '../kpis'
 // (stages[].email), so each vertical writes in its own voice.
 function fallback(rep, deal, first) {
   const email = stageOf(deal.stage)?.email
-  const vars = { company: deal.company, title: deal.title, titleLower: deal.title.toLowerCase(), value: fmtMoney(deal.value), first, sign: `Best,\n${rep?.name ?? 'The team'}` }
+  const vars = { company: deal.company, title: deal.title, titleLower: deal.title.toLowerCase(), value: fmtMetric(deal.value), first, sign: `Best,\n${rep?.name ?? 'The team'}` }
   return { subject: fill(email?.subject ?? 'Following up', vars), body: fill(email?.body ?? 'Hi {first},\n\nJust following up.\n\n{sign}', vars) }
 }
 
@@ -38,7 +38,7 @@ async function generate(deal, rep) {
           },
           {
             role: 'user',
-            content: `Write ${stageOf(deal.stage)?.email?.goal ?? 'a short follow-up email'} to ${first} at ${deal.company}. ${cap(PACK.terms.item)}: ${deal.title}, ${fmtMoney(deal.value)}, stage ${deal.stage}. Mention one concrete benefit for ${deal.company}. Sign off as ${rep?.signature?.trim() || rep?.name || 'the team'}.`,
+            content: `Write ${stageOf(deal.stage)?.email?.goal ?? 'a short follow-up email'} to ${first} at ${deal.company}. ${cap(PACK.terms.item)}: ${deal.title}, ${fmtMetric(deal.value)}, stage ${deal.stage}. Mention one concrete benefit for ${deal.company}. Sign off as ${rep?.signature?.trim() || rep?.name || 'the team'}.`,
           },
         ],
       })

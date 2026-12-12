@@ -6,7 +6,7 @@ import { useAccent } from './materials'
 import { applyPose, blink } from './poses'
 import { dampAngle, placeOf, positions, route, walking } from './nav'
 import { getState, openAgentMenu, selectMember, useStore } from '../store'
-import { fmtMoney, fmtShort, seeded, statusOf } from '../lib/stats'
+import { fmtMetric, fmtMetricShort, seeded, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { useLabelReady } from './useLabelReady'
 
@@ -60,7 +60,7 @@ function DealBurst({ seed, color, amount }) {
         ))}
       </group>
       <Html position={[0, 2.05, 0]} center zIndexRange={[12, 0]} style={{ pointerEvents: 'none' }}>
-        <div className="deal-pop">+{fmtMoney(amount)}</div>
+        <div className="deal-pop">+{fmtMetric(amount)}</div>
       </Html>
     </>
   )
@@ -217,7 +217,7 @@ export default function Character({ member, index }) {
             <div className={`tag tone-${status.tone}${selected ? ' is-selected' : ''}`} style={{ '--c': member.color }}>
               <i />
               <b>{member.name}</b>
-              <span>{member.working ? member.working.label : fmtShort(member.sales)}</span>
+              <span>{member.working ? member.working.label : fmtMetricShort(member.sales)}</span>
             </div>
           )}
         </Html>

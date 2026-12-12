@@ -2,7 +2,7 @@
 
 A pack is one JSON file that turns the template into a different kind of office: who works there, what the pipeline stages are, what each agent does at each stage, and the words used on screen. No code changes.
 
-Built in: `sales` (B2B sales), `real-estate`, `recruiting`. Pick one in `public/client.config.json`:
+Built in: `sales` (B2B sales), `real-estate`, `recruiting`, `support` (customer support desk, counts effort points instead of money). Pick one in `public/client.config.json`:
 
 ```json
 { "pack": "real-estate", "brand": "Acme Realty HQ", "accent": "#2F6FEB" }
@@ -43,6 +43,32 @@ Rules:
 - Templates can use `{company} {title} {titleLower} {value} {first} {sign}`. `{first}` is the contact's first name, `{sign}` the agent's sign-off.
 - Stage `id`s are stored with the data, so avoid renaming them after a client has live data.
 
-## What packs do not change yet
+## Metrics: what the office measures
 
-The metrics are still revenue-and-target based (money value per item, monthly target per person). Offices that do not fit that model, such as customer support with SLAs, need configurable metrics. That is on the roadmap (see `TEMPLATE-PLAN.md`).
+The dashboard's main figure, its goal and the value of each item are configurable, so offices that do not count money fit. Add a `metrics` block to the pack; every key is optional and the defaults are the sales wording.
+
+```jsonc
+"metrics": {
+  "unit": "number",                    // "money" (default) or "number"
+  "label": "Effort points resolved",   // the main figure, in headings and charts
+  "short": "Resolved",                 // the same on an agent's card
+  "targetLabel": "Monthly goal",
+  "valueLabel": "Effort points",       // what each item's value means
+  "avgLabel": "Avg {item} effort",
+  "callsLabel": "Replies",             // the activity count on an agent's card
+  "wonWord": "resolved", "lostWord": "closed without a fix", "winRateLabel": "Resolution rate",
+  "suffix": " pts",                    // after a number-unit figure
+  "valueRange": [1, 8], "valueStep": 1, "defaultValue": 3,   // demo and default item values
+  "history": { "main": [/* 11 numbers */], "target": [/* 11 numbers */] }  // optional: past months for the charts
+}
+```
+
+How it fits together:
+
+- A won item credits its `value` to the owner, exactly as before; with `"unit": "number"` that value is shown as a plain number (with the suffix) everywhere money used to appear: cards, charts, the wall screen, prompts and emails.
+- Targets and each agent's "sales" figure in the roster use the same unit, so write the roster numbers in points, tickets, and so on.
+- Past-month history is scaled to the roster's targets unless you supply `history`.
+- Agent KPIs (Config > KPIs) are separate and have their own units. They already cover tickets resolved, response time and similar figures.
+- Other optional pack keys: `adminRole` (the signed-in person's job title) and `coachTips` (the coach's lines when no AI is available: `done`, `close`, `lowConversion`, `behind`, `steady`, with `{name} {pct} {gap} {items}`).
+
+See `src/packs/support.json` for a complete non-money pack.

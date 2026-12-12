@@ -12,6 +12,9 @@ export function hbarPath(x, y, w, h, r = 4) {
   return `M${x},${y}H${x + w - rr}Q${x + w},${y} ${x + w},${y + rr}V${y + h - rr}Q${x + w},${y + h} ${x + w - rr},${y + h}H${x}Z`
 }
 
-export function niceMax(v, step = 50000) {
-  return Math.max(step, Math.ceil(v / step) * step)
+// Rounds up to a tidy axis maximum, with a step that suits the size of the numbers.
+export function niceMax(v, step) {
+  const mag = 10 ** Math.floor(Math.log10(Math.max(v, 1)))
+  const unit = step ?? (v / mag < 2 ? mag / 4 : v / mag < 5 ? mag / 2 : mag)
+  return Math.max(unit, Math.ceil(v / unit) * unit)
 }

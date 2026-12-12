@@ -5,6 +5,7 @@ import { FLOOR_SEATS } from '../config'
 import { walking } from '../scene/nav'
 import { isLeader } from '../sync'
 import { getState, setState, updateMember } from '../store'
+import { randomValue } from '../metrics'
 
 const TICK_MS = 2500
 
@@ -61,7 +62,7 @@ function step() {
       {
         title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)],
         company: COMPANIES[Math.floor(Math.random() * COMPANIES.length)].name,
-        value: Math.round((1200 + Math.random() * 7800) / 10) * 10,
+        value: randomValue(),
         ownerId: owner.id,
       },
       'rep',

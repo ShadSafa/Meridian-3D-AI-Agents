@@ -1,7 +1,7 @@
 import { PACK, cap } from '../../pack'
 import { useMemo, useState } from 'react'
 import { CLOSED, COMPANIES, OPEN_STAGES, WON, emailOf } from '../../data/crm'
-import { fmtMoney, timeAgo } from '../../lib/stats'
+import { fmtMetric, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openModal, setState, useStore } from '../../store'
 import { Avatar, Card, CompanyLogo } from '../bits'
@@ -129,8 +129,8 @@ export default function Contacts() {
                     <span className={`pill tone-${TONE[c.status]}`}>{c.status}</span>
                   </td>
                   <td className="num">{c.deals}</td>
-                  <td className="num">{fmtMoney(c.openValue)}</td>
-                  <td className="num strong">{fmtMoney(c.value)}</td>
+                  <td className="num">{fmtMetric(c.openValue)}</td>
+                  <td className="num strong">{fmtMetric(c.value)}</td>
                   <td className="muted">{c.lastAt ? timeAgo(c.lastAt, now) : '—'}</td>
                 </tr>
               ))}

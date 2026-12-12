@@ -2,7 +2,7 @@
 
 A customisable 3D office run by AI agents, built by Meridian Intelligence as a white-label template for clients. A head agent runs the floor, every team member is an AI agent with a customisable 3D character, and a coach robot helps whoever is behind. Agents do real work with an LLM (Claude by default, or the client's own provider): they qualify, draft proposals and emails, move items through the pipeline, hold stand-ups and write the minutes.
 
-- **Office packs:** one JSON file switches the vertical (B2B sales, real estate, recruiting). Persona names, roles, pipeline stages, agent prompts and wording all come from the pack. See [docs/OFFICE-PACKS.md](docs/OFFICE-PACKS.md).
+- **Office packs:** one JSON file switches the vertical (B2B sales, real estate, recruiting, customer support). Persona names, roles, pipeline stages, agent prompts and wording all come from the pack. See [docs/OFFICE-PACKS.md](docs/OFFICE-PACKS.md).
 - **Bring your own LLM:** Claude by default, or OpenAI, OpenRouter, Ollama or any OpenAI-compatible endpoint with the client's own key. Keys live on the server only. See [docs/LLM-PROVIDERS.md](docs/LLM-PROVIDERS.md).
 - **Per-client branding without a rebuild:** `public/client.config.json`.
 - **One Docker image per client** on the VPS.
@@ -87,7 +87,7 @@ import { applyPose, blink } from './scene/poses'
 
 ```
 server/        Node gateway: serves the app, /api/llm (Claude, OpenAI-compatible), admin endpoints
-src/packs/     Office packs (sales, real-estate, recruiting)
+src/packs/     Office packs (sales, real-estate, recruiting, support)
 src/pack.js    Pack loader and template helpers
 src/clientConfig.js   Loads public/client.config.json at startup
 src/ai/        Head agent, team agents, coach, email drafting, LLM client
@@ -98,7 +98,7 @@ src/store.js   Global store with localStorage persistence
 
 ## Notes
 
-- With the Meridian server running, team data is stored on the server and shared live between everyone who opens the dashboard, with optional user login (see [docs/SHARED-DATA.md](docs/SHARED-DATA.md)). Without it the dashboard falls back to browser storage. Phase 2 still has the DataAdapter and configurable metrics to do.
+- With the Meridian server running, team data is stored on the server and shared live between everyone who opens the dashboard, with optional user login (see [docs/SHARED-DATA.md](docs/SHARED-DATA.md)). Without it the dashboard falls back to browser storage. Packs can change what the office measures (money or counts), and a Customer Support pack ships. Phase 2 still has the DataAdapter to do.
 - The 3D floor seats the first 10 team members; more still appear everywhere else.
 - With real data keep agents on **Approve** so nothing changes stage without a human.
 - Requires a WebGL-capable browser. Built with React 19, three.js, @react-three/fiber and @react-three/drei.

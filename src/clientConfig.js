@@ -16,5 +16,7 @@ export async function loadClientConfig() {
   delete overrides._comment
   Object.assign(DEFAULT_SETTINGS, overrides)
   if (storageKey) setStorageKey(storageKey)
-  await loadPack({ pack, packUrl })
+  const loaded = await loadPack({ pack, packUrl })
+  // The signed-in person's job title follows the pack unless the client set it.
+  if (loaded.adminRole && !overrides.adminRole) DEFAULT_SETTINGS.adminRole = loaded.adminRole
 }

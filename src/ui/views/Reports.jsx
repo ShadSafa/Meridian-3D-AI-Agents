@@ -5,10 +5,11 @@ import { PACK } from '../../pack'
 import { MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
 import { barPath, hbarPath, niceMax } from '../../lib/chart'
 import { fmtKpi } from '../../agentCfg'
-import { fmtMoney, fmtShort, kpiCatalog, kpiOf, pctOf, pipelineStats, ranked, teamTotals } from '../../lib/stats'
+import { fmtMetric, fmtMetricShort, fmtMoney, kpiCatalog, kpiOf, pctOf, pipelineStats, ranked, teamTotals } from '../../lib/stats'
 import { useStore } from '../../store'
 import { Card } from '../bits'
 import Icon from '../Icon'
+import { metric } from '../../metrics'
 
 function TrendChart({ revenue, targets }) {
   const [hover, setHover] = useState(null)
@@ -35,7 +36,7 @@ function TrendChart({ revenue, targets }) {
           <g key={f}>
             <line x1={pad.l} x2={W - pad.r} y1={y(max * f)} y2={y(max * f)} className="grid-line" />
             <text x={pad.l - 8} y={y(max * f) + 3} className="axis" textAnchor="end">
-              {fmtShort(max * f)}
+              {fmtMetricShort(max * f)}
             </text>
           </g>
         ))}
@@ -61,15 +62,15 @@ function TrendChart({ revenue, targets }) {
       {hover !== null && (
         <div className="chart-tip" style={{ left: `${(x(hover) / W) * 100}%` }}>
           <b>{MONTHS[hover]}</b>
-          <span>Revenue {fmtMoney(revenue[hover])}</span>
-          <span>Target {fmtMoney(targets[hover])}</span>
+          <span>{metric().label} {fmtMetric(revenue[hover])}</span>
+          <span>Target {fmtMetric(targets[hover])}</span>
         </div>
       )}
     </div>
   )
 }
 
-function HBars({ rows, format = fmtMoney }) {
+function HBars({ rows, format = fmtMetric }) {
   const [hover, setHover] = useState(null)
   const max = Math.max(1, ...rows.map((r) => r.value))
   return (
@@ -172,10 +173,10 @@ export default function Reports() {
   const ytd = revenue.reduce((a, b) => a + b, 0)
 
   const tiles = [
-    { label: 'Revenue, last 12 months', value: fmtMoney(ytd) },
-    { label: 'Best month', value: fmtShort(Math.max(...revenue)) },
-    { label: 'Win rate', value: `${p.winRate}%` },
-    { label: `Avg ${PACK.terms.item} size`, value: fmtMoney(t.avgDeal) },
+    { label: `${metric().label}, last 12 months`, value: fmtMetric(ytd) },
+    { label: 'Best month', value: fmtMetricShort(Math.max(...revenue)) },
+    { label: metric().winRateLabel, value: `${p.winRate}%` },
+    { label: metric().avg, value: fmtMetric(t.avgDeal) },
   ]
 
   return (
@@ -183,7 +184,7 @@ export default function Reports() {
       <div className="view-head">
         <div>
           <h1>Reports</h1>
-          <p>Revenue, pipeline and team performance. Hover any chart for exact numbers.</p>
+          <p>{metric().label}, pipeline and team performance. Hover any chart for exact numbers.</p>
         </div>
         <div className="hello-actions">
           <button className="btn light" onClick={() => window.print()}>
@@ -211,13 +212,13 @@ export default function Reports() {
         <Card className="span-2">
           <div className="card-head">
             <div>
-              <h3>Revenue trend</h3>
-              <p>Monthly revenue against target, last 12 months</p>
+              <h3>{metric().label} trend</h3>
+              <p>Monthly {metric().lower} against target, last 12 months</p>
             </div>
             <div className="chart-legend inline">
               <span>
                 <i className="lg-ink" />
-                Revenue
+                {metric().label}
               </span>
               <span>
                 <i className="lg-dash" />
@@ -230,7 +231,7 @@ export default function Reports() {
         <Card>
           <div className="card-head">
             <div>
-              <h3>Revenue by {PACK.terms.worker}</h3>
+              <h3>{metric().label} by {PACK.terms.worker}</h3>
               <p>This month</p>
             </div>
           </div>

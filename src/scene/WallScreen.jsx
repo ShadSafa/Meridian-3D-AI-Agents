@@ -1,9 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { CURRENT_MONTH, LAYOUT, MONTHS, PAST_REVENUE, PAST_TARGET } from '../data/team'
-import { fmtMoney, fmtShort, pctOf } from '../lib/stats'
+import { fmtMetric, fmtMetricShort, pctOf } from '../lib/stats'
 import { useStore } from '../store'
 import { useAccent } from './materials'
 import { canvasTexture, UI_FONT } from './textures'
+import { metric } from '../metrics'
 
 const CW = 1600
 const CH = 800
@@ -39,11 +40,11 @@ function drawRevenue(ctx, totals, accent) {
   ctx.textAlign = 'left'
   ctx.fillStyle = '#9a9aa1'
   ctx.font = `600 34px ${UI_FONT}`
-  ctx.fillText('Revenue vs target', 70, 86)
+  ctx.fillText(`${metric().label} vs target`, 70, 86)
   ctx.fillStyle = '#ffffff'
   ctx.font = `800 96px ${UI_FONT}`
-  ctx.fillText(fmtMoney(totals.sales), 66, 188)
-  const width = ctx.measureText(fmtMoney(totals.sales)).width
+  ctx.fillText(fmtMetric(totals.sales), 66, 188)
+  const width = ctx.measureText(fmtMetric(totals.sales)).width
   ctx.font = `700 34px ${UI_FONT}`
   ctx.fillStyle = delta >= 0 ? '#4ade80' : '#f87171'
   ctx.fillText(`${delta >= 0 ? '↑' : '↓'} ${Math.abs(delta).toFixed(1)}% vs ${MONTHS[10]}`, 96 + width, 182)
@@ -51,7 +52,7 @@ function drawRevenue(ctx, totals, accent) {
   ctx.textAlign = 'right'
   ctx.fillStyle = '#9a9aa1'
   ctx.font = `600 32px ${UI_FONT}`
-  ctx.fillText(`${CURRENT_MONTH} target ${fmtShort(totals.target)}`, CW - 70, 86)
+  ctx.fillText(`${CURRENT_MONTH} target ${fmtMetricShort(totals.target)}`, CW - 70, 86)
   ctx.fillStyle = accent
   ctx.font = `800 64px ${UI_FONT}`
   ctx.fillText(`${totals.progress}%`, CW - 70, 182)

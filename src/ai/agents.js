@@ -4,7 +4,7 @@ import { LOST, OPEN_STAGES, WON, companyOf, stageOf } from '../data/crm'
 import { focusOf, styleOf } from '../agentCfg'
 import { bumpKpis } from '../kpis'
 import { fill } from '../pack'
-import { fmtMoney } from '../lib/stats'
+import { fmtMetric } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, nextId, setState, toast, updateMember } from '../store'
 import { draftEmail } from './email'
@@ -20,7 +20,7 @@ const dealVars = (d, extra = {}) => ({
   company: d.company,
   title: d.title,
   titleLower: d.title.toLowerCase(),
-  value: fmtMoney(d.value),
+  value: fmtMetric(d.value),
   first: contactOf(d),
   stage: d.stage,
   ...extra,

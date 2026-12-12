@@ -6,6 +6,7 @@ import { COMPANIES, DEAL_TITLES, OPEN_STAGES } from '../data/crm'
 import { PACK, cap } from '../pack'
 import { closeModal, useStore } from '../store'
 import Icon from './Icon'
+import { metric } from '../metrics'
 
 function DealForm({ stage, onDone }) {
   const members = useStore((s) => s.members)
@@ -54,8 +55,8 @@ function DealForm({ stage, onDone }) {
           </datalist>
         </label>
         <label>
-          <span>Value</span>
-          <input type="number" min="1" step="10" value={form.value} onChange={set('value')} placeholder="5000" />
+          <span>{metric().valueLabel}</span>
+          <input type="number" min="1" step={metric().valueStep >= 1 ? 1 : metric().valueStep} value={form.value} onChange={set('value')} placeholder={String(metric().defaultValue)} />
         </label>
         <label>
           <span>Owner</span>

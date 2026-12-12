@@ -2,12 +2,13 @@ import { PACK, cap } from '../../pack'
 import { coach } from '../../ai/nova'
 import { OPEN_STAGES } from '../../data/crm'
 import { fmtKpi } from '../../agentCfg'
-import { fmtMoney, kpiCatalog, kpiOf, pctOf, rankedBy, statusOf, teamTotals } from '../../lib/stats'
+import { fmtMetric, fmtMoney, kpiCatalog, kpiOf, pctOf, rankedBy, statusOf, teamTotals } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { selectMember, setTab, useStore } from '../../store'
 import { Avatar, Card } from '../bits'
 import Icon from '../Icon'
 import RankBy from '../RankBy'
+import { metric } from '../../metrics'
 
 export default function Team() {
   const members = useStore((s) => s.members)
@@ -22,9 +23,9 @@ export default function Team() {
   const list = rankedBy(members, rankKpi ? rankBy : 'sales')
 
   const summary = [
-    { label: 'Team revenue', value: fmtMoney(t.sales), icon: 'dollar' },
+    { label: `Team ${metric().lower}`, value: fmtMetric(t.sales), icon: 'dollar' },
     { label: 'Target reached', value: `${t.progress}%`, icon: 'target' },
-    { label: 'Calls made', value: t.calls.toLocaleString(), icon: 'phone' },
+    { label: `${metric().callsLabel} made`, value: t.calls.toLocaleString(), icon: 'phone' },
     { label: 'Call → deal', value: `${pctOf(t.deals, t.calls)}%`, icon: 'activity' },
   ]
   // Team-wide KPIs set on the agents (first few), shown after the core tiles.
@@ -91,13 +92,13 @@ export default function Team() {
               <span className={`status-chip tone-${status.tone}`}>{status.label}</span>
               <div className="rep-progress">
                 <div>
-                  <b>{fmtMoney(m.sales)}</b>
-                  <span>of {fmtMoney(m.target)}</span>
+                  <b>{fmtMetric(m.sales)}</b>
+                  <span>of {fmtMetric(m.target)}</span>
                 </div>
                 <div className="meter big">
                   <i style={{ width: `${Math.min(100, pct)}%` }} />
                 </div>
-                <small>{pct}% of monthly target</small>
+                <small>{pct}% of {metric().targetLower}</small>
               </div>
               <dl className="rep-stats">
                 <div>
@@ -105,7 +106,7 @@ export default function Team() {
                   <dd>{m.deals}</dd>
                 </div>
                 <div>
-                  <dt>Calls</dt>
+                  <dt>{metric().callsLabel}</dt>
                   <dd>{m.calls}</dd>
                 </div>
                 <div>

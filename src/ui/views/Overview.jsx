@@ -5,10 +5,10 @@ import { approve } from '../../ai/agents'
 import { draftEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
 import { CURRENT_MONTH, MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
-import { fmtDate, fmtMoney, fmtShort, pctOf, kpiCatalog, kpiOf, pipelineStats, rankedBy, teamTotals, timeAgo } from '../../lib/stats'
+import { fmtDate, fmtMetric, fmtMetricShort, fmtShort, kpiCatalog, kpiOf, pctOf, pipelineStats, rankedBy, teamTotals, timeAgo } from '../../lib/stats'
 import { fmtKpi } from '../../agentCfg'
 import { useNow } from '../../lib/useNow'
-import { barPath } from '../../lib/chart'
+import { barPath, niceMax } from '../../lib/chart'
 import { useAnimatedNumber } from '../../lib/useAnimatedNumber'
 import { useClickOutside } from '../../lib/useClickOutside'
 import { openModal, selectMember, setState, setTab, updateSettings, useStore } from '../../store'
@@ -17,6 +17,7 @@ import Icon from '../Icon'
 import OfficeCard from '../OfficeCard'
 import RankBy from '../RankBy'
 import { PANELS } from '../panels'
+import { metric } from '../../metrics'
 
 function RevenueCard() {
   const members = useStore((s) => s.members)
@@ -34,14 +35,14 @@ function RevenueCard() {
   return (
     <Card className="revenue-card">
       <div className="rc-top">
-        <span className="label">Total revenue</span>
+        <span className="label">Total {metric().lower}</span>
         <span className="chip">
           {CURRENT_MONTH}
           <Icon name="chevron" size={14} />
         </span>
       </div>
       <div className="big-number">
-        {fmtMoney(shown)}
+        {fmtMetric(shown)}
         <small>.00</small>
       </div>
       <div className="rc-delta">
@@ -70,7 +71,7 @@ function RevenueCard() {
                 <i />
                 {stage}
               </span>
-              <b>{fmtShort(p.get(stage).value)}</b>
+              <b>{fmtMetricShort(p.get(stage).value)}</b>
               <small>{p.get(stage).count} {PACK.terms.items}</small>
               <em className={stage === WON ? 'ok' : ''}>{note}</em>
             </button>
@@ -91,9 +92,9 @@ function KpiGrid() {
   const wonCount = useAnimatedNumber(t.deals)
   const items = [
     { key: 'won', label: `${cap(PACK.terms.items)} ${PACK.stages.find((x) => x.id === WON).label.toLowerCase()}`, value: Math.round(wonCount), icon: 'trophy', note: `+${winsToday} today`, featured: true },
-    { key: 'pipe', label: 'Open pipeline', value: fmtShort(p.open.value), icon: 'layers', note: `${p.open.count} open ${PACK.terms.items}` },
-    { key: 'rate', label: 'Win rate', value: `${p.winRate}%`, icon: 'target', note: `${p.won.count} won · ${p.lost.count} lost` },
-    { key: 'avg', label: `Avg ${PACK.terms.item} size`, value: fmtMoney(t.avgDeal), icon: 'dollar', note: `${t.calls.toLocaleString()} calls` },
+    { key: 'pipe', label: 'Open pipeline', value: fmtMetricShort(p.open.value), icon: 'layers', note: `${p.open.count} open ${PACK.terms.items}` },
+    { key: 'rate', label: metric().winRateLabel, value: `${p.winRate}%`, icon: 'target', note: `${p.won.count} ${metric().wonWord} · ${p.lost.count} ${metric().lostWord}` },
+    { key: 'avg', label: metric().avg, value: fmtMetric(t.avgDeal), icon: 'dollar', note: `${t.calls.toLocaleString()} ${metric().callsLower}` },
   ]
   return (
     <div className="kpi-grid">
@@ -124,7 +125,7 @@ function RevenueChart() {
   const W = 420
   const H = 220
   const pad = { l: 34, r: 6, t: 10, b: 24 }
-  const max = Math.ceil(Math.max(...targets) / 100000) * 100000
+  const max = niceMax(Math.max(...targets, ...revenue))
   const y = (v) => pad.t + (1 - v / max) * (H - pad.t - pad.b)
   const slot = (W - pad.l - pad.r) / revenue.length
   const bw = Math.min(26, slot * 0.5)
@@ -133,16 +134,16 @@ function RevenueChart() {
     <Card className="chart-card">
       <div className="card-head">
         <div>
-          <h3>Revenue overview</h3>
-          <p>Revenue against the monthly target</p>
+          <h3>{metric().label} overview</h3>
+          <p>{metric().label} against the {metric().targetLower}</p>
         </div>
       </div>
       <div className="chart-box">
         <div className="chart-legend">
-          <b>Revenue vs target</b>
+          <b>{metric().label} vs target</b>
           <span>
             <i className="lg-ink" />
-            Revenue
+            {metric().label}
           </span>
           <span>
             <i className="lg-hatch" />
@@ -182,8 +183,8 @@ function RevenueChart() {
         {hover !== null && (
           <div className="chart-tip" style={{ left: `${((pad.l + slot * hover + slot / 2) / W) * 100}%` }}>
             <b>{months[hover]}</b>
-            <span>Revenue {fmtMoney(revenue[hover])}</span>
-            <span>Target {fmtMoney(targets[hover])}</span>
+            <span>{metric().label} {fmtMetric(revenue[hover])}</span>
+            <span>Target {fmtMetric(targets[hover])}</span>
           </div>
         )}
       </div>
@@ -202,7 +203,7 @@ function TopPerformers() {
       <div className="card-head">
         <div>
           <h3>Top performers</h3>
-          <p>Ranked by {kpi ? kpi.label.toLowerCase() : 'revenue this month'}</p>
+          <p>Ranked by {kpi ? kpi.label.toLowerCase() : `${metric().lower} this month`}</p>
         </div>
         <RankBy />
         <button className="link" onClick={() => setTab('team')}>
@@ -225,7 +226,7 @@ function TopPerformers() {
                   </span>
                 </span>
                 <span className="amt">
-                  <b>{kpi ? (k ? fmtKpi(k, fmtShort) : '–') : fmtShort(m.sales)}</b>
+                  <b>{kpi ? (k ? fmtKpi(k, fmtShort) : '–') : fmtMetricShort(m.sales)}</b>
                   <small>{kpi && !k?.target ? '' : `${pct}%`}</small>
                 </span>
               </button>
@@ -242,15 +243,15 @@ function TargetCard() {
   const t = teamTotals(members)
   return (
     <Card className="target-card">
-      <h3>Monthly target</h3>
+      <h3>{metric().targetLabel}</h3>
       <div className="target-bar">
         <i style={{ width: `${Math.min(100, t.progress)}%` }} />
       </div>
       <div className="target-meta">
         <span>
-          <b>{fmtMoney(t.sales)}</b> achieved of
+          <b>{fmtMetric(t.sales)}</b> achieved of
         </span>
-        <b>{fmtMoney(t.target)}</b>
+        <b>{fmtMetric(t.target)}</b>
       </div>
     </Card>
   )
@@ -523,7 +524,7 @@ function DealsTable() {
               </th>
               <th>{cap(PACK.terms.item)} ID</th>
               <th>Activity</th>
-              <th>Value</th>
+              <th>{metric().valueLabel}</th>
               <th>Status</th>
               <th>Owner</th>
               <th>Date</th>
@@ -548,7 +549,7 @@ function DealsTable() {
                       </span>
                     </span>
                   </td>
-                  <td className="num">{fmtMoney(d.value)}</td>
+                  <td className="num">{fmtMetric(d.value)}</td>
                   <td>
                     <StagePill stage={d.stage} />
                   </td>

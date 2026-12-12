@@ -1,7 +1,8 @@
 import { FLOOR_SEATS } from '../config'
 import { addDeal, moveDeal } from '../crm'
+import { metric } from '../metrics'
 import { DEAL_TITLES, OPEN_STAGES, STAGES } from '../data/crm'
-import { fmtMoney, pctOf, ranked } from '../lib/stats'
+import { fmtMetric, pctOf, ranked } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, nextId, pushActivity, pushChat, setHead, setNova, setState, updateMember } from '../store'
 import { runAgentTask } from './agents'
@@ -122,7 +123,7 @@ export async function callMeeting() {
   const list = ranked(s.members.slice(0, FLOOR_SEATS))
   const total = s.members.reduce((a, m) => a + m.sales, 0)
   const target = s.members.reduce((a, m) => a + m.target, 0)
-  await speak('neon', await gen('Open the daily stand-up in ONE sentence (max 25 words) with the team key number.', `Morning team! We're at ${fmtMoney(total)}, ${pctOf(total, target)}% of target. Quick updates, then actions.`))
+  await speak('neon', await gen('Open the daily stand-up in ONE sentence (max 25 words) with the team key number.', `Morning team! We're at ${fmtMetric(total)}, ${pctOf(total, target)}% of target. Quick updates, then actions.`))
 
   const speakers = [...list.slice(0, 2), ...list.slice(-2)]
   for (const rep of speakers) {
@@ -130,7 +131,7 @@ export async function callMeeting() {
     const top = getState()
       .deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage))
       .sort((a, b) => b.value - a.value)[0]
-    const focus = top ? `${top.company} (${top.stage}, ${fmtMoney(top.value)})` : 'finding new leads'
+    const focus = top ? `${top.company} (${top.stage}, ${fmtMetric(top.value)})` : 'finding new leads'
     const update = await gen(
       `You are ${rep.name}. Give your stand-up update in ONE first-person sentence (max 25 words): you're at ${pctOf(rep.sales, rep.target)}% of target and your focus is ${focus}.`,
       `I'm at ${pctOf(rep.sales, rep.target)}% of target. Today I'm focused on ${focus}.`,
@@ -144,7 +145,7 @@ export async function callMeeting() {
     .deals.filter((d) => OPEN_STAGES.includes(d.stage) && getState().members.findIndex((m) => m.id === d.ownerId) < FLOOR_SEATS)
     .sort((a, b) => b.value - a.value)
     .slice(0, 3)
-    .map((d) => ({ repId: d.ownerId, dealId: d.id, text: `${findMember(d.ownerId)?.name} → ${d.company} (${fmtMoney(d.value)}, ${d.stage})` }))
+    .map((d) => ({ repId: d.ownerId, dealId: d.id, text: `${findMember(d.ownerId)?.name} → ${d.company} (${fmtMetric(d.value)}, ${d.stage})` }))
   await speak('neon', `Action items: ${actions.map((a) => a.text).join('; ')}. Let's go!`)
   if (!live()) return
 
@@ -182,7 +183,7 @@ function runTool(name, args) {
     }
     case 'assign_lead': {
       if (!rep || !args.company) return null
-      const deal = addDeal({ title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)], company: String(args.company), value: Number(args.value) || 5000, ownerId: rep.id }, PACK.head.name)
+      const deal = addDeal({ title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)], company: String(args.company), value: Number(args.value) || metric().defaultValue, ownerId: rep.id }, PACK.head.name)
       delegate(rep.id, `${rep.name}, new ${item} for you: ${deal.company}. Qualify it.`, () => runAgentTask(rep.id, deal.id))
       return `New ${item} ${deal.company} assigned to ${rep.name}.`
     }
@@ -234,7 +235,7 @@ function offline(text) {
   if (rep && /(coach|help|madad|tip|guide)/.test(q)) return runTool('coach_member', { name: rep.name })
   if (/(pipeline|deals|summar|report)/.test(q)) return pipelineLine(getState().deals)
   const list = ranked(getState().members)
-  return `${list[0].name} leads with ${fmtMoney(list[0].sales)}. ${pipelineLine(getState().deals)} (The AI service is offline, so I'm using my built-in brain.)`
+  return `${list[0].name} leads with ${fmtMetric(list[0].sales)}. ${pipelineLine(getState().deals)} (The AI service is offline, so I'm using my built-in brain.)`
 }
 
 export async function askNeon(text) {

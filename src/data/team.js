@@ -1,4 +1,5 @@
 import { PACK } from '../pack'
+import { pastMonths } from '../metrics'
 
 // Office floor plan, in world units. The camera looks at it from the +z side.
 export const LAYOUT = {
@@ -37,8 +38,9 @@ export const SEED_MEMBERS = PACK.roster.map((m) => ({
 }))
 
 // Team revenue for the 11 months before the current one.
-export const PAST_REVENUE = [168400, 174900, 181200, 177300, 192800, 205100, 199400, 214600, 226300, 219800, 238500]
-export const PAST_TARGET = [200000, 205000, 210000, 215000, 225000, 235000, 240000, 250000, 262000, 272000, 290000]
+const past = pastMonths(PACK.roster.reduce((sum, m) => sum + (m.target ?? 0), 0))
+export const PAST_REVENUE = past.main
+export const PAST_TARGET = past.target
 
 const now = new Date()
 export const MONTHS = Array.from({ length: 12 }, (_, i) => {

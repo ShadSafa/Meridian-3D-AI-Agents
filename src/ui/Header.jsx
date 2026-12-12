@@ -1,7 +1,7 @@
 import { PACK, cap } from '../pack'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { COMPANIES } from '../data/crm'
-import { fmtMoney, timeAgo } from '../lib/stats'
+import { fmtMetric, timeAgo } from '../lib/stats'
 import { useClickOutside } from '../lib/useClickOutside'
 import { useNow } from '../lib/useNow'
 import { selectMember, setState, setTab, togglePanel, useStore } from '../store'
@@ -23,7 +23,7 @@ function SearchPopover({ onClose }) {
       ...deals
         .filter((d) => hit(d.id) || hit(d.title) || hit(d.company))
         .slice(0, 6)
-        .map((d) => ({ key: d.id, kind: 'Deal', title: `${d.company} · ${d.title}`, sub: `${d.id} · ${fmtMoney(d.value)} · ${d.stage}`, go: () => (setTab('pipeline'), setState({ focusDeal: d.id })) })),
+        .map((d) => ({ key: d.id, kind: 'Deal', title: `${d.company} · ${d.title}`, sub: `${d.id} · ${fmtMetric(d.value)} · ${d.stage}`, go: () => (setTab('pipeline'), setState({ focusDeal: d.id })) })),
       ...COMPANIES.filter((c) => hit(c.name) || hit(c.contact)).map((c) => ({ key: c.name, kind: 'Contact', title: c.contact, sub: c.name, color: c.color, go: () => (setTab('contacts'), setState({ contactQuery: c.name })) })),
     ].slice(0, 9)
   }, [query, members, deals])
@@ -77,7 +77,7 @@ function NotificationsPopover() {
             <span className="grow">
               <b>{a.text}</b>
               <small>
-                {a.amount ? `${fmtMoney(a.amount)} · ` : ''}
+                {a.amount ? `${fmtMetric(a.amount)} · ` : ''}
                 {timeAgo(a.at, now)}
               </small>
             </span>

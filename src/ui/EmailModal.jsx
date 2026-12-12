@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { composeLinks, regenerateEmail, updateEmail } from '../ai/email'
 import { usePortalTarget } from '../lib/usePortalTarget'
-import { fmtMoney } from '../lib/stats'
+import { fmtMetric } from '../lib/stats'
 import { setState, toast, useStore } from '../store'
 import { Avatar, CompanyLogo, StagePill } from './bits'
 import Icon from './Icon'
@@ -58,7 +58,7 @@ export default function EmailModal() {
             <span className="grow">
               <b>{deal.title}</b>
               <small>
-                {deal.id} · {fmtMoney(deal.value)}
+                {deal.id} · {fmtMetric(deal.value)}
               </small>
             </span>
             <StagePill stage={deal.stage} raw />

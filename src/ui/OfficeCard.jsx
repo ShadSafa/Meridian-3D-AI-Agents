@@ -8,13 +8,14 @@ import { draftEmail } from '../ai/email'
 import { CLOSED, OPEN_STAGES } from '../data/crm'
 import { callMeeting, delegate, endMeeting } from '../ai/neon'
 import { coach } from '../ai/nova'
-import { fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
+import { fmtMetric, fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { cameraApi } from '../scene/cameraApi'
 import Scene from '../scene/Scene'
 import { openConfig, openModal, selectMember, setState, useStore } from '../store'
 import { Avatar } from './bits'
 import Icon from './Icon'
+import { metric } from '../metrics'
 
 function MemberPopup() {
   const member = useStore((s) => s.members.find((m) => m.id === s.selectedId))
@@ -44,8 +45,8 @@ function MemberPopup() {
       <span className={`status-chip tone-${status.tone}`}>{status.label}</span>
       <dl>
         <div>
-          <dt>Sales</dt>
-          <dd>{fmtMoney(member.sales)}</dd>
+          <dt>{metric().short}</dt>
+          <dd>{fmtMetric(member.sales)}</dd>
         </div>
         <div>
           <dt>Target</dt>
@@ -56,7 +57,7 @@ function MemberPopup() {
           <dd>{open}</dd>
         </div>
         <div>
-          <dt>Calls</dt>
+          <dt>{metric().callsLabel}</dt>
           <dd>{member.calls}</dd>
         </div>
       </dl>
@@ -176,7 +177,7 @@ export default function OfficeCard({ panel }) {
           </button>
           <button className="btn dark" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
             <Icon name="plus" size={16} />
-            New deal
+            New {PACK.terms.item}
           </button>
           <button className={`btn ${meeting ? 'accent' : 'light'}`} onClick={meeting ? endMeeting : callMeeting}>
             <Icon name={meeting ? 'home' : 'meeting'} size={16} />

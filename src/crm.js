@@ -1,6 +1,6 @@
 import { CLOSED, LOST, OPEN_STAGES, WON, nextDealId } from './data/crm'
 import { PACK, cap } from './pack'
-import { fmtMoney } from './lib/stats'
+import { fmtMetric } from './lib/stats'
 import { applyKpi } from './agentCfg'
 import { bumpKpis } from './kpis'
 import { findMember, getState, nextId, pushActivity, setState, toast } from './store'
@@ -48,7 +48,7 @@ export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
 
   if (stage === WON) {
     pushActivity({ type: 'won', dealId: id, memberId: owner?.id, color: owner?.color, text: `${owner?.name} won ${deal.company}`, amount: deal.value })
-    toast({ tone: 'win', title: `${owner?.name} closed ${deal.company}`, body: `${deal.title} · ${fmtMoney(deal.value)}` })
+    toast({ tone: 'win', title: `${owner?.name} closed ${deal.company}`, body: `${deal.title} · ${fmtMetric(deal.value)}` })
   } else if (stage === LOST) {
     pushActivity({ type: 'lost', dealId: id, memberId: owner?.id, color: owner?.color, text: `${deal.company} marked ${PACK.stages.find((x) => x.id === LOST).label.toLowerCase()}` })
   } else {

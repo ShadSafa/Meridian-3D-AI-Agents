@@ -11,6 +11,12 @@
   "idPrefix": "LS-",
   "unit": "commission volume"
  },
+ "metrics": {
+  "unit": "money",
+  "label": "Commission volume",
+  "short": "Commission",
+  "valueLabel": "Commission"
+ },
  "persona": "You work inside \"{brand}\", a 3D {office}. {head} is the {headRole} who runs the floor; {coach} is the flying AI coach robot; the {workers} are AI-assisted team members.\nBe concise, warm and specific: use real names and numbers, and refer to people by name rather than he/she.",
  "headPrompt": "You are {head}, the {headRole}. You manage the {workers} and {coach} from your glass office.\nReply in the same language and style the user writes in, in under 70 words.\nOnly call a tool when the user asks you to do something in the office.",
  "head": {
@@ -32,6 +38,7 @@
  },
  "wallTagline": "Find the right home, faster.",
  "defaultRole": "Property Agent",
+ "adminRole": "Agency Manager",
  "roster": [
   {
    "id": "maya",

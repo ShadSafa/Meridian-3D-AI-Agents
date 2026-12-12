@@ -1,0 +1,378 @@
+{
+ "id": "support",
+ "name": "Customer support desk",
+ "terms": {
+  "item": "ticket",
+  "items": "tickets",
+  "worker": "agent",
+  "workers": "agents",
+  "client": "customer",
+  "office": "support floor",
+  "idPrefix": "TK-",
+  "unit": "effort points"
+ },
+ "metrics": {
+  "unit": "number",
+  "label": "Effort points resolved",
+  "short": "Resolved",
+  "targetLabel": "Monthly goal",
+  "valueLabel": "Effort points",
+  "avgLabel": "Avg {item} effort",
+  "callsLabel": "Replies",
+  "wonWord": "resolved",
+  "lostWord": "closed without a fix",
+  "winRateLabel": "Resolution rate",
+  "suffix": " pts",
+  "valueRange": [
+   1,
+   8
+  ],
+  "valueStep": 1,
+  "defaultValue": 3
+ },
+ "coachTips": {
+  "done": "{name}, goal smashed! Share your best saved reply with the team and pick up a tough ticket from the queue.",
+  "close": "{name}, only {gap} to go. Close out your two nearest {items} before lunch and confirm the fix with the customer.",
+  "lowConversion": "{name}, plenty of replies. Ask one precise question first so each reply moves the ticket forward.",
+  "behind": "{name}, pick your five oldest {items}, block 90 focused minutes and give each a clear next step.",
+  "steady": "{name}, you're at {pct}% of your goal. Turn your most common answer into a saved reply to speed up the queue."
+ },
+ "persona": "You work inside \"{brand}\", a 3D {office}. {head} is the {headRole} who runs the floor; {coach} is the flying AI coach robot; the {workers} are AI-assisted team members.\nBe concise, warm and specific: use real names and numbers, and refer to people by name rather than he/she.",
+ "headPrompt": "You are {head}, the {headRole}. You manage the {workers} and {coach} from your glass office.\nReply in the same language and style the user writes in, in under 70 words.\nOnly call a tool when the user asks you to do something in the office.",
+ "head": {
+  "id": "head",
+  "name": "Sage",
+  "role": "AI Head of Support",
+  "look": {
+   "skin": "#e2b48c",
+   "color": "#2A2A2E",
+   "hair": "short",
+   "hairColor": "#9a9aa1",
+   "accessory": "glasses",
+   "outfit": "blazer"
+  }
+ },
+ "coach": {
+  "name": "Beacon",
+  "role": "AI coach"
+ },
+ "wallTagline": "Every customer, answered.",
+ "defaultRole": "Support Agent",
+ "adminRole": "Support Manager",
+ "roster": [
+  {
+   "id": "maya",
+   "name": "Maya",
+   "role": "Senior Support Agent",
+   "color": "#F26B3A",
+   "skin": "#f3c9a8",
+   "hair": "bun",
+   "hairColor": "#2b1a12",
+   "accessory": "headset",
+   "outfit": "blazer",
+   "sales": 520,
+   "target": 600,
+   "deals": 124,
+   "calls": 320,
+   "skill": 1.3
+  },
+  {
+   "id": "omar",
+   "name": "Omar",
+   "role": "Technical Support",
+   "color": "#2F6FEB",
+   "skin": "#d8a27c",
+   "hair": "spiky",
+   "hairColor": "#17171c",
+   "accessory": "glasses",
+   "outfit": "tee",
+   "sales": 470,
+   "target": 550,
+   "deals": 112,
+   "calls": 290,
+   "skill": 1.15
+  },
+  {
+   "id": "lena",
+   "name": "Lena",
+   "role": "Support Agent",
+   "color": "#1FA971",
+   "skin": "#f7d6bd",
+   "hair": "long",
+   "hairColor": "#6b3a22",
+   "accessory": null,
+   "outfit": "hoodie",
+   "sales": 430,
+   "target": 520,
+   "deals": 102,
+   "calls": 260,
+   "skill": 1.1
+  },
+  {
+   "id": "ravi",
+   "name": "Ravi",
+   "role": "Escalations Lead",
+   "color": "#0EA5E9",
+   "skin": "#c58a63",
+   "hair": "short",
+   "hairColor": "#121212",
+   "accessory": "cap",
+   "outfit": "hoodie",
+   "sales": 400,
+   "target": 500,
+   "deals": 95,
+   "calls": 240,
+   "skill": 0.85
+  },
+  {
+   "id": "zoe",
+   "name": "Zoe",
+   "role": "Customer Success Agent",
+   "color": "#7B61FF",
+   "skin": "#efc3a0",
+   "hair": "bob",
+   "hairColor": "#3B2A4F",
+   "accessory": null,
+   "outfit": "tee",
+   "sales": 380,
+   "target": 480,
+   "deals": 90,
+   "calls": 222,
+   "skill": 1.0
+  },
+  {
+   "id": "ben",
+   "name": "Ben",
+   "role": "Support Agent",
+   "color": "#1F2A44",
+   "skin": "#b67852",
+   "hair": "short",
+   "hairColor": "#2a1c12",
+   "accessory": "glasses",
+   "outfit": "blazer",
+   "sales": 340,
+   "target": 450,
+   "deals": 81,
+   "calls": 205,
+   "skill": 1.05
+  },
+  {
+   "id": "ines",
+   "name": "Ines",
+   "role": "Technical Support",
+   "color": "#14B8A6",
+   "skin": "#e9b892",
+   "hair": "hijab",
+   "hairColor": "#E8DCCB",
+   "accessory": "headset",
+   "outfit": "blazer",
+   "sales": 300,
+   "target": 420,
+   "deals": 71,
+   "calls": 188,
+   "skill": 0.95
+  },
+  {
+   "id": "kofi",
+   "name": "Kofi",
+   "role": "Tier 1 Agent",
+   "color": "#4F46E5",
+   "skin": "#c8916a",
+   "hair": "short",
+   "hairColor": "#1a1a1a",
+   "accessory": "headset",
+   "outfit": "hoodie",
+   "sales": 260,
+   "target": 400,
+   "deals": 62,
+   "calls": 170,
+   "skill": 0.9
+  },
+  {
+   "id": "tara",
+   "name": "Tara",
+   "role": "Support Agent",
+   "color": "#E9B949",
+   "skin": "#d39e75",
+   "hair": "curly",
+   "hairColor": "#3a2416",
+   "accessory": "headset",
+   "outfit": "hoodie",
+   "sales": 210,
+   "target": 380,
+   "deals": 50,
+   "calls": 150,
+   "skill": 0.8
+  }
+ ],
+ "companies": [
+  {
+   "name": "Northlight Labs",
+   "color": "#2F6FEB",
+   "contact": "Priya Nair",
+   "phone": "+1 415 555 0141"
+  },
+  {
+   "name": "Bluebird Finance",
+   "color": "#F26B3A",
+   "contact": "Marcus Hale",
+   "phone": "+1 415 555 0142"
+  },
+  {
+   "name": "Fernwood Studio",
+   "color": "#14B8A6",
+   "contact": "Elena Rossi",
+   "phone": "+1 415 555 0143"
+  },
+  {
+   "name": "Quanta Retail",
+   "color": "#7B61FF",
+   "contact": "Tom Becker",
+   "phone": "+1 415 555 0144"
+  },
+  {
+   "name": "Maple & Co",
+   "color": "#1FA971",
+   "contact": "Aisha Khan",
+   "phone": "+1 415 555 0145"
+  },
+  {
+   "name": "Orbit Logistics",
+   "color": "#0EA5E9",
+   "contact": "Luis Ortega",
+   "phone": "+1 415 555 0146"
+  },
+  {
+   "name": "Helix Health",
+   "color": "#E9B949",
+   "contact": "Dr. Anna Weber",
+   "phone": "+1 415 555 0147"
+  },
+  {
+   "name": "Pixelforge Games",
+   "color": "#2A2A2E",
+   "contact": "Jonas Lund",
+   "phone": "+1 415 555 0148"
+  },
+  {
+   "name": "Summit Learning",
+   "color": "#F26B3A",
+   "contact": "Grace Okoro",
+   "phone": "+1 415 555 0149"
+  },
+  {
+   "name": "Cobalt Energy",
+   "color": "#2F6FEB",
+   "contact": "Henry Zhao",
+   "phone": "+1 415 555 0150"
+  }
+ ],
+ "titles": [
+  "Can't log in after password reset",
+  "Invoice shows the wrong amount",
+  "CSV export fails on large files",
+  "Slack integration stopped syncing",
+  "Mobile app crashes on launch",
+  "Refund request for duplicate charge",
+  "Data missing from the dashboard",
+  "Set up single sign-on for the team",
+  "Upgrade question: Pro vs Business",
+  "Emails are landing in spam"
+ ],
+ "stages": [
+  {
+   "id": "New",
+   "label": "New ticket",
+   "tone": "blue",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Reading the ticket",
+    "prompt": "A new support ticket from {company}: \"{title}\", {value} of effort. In ONE short sentence (max 22 words) say what you will check first and whether it looks urgent.",
+    "fallback": "Reading {company}'s ticket about \"{titleLower}\". Checking their account and recent activity first.",
+    "dropIf": "duplicate|spam|not a bug|invalid"
+   },
+   "email": {
+    "goal": "a short, friendly acknowledgement that the ticket was received and what happens next",
+    "subject": "We're on it: {titleLower}",
+    "body": "Hi {first},\n\nThanks for getting in touch about \"{title}\". I've picked this up and will come back to you shortly with what I find.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Triage",
+   "label": "Triaged",
+   "tone": "violet",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Triaging",
+    "prompt": "Write the ONE-sentence triage note for {company}'s ticket \"{title}\" (max 25 words): likely cause and who should handle it.",
+    "fallback": "Triaged {company}'s \"{titleLower}\": reproducible, no workaround yet. Investigating the cause now."
+   },
+   "email": {
+    "goal": "an update saying the issue is confirmed and being investigated, with an honest time estimate",
+    "subject": "Update on your ticket: {titleLower}",
+    "body": "Hi {first},\n\nI've confirmed the problem with \"{title}\" and I'm investigating the cause now. I'll update you as soon as I have a fix or a workaround.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Investigating",
+   "label": "Investigating",
+   "tone": "amber",
+   "kind": "open",
+   "weight": 5,
+   "job": {
+    "title": "Investigating the cause",
+    "prompt": "Write ONE short line to {first} at {company} describing your progress on \"{title}\" and what you need from them, if anything (max 25 words).",
+    "fallback": "Hi {first}, I've found where \"{titleLower}\" goes wrong and I'm testing a fix. Could you confirm the exact time it last happened?",
+    "email": true
+   },
+   "email": {
+    "goal": "a progress email explaining what was found and asking for any missing detail",
+    "subject": "Progress on: {titleLower}",
+    "body": "Hi {first},\n\nI've found where \"{title}\" goes wrong and I'm testing a fix. If you can send the time it last happened, it will help me confirm it.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Fix",
+   "label": "Fix ready",
+   "tone": "amber",
+   "kind": "open",
+   "weight": 4,
+   "job": {
+    "title": "Verifying the fix",
+    "prompt": "Write ONE confident line telling {company} the fix for \"{title}\" is ready and asking them to confirm it works (max 22 words).",
+    "fallback": "The fix for \"{titleLower}\" is live on your account. Could you try it and let me know it works?"
+   },
+   "email": {
+    "goal": "an email saying the fix is live and asking the customer to confirm",
+    "subject": "Fixed: {titleLower}",
+    "body": "Hi {first},\n\nThe fix for \"{title}\" is now live on your account. Could you check it on your side and let me know it works as expected?\n\n{sign}"
+   }
+  },
+  {
+   "id": "Resolved",
+   "label": "Resolved",
+   "tone": "green",
+   "kind": "won",
+   "weight": 6,
+   "email": {
+    "goal": "a closing email confirming the ticket is resolved and inviting them to reply if it comes back",
+    "subject": "Resolved: {titleLower}",
+    "body": "Hi {first},\n\nI'm glad we sorted out \"{title}\". I'm closing the ticket now, but just reply to this email if it comes back and I'll reopen it straight away.\n\n{sign}"
+   }
+  },
+  {
+   "id": "Unresolved",
+   "label": "Closed, no fix",
+   "tone": "red",
+   "kind": "lost",
+   "weight": 2,
+   "email": {
+    "goal": "an honest email explaining the ticket is being closed without a fix and what other options exist",
+    "subject": "About your ticket: {titleLower}",
+    "body": "Hi {first},\n\nI'm sorry we couldn't fully resolve \"{title}\". I'm closing the ticket for now, but I've noted it for our product team and you're welcome to reply if anything changes.\n\n{sign}"
+   }
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { FLOOR_SEATS } from '../../config'
 import { makeMember } from '../../data/looks'
-import { fmtMoney } from '../../lib/stats'
+import { fmtMetric } from '../../lib/stats'
 import { PACK, cap } from '../../pack'
 import { getState, openConfig, setState, toast, updateSettings, useStore } from '../../store'
 import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty } from '../../workspace'
@@ -174,7 +174,7 @@ export default function Settings() {
                 <div className="grow">
                   <b>{m.name}</b>
                   <small>
-                    {m.role} · target {fmtMoney(m.target)}
+                    {m.role} · target {fmtMetric(m.target)}
                   </small>
                 </div>
                 <span className={`pill ${i < FLOOR_SEATS ? 'tone-green' : 'tone-gray'}`}>{i < FLOOR_SEATS ? 'On the floor' : 'Off the floor'}</span>

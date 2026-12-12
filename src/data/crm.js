@@ -1,6 +1,7 @@
 import { PACK } from '../pack'
 import { seeded } from '../lib/stats'
 import { SEED_MEMBERS } from './team'
+import { randomValue } from '../metrics'
 
 const stages = PACK.stages
 export const STAGES = stages.map((s) => s.id)
@@ -59,7 +60,7 @@ export function makeDeal(rnd, at = Date.now(), stage) {
     id: nextDealId(),
     title: DEAL_TITLES[Math.floor(rnd() * DEAL_TITLES.length)],
     company: company.name,
-    value: Math.round((1200 + rnd() * 7800) / 10) * 10,
+    value: randomValue(rnd),
     stage: stage ?? OPEN_STAGES[0],
     ownerId: SEED_MEMBERS[Math.floor(rnd() * SEED_MEMBERS.length)].id,
     createdAt: at,

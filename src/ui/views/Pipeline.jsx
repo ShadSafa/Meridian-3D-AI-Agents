@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CLOSED as DONE, OPEN_STAGES, STAGES, STAGE_TONE, WON } from '../../data/crm'
 import { draftEmail } from '../../ai/email'
 import { exportDealsCsv, moveDeal } from '../../crm'
-import { fmtMoney, fmtShort, pipelineStats, timeAgo } from '../../lib/stats'
+import { fmtMetric, fmtMetricShort, pipelineStats, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openDeal, openModal, setState, useStore } from '../../store'
 import { Avatar, CompanyLogo } from '../bits'
@@ -36,7 +36,7 @@ function DealCard({ deal, owner, now, focused, drafts }) {
       </div>
       {deal.note && <p className="deal-note">“{deal.note}”</p>}
       <div className="deal-bottom">
-        <b>{fmtMoney(deal.value)}</b>
+        <b>{fmtMetric(deal.value)}</b>
         <button className="mail-btn" onClick={() => draftEmail(deal.id)} title="Write email" aria-label={`Write email to ${deal.company}`}>
           <Icon name="mail" size={14} />
           {drafts > 0 && <i>{drafts}</i>}
@@ -80,7 +80,7 @@ export default function Pipeline() {
         <div>
           <h1>Pipeline</h1>
           <p>
-            {stats.open.count} open {PACK.terms.items} worth {fmtMoney(stats.open.value)} · drag a card to move it. Dropping on <b>{WON}</b> credits the {PACK.terms.worker} and they celebrate on the floor.
+            {stats.open.count} open {PACK.terms.items} worth {fmtMetric(stats.open.value)} · drag a card to move it. Dropping on <b>{WON}</b> credits the {PACK.terms.worker} and they celebrate on the floor.
           </p>
         </div>
         <div className="hello-actions">
@@ -125,7 +125,7 @@ export default function Pipeline() {
                 {col.stage}
               </span>
               <span className="count">{col.count}</span>
-              <b>{fmtShort(col.value)}</b>
+              <b>{fmtMetricShort(col.value)}</b>
             </header>
             <div className="column-body">
               {col.list.map((d) => (

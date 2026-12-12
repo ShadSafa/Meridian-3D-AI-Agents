@@ -1,4 +1,5 @@
 import { PACK, cap } from '../pack'
+import { isMoney, metric } from '../metrics'
 import { LOST, OPEN_STAGES, WON } from '../data/crm'
 let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 let symbol = '$'
@@ -18,6 +19,16 @@ export function fmtShort(n) {
   if (n >= 1e6) return `${symbol}${(n / 1e6).toFixed(2)}M`
   if (n >= 1e3) return `${symbol}${(n / 1e3).toFixed(1)}k`
   return `${symbol}${Math.round(n)}`
+}
+
+// The office's main figure (revenue, tickets resolved...) in the pack's unit.
+export const fmtMetric = (n) => (isMoney() ? money.format(n) : `${Math.round(n).toLocaleString()}${metric().suffix}`)
+
+export function fmtMetricShort(n) {
+  if (isMoney()) return fmtShort(n)
+  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`
+  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}k`
+  return String(Math.round(n))
 }
 
 export const pctOf = (value, total) => (total ? Math.round((value / total) * 100) : 0)

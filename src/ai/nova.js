@@ -1,5 +1,5 @@
 import { CURRENT_MONTH } from '../data/team'
-import { fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '../lib/stats'
+import { fmtMetric, fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, pushActivity, setNova, updateMember } from '../store'
 import { PACK, fill, packVars } from '../pack'
@@ -29,26 +29,26 @@ export async function everyoneSeated(timeout = 20000) {
 
 export function pipelineLine(deals) {
   const p = pipelineStats(deals)
-  const stages = OPEN_STAGES.map((st) => `${st} ${p.get(st).count} (${fmtMoney(p.get(st).value)})`)
+  const stages = OPEN_STAGES.map((st) => `${st} ${p.get(st).count} (${fmtMetric(p.get(st).value)})`)
   const biggest = deals
     .filter((d) => OPEN_STAGES.includes(d.stage))
     .sort((a, b) => b.value - a.value)
     .slice(0, 3)
-    .map((d) => `${d.id} ${d.company} ${fmtMoney(d.value)} at ${d.stage}`)
+    .map((d) => `${d.id} ${d.company} ${fmtMetric(d.value)} at ${d.stage}`)
   return `Pipeline: ${stages.join(', ')}. ${WON} ${p.won.count}, ${LOST} ${p.lost.count}, win rate ${p.winRate}%. Biggest open ${PACK.terms.items}: ${biggest.join('; ') || 'none'}.`
 }
 
 export function teamSnapshot(state = getState()) {
   const t = teamTotals(state.members)
   const rows = ranked(state.members).map(
-    (m, i) => `${i + 1}. ${m.name} (${m.role}): ${fmtMoney(m.sales)} of ${fmtMoney(m.target)} target (${pctOf(m.sales, m.target)}%), ${m.deals} ${PACK.terms.items}, ${m.calls} calls`,
+    (m, i) => `${i + 1}. ${m.name} (${m.role}): ${fmtMetric(m.sales)} of ${fmtMetric(m.target)} target (${pctOf(m.sales, m.target)}%), ${m.deals} ${PACK.terms.items}, ${m.calls} calls`,
   )
   const behind = [...state.members]
     .sort((a, b) => a.sales / a.target - b.sales / b.target)
     .slice(0, 2)
     .map((m) => `${m.name} (${pctOf(m.sales, m.target)}% of target)`)
   return [
-    `${CURRENT_MONTH} so far: team revenue ${fmtMoney(t.sales)} of ${fmtMoney(t.target)} (${t.progress}%), ${t.deals} ${PACK.terms.items}, average ${PACK.terms.item} ${fmtMoney(t.avgDeal)}.`,
+    `${CURRENT_MONTH} so far: team revenue ${fmtMetric(t.sales)} of ${fmtMetric(t.target)} (${t.progress}%), ${t.deals} ${PACK.terms.items}, average ${PACK.terms.item} ${fmtMetric(t.avgDeal)}.`,
     state.meeting ? 'The team is in a meeting at the table right now.' : 'Everyone is working at their desks.',
     'Leaderboard:',
     ...rows,
@@ -72,15 +72,23 @@ export async function llm(prompt, options, system = persona(), { context = true,
   return tidy(msg.content)
 }
 
+// Used when no AI model is reachable. A pack can replace any line with
+// "coachTips": { done, close, lowConversion, behind, steady }; placeholders are
+// {name} {pct} {gap} {items}.
+const TIPS = {
+  done: '{name}, target smashed! Ask your happiest client for two referrals and help a teammate close one today.',
+  close: '{name}, only {gap} to go. Follow up your two warmest {items} before lunch and ask for the signature.',
+  lowConversion: '{name}, great call volume. Open with one sharp question about their pain to turn more calls into next steps.',
+  behind: '{name}, pick your five hottest {items}, block 90 focused minutes and push each one to a clear next step.',
+  steady: "{name}, you're at {pct}%. Bundle an add-on into your next offer to lift the average size.",
+}
+
 function fallbackTip(m) {
   const pct = pctOf(m.sales, m.target)
-  const gap = fmtMoney(Math.max(0, m.target - m.sales))
+  const gap = fmtMetric(Math.max(0, m.target - m.sales))
   const conversion = m.calls ? m.deals / m.calls : 0
-  if (pct >= 100) return `${m.name}, target smashed! Ask your happiest client for two referrals and help a teammate close one today.`
-  if (pct >= 85) return `${m.name}, only ${gap} to go. Follow up your two warmest ${PACK.terms.items} before lunch and ask for the signature.`
-  if (conversion < 0.06) return `${m.name}, great call volume. Open with one sharp question about their pain to turn more calls into next steps.`
-  if (pct < 55) return `${m.name}, pick your five hottest ${PACK.terms.items}, block 90 focused minutes and push each one to a clear next step.`
-  return `${m.name}, you're at ${pct}%. Bundle an add-on into your next offer to lift the average size.`
+  const key = pct >= 100 ? 'done' : pct >= 85 ? 'close' : conversion < 0.06 ? 'lowConversion' : pct < 55 ? 'behind' : 'steady'
+  return fill(PACK.coachTips?.[key] ?? TIPS[key], { name: m.name, pct, gap, items: PACK.terms.items })
 }
 
 async function coachingTip(member) {

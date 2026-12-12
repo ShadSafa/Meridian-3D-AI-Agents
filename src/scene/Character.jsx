@@ -65,15 +65,12 @@ function DealBurst({ seed, color, amount }) {
   )
 }
 
-export function SpeechBubble({ text, who, y = 2.05 }) {
-  if (!text) return null
+export function SpeechBody({ text, who }) {
   return (
-    <Html position={[0, y, 0]} center zIndexRange={[14, 0]} style={{ pointerEvents: 'none' }}>
-      <div className="speech">
-        {who && <b>{who}</b>}
-        <p>{text}</p>
-      </div>
-    </Html>
+    <div className="speech">
+      {who && <b>{who}</b>}
+      <p>{text}</p>
+    </div>
   )
 }
 
@@ -208,17 +205,19 @@ export default function Character({ member, index }) {
         <ringGeometry args={[0.62, 0.67, 6]} />
         <meshBasicMaterial color={accent} transparent opacity={0.8} />
       </mesh>
-      {member.bubble ? (
-        <SpeechBubble text={member.bubble} who={member.name} />
-      ) : (
-        <Html position={[0, 1.78, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+      {/* One label that changes content. Swapping two separate <Html> elements
+          (tag <-> bubble) made React throw removeChild errors and lose tags. */}
+      <Html position={[0, member.bubble ? 2.05 : 1.78, 0]} center zIndexRange={member.bubble ? [14, 0] : [10, 0]} style={{ pointerEvents: 'none' }}>
+        {member.bubble ? (
+          <SpeechBody text={member.bubble} who={member.name} />
+        ) : (
           <div className={`tag tone-${status.tone}${selected ? ' is-selected' : ''}`} style={{ '--c': member.color }}>
             <i />
             <b>{member.name}</b>
             <span>{member.working ? member.working.label : fmtShort(member.sales)}</span>
           </div>
-        </Html>
-      )}
+        )}
+      </Html>
       {member.lastDeal && <DealBurst key={member.lastDeal.at} seed={member.lastDeal.at} color={member.color} amount={member.lastDeal.amount} />}
     </group>
   )

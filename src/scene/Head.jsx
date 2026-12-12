@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { HEAD } from '../data/team'
 import { getState, openAgentMenu, setState, useStore } from '../store'
-import { SpeechBubble } from './Character'
+import { SpeechBody } from './Character'
 import Chibi from './Chibi'
 import { dampAngle, headRoute, headSeat, HEAD_SEAT, meetingSeat, positions, walking } from './nav'
 import { applyPose, blink } from './poses'
@@ -92,17 +92,17 @@ export default function Head() {
       }}
     >
       <Chibi look={HEAD.look} ref={rig} scale={1.08} />
-      {bubble ? (
-        <SpeechBubble text={bubble} who={`${HEAD.name} · AI Head`} y={2.15} />
-      ) : (
-        <Html position={[0, 1.9, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+      <Html position={[0, bubble ? 2.15 : 1.9, 0]} center zIndexRange={bubble ? [14, 0] : [10, 0]} style={{ pointerEvents: 'none' }}>
+        {bubble ? (
+          <SpeechBody text={bubble} who={`${HEAD.name} · AI Head`} />
+        ) : (
           <div className="tag head">
             <i />
             <b>{HEAD.name}</b>
             <span>{busy ? 'Thinking…' : 'AI Head'}</span>
           </div>
-        </Html>
-      )}
+        )}
+      </Html>
     </group>
   )
 }

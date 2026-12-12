@@ -2917,7 +2917,19 @@ dd {
 
 .mp-actions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+}
+
+.mp-actions .btn {
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.mp-actions .btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mp-actions .row,
@@ -2940,6 +2952,7 @@ dd {
 
 .approvals {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin-bottom: 12px;
   padding: 10px;

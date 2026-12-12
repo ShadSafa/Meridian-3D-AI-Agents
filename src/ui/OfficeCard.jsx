@@ -103,7 +103,7 @@ function MemberPopup() {
         </button>
         <button className="btn soft full" onClick={() => top && draftEmail(top.id)} disabled={!top || Boolean(member.working)}>
           <Icon name="mail" size={16} />
-          {top ? `Write email to ${top.company}` : 'No open deal to email'}
+          <span title={top ? `Write email to ${top.company}` : undefined}>{top ? `Write email to ${top.company}` : 'No open deal to email'}</span>
         </button>
       </div>
     </div>

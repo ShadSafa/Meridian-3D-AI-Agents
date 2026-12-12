@@ -1,0 +1,220 @@
+import { useId, useMemo, useState } from 'react'
+import { exportDealsCsv } from '../../crm'
+import { STAGES } from '../../data/crm'
+import { MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
+import { barPath, hbarPath, niceMax } from '../../lib/chart'
+import { fmtMoney, fmtShort, pctOf, pipelineStats, ranked, teamTotals } from '../../lib/stats'
+import { useStore } from '../../store'
+import { Card } from '../bits'
+import Icon from '../Icon'
+
+function TrendChart({ revenue, targets }) {
+  const [hover, setHover] = useState(null)
+  const W = 1240
+  const H = 300
+  const pad = { l: 56, r: 12, t: 12, b: 28 }
+  const max = niceMax(Math.max(...revenue, ...targets))
+  const x = (i) => pad.l + (i / (revenue.length - 1)) * (W - pad.l - pad.r)
+  const y = (v) => pad.t + (1 - v / max) * (H - pad.t - pad.b)
+  const line = (vals) => vals.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join('')
+  const area = `${line(revenue)}L${x(revenue.length - 1)},${y(0)}L${x(0)},${y(0)}Z`
+  const gid = useId().replace(/:/g, '')
+
+  return (
+    <div className="chart-box">
+      <svg viewBox={`0 0 ${W} ${H}`} className="bars" onMouseLeave={() => setHover(null)}>
+        <defs>
+          <linearGradient id={`fade-${gid}`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" className="area-top" />
+            <stop offset="1" className="area-bottom" />
+          </linearGradient>
+        </defs>
+        {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+          <g key={f}>
+            <line x1={pad.l} x2={W - pad.r} y1={y(max * f)} y2={y(max * f)} className="grid-line" />
+            <text x={pad.l - 8} y={y(max * f) + 3} className="axis" textAnchor="end">
+              {fmtShort(max * f)}
+            </text>
+          </g>
+        ))}
+        <path d={area} fill={`url(#fade-${gid})`} />
+        <path d={line(targets)} className="line-target" />
+        <path d={line(revenue)} className="line-main" />
+        {revenue.map((v, i) => (
+          <g key={i} onMouseEnter={() => setHover(i)}>
+            <rect x={x(i) - (W - pad.l - pad.r) / revenue.length / 2} y={pad.t} width={(W - pad.l - pad.r) / revenue.length} height={H - pad.t - pad.b} fill="transparent" />
+            <text x={x(i)} y={H - 6} className="axis" textAnchor="middle">
+              {MONTHS[i]}
+            </text>
+          </g>
+        ))}
+        {hover !== null && (
+          <g>
+            <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={y(0)} className="crosshair" />
+            <circle cx={x(hover)} cy={y(revenue[hover])} r="5" className="dot-main" />
+            <circle cx={x(hover)} cy={y(targets[hover])} r="4" className="dot-target" />
+          </g>
+        )}
+      </svg>
+      {hover !== null && (
+        <div className="chart-tip" style={{ left: `${(x(hover) / W) * 100}%` }}>
+          <b>{MONTHS[hover]}</b>
+          <span>Revenue {fmtMoney(revenue[hover])}</span>
+          <span>Target {fmtMoney(targets[hover])}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function HBars({ rows, format = fmtMoney }) {
+  const [hover, setHover] = useState(null)
+  const max = Math.max(1, ...rows.map((r) => r.value))
+  return (
+    <ul className="hbars">
+      {rows.map((r, i) => (
+        <li key={r.label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={hover === i ? 'hover' : ''}>
+          <span className="hb-label">{r.label}</span>
+          <svg viewBox="0 0 100 12" preserveAspectRatio="none" className="hb-track">
+            <path d={hbarPath(0, 0, (r.value / max) * 100, 12, 2)} className={i === 0 && r.highlight !== false ? 'bar-now' : 'bar-ink'} />
+          </svg>
+          <span className="hb-value">{format(r.value)}</span>
+          {r.note && <small className="hb-note">{r.note}</small>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Funnel({ deals }) {
+  const reached = (idx) => deals.filter((d) => (d.stage === 'Lost' ? 3 : STAGES.indexOf(d.stage)) >= idx).length
+  const steps = ['Lead', 'Qualified', 'Proposal', 'Negotiation', 'Won'].map((stage, i) => ({ stage, count: reached(i) }))
+  const top = Math.max(1, steps[0].count)
+  const W = 1240
+  const H = 200
+  const slot = W / steps.length
+  const bw = Math.min(44, slot * 0.4)
+  return (
+    <svg viewBox={`0 -28 ${W} ${H + 72}`} className="bars funnel">
+      {steps.map((s, i) => {
+        const h = (s.count / top) * H
+        const x = slot * i + (slot - bw) / 2
+        return (
+          <g key={s.stage}>
+            <path d={barPath(x, H - h, bw, h, 4)} className={s.stage === 'Won' ? 'bar-now' : 'bar-ink'} />
+            <text x={x + bw / 2} y={H - h - 8} className="value-label" textAnchor="middle">
+              {s.count}
+            </text>
+            <text x={x + bw / 2} y={H + 18} className="axis" textAnchor="middle">
+              {s.stage}
+            </text>
+            {i > 0 && (
+              <text x={x + bw / 2} y={H + 36} className="axis muted-axis" textAnchor="middle">
+                {pctOf(s.count, steps[i - 1].count)}% from {steps[i - 1].stage.toLowerCase()}
+              </text>
+            )}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+export default function Reports() {
+  const members = useStore((s) => s.members)
+  const deals = useStore((s) => s.deals)
+  const t = teamTotals(members)
+  const p = pipelineStats(deals)
+  const revenue = [...PAST_REVENUE, t.sales]
+  const targets = [...PAST_TARGET, t.target]
+  const byRep = useMemo(() => ranked(members).map((m) => ({ label: m.name, value: m.sales, note: `${pctOf(m.sales, m.target)}% of target` })), [members])
+  const byStage = STAGES.map((stage) => ({ label: stage, value: p.get(stage).value, note: `${p.get(stage).count} deals`, highlight: false }))
+  const ytd = revenue.reduce((a, b) => a + b, 0)
+
+  const tiles = [
+    { label: 'Revenue, last 12 months', value: fmtMoney(ytd) },
+    { label: 'Best month', value: fmtShort(Math.max(...revenue)) },
+    { label: 'Win rate', value: `${p.winRate}%` },
+    { label: 'Avg deal size', value: fmtMoney(t.avgDeal) },
+  ]
+
+  return (
+    <div className="view">
+      <div className="view-head">
+        <div>
+          <h1>Reports</h1>
+          <p>Revenue, pipeline and team performance. Hover any chart for exact numbers.</p>
+        </div>
+        <div className="hello-actions">
+          <button className="btn light" onClick={() => window.print()}>
+            Print
+          </button>
+          <button className="btn dark" onClick={() => exportDealsCsv(deals, members)}>
+            <Icon name="download" size={16} />
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div className="summary-row">
+        {tiles.map((tile) => (
+          <Card key={tile.label} className="summary plain">
+            <div>
+              <small>{tile.label}</small>
+              <b>{tile.value}</b>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <div className="reports-grid">
+        <Card className="span-2">
+          <div className="card-head">
+            <div>
+              <h3>Revenue trend</h3>
+              <p>Monthly revenue against target, last 12 months</p>
+            </div>
+            <div className="chart-legend inline">
+              <span>
+                <i className="lg-ink" />
+                Revenue
+              </span>
+              <span>
+                <i className="lg-dash" />
+                Target
+              </span>
+            </div>
+          </div>
+          <TrendChart revenue={revenue} targets={targets} />
+        </Card>
+        <Card>
+          <div className="card-head">
+            <div>
+              <h3>Revenue by rep</h3>
+              <p>This month</p>
+            </div>
+          </div>
+          <HBars rows={byRep} />
+        </Card>
+        <Card>
+          <div className="card-head">
+            <div>
+              <h3>Pipeline value by stage</h3>
+              <p>All deals in the CRM</p>
+            </div>
+          </div>
+          <HBars rows={byStage} />
+        </Card>
+        <Card className="span-2">
+          <div className="card-head">
+            <div>
+              <h3>Conversion funnel</h3>
+              <p>How many deals reached each stage</p>
+            </div>
+          </div>
+          <Funnel deals={deals} />
+        </Card>
+      </div>
+    </div>
+  )
+}

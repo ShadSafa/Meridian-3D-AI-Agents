@@ -1,0 +1,194 @@
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { Canvas } from '@react-three/fiber'
+import { NeutralToneMapping } from 'three'
+import { runAgentTask } from '../ai/agents'
+import { draftEmail } from '../ai/email'
+import { callMeeting, delegate, endMeeting } from '../ai/neon'
+import { coach } from '../ai/nova'
+import { fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
+import { useNow } from '../lib/useNow'
+import { cameraApi } from '../scene/cameraApi'
+import Scene from '../scene/Scene'
+import { openModal, selectMember, setState, useStore } from '../store'
+import { Avatar } from './bits'
+import Icon from './Icon'
+
+function MemberPopup() {
+  const member = useStore((s) => s.members.find((m) => m.id === s.selectedId))
+  const nova = useStore((s) => s.nova)
+  const meeting = useStore((s) => s.meeting)
+  const openDeals = useStore((s) => s.deals)
+  const now = useNow(1000)
+  if (!member) return null
+  const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { meeting, nova }, now)
+  const coaching = nova.mode === 'guiding' && nova.targetId === member.id
+  const busy = Boolean(member.working || member.visiting || meeting)
+  const mine = openDeals.filter((d) => d.ownerId === member.id && !['Won', 'Lost'].includes(d.stage))
+  const open = mine.length
+  const top = [...mine].sort((a, b) => b.value - a.value)[0]
+  return (
+    <div className="member-pop">
+      <button className="close" onClick={() => selectMember(null)} aria-label="Close">
+        <Icon name="x" size={14} />
+      </button>
+      <div className="mp-head">
+        <Avatar name={member.name} color={member.color} size={40} />
+        <div>
+          <b>{member.name}</b>
+          <small>{member.role} · AI agent</small>
+        </div>
+      </div>
+      <span className={`status-chip tone-${status.tone}`}>{status.label}</span>
+      <dl>
+        <div>
+          <dt>Sales</dt>
+          <dd>{fmtMoney(member.sales)}</dd>
+        </div>
+        <div>
+          <dt>Target</dt>
+          <dd>{pctOf(member.sales, member.target)}%</dd>
+        </div>
+        <div>
+          <dt>Open deals</dt>
+          <dd>{open}</dd>
+        </div>
+        <div>
+          <dt>Calls</dt>
+          <dd>{member.calls}</dd>
+        </div>
+      </dl>
+      {member.lastTip && <p className="tip">Nova: “{member.lastTip}”</p>}
+      <div className="mp-actions">
+        <button className="btn dark full" onClick={() => runAgentTask(member.id)} disabled={busy || !open}>
+          <Icon name="activity" size={16} />
+          Work next deal
+        </button>
+        <div className="row">
+          <button className="btn light grow" onClick={() => delegate(member.id, `${member.name}, let's review your pipeline.`, () => runAgentTask(member.id))} disabled={busy}>
+            Call to Neon
+          </button>
+          <button className="btn light grow" onClick={() => coach(member.id)} disabled={coaching || meeting}>
+            Coach
+          </button>
+        </div>
+        <button className="btn soft full" onClick={() => top && draftEmail(top.id)} disabled={!top || Boolean(member.working)}>
+          <Icon name="mail" size={16} />
+          {top ? `Write email to ${top.company}` : 'No open deal to email'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export default function OfficeCard({ panel }) {
+  const expanded = useStore((s) => s.expanded)
+  const meeting = useStore((s) => s.meeting)
+  const working = useStore((s) => s.members.filter((m) => m.working).length)
+  const count = useStore((s) => s.members.length)
+  const name = useStore((s) => s.settings.adminName)
+  const [canvasKey, setCanvasKey] = useState(0)
+  const section = useRef()
+  // Fixed resolution: switching it on the fly causes visible hitches.
+  const dpr = Math.min(2, window.devicePixelRatio || 1)
+
+  // Real browser fullscreen: only the office stays on screen.
+  useEffect(() => {
+    const sync = () => setState({ expanded: document.fullscreenElement === section.current })
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else if (section.current.requestFullscreen) section.current.requestFullscreen().catch(() => setState({ expanded: !expanded }))
+    else setState({ expanded: !expanded })
+  }
+
+  return (
+    <section ref={section} className={`office-card${expanded ? ' expanded' : ''}`}>
+      <Canvas
+        key={canvasKey}
+        shadows
+        dpr={dpr}
+        resize={{ debounce: 0 }}
+        gl={{ powerPreference: 'high-performance' }}
+        camera={{ position: [5.8, 10.4, 13.6], fov: 38, near: 0.1, far: 140 }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = NeutralToneMapping
+          // If the GPU drops the context (sleep, driver reset), rebuild the scene.
+          gl.domElement.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault()
+            setTimeout(() => setCanvasKey((k) => k + 1), 300)
+          })
+        }}
+      >
+        <Suspense fallback={null}>
+          <Scene />
+        </Suspense>
+      </Canvas>
+
+      <header className="floor-head">
+        <div className="floor-title">
+          <h1>
+            {greeting()}, {name}
+          </h1>
+          <p>
+            <span className="live-dot" />
+            {count} AI reps · {working ? `${working} working on deals` : meeting ? 'stand-up in progress' : 'Neon is running the floor'}
+          </p>
+        </div>
+        <div className="head-actions">
+          <button className="btn light" onClick={() => setState({ novaOpen: true })}>
+            <span className="neon-dot" />
+            Ask Neon
+          </button>
+          <button className="btn dark" onClick={() => openModal({ stage: 'Lead' })}>
+            <Icon name="plus" size={16} />
+            New deal
+          </button>
+          <button className={`btn ${meeting ? 'accent' : 'light'}`} onClick={meeting ? endMeeting : callMeeting}>
+            <Icon name={meeting ? 'home' : 'meeting'} size={16} />
+            {meeting ? 'End meeting' : 'Stand-up'}
+          </button>
+          <button
+            className="icon-btn"
+            onClick={() => {
+              selectMember(null)
+              cameraApi.home()
+            }}
+            aria-label="Reset view"
+            title="Reset view"
+          >
+            <Icon name="reset" size={16} />
+          </button>
+          <button className="icon-btn" onClick={toggleFullscreen} aria-label={expanded ? 'Exit full screen' : 'Full screen'} title={expanded ? 'Exit full screen' : 'Full screen'}>
+            <Icon name={expanded ? 'shrink' : 'expand'} size={16} />
+          </button>
+        </div>
+      </header>
+
+      <MemberPopup />
+      {panel}
+      <div className="zoom-controls">
+        <button onClick={() => cameraApi.zoom(1)} aria-label="Zoom in" title="Zoom in">
+          <Icon name="plus" size={18} />
+        </button>
+        <button onClick={() => cameraApi.zoom(-1)} aria-label="Zoom out" title="Zoom out">
+          <Icon name="minus" size={18} />
+        </button>
+      </div>
+      <div className="controls-hint">
+        <span>
+          <kbd>W</kbd>
+          <kbd>A</kbd>
+          <kbd>S</kbd>
+          <kbd>D</kbd> move
+        </span>
+        <span>
+          <kbd>Q</kbd>
+          <kbd>E</kbd> rotate
+        </span>
+        <span>Drag to rotate · Right-drag to pan · Scroll to zoom · Click Neon to give orders</span>
+      </div>
+    </section>
+  )
+}

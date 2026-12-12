@@ -1,0 +1,127 @@
+import { CURRENT_MONTH } from '../data/team'
+import { fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '../lib/stats'
+import { walking } from '../scene/nav'
+import { findMember, getState, pushActivity, setNova, updateMember } from '../store'
+import { ollamaChat } from './ollama'
+
+export const PERSONA = `You work inside "Neon HQ", a 3D sales office. Neon is the AI Head of Sales who runs the floor; Nova is the flying AI coach robot; the reps are AI-assisted sales people.
+Be concise, warm and specific: use real names and numbers, and refer to people by name rather than he/she.`
+
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+// Strips quotes, whitespace and a leading "Name:" speaker label from model output.
+export const tidy = (text = '') =>
+  text
+    .replace(/^\s*[A-Z][a-z]{1,11}:\s*/, '')
+    .replace(/^["'“\s]+|["'”\s]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+export const online = () => getState().ai.status === 'online'
+export const readTime = (text = '') => Math.min(9000, Math.max(3500, text.length * 55))
+
+export async function everyoneSeated(timeout = 20000) {
+  const start = Date.now()
+  await sleep(600)
+  while (walking.size && Date.now() - start < timeout) await sleep(300)
+}
+
+export function pipelineLine(deals) {
+  const p = pipelineStats(deals)
+  const stages = ['Lead', 'Qualified', 'Proposal', 'Negotiation'].map((st) => `${st} ${p.get(st).count} (${fmtMoney(p.get(st).value)})`)
+  const biggest = deals
+    .filter((d) => !['Won', 'Lost'].includes(d.stage))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 3)
+    .map((d) => `${d.id} ${d.company} ${fmtMoney(d.value)} at ${d.stage}`)
+  return `Pipeline: ${stages.join(', ')}. Won ${p.won.count}, lost ${p.lost.count}, win rate ${p.winRate}%. Biggest open deals: ${biggest.join('; ') || 'none'}.`
+}
+
+export function teamSnapshot(state = getState()) {
+  const t = teamTotals(state.members)
+  const rows = ranked(state.members).map(
+    (m, i) => `${i + 1}. ${m.name} (${m.role}): ${fmtMoney(m.sales)} of ${fmtMoney(m.target)} target (${pctOf(m.sales, m.target)}%), ${m.deals} deals, ${m.calls} calls`,
+  )
+  const behind = [...state.members]
+    .sort((a, b) => a.sales / a.target - b.sales / b.target)
+    .slice(0, 2)
+    .map((m) => `${m.name} (${pctOf(m.sales, m.target)}% of target)`)
+  return [
+    `${CURRENT_MONTH} so far: team revenue ${fmtMoney(t.sales)} of ${fmtMoney(t.target)} (${t.progress}%), ${t.deals} deals, average deal ${fmtMoney(t.avgDeal)}.`,
+    state.meeting ? 'The team is in a meeting at the table right now.' : 'Everyone is working at their desks.',
+    'Leaderboard:',
+    ...rows,
+    `Furthest from target: ${behind.join(' and ')}.`,
+    pipelineLine(state.deals),
+  ].join('\n')
+}
+
+// One-shot generation. Leave `context` on to include the live team numbers;
+// small focused jobs (a rep's email) skip it so they answer much faster.
+export async function llm(prompt, options, system = PERSONA, { context = true, priority = 1 } = {}) {
+  const { model } = getState().ai
+  const msg = await ollamaChat({
+    model,
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: context ? `${teamSnapshot()}\n\n${prompt}` : prompt },
+    ],
+    options,
+    priority,
+  })
+  return tidy(msg.content)
+}
+
+function fallbackTip(m) {
+  const pct = pctOf(m.sales, m.target)
+  const gap = fmtMoney(Math.max(0, m.target - m.sales))
+  const conversion = m.calls ? m.deals / m.calls : 0
+  if (pct >= 100) return `${m.name}, target smashed! Ask your happiest client for two referrals and help a teammate close one today.`
+  if (pct >= 85) return `${m.name}, only ${gap} to go. Follow up your two warmest leads before lunch and ask for the signature.`
+  if (conversion < 0.06) return `${m.name}, great call volume. Open with one sharp question about their pain to turn more calls into demos.`
+  if (pct < 55) return `${m.name}, pick your five hottest leads, block 90 focused minutes and push each one to a clear next step.`
+  return `${m.name}, you're at ${pct}%. Bundle an add-on into your next proposal to lift the deal size.`
+}
+
+async function coachingTip(member) {
+  if (online()) {
+    try {
+      const tip = await llm(
+        `You are Nova, the coach robot. You just flew over to ${member.name}'s desk. Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
+        { temperature: 0.9, num_predict: 70 },
+      )
+      if (tip) return tip
+    } catch {
+      // Ollama hiccup: fall back to the built-in coach below.
+    }
+  }
+  return fallbackTip(member)
+}
+
+// Every Nova flight bumps the session, so a stale coaching run never
+// overrides a newer one (for example a meeting called mid-flight).
+let session = 0
+export const cancelCoaching = () => session++
+
+export async function coach(memberId) {
+  const member = findMember(memberId)
+  if (!member || getState().meeting) return
+  const mine = ++session
+  setNova({ mode: 'guiding', targetId: memberId, bubble: null })
+  const [tip] = await Promise.all([coachingTip(member), sleep(2000)])
+  if (mine !== session || getState().meeting) return
+  setNova({ bubble: tip })
+  updateMember(memberId, { guidedUntil: Date.now() + 45000, lastTip: tip })
+  pushActivity({ type: 'coach', memberId, color: member.color, text: `Nova coached ${member.name}`, detail: tip })
+  await sleep(readTime(tip) + 1500)
+  if (mine !== session || getState().meeting) return
+  setNova({ mode: 'patrol', targetId: null, bubble: null })
+}
+
+// Picks one of the three people furthest from target who weren't coached recently.
+export function coachSomeone() {
+  const now = Date.now()
+  const pool = [...getState().members]
+    .filter((m) => m.guidedUntil < now - 15000)
+    .sort((a, b) => a.sales / a.target - b.sales / b.target)
+    .slice(0, 3)
+  if (pool.length) coach(pool[Math.floor(Math.random() * pool.length)].id)
+}

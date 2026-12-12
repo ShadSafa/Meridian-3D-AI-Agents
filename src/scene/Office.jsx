@@ -1,0 +1,285 @@
+import { useEffect, useMemo } from 'react'
+import { FLOOR_SEATS } from '../config'
+import { LAYOUT } from '../data/team'
+import { timeAgo } from '../lib/stats'
+import { useNow } from '../lib/useNow'
+import { useStore } from '../store'
+import { CHARCOAL, PALETTE, useAccent } from './materials'
+import StaticBatch from './StaticBatch'
+import { CoffeeSteam, SwayingPlant } from './Ambient'
+import { deskOf, deskSeat, headSeat } from './nav'
+import { brandText, canvasTexture, skylineTexture, UI_FONT, woodTexture } from './textures'
+import {
+  Bookshelf,
+  Chair,
+  CoffeeStation,
+  CoffeeTable,
+  Desk,
+  ExecDesk,
+  GlassWall,
+  PendantLamp,
+  Plant,
+  Sofa,
+  WallClock,
+  WallText,
+  WaterCooler,
+} from './Furniture'
+
+const { w: W, d: D } = LAYOUT.floor
+const H = LAYOUT.wallHeight
+const { cabin } = LAYOUT
+
+function Window({ position, seed }) {
+  const texture = useMemo(() => skylineTexture(seed), [seed])
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <group position={position} rotation-y={Math.PI / 2}>
+      <mesh>
+        <planeGeometry args={[3, 2.6]} />
+        <meshBasicMaterial map={texture} />
+      </mesh>
+      {[
+        [0, 1.33, 3.16, 0.07],
+        [0, -1.33, 3.16, 0.07],
+        [1.54, 0, 0.07, 2.7],
+        [-1.54, 0, 0.07, 2.7],
+        [0, 0, 0.05, 2.6],
+      ].map(([x, y, w, h], i) => (
+        <mesh key={i} position={[x, y, 0.03]}>
+          <boxGeometry args={[w, h, 0.06]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.3} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+function Brand({ c }) {
+  const accent = useAccent()
+  const wordmark = useStore((s) => s.settings.wordmark)
+  const texture = useMemo(() => brandText(wordmark, { ink: c.ink, accent }), [wordmark, c.ink, accent])
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <mesh position={[-W / 2 + 0.03, 3.05, -0.3]} rotation-y={Math.PI / 2}>
+      <planeGeometry args={[3.2, 0.8]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} />
+    </mesh>
+  )
+}
+
+// The TV in Neon's office: a live feed of what the AI reps are doing.
+function CommandScreen() {
+  const log = useStore((s) => s.agentLog)
+  const roster = useStore((s) => s.members.map((m) => `${m.id}:${m.name}:${m.color}`).join('|'))
+  const accent = useAccent()
+  const now = useNow(30000)
+  const reps = useMemo(
+    () => Object.fromEntries(roster.split('|').map((r) => r.split(':')).map(([id, name, color]) => [id, { name, color }])),
+    [roster],
+  )
+  const texture = useMemo(
+    () =>
+      canvasTexture(1024, 576, (ctx, w) => {
+        ctx.fillStyle = '#161618'
+        ctx.fillRect(0, 0, w, 576)
+        ctx.fillStyle = '#9a9aa1'
+        ctx.font = `600 30px ${UI_FONT}`
+        ctx.fillText('AI WORKFORCE · LIVE', 48, 66)
+        ctx.fillStyle = accent
+        ctx.beginPath()
+        ctx.arc(w - 64, 56, 10, 0, Math.PI * 2)
+        ctx.fill()
+        const rows = log.slice(0, 6)
+        if (!rows.length) {
+          ctx.fillStyle = '#77777f'
+          ctx.font = `500 30px ${UI_FONT}`
+          ctx.fillText('Agents are warming up…', 48, 150)
+        }
+        rows.forEach((r, i) => {
+          const y = 130 + i * 74
+          const rep = reps[r.repId]
+          ctx.fillStyle = rep?.color ?? accent
+          ctx.beginPath()
+          ctx.arc(66, y - 10, 14, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = '#ffffff'
+          ctx.font = `700 28px ${UI_FONT}`
+          ctx.fillText(`${rep?.name ?? 'Agent'} · ${r.title}`, 100, y)
+          ctx.fillStyle = '#8c8c95'
+          ctx.font = `500 22px ${UI_FONT}`
+          ctx.fillText(`${r.company} · ${timeAgo(r.at, now)}`, 100, y + 30)
+        })
+      }),
+    [log, reps, accent, now],
+  )
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <group position={[7.5, 2.7, -D / 2 + 0.06]}>
+      <mesh position-z={-0.03}>
+        <boxGeometry args={[3.3, 1.9, 0.08]} />
+        <meshStandardMaterial color="#1c1c1f" roughness={0.35} />
+      </mesh>
+      <mesh position-z={0.015}>
+        <planeGeometry args={[3.1, 1.74]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+
+function WoodFloor() {
+  const texture = useMemo(() => {
+    const t = woodTexture()
+    t.repeat.set(W / 2.4, D / 2.4)
+    return t
+  }, [])
+  useEffect(() => () => texture.dispose(), [texture])
+  return (
+    <mesh rotation-x={-Math.PI / 2} position-y={0.001} receiveShadow>
+      <planeGeometry args={[W, D]} />
+      <meshStandardMaterial map={texture} roughness={0.62} metalness={0.02} />
+    </mesh>
+  )
+}
+
+function Shell({ c }) {
+  return (
+    <>
+      <mesh position={[0, -0.1, 0]} receiveShadow>
+        <boxGeometry args={[W, 0.2, D]} />
+        <meshStandardMaterial color="#a57c57" roughness={0.7} />
+      </mesh>
+      <WoodFloor />
+      <mesh rotation-x={-Math.PI / 2} position={[-3.2, 0.003, -0.55]} receiveShadow>
+        <planeGeometry args={[12.4, 6.6]} />
+        <meshStandardMaterial color={c.zone} roughness={0.9} />
+      </mesh>
+
+      <mesh position={[0, H / 2, -D / 2 - 0.1]} receiveShadow>
+        <boxGeometry args={[W + 0.4, H, 0.2]} />
+        <meshStandardMaterial color={c.wall} roughness={0.95} />
+      </mesh>
+      <mesh position={[-3.2, H / 2, -D / 2 + 0.005]} receiveShadow>
+        <boxGeometry args={[9.4, H, 0.01]} />
+        <meshStandardMaterial color={c.accentWall} roughness={0.95} />
+      </mesh>
+      <mesh position={[-W / 2 - 0.1, H / 2, 0]} receiveShadow>
+        <boxGeometry args={[0.2, H, D]} />
+        <meshStandardMaterial color={c.wall} roughness={0.95} />
+      </mesh>
+      <mesh position={[0, 0.07, -D / 2 + 0.02]}>
+        <boxGeometry args={[W, 0.14, 0.04]} />
+        <meshStandardMaterial color={c.trim} roughness={0.6} />
+      </mesh>
+      <mesh position={[-W / 2 + 0.02, 0.07, 0]}>
+        <boxGeometry args={[0.04, 0.14, D]} />
+        <meshStandardMaterial color={c.trim} roughness={0.6} />
+      </mesh>
+
+      <Window position={[-W / 2 + 0.02, 2.5, -3.9]} seed={3} />
+      <Window position={[-W / 2 + 0.02, 2.5, 3.3]} seed={7} />
+      <Brand c={c} />
+      <WallText text="Sell smarter, together." color={c.muted} position={[-W / 2 + 0.03, 2.3, -0.3]} rotation={[0, Math.PI / 2, 0]} width={3.2} size={64} weight={600} />
+    </>
+  )
+}
+
+function Workstations() {
+  const colors = useStore((s) => s.members.slice(0, FLOOR_SEATS).map((m) => m.color).join(','))
+  const list = colors.split(',')
+  return Array.from({ length: FLOOR_SEATS }, (_, i) => {
+    const desk = deskOf(i)
+    const seat = deskSeat(i)
+    const color = list[i] || '#d9d9de'
+    return (
+      <group key={i}>
+        <Desk position={[desk.x, 0, desk.z]} color={color} variant={i} />
+        <Chair position={[seat.x, 0, seat.z]} yaw={seat.yaw} color={color} />
+      </group>
+    )
+  })
+}
+
+function NeonOffice({ c }) {
+  const accent = useAccent()
+  const x1 = W / 2
+  const z0 = -D / 2
+  return (
+    <>
+      <mesh rotation-x={-Math.PI / 2} position={[(cabin.x0 + x1) / 2, 0.004, (cabin.z1 + z0) / 2]} receiveShadow>
+        <planeGeometry args={[x1 - cabin.x0, cabin.z1 - z0]} />
+        <meshStandardMaterial color={c.zone} roughness={0.9} />
+      </mesh>
+      <GlassWall from={[cabin.x0, cabin.z1]} to={[cabin.doorX - 0.45, cabin.z1]} />
+      <GlassWall from={[cabin.doorX + 0.45, cabin.z1]} to={[x1, cabin.z1]} />
+      <GlassWall from={[cabin.x0, z0]} to={[cabin.x0, cabin.z1]} />
+      <WallText text="Neon · Head of Sales" color={c.text} position={[7.6, 2.35, cabin.z1 + 0.03]} width={2.4} size={70} weight={700} />
+      <ExecDesk position={[cabin.desk.x, 0, cabin.desk.z]} accent={accent} />
+      <Chair position={[headSeat.x, 0, headSeat.z]} color={accent} scale={1.15} />
+      <Bookshelf position={[9.45, 0, -4.2]} rotation={-Math.PI / 2} />
+      <Plant position={[5, 0, -5.9]} scale={0.9} />
+      <CommandScreen />
+    </>
+  )
+}
+
+function BackCabinet() {
+  const accent = useAccent()
+  return (
+    <group position={[2.2, 0, -D / 2 + 0.35]}>
+      <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.6, 0.84, 0.5]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.35} />
+      </mesh>
+      {[-0.4, 0.4].map((x) => (
+        <mesh key={x} position={[x, 0.42, 0.252]}>
+          <boxGeometry args={[0.74, 0.7, 0.01]} />
+          <meshStandardMaterial color="#f1f1f3" roughness={0.45} />
+        </mesh>
+      ))}
+      <Plant position={[-0.55, 0.84, 0]} scale={0.4} />
+      {[0.15, 0.33, 0.51].map((x, i) => (
+        <mesh key={x} position={[x, 0.84 + 0.14 + i * 0.03, 0]} castShadow>
+          <boxGeometry args={[0.13, 0.28 + i * 0.06, 0.22]} />
+          <meshStandardMaterial color={[accent, CHARCOAL, '#d9d9de'][i]} roughness={0.6} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+export default function Office() {
+  const c = PALETTE
+  const accent = useAccent()
+  const colors = useStore((s) => s.members.slice(0, FLOOR_SEATS).map((m) => m.color).join(','))
+  return (
+    <>
+      <StaticBatch key={`${colors}|${accent}`}>
+        <Shell c={c} />
+        <Workstations />
+        {LAYOUT.deskX.map((x) => LAYOUT.deskZ.map((z) => <PendantLamp key={`${x}${z}`} position={[x, 4.15, z - 0.2]} drop={H - 4.15} />))}
+        <NeonOffice c={c} />
+        <BackCabinet />
+
+        <group position={[-7.4, 0, 4.2]}>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0.5]} receiveShadow>
+            <circleGeometry args={[1.5, 48]} />
+            <meshStandardMaterial color={c.zone} roughness={0.95} />
+          </mesh>
+          <Sofa position={[0, 0, 0]} />
+          <CoffeeTable position={[0, 0, 1.05]} />
+        </group>
+        <CoffeeStation position={[-W / 2 + 0.4, 0, 1.6]} rotation={Math.PI / 2} />
+        <WaterCooler position={[-W / 2 + 0.45, 0, -1]} />
+      </StaticBatch>
+
+      <WallClock position={[2.2, 3.3, -D / 2 + 0.02]} ink="#2A2A2E" />
+      <CoffeeSteam position={[-W / 2 + 0.4, 1.52, 2.05]} />
+      <SwayingPlant position={[-9.3, 0, -5.9]} scale={1.1} />
+      <SwayingPlant position={[-9.3, 0, 5.9]} scale={1} seed={2} />
+      <SwayingPlant position={[3.6, 0, -5.95]} scale={1} seed={3} />
+      <SwayingPlant position={[9.4, 0, 5.9]} scale={1} seed={4} />
+      <SwayingPlant position={[3.4, 0, 5.9]} scale={0.85} seed={5} />
+    </>
+  )
+}

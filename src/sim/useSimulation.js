@@ -1,0 +1,75 @@
+import { useEffect } from 'react'
+import { COMPANIES, DEAL_TITLES, OPEN_STAGES } from '../data/crm'
+import { addDeal, moveDeal } from '../crm'
+import { FLOOR_SEATS } from '../config'
+import { walking } from '../scene/nav'
+import { getState, setState, updateMember } from '../store'
+
+const TICK_MS = 2500
+
+// Fakes a live CRM: reps switch between calls and typing, open deals move
+// down the pipeline (later stages move more often), and new leads arrive.
+// Nova's coaching makes a rep's deals progress faster for a while.
+function step() {
+  const s = getState()
+  const now = Date.now()
+
+  const members = s.members.map((m) => {
+    let next = m
+    if (Math.random() < 0.12) {
+      const callShare = m.accessory === 'headset' ? 0.7 : 0.3
+      next = { ...next, task: Math.random() < callShare ? 'calling' : 'typing' }
+    }
+    if (s.settings.demo && next.task === 'calling' && Math.random() < 0.3) next = { ...next, calls: next.calls + 1 }
+    return next
+  })
+  if (members.some((m, i) => m !== s.members[i])) setState({ members })
+
+  // Now and then someone strolls over for a coffee.
+  if (!s.meeting && !s.members.some((m) => m.coffee) && Math.random() < 0.12) {
+    const idle = s.members.slice(0, FLOOR_SEATS).filter((m) => !m.working && !m.bubble && !m.visiting && !walking.has(m.id))
+    const rep = idle[Math.floor(Math.random() * idle.length)]
+    if (rep) {
+      updateMember(rep.id, { coffee: true })
+      setTimeout(() => updateMember(rep.id, { coffee: false }), 11000)
+    }
+  }
+  if (!s.settings.demo) return
+
+  if (s.settings.agentMode === 'off' && Math.random() < (s.meeting ? 0.15 : 0.55)) {
+    const open = s.deals.filter((d) => OPEN_STAGES.includes(d.stage))
+    const weights = open.map((d) => {
+      const owner = members.find((m) => m.id === d.ownerId)
+      const boost = owner && now < owner.guidedUntil ? 2.4 : 1
+      return (OPEN_STAGES.indexOf(d.stage) + 1) * (owner?.skill ?? 1) * boost
+    })
+    let x = Math.random() * weights.reduce((a, b) => a + b, 0)
+    const deal = open.find((_, i) => (x -= weights[i]) < 0)
+    if (deal) {
+      const owner = members.find((m) => m.id === deal.ownerId)
+      if (deal.stage === 'Negotiation') moveDeal(deal.id, Math.random() < 0.55 + (owner?.skill ?? 1) * 0.15 ? 'Won' : 'Lost', 'rep')
+      else moveDeal(deal.id, OPEN_STAGES[OPEN_STAGES.indexOf(deal.stage) + 1], 'rep')
+    }
+  }
+
+  const openCount = getState().deals.filter((d) => OPEN_STAGES.includes(d.stage)).length
+  if (openCount < 24 && Math.random() < 0.1) {
+    const owner = members[Math.floor(Math.random() * members.length)]
+    addDeal(
+      {
+        title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)],
+        company: COMPANIES[Math.floor(Math.random() * COMPANIES.length)].name,
+        value: Math.round((1200 + Math.random() * 7800) / 10) * 10,
+        ownerId: owner.id,
+      },
+      'rep',
+    )
+  }
+}
+
+export function useSimulation() {
+  useEffect(() => {
+    const id = setInterval(step, TICK_MS)
+    return () => clearInterval(id)
+  }, [])
+}

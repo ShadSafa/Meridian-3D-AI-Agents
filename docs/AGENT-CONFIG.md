@@ -39,6 +39,22 @@ Team members: on the member record (same place as their look and numbers, so it 
 
 **Skills** – the overall skill multiplier (win rate at the final stage) and a list of named skills, each rated Beginner to Expert. Skills are added to the agent's prompts, so they shape how it writes and talks.
 
+## KPIs that drive the agent's work
+
+Each number or money KPI has an **Updates from** setting. *Manual entry* leaves the value to you. The automatic sources count up as the agent works:
+
+| Source | Counts | Fits |
+| --- | --- | --- |
+| Deals the agent works | each task the agent completes | number |
+| Emails drafted | each email the agent writes | number |
+| Deals moved forward | each stage advance on the agent's deals (by anyone) | number |
+| Deals won | each win | number |
+| Revenue won | the value of each win | money |
+
+Reopening or deleting a won deal takes the win and revenue back. When a KPI reaches its target, the activity feed and a toast announce it.
+
+KPIs also steer the agent. Its prompts (work notes, emails, coaching tips) include its KPIs and which one is furthest behind. Automatic KPIs change which deal it picks up next: behind on revenue it takes the biggest deal, behind on deals worked it takes the one waiting longest, and behind on emails it drafts an email for the deal it works.
+
 ## Where custom KPIs show up
 
 KPIs with the same name and unit are treated as one team KPI.

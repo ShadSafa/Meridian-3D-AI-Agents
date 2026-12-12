@@ -64,7 +64,10 @@ function MemberPopup() {
         <ul className="mp-kpis">
           {member.kpis.map((k) => (
             <li key={k.id}>
-              <span>{k.label || 'KPI'}</span>
+              <span>
+                {k.label || 'KPI'}
+                {k.source && <em className="auto-tag" title="Updates automatically">auto</em>}
+              </span>
               <b>
                 {fmtKpi(k, fmtMoney)}
                 {k.target > 0 && <small> / {fmtKpi({ ...k, value: k.target }, fmtMoney)}</small>}

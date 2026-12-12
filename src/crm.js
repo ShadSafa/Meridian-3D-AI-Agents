@@ -1,6 +1,8 @@
 import { CLOSED, LOST, OPEN_STAGES, WON, nextDealId } from './data/crm'
 import { PACK, cap } from './pack'
 import { fmtMoney } from './lib/stats'
+import { applyKpi } from './agentCfg'
+import { bumpKpis } from './kpis'
 import { findMember, getState, nextId, pushActivity, setState, toast } from './store'
 
 const HISTORY_MAX = 80
@@ -8,7 +10,9 @@ const addHistory = (deal, entry) => ({ ...deal, history: [...(deal.history ?? []
 
 // Takes back what a win credited to the owner (reopening or deleting a won deal).
 const uncredit = (members, deal) =>
-  members.map((m) => (m.id === deal.ownerId ? { ...m, sales: Math.max(0, m.sales - deal.value), deals: Math.max(0, m.deals - 1) } : m))
+  members.map((m) =>
+    m.id === deal.ownerId ? applyKpi(applyKpi({ ...m, sales: Math.max(0, m.sales - deal.value), deals: Math.max(0, m.deals - 1) }, 'won', -1), 'revenue', -deal.value) : m,
+  )
 
 // Applies a stage change and its side effects: a win credits the owner's
 // sales and makes their 3D character celebrate at the desk. `force` lets the
@@ -34,6 +38,13 @@ export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
           ? uncredit(st.members, deal)
           : st.members,
   }))
+
+  // KPIs that track wins, revenue and forward moves follow the move.
+  if (stage === WON) {
+    bumpKpis(deal.ownerId, 'won', 1)
+    bumpKpis(deal.ownerId, 'revenue', deal.value)
+  }
+  if (OPEN_STAGES.includes(deal.stage) && (stage === WON || OPEN_STAGES.indexOf(stage) > OPEN_STAGES.indexOf(deal.stage))) bumpKpis(deal.ownerId, 'advanced', 1)
 
   if (stage === WON) {
     pushActivity({ type: 'won', dealId: id, memberId: owner?.id, color: owner?.color, text: `${owner?.name} won ${deal.company}`, amount: deal.value })

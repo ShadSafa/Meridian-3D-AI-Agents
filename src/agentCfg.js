@@ -1,4 +1,5 @@
 import { HEAD } from './data/team'
+import { fmtMoney } from './lib/stats'
 import { PACK } from './pack'
 
 // Per-agent configuration that lives outside the office pack.
@@ -54,6 +55,41 @@ export const LEVELS = ['Beginner', 'Developing', 'Solid', 'Strong', 'Expert']
 let kpiSeq = 0
 export const newKpi = (k = {}) => ({ id: `k${Date.now().toString(36)}${kpiSeq++}`, label: '', unit: 'number', value: 0, target: 0, ...k })
 
+// What can update a KPI by itself. Anything else is typed in by hand.
+// [event, label, unit it fits]
+export const KPI_SOURCES = [
+  ['worked', 'Deals the agent works', 'number'],
+  ['emails', 'Emails drafted', 'number'],
+  ['advanced', 'Deals moved forward', 'number'],
+  ['won', 'Deals won', 'number'],
+  ['revenue', 'Revenue won', 'money'],
+]
+export const sourcesFor = (unit) => KPI_SOURCES.filter(([, , u]) => u === unit)
+
+// Pure: the member with every KPI tracking `event` moved by `amount`.
+export function applyKpi(member, event, amount) {
+  if (!member.kpis?.some((k) => k.source === event)) return member
+  return { ...member, kpis: member.kpis.map((k) => (k.source === event ? { ...k, value: Math.max(0, (Number(k.value) || 0) + amount) } : k)) }
+}
+
+const progress = (k) => (Number(k.value) || 0) / k.target
+
+// The tracked KPI furthest from its target, if any: what the agent should lean toward.
+export function focusOf(member) {
+  const open = (member.kpis ?? []).filter((k) => k.source && k.target > 0 && progress(k) < 1)
+  return open.sort((a, b) => progress(a) - progress(b))[0]?.source ?? null
+}
+
+// A line for the agent's prompts: its KPIs, how far along each is, and which is behind.
+export function kpiBrief(member, money = fmtMoney) {
+  const list = (member.kpis ?? []).filter((k) => k.label?.trim() && k.target > 0)
+  if (!list.length) return ''
+  const rows = list.map((k) => `${k.label} ${fmtKpi(k, money)} of ${fmtKpi({ ...k, value: k.target }, money)} (${Math.round(progress(k) * 100)}%)`)
+  const behind = [...list].sort((a, b) => progress(a) - progress(b))[0]
+  const tail = progress(behind) < 1 ? `You are furthest behind on ${behind.label}; where it fits, steer your work toward it.` : 'Every KPI is on target, so keep the pace.'
+  return `Your KPIs: ${rows.join('; ')}. ${tail}`
+}
+
 export function fmtKpi(k, money = (v) => String(v)) {
   const v = Number(k.value) || 0
   return k.unit === 'money' ? money(v) : k.unit === 'percent' ? `${v}%` : String(v)
@@ -65,5 +101,7 @@ export function styleOf(who) {
   if (who.skills?.length) parts.push(`Your strengths: ${who.skills.map((s) => `${s.name} (${LEVELS[(s.level ?? 3) - 1] ?? 'Solid'})`).join(', ')}.`)
   if (who.tone) parts.push(`Your tone is ${who.tone}.`)
   if (who.instructions?.trim()) parts.push(who.instructions.trim())
+  const kpis = kpiBrief(who)
+  if (kpis) parts.push(kpis)
   return parts.join(' ')
 }

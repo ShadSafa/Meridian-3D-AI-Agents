@@ -3,7 +3,7 @@ import { fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '../lib/stats
 import { walking } from '../scene/nav'
 import { findMember, getState, pushActivity, setNova, updateMember } from '../store'
 import { PACK, fill, packVars } from '../pack'
-import { agentExtra, styleOf } from '../agentCfg'
+import { agentExtra, kpiBrief, styleOf } from '../agentCfg'
 import { llmChat } from './provider'
 import { LOST, OPEN_STAGES, WON } from '../data/crm'
 
@@ -88,7 +88,7 @@ async function coachingTip(member) {
     try {
       const coachCfg = agentExtra('coach')
       const tip = await llm(
-        `You are ${PACK.coach.name}, the coach robot. ${styleOf(coachCfg)} You just flew over to ${member.name}'s desk. Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
+        `You are ${PACK.coach.name}, the coach robot. ${styleOf(coachCfg)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
         { temperature: coachCfg.temperature ?? 0.9, num_predict: 70 },
         persona(),
         { model: coachCfg.model || undefined },

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { LEVELS, SKILL_SUGGESTIONS, TONES, newKpi, presetFor } from '../agentCfg'
+import { LEVELS, SKILL_SUGGESTIONS, TONES, newKpi, presetFor, sourcesFor } from '../agentCfg'
 import { ACCESSORIES, HAIR_COLORS, HAIR_STYLES, OUTFITS, SHIRT_COLORS, SKIN_TONES } from '../data/looks'
 import { PACK, cap } from '../pack'
 import { closeConfig, findMember, getState, saveAgentOverride, setState, toast, useStore } from '../store'
@@ -95,21 +95,36 @@ function KpiTab({ draft, set }) {
         </h4>
         {kpis.length === 0 && <p className="hint">No extra KPIs yet. Add the figures this agent should be measured on.</p>}
         {kpis.map((k) => (
-          <div key={k.id} className="kpi-row">
-            <input className="text-input" placeholder="KPI name" value={k.label} onChange={(e) => update(k.id, { label: e.target.value })} aria-label="KPI name" />
-            <select className="text-input" value={k.unit} onChange={(e) => update(k.id, { unit: e.target.value })} aria-label="Unit">
-              <option value="number">Number</option>
-              <option value="money">Money</option>
-              <option value="percent">Percent</option>
-            </select>
-            <input className="text-input" type="number" min="0" value={k.value} onChange={(e) => update(k.id, { value: Number(e.target.value) || 0 })} aria-label="Current value" title="Current value" />
-            <input className="text-input" type="number" min="0" value={k.target} onChange={(e) => update(k.id, { target: Number(e.target.value) || 0 })} aria-label="Target" title="Target" />
-            <button type="button" className="icon-btn ghost" onClick={() => set('kpis')(kpis.filter((x) => x.id !== k.id))} aria-label={`Remove ${k.label || 'KPI'}`}>
-              <Icon name="x" size={16} />
-            </button>
+          <div key={k.id} className="kpi-block">
+            <div className="kpi-row">
+              <input className="text-input" placeholder="KPI name" value={k.label} onChange={(e) => update(k.id, { label: e.target.value })} aria-label="KPI name" />
+              <select className="text-input" value={k.unit} onChange={(e) => update(k.id, { unit: e.target.value, source: sourcesFor(e.target.value).some(([s]) => s === k.source) ? k.source : '' })} aria-label="Unit">
+                <option value="number">Number</option>
+                <option value="money">Money</option>
+                <option value="percent">Percent</option>
+              </select>
+              <input className="text-input" type="number" min="0" value={k.value} onChange={(e) => update(k.id, { value: Number(e.target.value) || 0 })} aria-label="Current value" title="Current value" />
+              <input className="text-input" type="number" min="0" value={k.target} onChange={(e) => update(k.id, { target: Number(e.target.value) || 0 })} aria-label="Target" title="Target" />
+              <button type="button" className="icon-btn ghost" onClick={() => set('kpis')(kpis.filter((x) => x.id !== k.id))} aria-label={`Remove ${k.label || 'KPI'}`}>
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+            {sourcesFor(k.unit).length > 0 && (
+              <label className="kpi-src">
+                <span>Updates from</span>
+                <select className="text-input" value={k.source ?? ''} onChange={(e) => update(k.id, { source: e.target.value })} aria-label="Update automatically from">
+                  <option value="">Manual entry</option>
+                  {sourcesFor(k.unit).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label} (automatic)
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
         ))}
-        {kpis.length > 0 && <p className="hint">Columns: name · unit · current · target</p>}
+        {kpis.length > 0 && <p className="hint">Columns: name · unit · current · target. Automatic KPIs count up as this agent works, and the agent steers toward the one furthest behind.</p>}
         <div className="cfg-actions">
           <button type="button" className="btn light sm" onClick={() => set('kpis')([...kpis, newKpi()])}>
             <Icon name="plus" size={14} /> Add KPI

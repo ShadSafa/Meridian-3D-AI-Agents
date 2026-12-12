@@ -5,6 +5,7 @@ import { findMember, getState, nextId, pushActivity, setState, updateMember } fr
 import { online } from './nova'
 import { styleOf } from '../agentCfg'
 import { llmChat } from './provider'
+import { bumpKpis } from '../kpis'
 
 // Email goals, subjects and offline fallbacks come from the office pack
 // (stages[].email), so each vertical writes in its own voice.
@@ -77,6 +78,7 @@ export async function draftEmail(dealId, { open = true, quiet = false } = {}) {
   const { subject, body } = await generate(deal, rep)
   setState((s) => ({ emails: s.emails.map((e) => (e.id === id ? { ...e, subject, body, status: 'draft' } : e)) }))
   pushActivity({ type: 'email', dealId, memberId: rep?.id, color: rep?.color, text: `${rep?.name ?? 'A rep'} drafted an email to ${deal.company}`, detail: subject })
+  if (rep) bumpKpis(rep.id, 'emails', 1)
   if (rep && !quiet) {
     updateMember(rep.id, { working: null, bubble: `✉ ${subject}` })
     setTimeout(() => updateMember(rep.id, { bubble: null }), 5000)

@@ -1,7 +1,8 @@
 import { FLOOR_SEATS } from '../config'
 import { moveDeal } from '../crm'
 import { LOST, OPEN_STAGES, WON, companyOf, stageOf } from '../data/crm'
-import { styleOf } from '../agentCfg'
+import { focusOf, styleOf } from '../agentCfg'
+import { bumpKpis } from '../kpis'
 import { fill } from '../pack'
 import { fmtMoney } from '../lib/stats'
 import { walking } from '../scene/nav'
@@ -27,7 +28,10 @@ const dealVars = (d, extra = {}) => ({
 
 function pickDeal(rep, deals) {
   const mine = deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage))
-  mine.sort((a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || a.updatedAt - b.updatedAt)
+  // The KPI the agent is furthest behind on decides which deal it picks up first.
+  const byStage = (a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || a.updatedAt - b.updatedAt
+  const focus = focusOf(rep)
+  mine.sort(focus === 'revenue' ? (a, b) => b.value - a.value || byStage(a, b) : focus === 'worked' ? (a, b) => a.updatedAt - b.updatedAt : byStage)
   return mine[Math.floor(Math.random() * Math.min(2, mine.length))]
 }
 
@@ -44,7 +48,7 @@ export async function runAgentTask(repId, dealId) {
   updateMember(repId, { working: { label: `${job.title}…`, dealId: deal.id } })
 
   let text = null
-  if (job.email) {
+  if (job.email || focusOf(rep) === 'emails') {
     // A follow-up is a real email: draft it in full so it can be reviewed and sent.
     const email = await draftEmail(deal.id, { open: false, quiet: true })
     if (email) text = `✉ ${email.subject}: ${email.body.split('\n').find((l) => l.length > 30 && !/^(hi|hello|dear)\b/i.test(l)) ?? ''}`.trim()
@@ -75,6 +79,7 @@ export async function runAgentTask(repId, dealId) {
   if (idx === 0 && job.dropIf && new RegExp(`\\b(${job.dropIf})\\b`, 'i').test(text)) to = null
 
   const entry = { id: nextId(), at: Date.now(), repId, dealId: deal.id, company: deal.company, title: job.title, text, from: deal.stage, to }
+  bumpKpis(repId, 'worked', 1)
   updateMember(repId, { working: null, bubble: text.length > 170 ? `${text.slice(0, 167)}…` : text })
   setState((s) => ({
     agentLog: [entry, ...s.agentLog].slice(0, 40),

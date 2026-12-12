@@ -1,19 +1,28 @@
 import { CLOSED, LOST, OPEN_STAGES, WON, nextDealId } from './data/crm'
 import { PACK, cap } from './pack'
 import { fmtMoney } from './lib/stats'
-import { findMember, getState, pushActivity, setState, toast } from './store'
+import { findMember, getState, nextId, pushActivity, setState, toast } from './store'
+
+const HISTORY_MAX = 80
+const addHistory = (deal, entry) => ({ ...deal, history: [...(deal.history ?? []), { at: Date.now(), ...entry }].slice(-HISTORY_MAX) })
+
+// Takes back what a win credited to the owner (reopening or deleting a won deal).
+const uncredit = (members, deal) =>
+  members.map((m) => (m.id === deal.ownerId ? { ...m, sales: Math.max(0, m.sales - deal.value), deals: Math.max(0, m.deals - 1) } : m))
 
 // Applies a stage change and its side effects: a win credits the owner's
-// sales and makes their 3D character celebrate at the desk.
-export function moveDeal(id, stage, by = 'You') {
+// sales and makes their 3D character celebrate at the desk. `force` lets the
+// details panel reopen a closed deal, which also takes the credit back.
+export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
   const s = getState()
   const deal = s.deals.find((d) => d.id === id)
-  if (!deal || deal.stage === stage || CLOSED.includes(deal.stage)) return
+  if (!deal || deal.stage === stage || (CLOSED.includes(deal.stage) && !force)) return
   const now = Date.now()
   const owner = findMember(deal.ownerId)
+  const reopening = deal.stage === WON && stage !== WON
 
   setState((st) => ({
-    deals: st.deals.map((d) => (d.id === id ? { ...d, stage, updatedAt: now } : d)),
+    deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, stage, updatedAt: now }, { kind: 'stage', from: deal.stage, to: stage, by }) : d)),
     members:
       stage === WON
         ? st.members.map((m) =>
@@ -21,7 +30,9 @@ export function moveDeal(id, stage, by = 'You') {
               ? { ...m, sales: m.sales + deal.value, deals: m.deals + 1, celebrateUntil: now + 2800, lastDeal: { amount: deal.value, at: now } }
               : m,
           )
-        : st.members,
+        : reopening
+          ? uncredit(st.members, deal)
+          : st.members,
   }))
 
   if (stage === WON) {
@@ -44,12 +55,52 @@ export function advanceDeal(id, by) {
 
 export function addDeal({ title, company, value, ownerId, stage = OPEN_STAGES[0] }, by = 'You') {
   const now = Date.now()
-  const deal = { id: nextDealId(), title, company, value: Number(value) || 0, stage, ownerId, createdAt: now, updatedAt: now }
+  const deal = { id: nextDealId(), title, company, value: Number(value) || 0, stage, ownerId, createdAt: now, updatedAt: now, history: [{ at: now, kind: 'created', to: stage, by }] }
   const owner = findMember(ownerId)
   setState((s) => ({ deals: [deal, ...s.deals] }))
   pushActivity({ type: 'new', dealId: deal.id, memberId: ownerId, color: owner?.color, text: `${by === 'You' ? 'You added' : `${owner?.name} added`} ${company} as a new ${PACK.terms.item}` })
   if (by === 'You') toast({ tone: 'info', title: 'Deal created', body: `${company} · ${title}` })
   return deal
+}
+
+const EDITABLE = { title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', email: 'email', phone: 'phone', expectedClose: 'expected close' }
+
+// Saves edits from the details panel and records which fields changed.
+export function updateDeal(id, patch, by = 'You') {
+  const deal = getState().deals.find((d) => d.id === id)
+  if (!deal) return
+  const next = { ...patch }
+  if ('value' in next) next.value = Math.max(0, Number(next.value) || 0)
+  const changed = Object.keys(EDITABLE).filter((k) => k in next && (next[k] ?? '') !== (deal[k] ?? ''))
+  if (!changed.length) return
+  const text = `${by} edited ${changed.map((k) => EDITABLE[k]).join(', ')}`
+  setState((s) => ({
+    deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, ...next, updatedAt: Date.now() }, { kind: 'edit', text, by }) : d)),
+  }))
+}
+
+export function addDealNote(id, text) {
+  const body = text.trim()
+  if (!body) return
+  const note = { id: nextId(), at: Date.now(), text: body }
+  setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? { ...d, notes: [note, ...(d.notes ?? [])] } : d)) }))
+}
+
+export function deleteDealNote(id, noteId) {
+  setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? { ...d, notes: (d.notes ?? []).filter((n) => n.id !== noteId) } : d)) }))
+}
+
+export function deleteDeal(id) {
+  const deal = getState().deals.find((d) => d.id === id)
+  if (!deal) return
+  setState((s) => ({
+    deals: s.deals.filter((d) => d.id !== id),
+    approvals: s.approvals.filter((a) => a.dealId !== id),
+    emails: s.emails.filter((e) => e.dealId !== id),
+    dealOpen: s.dealOpen === id ? null : s.dealOpen,
+    members: deal.stage === WON ? uncredit(s.members, deal) : s.members,
+  }))
+  toast({ tone: 'info', title: 'Deal deleted', body: `${deal.company} · ${deal.title}` })
 }
 
 export function exportDealsCsv(deals, members) {

@@ -78,7 +78,9 @@ export async function runAgentTask(repId, dealId) {
   updateMember(repId, { working: null, bubble: text.length > 170 ? `${text.slice(0, 167)}…` : text })
   setState((s) => ({
     agentLog: [entry, ...s.agentLog].slice(0, 40),
-    deals: s.deals.map((d) => (d.id === deal.id ? { ...d, note: text } : d)),
+    deals: s.deals.map((d) =>
+      d.id === deal.id ? { ...d, note: text, history: [...(d.history ?? []), { at: Date.now(), kind: 'agent', by: rep.name, text, title: job.title }].slice(-80) } : d,
+    ),
   }))
   if (to) {
     const mode = rep.autonomy && rep.autonomy !== 'inherit' ? rep.autonomy : getState().settings.agentMode

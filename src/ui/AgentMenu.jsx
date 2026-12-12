@@ -6,7 +6,7 @@ import { draftEmail } from '../ai/email'
 import { OPEN_STAGES } from '../data/crm'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK } from '../pack'
-import { closeAgentMenu, findMember, openConfig, selectMember, setState, useStore } from '../store'
+import { closeAgentMenu, findMember, openConfig, openDeal, selectMember, setState, useStore } from '../store'
 import Icon from './Icon'
 
 // The right-click menu on an agent in the 3D office.
@@ -47,6 +47,7 @@ export default function AgentMenu() {
           ['sparkle', 'Select', run(() => selectMember(rep.id))],
           ['activity', `Work next ${PACK.terms.item}`, run(() => runAgentTask(rep.id)), !top || rep.active === false || Boolean(rep.working)],
           ['mail', top ? `Write email to ${top.company}` : 'Write email', run(() => top && draftEmail(top.id)), !top],
+          ['kanban', top ? `Open ${top.company}` : `Open ${PACK.terms.item}`, run(() => top && openDeal(top.id)), !top],
           ['target', `Coach with ${PACK.coach.name}`, run(() => coach(rep.id)), meeting],
         ]
       : []),

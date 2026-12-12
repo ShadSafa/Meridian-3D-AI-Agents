@@ -4113,3 +4113,82 @@ kbd {
   color: var(--ink-3, #8a8a93);
   font-size: 12.5px;
 }
+
+/* ---------- deal details panel ---------- */
+.deal { cursor: pointer; }
+.deal.closed { cursor: pointer; }
+.deal:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.modal.deal-panel { width: min(680px, 100%); }
+.dp-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dp-head h3 { font-size: 19px; }
+.dp-head p { margin-top: 2px; }
+.dp-head-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.dp-pane { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; min-height: 280px; }
+.btn.danger { color: var(--red); }
+.btn.danger.armed { color: #fff; background: var(--red); border-color: var(--red); }
+.btn .flip { display: inline-flex; transform: scaleX(-1); }
+
+.dp-progress { padding: 16px 14px 14px; border-radius: 18px; background: var(--soft); }
+.dp-steps { display: flex; list-style: none; margin: 0; padding: 0; }
+.dp-step { position: relative; flex: 1 1 0; min-width: 0; }
+.dp-step::before { content: ''; position: absolute; top: 13px; left: -50%; right: 50%; height: 3px; border-radius: 2px; background: var(--line); }
+.dp-step:first-child::before { display: none; }
+.dp-step.done::before, .dp-step.current::before { background: var(--accent); }
+.dp-step button { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 2px; text-align: center; cursor: pointer; }
+.dp-step button:disabled { cursor: default; }
+.dp-dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--card); box-shadow: 0 0 0 2px var(--line); transition: transform .12s; }
+.dp-step button:not(:disabled):hover .dp-dot { transform: scale(1.12); box-shadow: 0 0 0 2px var(--accent); }
+.dp-step.done .dp-dot { color: #fff; background: var(--accent); box-shadow: none; }
+.dp-step.current .dp-dot { color: #fff; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 5px var(--accent); }
+.dp-step.end.current .dp-dot { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft), 0 0 0 5px var(--green); }
+.dp-step b { max-width: 100%; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dp-step.todo b { color: var(--muted); font-weight: 500; }
+.dp-step small { min-height: 13px; font-size: 11px; color: var(--muted); }
+.dp-lost { margin-top: 12px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; font-size: 13px; color: var(--red); background: var(--red-soft); }
+.dp-lost i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.dp-move { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.dp-move .btn { height: 38px; padding: 0 14px; font-size: 13px; }
+.dp-move .grow { flex: 1; }
+
+.dp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dp-facts > div { padding: 10px 12px; border-radius: 14px; background: var(--soft); min-width: 0; }
+.dp-facts small { display: block; font-size: 11.5px; color: var(--muted); }
+.dp-facts b { display: block; margin-top: 2px; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dp-contact { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.dp-contact span { color: var(--muted); }
+.dp-note { margin: 0; padding: 12px 14px; border-radius: 14px; font-size: 13.5px; color: var(--ink-2); background: var(--violet-soft); }
+.dp-note small { display: block; margin-bottom: 4px; font-size: 11.5px; font-weight: 600; color: var(--violet); }
+.dp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.dp-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.dp-foot .grow { flex: 1; }
+.dp-empty { padding: 24px 0; text-align: center; font-size: 13.5px; color: var(--muted); }
+
+.dp-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 360px; overflow-y: auto; }
+.dp-timeline li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; padding-bottom: 16px; background: none !important; }
+.dp-timeline li::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+.dp-timeline li:last-child::before { display: none; }
+.dp-timeline li > i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.dp-timeline b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.dp-timeline small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.dp-timeline time, .dp-emails time { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+.dp-emails { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dp-emails button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; text-align: left; background: var(--soft); }
+.dp-emails button:hover { background: var(--soft-2); }
+.dp-emails .grow { min-width: 0; }
+.dp-emails b, .dp-emails small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dp-emails small { font-size: 12px; color: var(--muted); }
+
+.dp-compose { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); font: inherit; font-size: 14px; resize: vertical; background: var(--card); color: var(--ink); }
+.dp-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.dp-notes li { padding: 12px 14px; border-radius: 14px; background: var(--soft); }
+.dp-notes p { font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dp-notes small { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.dp-notes small button { font-size: 12px; color: var(--muted); }
+.dp-notes small button:hover { color: var(--red); }
+
+@media (max-width: 560px) {
+  .dp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dp-step b { font-size: 10.5px; }
+}

@@ -23,7 +23,7 @@ function parse(text) {
 }
 
 async function generate(deal, rep) {
-  const first = companyOf(deal.company).contact?.split(' ')[0] || 'there'
+  const first = (deal.contact || companyOf(deal.company).contact)?.split(' ')[0] || 'there'
   if (online()) {
     try {
       const msg = await llmChat({
@@ -63,8 +63,8 @@ export async function draftEmail(dealId, { open = true, quiet = false } = {}) {
     dealId,
     repId: rep?.id,
     company: deal.company,
-    contact: company.contact || '',
-    to: emailOf(deal.company),
+    contact: deal.contact || company.contact || '',
+    to: deal.email || emailOf(deal.company),
     stage: deal.stage,
     subject: '',
     body: '',

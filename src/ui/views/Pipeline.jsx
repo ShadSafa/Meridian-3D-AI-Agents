@@ -5,7 +5,7 @@ import { draftEmail } from '../../ai/email'
 import { exportDealsCsv, moveDeal } from '../../crm'
 import { fmtMoney, fmtShort, pipelineStats, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
-import { openModal, setState, useStore } from '../../store'
+import { openDeal, openModal, setState, useStore } from '../../store'
 import { Avatar, CompanyLogo } from '../bits'
 import Icon from '../Icon'
 
@@ -17,6 +17,11 @@ function DealCard({ deal, owner, now, focused, drafts }) {
     <article
       className={`deal${focused ? ' focused' : ''}${closed ? ' closed' : ''}`}
       draggable={!closed}
+      tabIndex={0}
+      role="button"
+      aria-label={`Open ${deal.company} details`}
+      onClick={(e) => !e.target.closest('button') && openDeal(deal.id)}
+      onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && openDeal(deal.id)}
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', deal.id)
         e.dataTransfer.effectAllowed = 'move'

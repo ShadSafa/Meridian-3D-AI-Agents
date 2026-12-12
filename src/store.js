@@ -33,6 +33,7 @@ let state = {
   modal: null,
   panel: null,
   focusDeal: null,
+  dealOpen: null, // id of the deal shown in the details panel
   contactQuery: '',
   novaOpen: false,
   expanded: false,
@@ -128,6 +129,8 @@ export function setTab(tab) {
 export const openModal = (modal) => setState({ modal })
 export const togglePanel = (panel) => setState((s) => ({ panel: s.panel === panel ? null : panel }))
 export const closeModal = () => setState({ modal: null })
+export const openDeal = (id) => setState({ dealOpen: id, ctxMenu: null })
+export const closeDeal = () => setState({ dealOpen: null })
 
 function save(key, value) {
   try {

@@ -47,6 +47,8 @@ export function makeMember(partial = {}) {
     calls: Number(partial.calls) || 0,
     skill: Number(partial.skill) || 1,
     task: partial.task ?? 'typing',
+    kpis: partial.kpis ?? [],
+    skills: partial.skills ?? [],
     // Behaviour (Agent Config popup)
     active: partial.active ?? true,
     autonomy: partial.autonomy ?? 'inherit', // inherit | auto | approve

@@ -1,3 +1,4 @@
+import { LEVELS, fmtKpi } from '../agentCfg'
 import { PACK } from '../pack'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
@@ -59,6 +60,29 @@ function MemberPopup() {
           <dd>{member.calls}</dd>
         </div>
       </dl>
+      {member.kpis?.length > 0 && (
+        <ul className="mp-kpis">
+          {member.kpis.map((k) => (
+            <li key={k.id}>
+              <span>{k.label || 'KPI'}</span>
+              <b>
+                {fmtKpi(k, fmtMoney)}
+                {k.target > 0 && <small> / {fmtKpi({ ...k, value: k.target }, fmtMoney)}</small>}
+              </b>
+              {k.target > 0 && <i style={{ '--p': `${Math.min(100, Math.round((k.value / k.target) * 100))}%` }} />}
+            </li>
+          ))}
+        </ul>
+      )}
+      {member.skills?.length > 0 && (
+        <div className="mp-skills">
+          {member.skills.map((s) => (
+            <span key={s.name} title={LEVELS[s.level - 1]}>
+              {s.name} {'●'.repeat(s.level)}
+            </span>
+          ))}
+        </div>
+      )}
       {member.lastTip && <p className="tip">{PACK.coach.name}: “{member.lastTip}”</p>}
       <div className="mp-actions">
         <button className="btn dark full" onClick={() => runAgentTask(member.id)} disabled={busy || !open}>

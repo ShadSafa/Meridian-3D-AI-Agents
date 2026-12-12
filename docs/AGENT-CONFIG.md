@@ -32,3 +32,9 @@ Leave it empty and every agent uses the office model. The server ignores any mod
 ## Where it is stored
 
 Team members: on the member record (same place as their look and numbers, so it travels with workspace export/import). Head and coach: `settings.agents` in the same workspace. **Reset to defaults** on those returns to the office pack's values.
+
+## KPIs and Skills tabs (team members)
+
+**KPIs** – the core figures (monthly target, sales, items won, calls) plus any number of role KPIs. Each KPI has a name, a unit (number, money, percent), a current value and a target. "Add <role> KPIs" suggests a set from the agent's role (Sales, Support, Recruiting, Real estate, Marketing, Operations). KPIs show with progress bars on the agent's card.
+
+**Skills** – the overall skill multiplier (win rate at the final stage) and a list of named skills, each rated Beginner to Expert. Skills are added to the agent's prompts, so they shape how it writes and talks.

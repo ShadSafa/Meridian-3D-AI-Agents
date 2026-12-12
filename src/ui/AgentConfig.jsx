@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { TONES } from '../agentCfg'
+import { LEVELS, SKILL_SUGGESTIONS, TONES, newKpi, presetFor } from '../agentCfg'
 import { ACCESSORIES, HAIR_COLORS, HAIR_STYLES, OUTFITS, SHIRT_COLORS, SKIN_TONES } from '../data/looks'
-import { PACK } from '../pack'
+import { PACK, cap } from '../pack'
 import { closeConfig, findMember, getState, saveAgentOverride, setState, toast, useStore } from '../store'
 import { fmtMoney } from '../lib/stats'
 import { usePortalTarget } from '../lib/usePortalTarget'
@@ -11,7 +11,7 @@ import { Choice, Swatches } from './controls'
 import Icon from './Icon'
 
 const TABS = {
-  member: [['profile', 'Profile'], ['look', 'Look'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
+  member: [['profile', 'Profile'], ['kpis', 'KPIs'], ['skills', 'Skills'], ['look', 'Look'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
   head: [['profile', 'Profile'], ['look', 'Look'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
   coach: [['profile', 'Profile'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
 }
@@ -50,6 +50,128 @@ function Toggle({ label, hint, checked, onChange }) {
         <span />
       </span>
     </label>
+  )
+}
+
+function Field({ label, children }) {
+  return (
+    <label>
+      <span>{label}</span>
+      {children}
+    </label>
+  )
+}
+
+// Core figures the dashboard's charts use, plus any extra KPIs for this role.
+function KpiTab({ draft, set }) {
+  const kpis = draft.kpis ?? []
+  const preset = presetFor(draft.role)
+  const update = (id, patch) => set('kpis')(kpis.map((k) => (k.id === id ? { ...k, ...patch } : k)))
+  const missing = preset?.[2].filter((p) => !kpis.some((k) => k.label === p.label)) ?? []
+  return (
+    <>
+      <div className="cfg-section">
+        <h4>Core figures</h4>
+        <p className="hint">These drive the leaderboard, charts and the agent's progress ring.</p>
+        <div className="form-grid">
+          <Field label="Monthly target">
+            <input type="number" min="0" step="1000" value={draft.target} onChange={(e) => set('target')(e.target.value)} />
+          </Field>
+          <Field label={`Sales this month (${fmtMoney(draft.sales)})`}>
+            <input type="number" min="0" step="100" value={draft.sales} onChange={(e) => set('sales')(Number(e.target.value) || 0)} />
+          </Field>
+          <Field label={`${cap(PACK.terms.items)} won`}>
+            <input type="number" min="0" value={draft.deals} onChange={(e) => set('deals')(Number(e.target.value) || 0)} />
+          </Field>
+          <Field label="Calls made">
+            <input type="number" min="0" value={draft.calls} onChange={(e) => set('calls')(Number(e.target.value) || 0)} />
+          </Field>
+        </div>
+      </div>
+
+      <div className="cfg-section">
+        <h4>
+          Role KPIs{preset ? <span className="chip-note"> · suggested for {preset[1]}</span> : null}
+        </h4>
+        {kpis.length === 0 && <p className="hint">No extra KPIs yet. Add the figures this agent should be measured on.</p>}
+        {kpis.map((k) => (
+          <div key={k.id} className="kpi-row">
+            <input className="text-input" placeholder="KPI name" value={k.label} onChange={(e) => update(k.id, { label: e.target.value })} aria-label="KPI name" />
+            <select className="text-input" value={k.unit} onChange={(e) => update(k.id, { unit: e.target.value })} aria-label="Unit">
+              <option value="number">Number</option>
+              <option value="money">Money</option>
+              <option value="percent">Percent</option>
+            </select>
+            <input className="text-input" type="number" min="0" value={k.value} onChange={(e) => update(k.id, { value: Number(e.target.value) || 0 })} aria-label="Current value" title="Current value" />
+            <input className="text-input" type="number" min="0" value={k.target} onChange={(e) => update(k.id, { target: Number(e.target.value) || 0 })} aria-label="Target" title="Target" />
+            <button type="button" className="icon-btn ghost" onClick={() => set('kpis')(kpis.filter((x) => x.id !== k.id))} aria-label={`Remove ${k.label || 'KPI'}`}>
+              <Icon name="x" size={16} />
+            </button>
+          </div>
+        ))}
+        {kpis.length > 0 && <p className="hint">Columns: name · unit · current · target</p>}
+        <div className="cfg-actions">
+          <button type="button" className="btn light sm" onClick={() => set('kpis')([...kpis, newKpi()])}>
+            <Icon name="plus" size={14} /> Add KPI
+          </button>
+          {missing.length > 0 && (
+            <button type="button" className="btn soft sm" onClick={() => set('kpis')([...kpis, ...missing.map((p) => newKpi(p))])}>
+              <Icon name="sparkle" size={14} /> Add {preset[1]} KPIs
+            </button>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
+// What the agent is good at. Strengths go into its prompts; the win-rate
+// multiplier decides how often it closes at the final stage.
+function SkillsTab({ draft, set }) {
+  const skills = draft.skills ?? []
+  const [name, setName] = useState('')
+  const add = (n) => {
+    const t = n.trim()
+    if (!t || skills.some((s) => s.name.toLowerCase() === t.toLowerCase())) return
+    set('skills')([...skills, { name: t, level: 3 }])
+    setName('')
+  }
+  const level = (n, l) => set('skills')(skills.map((s) => (s.name === n ? { ...s, level: l } : s)))
+  return (
+    <>
+      <Range label="Overall skill" hint={`How often this agent wins a ${PACK.terms.item} at the final stage.`} min={0.5} max={1.5} step={0.05} value={draft.skill} onChange={set('skill')} format={(v) => v.toFixed(2)} />
+      <div className="cfg-section">
+        <h4>Skills</h4>
+        {skills.length === 0 && <p className="hint">Add the skills this agent is strong at. They shape how it writes and talks.</p>}
+        {skills.map((s) => (
+          <div key={s.name} className="skill-row">
+            <b>{s.name}</b>
+            <div className="skill-dots" role="radiogroup" aria-label={`${s.name} level`}>
+              {LEVELS.map((l, i) => (
+                <button key={l} type="button" role="radio" aria-checked={s.level === i + 1} className={s.level >= i + 1 ? 'on' : ''} title={l} onClick={() => level(s.name, i + 1)} />
+              ))}
+            </div>
+            <small>{LEVELS[s.level - 1]}</small>
+            <button type="button" className="icon-btn ghost" onClick={() => set('skills')(skills.filter((x) => x.name !== s.name))} aria-label={`Remove ${s.name}`}>
+              <Icon name="x" size={16} />
+            </button>
+          </div>
+        ))}
+        <div className="cfg-actions">
+          <input className="text-input" placeholder="Add a skill…" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add(name)} />
+          <button type="button" className="btn light sm" onClick={() => add(name)}>
+            <Icon name="plus" size={14} /> Add
+          </button>
+        </div>
+        <div className="suggest">
+          {SKILL_SUGGESTIONS.filter((n) => !skills.some((s) => s.name === n)).map((n) => (
+            <button key={n} type="button" onClick={() => add(n)}>
+              + {n}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
   )
 }
 
@@ -138,26 +260,6 @@ function AgentConfigForm({ config }) {
                 </label>
               )}
               {isMember && (
-                <>
-                  <label>
-                    <span>Monthly target</span>
-                    <input type="number" min="0" step="1000" value={draft.target} onChange={(e) => set('target')(e.target.value)} />
-                  </label>
-                  <label>
-                    <span>Sales this month ({fmtMoney(draft.sales)})</span>
-                    <input type="number" min="0" step="100" value={draft.sales} onChange={(e) => set('sales')(Number(e.target.value) || 0)} />
-                  </label>
-                  <label>
-                    <span>Won this month</span>
-                    <input type="number" min="0" value={draft.deals} onChange={(e) => set('deals')(Number(e.target.value) || 0)} />
-                  </label>
-                  <label>
-                    <span>Calls made</span>
-                    <input type="number" min="0" value={draft.calls} onChange={(e) => set('calls')(Number(e.target.value) || 0)} />
-                  </label>
-                </>
-              )}
-              {isMember && (
                 <div className="field span-all">
                   <span>Desk activity</span>
                   <Choice
@@ -172,6 +274,9 @@ function AgentConfigForm({ config }) {
               )}
             </div>
           )}
+
+          {tab === 'kpis' && isMember && <KpiTab draft={draft} set={set} />}
+          {tab === 'skills' && isMember && <SkillsTab draft={draft} set={set} />}
 
           {tab === 'look' && (
             <>
@@ -228,7 +333,6 @@ function AgentConfigForm({ config }) {
                     />
                     <small className="hint">Whether this agent moves a {PACK.terms.item} on its own or waits for your approval.</small>
                   </div>
-                  <Range label="Skill" hint={`How often this agent wins a ${PACK.terms.item} at the final stage.`} min={0.5} max={1.5} step={0.05} value={draft.skill} onChange={set('skill')} format={(v) => v.toFixed(2)} />
                 </>
               )}
               <div className="field">

@@ -21,6 +21,12 @@ const TABS = [
 const STEPS = [...OPEN_STAGES, WON]
 const DAY = 864e5
 
+// What taking a won deal back does to the owner's numbers.
+function creditNote(deal, owner, verb) {
+  const who = owner?.name ?? 'The owner'
+  return `${verb} takes back the credit for this win: ${fmtMoney(deal.value)} comes off ${who}'s sales and their closed deals drop by 1. The leaderboard, team figures and reports update right away.`
+}
+
 function span(ms) {
   if (ms < 6e4) return '<1m'
   if (ms < 36e5) return `${Math.round(ms / 6e4)}m`
@@ -45,7 +51,7 @@ function dwell(deal, now) {
 
 const dateTime = (at) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 
-function Progress({ deal, now }) {
+function Progress({ deal, now, owner, ask }) {
   const lost = deal.stage === LOST
   const idx = lost ? -1 : STEPS.indexOf(deal.stage)
   const time = dwell(deal, now)
@@ -53,7 +59,16 @@ function Progress({ deal, now }) {
   const openIdx = OPEN_STAGES.indexOf(deal.stage)
   const prev = closed ? OPEN_STAGES[OPEN_STAGES.length - 1] : OPEN_STAGES[openIdx - 1]
   const next = closed ? null : OPEN_STAGES[openIdx + 1] ?? WON
-  const go = (stage) => moveDeal(deal.id, stage, 'You', { force: true })
+  const go = (stage) => {
+    const move = () => moveDeal(deal.id, stage, 'You', { force: true })
+    if (deal.stage !== WON || stage === WON) return move()
+    ask({
+      title: `Move ${deal.company} out of ${WON}?`,
+      body: creditNote(deal, owner, 'Moving it'),
+      confirm: `Move to ${stage}`,
+      run: move,
+    })
+  }
 
   return (
     <section className="dp-progress">
@@ -104,12 +119,12 @@ function Progress({ deal, now }) {
   )
 }
 
-function Overview({ deal, owner, now, emails }) {
+function Overview({ deal, owner, now, emails, ask }) {
   const company = companyOf(deal.company)
   const contact = deal.contact || company.contact
   return (
     <div className="dp-pane">
-      <Progress deal={deal} now={now} />
+      <Progress deal={deal} now={now} owner={owner} ask={ask} />
       <div className="dp-facts">
         <div>
           <small>Value</small>
@@ -150,7 +165,7 @@ function Overview({ deal, owner, now, emails }) {
   )
 }
 
-function Details({ deal, members }) {
+function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
     () => ({ title: deal.title, company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', email: deal.email ?? '', phone: deal.phone ?? '', expectedClose: deal.expectedClose ?? '' }),
@@ -214,10 +229,21 @@ function Details({ deal, members }) {
         <button
           type="button"
           className={`btn light danger${confirm ? ' armed' : ''}`}
-          onClick={() => (confirm ? deleteDeal(deal.id) : setConfirm(true))}
+          onClick={() => {
+            if (deal.stage === WON) {
+              ask({
+                title: `Delete ${deal.company}?`,
+                body: `${creditNote(deal, owner, 'Deleting it')} The ${PACK.terms.item}, its emails and its notes are removed and this can't be undone.`,
+                confirm: `Delete ${PACK.terms.item}`,
+                danger: true,
+                run: () => deleteDeal(deal.id),
+              })
+            } else if (confirm) deleteDeal(deal.id)
+            else setConfirm(true)
+          }}
           onBlur={() => setConfirm(false)}
         >
-          {confirm ? 'Click again to delete' : `Delete ${PACK.terms.item}`}
+          {confirm && deal.stage !== WON ? 'Click again to delete' : `Delete ${PACK.terms.item}`}
         </button>
         <span className="grow" />
         <button type="button" className="btn light" disabled={!dirty} onClick={() => setForm(initial)}>
@@ -338,6 +364,7 @@ function Notes({ deal, now }) {
 function Panel({ id }) {
   const deal = useStore((s) => s.deals.find((d) => d.id === id))
   const [tab, setTab] = useState('overview')
+  const [confirm, setConfirm] = useState(null)
   const members = useStore((s) => s.members)
   const allEmails = useStore((s) => s.emails)
   const emailOpen = useStore((s) => s.emailOpen)
@@ -345,10 +372,14 @@ function Panel({ id }) {
   const now = useNow(10000)
   useEffect(() => {
     if (!id) return
-    const onKey = (e) => e.key === 'Escape' && !emailOpen && closeDeal()
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || emailOpen) return
+      if (confirm) setConfirm(null)
+      else closeDeal()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [id, emailOpen])
+  }, [id, emailOpen, confirm])
 
   if (!id || !deal) return null
   const owner = members.find((m) => m.id === deal.ownerId)
@@ -386,11 +417,36 @@ function Panel({ id }) {
           ))}
         </div>
 
-        {tab === 'overview' && <Overview deal={deal} owner={owner} now={now} emails={counts.emails} />}
-        {tab === 'details' && <Details key={`${deal.id}:${deal.updatedAt}`} deal={deal} members={members} />}
+        {tab === 'overview' && <Overview deal={deal} owner={owner} now={now} emails={counts.emails} ask={setConfirm} />}
+        {tab === 'details' && <Details key={`${deal.id}:${deal.updatedAt}`} deal={deal} members={members} owner={owner} ask={setConfirm} />}
         {tab === 'activity' && <Activity deal={deal} emails={emails} now={now} />}
         {tab === 'emails' && <Emails deal={deal} emails={emails} now={now} />}
         {tab === 'notes' && <Notes deal={deal} now={now} />}
+
+        {confirm && (
+          <div className="dp-confirm-layer" onPointerDown={(e) => e.target === e.currentTarget && setConfirm(null)}>
+            <div className="dp-confirm" role="alertdialog" aria-label={confirm.title}>
+              <h4>{confirm.title}</h4>
+              <p>{confirm.body}</p>
+              <div className="dp-confirm-actions">
+                <button type="button" className="btn light" autoFocus onClick={() => setConfirm(null)}>
+                  Keep as is
+                </button>
+                <button
+                  type="button"
+                  className={`btn ${confirm.danger ? 'danger armed' : 'dark'}`}
+                  onClick={() => {
+                    const run = confirm.run
+                    setConfirm(null)
+                    run()
+                  }}
+                >
+                  {confirm.confirm}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>,
     target,

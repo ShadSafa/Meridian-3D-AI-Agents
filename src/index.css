@@ -4192,3 +4192,11 @@ kbd {
   .dp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dp-step b { font-size: 10.5px; }
 }
+
+.modal.deal-panel { position: relative; }
+.dp-confirm-layer { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; border-radius: var(--radius); background: color-mix(in srgb, var(--card) 70%, transparent); backdrop-filter: blur(3px); animation: fade 0.15s ease; }
+.dp-confirm { width: min(420px, 100%); padding: 20px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-pop), 0 0 0 1px var(--line); }
+.dp-confirm h4 { font-size: 16px; font-weight: 650; }
+.dp-confirm p { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.dp-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.dp-confirm-actions .btn { height: 40px; padding: 0 16px; font-size: 13.5px; }

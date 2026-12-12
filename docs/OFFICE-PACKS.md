@@ -2,7 +2,7 @@
 
 A pack is one JSON file that turns the template into a different kind of office: who works there, what the pipeline stages are, what each agent does at each stage, and the words used on screen. No code changes.
 
-Built in: `sales` (B2B sales), `real-estate`, `recruiting`, `support` (customer support desk, counts effort points instead of money). Pick one in `public/client.config.json`:
+Built in: `sales` (B2B sales), `real-estate`, `recruiting`, `support` (customer support desk, counts effort points instead of money), `standards` (HR consultancy and training: proposals, events, invitations, RSVPs, fees; see `docs/STANDARDS.md`). Pick one in `public/client.config.json` (optional `font` and `fontUrl` set the brand font):
 
 ```json
 { "pack": "real-estate", "brand": "Acme Realty HQ", "accent": "#2F6FEB" }

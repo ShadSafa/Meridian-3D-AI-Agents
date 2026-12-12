@@ -104,3 +104,11 @@ src/store.js   Global store with localStorage persistence
 - Requires a WebGL-capable browser. Built with React 19, three.js, @react-three/fiber and @react-three/drei.
 
 - [`docs/AGENT-CONFIG.md`](docs/AGENT-CONFIG.md): the right-click **Config** popup for every agent.
+
+## Starting a new client
+
+```bash
+scripts/new-client.sh acme --pack real-estate --brand "Acme Realty" --accent "#2F6FEB" --up
+```
+
+Creates `/docker/meridian-hq-acme/` with its own config, `.env` (free port, random admin token) and data folder. Put the client's LLM key in `.env`. A ready client example is in `examples/standards/` (see `docs/STANDARDS.md`). `npm test` checks every pack; CI runs lint, tests, build and a Docker build.

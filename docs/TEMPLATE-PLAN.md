@@ -74,7 +74,7 @@ Not done in Phase 1, moved on:
 - **Done:** persistence on the server so state is shared across users, and basic login (see [SHARED-DATA.md](SHARED-DATA.md)). It is a JSON file, not SQLite or Postgres, which is enough for one client's team; swap `server/store.js` if one outgrows it.
 - **Done:** configurable metrics (a pack `metrics` block, see [OFFICE-PACKS.md](OFFICE-PACKS.md)) and a Customer Support pack. An Operations pack is a new JSON file now.
 
-**Phase 3: sell it (1 week)**
+**Phase 3: sell it (1 week)** (done: new-client script, CI, pack tests, code-splitting, first HR client `standards`; pricing sheet and demo URL remain)
 - `scripts/new-client.sh`: copies the template, writes `client.config.json` and `.env`, picks a free port, brings the stack up on the VPS.
 - Setup guide, client onboarding checklist, pricing sheet and a demo URL for the agency site.
 - CI (lint, build, Docker build), tests and code-splitting.

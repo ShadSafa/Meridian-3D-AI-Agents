@@ -4,6 +4,9 @@ export const DEFAULT_SETTINGS = {
   brand: 'Meridian HQ',
   wordmark: 'meridian',
   accent: '#F26B3A',
+  // Optional brand font: a CSS font-family and a stylesheet URL (e.g. Google Fonts).
+  font: '',
+  fontUrl: '',
   currency: 'USD',
   locale: 'en-US',
   adminName: 'Admin',

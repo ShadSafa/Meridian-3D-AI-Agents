@@ -1,0 +1,16 @@
+{
+  "_comment": "Standards (standards-hrc.com): HR consultancy and training. Copy this file to public/client.config.json.",
+  "pack": "standards",
+  "brand": "Standards HQ",
+  "wordmark": "standards",
+  "accent": "#D0A030",
+  "font": "'Open Sans'",
+  "fontUrl": "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;500;600&display=swap",
+  "currency": "USD",
+  "locale": "en-US",
+  "adminName": "Admin",
+  "adminRole": "Programs Director",
+  "demo": true,
+  "agentMode": "approve",
+  "storageKey": "standards-hq:v1"
+}

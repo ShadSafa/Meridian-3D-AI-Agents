@@ -1,0 +1,547 @@
+[
+ {
+  "category": "Business Etiquette",
+  "courses": [
+   {
+    "title": "Sales Etiquette Program",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Media and Public Relations Etiquette",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Business Etiquette",
+    "days": 3,
+    "hours": 18
+   }
+  ]
+ },
+ {
+  "category": "Buying and Selling",
+  "courses": [
+   {
+    "title": "Trial Closing and Closing",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Prospecting Clients",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Procurement Negotiation Skills",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Key Accounts Relationship Management",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Advanced Negotiation Tactics",
+    "days": 4,
+    "hours": 24
+   },
+   {
+    "title": "Effective Selling Skills for Customer Service",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Advanced Sales Presentation Skills and Pitching",
+    "days": 4,
+    "hours": 24
+   },
+   {
+    "title": "Selling Through Emotional Intelligence",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Consultative Selling Skills",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Negotiation and Closing Skills",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Excellence in Sales Training Programme",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Relationship Management",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "Sales Negotiation Skills",
+    "days": 2,
+    "hours": 12
+   }
+  ]
+ },
+ {
+  "category": "Certifications",
+  "courses": [
+   {
+    "title": "Certified Customer Service Professional",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certified Business Trainer Training Program – Level 2",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certified Public Speaker",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certified Business Trainer",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certified Training Professional",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certified Recruitment Specialist",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certificate in Emotional Intelligence",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certified Business Development Professional",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certified Sales Manager",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Public Speaking",
+    "days": 3,
+    "hours": 18
+   }
+  ]
+ },
+ {
+  "category": "Customer Experience",
+  "courses": [
+   {
+    "title": "Telephone Etiquette and Customer Care",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Patient Care Excellence",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Excellence in Customer Service",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Customer Service Training Program",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Customer Excellence Etiquette",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Customer Centric Culture",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Customer Experience Strategy",
+    "days": 3,
+    "hours": 18
+   }
+  ]
+ },
+ {
+  "category": "Human Resources",
+  "courses": [
+   {
+    "title": "Writing Effective Policies and Procedures",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Training Needs Analysis",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Strategic HR Management",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Job Evaluation and Grading Systems",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Job Analysis and Job Descriptions",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Human Resources Management Diploma",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "HR Business Partner Program",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Competency-based Recruitment",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Competency-based Management",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Competencies Design, Development and Implementation",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Compensation and Benefits",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Career development and Succession Planning",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Advanced Recruitment Strategies",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Advanced Man Power Planning",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Comptency Based Recruitment Brief",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Talent Management",
+    "days": 3,
+    "hours": 18
+   }
+  ]
+ },
+ {
+  "category": "Leadership",
+  "courses": [
+   {
+    "title": "The Pyramid of Leadership",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Leading through Emotional Intelligence",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Leading High Performing Teams",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Advanced Supervisory Skills",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Leading and Managing Change",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Performance Management",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Executive Leadership",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Transformational Leadership",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Coaching and Counseling Skills for Managers",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Executive Leadership Programme",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Sustaining and Motivating Team Cultures",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "Leading with Agility and Resilience",
+    "days": 2,
+    "hours": 12
+   }
+  ]
+ },
+ {
+  "category": "Management",
+  "courses": [
+   {
+    "title": "The Six Sigma Methodology",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Strategic Crisis Management",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Root Cause Analysis",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Project Planning Skills",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Project Management",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Mastering Key Performance Indicators (KPIs)",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Managing Through Emotional Intelligence",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Managing People",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Managing Meetings Effectively",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Managing Media and Public Relations",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Managerial Skills – Level 2",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Managerial Skills – Level 1",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "HR for non-HR Managers",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Event Management Diploma",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Certified Professional Manager",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Business Planning Practical Strategies for Organizational Success",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Scaling a Business",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "Lean Management Training Programme",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Risk Management",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "The Balanced Scorecard",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Managing Conflict Through Influence",
+    "days": 3,
+    "hours": 18
+   }
+  ]
+ },
+ {
+  "category": "Soft Skills",
+  "courses": [
+   {
+    "title": "Transactional Analysis Interpersonal Skills",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "The Art of Reading and Projecting Body Language",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Personal Productivity Program",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Emotional Intelligence at the Workplace",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Creativity Tools",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Corporate Communication Excellence",
+    "days": 2,
+    "hours": 18
+   },
+   {
+    "title": "Conflict Resolution Training Brief",
+    "days": null,
+    "hours": null
+   },
+   {
+    "title": "Assertiveness Skills and Handling Difficult Situations",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Problem Solving and Decision-Making Programme",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Cross-Cultural Communicaton Skills",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "Communicaton Skills",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "NVC",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Problem Solving and Decision Making",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "Time and Task Management",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "Business Writing Skills",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "Certified Corporate Communication",
+    "days": 5,
+    "hours": 30
+   },
+   {
+    "title": "Advanced Communication Skills",
+    "days": 2,
+    "hours": 12
+   },
+   {
+    "title": "Technical Report Writing",
+    "days": 3,
+    "hours": 18
+   },
+   {
+    "title": "Presentation Design and Delivery",
+    "days": 3,
+    "hours": 18
+   }
+  ]
+ }
+]

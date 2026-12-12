@@ -1,0 +1,401 @@
+{
+  "id": "standards",
+  "name": "HR consultancy and training (Standards)",
+  "terms": {
+    "item": "proposal",
+    "items": "proposals",
+    "worker": "consultant",
+    "workers": "consultants",
+    "client": "client",
+    "office": "training floor",
+    "idPrefix": "PR-",
+    "unit": "fees"
+  },
+  "metrics": {
+    "unit": "money",
+    "label": "Fees collected",
+    "short": "Fees",
+    "targetLabel": "Monthly target",
+    "valueLabel": "Fee",
+    "avgLabel": "Avg {item} fee",
+    "callsLabel": "Follow-ups",
+    "wonWord": "delivered and paid",
+    "lostWord": "declined",
+    "winRateLabel": "Proposal conversion"
+  },
+  "persona": "You work inside \"{brand}\", a 3D {office}. {head} is the {headRole} who runs the floor; {coach} is the flying AI coach robot; the {workers} are AI-assisted team members.\nStandards is an HR consultancy and training company (est. 2008, HQ Beirut, offices in Doha, Dubai, Riyadh and Jeddah, clients in 12 countries). Services: Public Training (open calendar and speech events), Corporate Training (in-house) and Consultancy (HR, management, strategy, sales and marketing, customer experience, mergers and acquisitions, sustainability, transformation). Accreditation partners: HRCI, IES and EMA.\nEach deal is a proposal for a service, a training or a public speech event, carried through planning, invitations, replies (RSVPs) and fee collection.\nVoice: \"We teach, coach, advise.\" Direct, warm and grounded; no jargon. Tagline: \"Work today. A better tomorrow.\"\nCourse catalogue (titles, days):\nBusiness Etiquette: Sales Etiquette Program (3d); Media and Public Relations Etiquette (3d); Business Etiquette (3d)\nBuying and Selling: Trial Closing and Closing (3d); Prospecting Clients (3d); Procurement Negotiation Skills (3d); Key Accounts Relationship Management (3d); Advanced Negotiation Tactics (4d); Effective Selling Skills for Customer Service (3d); Advanced Sales Presentation Skills and Pitching (4d); Selling Through Emotional Intelligence (3d); Consultative Selling Skills (5d); Negotiation and Closing Skills (3d); Excellence in Sales Training Programme (3d); Relationship Management (2d); Sales Negotiation Skills (2d)\nCertifications: Certified Customer Service Professional (5d); Certified Business Trainer Training Program – Level 2 (5d); Certified Public Speaker (5d); Certified Business Trainer (5d); Certified Training Professional (5d); Certified Recruitment Specialist (5d); Certificate in Emotional Intelligence (5d); Certified Business Development Professional (5d); Certified Sales Manager (5d); Public Speaking (3d)\nCustomer Experience: Telephone Etiquette and Customer Care (3d); Patient Care Excellence (3d); Excellence in Customer Service (3d); Customer Service Training Program (3d); Customer Excellence Etiquette (3d); Customer Centric Culture (3d); Customer Experience Strategy (3d)\nHuman Resources: Writing Effective Policies and Procedures (3d); Training Needs Analysis (3d); Strategic HR Management (5d); Job Evaluation and Grading Systems (3d); Job Analysis and Job Descriptions (3d); Human Resources Management Diploma (5d); HR Business Partner Program (5d); Competency-based Recruitment (3d); Competency-based Management (3d); Competencies Design, Development and Implementation (3d); Compensation and Benefits (3d); Career development and Succession Planning (3d); Advanced Recruitment Strategies (3d); Advanced Man Power Planning (3d); Comptency Based Recruitment Brief (3d); Talent Management (3d)\nLeadership: The Pyramid of Leadership (5d); Leading through Emotional Intelligence (3d); Leading High Performing Teams (3d); Advanced Supervisory Skills (5d); Leading and Managing Change (3d); Performance Management (5d); Executive Leadership (5d); Transformational Leadership (3d); Coaching and Counseling Skills for Managers (3d); Executive Leadership Programme (3d); Sustaining and Motivating Team Cultures (2d); Leading with Agility and Resilience (2d)\nManagement: The Six Sigma Methodology (5d); Strategic Crisis Management (5d); Root Cause Analysis (3d); Project Planning Skills (5d); Project Management (5d); Mastering Key Performance Indicators (KPIs) (3d); Managing Through Emotional Intelligence (3d); Managing People (3d); Managing Meetings Effectively (3d); Managing Media and Public Relations (5d); Managerial Skills – Level 2 (5d); Managerial Skills – Level 1 (5d); HR for non-HR Managers (3d); Event Management Diploma (5d); Certified Professional Manager (5d); Business Planning Practical Strategies for Organizational Success (3d); Scaling a Business (2d); Lean Management Training Programme (3d); Risk Management (5d); The Balanced Scorecard (5d); Managing Conflict Through Influence (3d)\nSoft Skills: Transactional Analysis Interpersonal Skills (3d); The Art of Reading and Projecting Body Language (3d); Personal Productivity Program (5d); Emotional Intelligence at the Workplace (3d); Creativity Tools (3d); Corporate Communication Excellence (2d); Conflict Resolution Training Brief; Assertiveness Skills and Handling Difficult Situations (3d); Problem Solving and Decision-Making Programme (3d); Cross-Cultural Communicaton Skills (2d); Communicaton Skills (2d); NVC (3d); Problem Solving and Decision Making (2d); Time and Task Management (2d); Business Writing Skills (2d); Certified Corporate Communication (5d); Advanced Communication Skills (2d); Technical Report Writing (3d); Presentation Design and Delivery (3d)\nBe concise and specific: use real names and numbers, and refer to people by name rather than he/she.",
+  "headPrompt": "You are {head}, the {headRole}. You manage the {workers} and {coach} from your glass office.\nReply in the same language and style the user writes in (English or Arabic), in under 70 words.\nOnly call a tool when the user asks you to do something in the office.",
+  "head": {
+    "id": "head",
+    "name": "Hady",
+    "role": "AI Head of Training",
+    "look": {
+      "skin": "#e0b08a",
+      "color": "#202A44",
+      "hair": "short",
+      "hairColor": "#8a8a92",
+      "accessory": "glasses",
+      "outfit": "blazer"
+    }
+  },
+  "coach": {
+    "name": "Compass",
+    "role": "AI coach"
+  },
+  "wallTagline": "Work today. A better tomorrow.",
+  "defaultRole": "Training Consultant",
+  "adminRole": "Programs Director",
+  "roster": [
+    {
+      "id": "hady",
+      "name": "Karim",
+      "role": "Lead Trainer & Consultant",
+      "color": "#D0A030",
+      "skin": "#e0b08a",
+      "hair": "short",
+      "hairColor": "#17171c",
+      "accessory": "glasses",
+      "outfit": "blazer",
+      "sales": 58200,
+      "target": 64000,
+      "deals": 16,
+      "calls": 150,
+      "skill": 1.3
+    },
+    {
+      "id": "nour",
+      "name": "Nour",
+      "role": "Client Partner, Corporate Training",
+      "color": "#1565C0",
+      "skin": "#f3c9a8",
+      "hair": "long",
+      "hairColor": "#2b1a12",
+      "accessory": null,
+      "outfit": "blazer",
+      "sales": 51400,
+      "target": 60000,
+      "deals": 14,
+      "calls": 170,
+      "skill": 1.2
+    },
+    {
+      "id": "rami",
+      "name": "Rami",
+      "role": "Public Programs Manager",
+      "color": "#202A44",
+      "skin": "#d8a27c",
+      "hair": "spiky",
+      "hairColor": "#17171c",
+      "accessory": "headset",
+      "outfit": "tee",
+      "sales": 44800,
+      "target": 56000,
+      "deals": 12,
+      "calls": 210,
+      "skill": 1.1
+    },
+    {
+      "id": "lina",
+      "name": "Lina",
+      "role": "Event & Logistics Coordinator",
+      "color": "#D0A030",
+      "skin": "#f3c9a8",
+      "hair": "bun",
+      "hairColor": "#6b3f1d",
+      "accessory": "headset",
+      "outfit": "blazer",
+      "sales": 39600,
+      "target": 50000,
+      "deals": 12,
+      "calls": 240,
+      "skill": 1.15
+    },
+    {
+      "id": "maya",
+      "name": "Maya",
+      "role": "Registrations & Invitations",
+      "color": "#1565C0",
+      "skin": "#c68e6a",
+      "hair": "hijab",
+      "hairColor": "#2b2b33",
+      "accessory": null,
+      "outfit": "blazer",
+      "sales": 36900,
+      "target": 48000,
+      "deals": 11,
+      "calls": 200,
+      "skill": 1.05
+    },
+    {
+      "id": "omar",
+      "name": "Omar",
+      "role": "Proposals & Pricing",
+      "color": "#202A44",
+      "skin": "#e8b896",
+      "hair": "curly",
+      "hairColor": "#3a2418",
+      "accessory": "glasses",
+      "outfit": "hoodie",
+      "sales": 31200,
+      "target": 44000,
+      "deals": 10,
+      "calls": 180,
+      "skill": 0.95
+    },
+    {
+      "id": "sara",
+      "name": "Sara",
+      "role": "Accreditation & Certification",
+      "color": "#D0A030",
+      "skin": "#d8a27c",
+      "hair": "short",
+      "hairColor": "#8a6a2f",
+      "accessory": null,
+      "outfit": "blazer",
+      "sales": 27800,
+      "target": 42000,
+      "deals": 9,
+      "calls": 160,
+      "skill": 0.9
+    },
+    {
+      "id": "jad",
+      "name": "Jad",
+      "role": "Fees & Collections",
+      "color": "#1565C0",
+      "skin": "#f3c9a8",
+      "hair": "bob",
+      "hairColor": "#17171c",
+      "accessory": "headset",
+      "outfit": "tee",
+      "sales": 22400,
+      "target": 38000,
+      "deals": 8,
+      "calls": 260,
+      "skill": 0.85
+    },
+    {
+      "id": "tala",
+      "name": "Tala",
+      "role": "Client Care & Follow-up",
+      "color": "#202A44",
+      "skin": "#e0b08a",
+      "hair": "spiky",
+      "hairColor": "#17171c",
+      "accessory": "cap",
+      "outfit": "hoodie",
+      "sales": 16900,
+      "target": 36000,
+      "deals": 7,
+      "calls": 190,
+      "skill": 0.8
+    }
+  ],
+  "companies": [
+    {
+      "name": "Cedar Bank",
+      "color": "#1565C0",
+      "contact": "Rita Haddad",
+      "phone": "+961 1 555 010"
+    },
+    {
+      "name": "Gulf Petro Services",
+      "color": "#D0A030",
+      "contact": "Khalid Al Mansoori",
+      "phone": "+971 4 555 0102"
+    },
+    {
+      "name": "Levant Telecom",
+      "color": "#202A44",
+      "contact": "Ziad Khoury",
+      "phone": "+961 3 555 011"
+    },
+    {
+      "name": "Najd Holding",
+      "color": "#1f9d55",
+      "contact": "Fahad Al Otaibi",
+      "phone": "+966 11 555 0104"
+    },
+    {
+      "name": "Medline Hospitals",
+      "color": "#e5484d",
+      "contact": "Dr. Samar Aoun",
+      "phone": "+961 1 555 012"
+    },
+    {
+      "name": "Al Noor Education",
+      "color": "#6e56cf",
+      "contact": "Hessa Al Suwaidi",
+      "phone": "+971 2 555 0106"
+    },
+    {
+      "name": "Phoenix Foods",
+      "color": "#F26B3A",
+      "contact": "Elie Nassar",
+      "phone": "+961 4 555 013"
+    },
+    {
+      "name": "Gold Coast Retail",
+      "color": "#14B8A6",
+      "contact": "Dana Barakat",
+      "phone": "+974 4 555 0108"
+    },
+    {
+      "name": "Municipality Training Office",
+      "color": "#5A6173",
+      "contact": "Walid Saab",
+      "phone": "+961 1 555 014"
+    }
+  ],
+  "titles": [
+    "Leadership Programme for 30 managers",
+    "Public workshop: Emotional Intelligence at the Workplace",
+    "HR Audit and Job Grading Project",
+    "Consultative Selling, in-house cohort",
+    "Public speech event: Decisions Make Destinies",
+    "Certified Business Trainer, Level 1",
+    "Customer Experience Strategy workshop",
+    "Competency-based Recruitment, 2 days",
+    "Talent Management and Succession Planning",
+    "Presentation Design and Delivery, public session",
+    "Managing Change, regional roadshow",
+    "Business Etiquette for front-line teams"
+  ],
+  "stages": [
+    {
+      "id": "Enquiry",
+      "label": "New enquiry",
+      "tone": "blue",
+      "kind": "open",
+      "weight": 5,
+      "job": {
+        "title": "Qualifying the enquiry",
+        "prompt": "A new enquiry from {company}: \"{title}\", estimated {value}. In ONE short sentence (max 24 words) say which Standards service or course fits (training, consultancy or a public event) and the next step.",
+        "fallback": "{company} wants \"{titleLower}\". Matching it to the catalogue and booking a short discovery call this week.",
+        "dropIf": "not a fit|skip|no budget|out of scope"
+      },
+      "email": {
+        "goal": "a short, warm first reply that thanks them, says which Standards course or consultancy fits, and proposes a 20-minute discovery call",
+        "subject": "Your enquiry: {titleLower}",
+        "body": "Dear {first},\n\nThank you for contacting Standards about \"{title}\". Based on what you describe, we can tailor a programme to your team and your local culture.\n\nMay I suggest a 20-minute call this week to understand your goals, audience and timing? Then we will send you a clear proposal.\n\n{sign}"
+      }
+    },
+    {
+      "id": "Proposal",
+      "label": "Proposal sent",
+      "tone": "violet",
+      "kind": "open",
+      "weight": 5,
+      "job": {
+        "title": "Preparing the proposal",
+        "prompt": "Write the ONE-sentence proposal summary for {company} (\"{title}\", {value}): the programme, audience and format (in-house, public or event). Max 25 words.",
+        "fallback": "Proposal for {company}: tailored \"{titleLower}\" with objectives, outline, trainer profile and fee of {value}."
+      },
+      "email": {
+        "goal": "an email sending the proposal (objectives, outline, duration, trainer, fee and optional accreditation), with a clear next step",
+        "subject": "Proposal: {title}",
+        "body": "Dear {first},\n\nPlease find attached our proposal for \"{title}\": objectives, outline, duration, delivery format and a fee of {value}. Content is tailored to your audience and local context.\n\nI would be glad to walk you through it and adjust anything. Would a short call on Thursday work?\n\n{sign}"
+      }
+    },
+    {
+      "id": "Planning",
+      "label": "Event planning",
+      "tone": "amber",
+      "kind": "open",
+      "weight": 6,
+      "job": {
+        "title": "Planning the session",
+        "prompt": "The proposal for {company} (\"{title}\", {value}) was accepted. In ONE sentence (max 25 words) list the key planning steps: date, venue, trainer, materials and attendee list.",
+        "fallback": "Booking date, venue and trainer for {company}. Preparing materials and the attendee list."
+      },
+      "email": {
+        "goal": "a confirmation email thanking them for accepting, with proposed dates, venue and what we need from them (attendee list, room, objectives)",
+        "subject": "Confirmed: planning {titleLower}",
+        "body": "Dear {first},\n\nThank you for confirming \"{title}\". To lock in the programme we need three things: your preferred dates, the final attendee list, and any objectives you want us to emphasise.\n\nWe will take care of the trainer, venue, materials and logistics.\n\n{sign}"
+      }
+    },
+    {
+      "id": "Invitations",
+      "label": "Invitations sent",
+      "tone": "blue",
+      "kind": "open",
+      "weight": 6,
+      "job": {
+        "title": "Sending invitations",
+        "prompt": "Invitations for \"{title}\" ({company}) are going out. In ONE sentence (max 22 words) say who is invited, the date, and the RSVP deadline.",
+        "fallback": "Sending invitations for \"{titleLower}\" with date, venue, agenda and an RSVP link."
+      },
+      "email": {
+        "goal": "an invitation to the training session or public speech event with date, venue, agenda, a registration link, the fee and an RSVP deadline",
+        "subject": "You're invited: {title}",
+        "body": "Dear {first},\n\nWe are pleased to invite you to \"{title}\". The programme runs over the dates below, with a practical agenda and certificates of attendance.\n\nPlease reply to confirm your seat by the RSVP deadline. Seats are limited, so we recommend booking early.\n\n{sign}"
+      }
+    },
+    {
+      "id": "Registrations",
+      "label": "Replies & RSVPs",
+      "tone": "violet",
+      "kind": "open",
+      "weight": 6,
+      "job": {
+        "title": "Collecting replies",
+        "prompt": "Track RSVPs for \"{title}\" ({company}). In ONE sentence (max 22 words) say how many have confirmed, who is still pending, and when the follow-up is.",
+        "fallback": "Chasing pending RSVPs for \"{titleLower}\" and confirming the final headcount with {company}."
+      },
+      "email": {
+        "goal": "a friendly reminder asking invitees who have not replied to confirm attendance, with the deadline and remaining seats",
+        "subject": "Reminder: reply to secure your seat",
+        "body": "Dear {first},\n\nA quick reminder about \"{title}\". We are finalising the attendee list and would love to confirm your seat.\n\nPlease reply with \"yes\" or \"no\" by the deadline so we can arrange materials and seating.\n\n{sign}"
+      }
+    },
+    {
+      "id": "Payment",
+      "label": "Fees & payment",
+      "tone": "amber",
+      "kind": "open",
+      "weight": 5,
+      "job": {
+        "title": "Collecting fees",
+        "prompt": "Fees for \"{title}\" ({company}, {value}). In ONE sentence (max 22 words) say what has been invoiced, what is paid, and the next collection step.",
+        "fallback": "Invoice for {value} issued to {company}. Following up with finance for payment confirmation.",
+        "dropIf": "refused|cancelled|will not pay|dispute"
+      },
+      "email": {
+        "goal": "a polite payment request with the invoice, amount, payment options and due date, thanking them for attending",
+        "subject": "Invoice and payment: {title}",
+        "body": "Dear {first},\n\nThank you for attending \"{title}\". Please find the invoice for {value}, payable by bank transfer or card before the due date shown.\n\nIf your finance team needs anything else (a purchase order, VAT details, a receipt), just let me know.\n\n{sign}"
+      }
+    },
+    {
+      "id": "Delivered",
+      "label": "Delivered & paid",
+      "tone": "green",
+      "kind": "won",
+      "weight": 6,
+      "email": {
+        "goal": "a closing email thanking them, confirming payment was received, attaching certificates and asking for feedback and the next programme",
+        "subject": "Thank you: {title}",
+        "body": "Dear {first},\n\nThank you for choosing Standards for \"{title}\". We confirm payment was received, and certificates are attached.\n\nWe would value your feedback, and we would be glad to plan your next programme: work today, a better tomorrow.\n\n{sign}"
+      }
+    },
+    {
+      "id": "Declined",
+      "label": "Declined / lapsed",
+      "tone": "red",
+      "kind": "lost",
+      "weight": 2,
+      "email": {
+        "goal": "a gracious email accepting that the programme will not go ahead and keeping the door open",
+        "subject": "About {titleLower}",
+        "body": "Dear {first},\n\nThank you for considering Standards for \"{title}\". We understand the timing or budget does not work right now.\n\nOur catalogue and public calendar stay open to you whenever you are ready, and we are always happy to help.\n\n{sign}"
+      }
+    }
+  ],
+  "coachTips": {
+    "done": "{name}, target reached! Ask your happiest client for a testimonial and offer them a place on the next public programme.",
+    "close": "{name}, only {gap} to go. Chase the payments on your delivered programmes and confirm pending RSVPs today.",
+    "lowConversion": "{name}, many proposals are not converting. Call each client after sending: ask what would make the programme a better fit.",
+    "behind": "{name}, you are behind target. Focus on the {items} in invitations and replies: full seats mean fees collected.",
+    "steady": "{name}, steady progress. Send the next reminder to pending invitees and prepare the following proposal."
+  }
+}

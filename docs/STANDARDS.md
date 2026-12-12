@@ -1,0 +1,43 @@
+# Standards (standards-hrc.com): HR consultancy and training template
+
+First client of the HR vertical. Standards teaches, coaches and advises (Beirut HQ; Doha, Dubai, Riyadh, Jeddah). Built from their website, brand guide, corporate profile and 2026 training catalogue.
+
+## Use it
+
+```bash
+scripts/new-client.sh standards --example standards --dir /docker --up
+```
+
+or copy `examples/standards/client.config.json` to `public/client.config.json` and run `npm start`.
+
+## What the office does
+
+Every item is a **proposal** for a consulting service, an in-house training or a public speech event. It moves through:
+
+| Stage | What the agent does |
+| --- | --- |
+| New enquiry | Matches the request to the catalogue, books a discovery call |
+| Proposal sent | Prepares and emails the proposal (objectives, outline, fee) |
+| Event planning | Date, venue, trainer, materials, attendee list |
+| Invitations sent | Sends invitations with agenda, fee and RSVP deadline |
+| Replies & RSVPs | Chases invitees who have not answered |
+| Fees & payment | Invoices and collects fees |
+| Delivered & paid (won) / Declined (lost) | Thank-you with certificates, or a gracious close |
+
+The dashboard figure is **Fees collected**: a proposal's value is credited only when it reaches Delivered & paid.
+
+Agents know the whole catalogue (about 100 courses in 8 categories) through the pack's persona. The full list with durations is in `examples/standards/catalogue.json`.
+
+## Branding
+
+Navy `#202A44`, Gold `#D0A030` (the accent), Montserrat for headings and Open Sans for body text (loaded from Google Fonts through `fontUrl`; remove `fontUrl` and `font` for offline installs). Voice: "We teach, coach, advise."
+
+## Presentation template
+
+`examples/standards/proposal-template.html` is a 7-slide proposal deck in the Standards style. Fill the `{{placeholders}}`, open it in a browser and print to PDF (landscape). The agents' proposal emails use the same structure.
+
+## Not built yet
+
+- Per-attendee RSVP and payment tracking (today these are pipeline stages per proposal, with the agents sending the emails). A real attendee list with paid/unpaid status needs the DataAdapter or a small registrations module.
+- Sending emails and invoices: agents draft them; sending needs the client's mail or invoicing system connected through the adapter.
+- The Standards logo artwork is not included; the wordmark is text.

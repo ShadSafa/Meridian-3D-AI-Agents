@@ -56,6 +56,19 @@ export default function App() {
     document.title = `${brand} · 3D AI agents`
   }, [accent, brand])
 
+  const font = useStore((s) => s.settings.font)
+  const fontUrl = useStore((s) => s.settings.fontUrl)
+  useEffect(() => {
+    const root = document.documentElement
+    if (font) root.style.setProperty('--font', `${font}, ui-sans-serif, system-ui, sans-serif`)
+    if (!fontUrl) return
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
+    link.href = fontUrl
+    document.head.appendChild(link)
+    return () => link.remove()
+  }, [font, fontUrl])
+
   // Deep link straight to someone, e.g. /?focus=emma
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('focus')

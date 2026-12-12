@@ -11,6 +11,20 @@ const apiProxy = {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    chunkSizeWarningLimit: 1200, // three.js alone is ~700 kB
+    rolldownOptions: {
+      output: {
+        // Keep the big 3D libraries in their own cached chunks.
+        codeSplitting: {
+          groups: [
+            { name: 'three', test: /node_modules[\\/](three|camera-controls|three-stdlib)[\\/]/, priority: 3 },
+            { name: 'r3f', test: /node_modules[\\/]@react-three[\\/]/, priority: 2 },
+          ],
+        },
+      },
+    },
+  },
   server: { proxy: apiProxy },
   preview: { proxy: apiProxy },
 })

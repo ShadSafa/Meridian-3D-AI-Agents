@@ -12,7 +12,7 @@ import { fmtMetric, fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { cameraApi } from '../scene/cameraApi'
 import Scene from '../scene/Scene'
-import { openConfig, openModal, selectMember, setState, useStore } from '../store'
+import { openConfig, openDeal, openModal, selectMember, setState, useStore } from '../store'
 import { Avatar } from './bits'
 import Icon from './Icon'
 import { metric } from '../metrics'
@@ -22,6 +22,7 @@ function MemberPopup() {
   const nova = useStore((s) => s.nova)
   const meeting = useStore((s) => s.meeting)
   const openDeals = useStore((s) => s.deals)
+  const lastWork = useStore((s) => s.agentLog.find((e) => e.repId === s.selectedId))
   const now = useNow(1000)
   if (!member) return null
   const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { meeting, nova }, now)
@@ -30,6 +31,10 @@ function MemberPopup() {
   const mine = openDeals.filter((d) => d.ownerId === member.id && !CLOSED.includes(d.stage))
   const open = mine.length
   const top = [...mine].sort((a, b) => b.value - a.value)[0]
+  // The deal being worked right now, or the one worked on last.
+  const current = member.working?.dealId ? openDeals.find((d) => d.id === member.working.dealId) : null
+  const recent = current ? null : openDeals.find((d) => d.id === lastWork?.dealId)
+  const focus = current ?? recent
   return (
     <div className="member-pop">
       <button className="close" onClick={() => selectMember(null)} aria-label="Close">
@@ -43,6 +48,15 @@ function MemberPopup() {
         </div>
       </div>
       <span className={`status-chip tone-${status.tone}`}>{status.label}</span>
+      {focus && (
+        <button className="mp-deal" onClick={() => openDeal(focus.id)} title={`Open ${focus.company}`}>
+          <small>{current ? `Working on · ${member.working.label.replace(/…$/, '')}` : `Last worked on · ${lastWork.title}`}</small>
+          <b>{focus.company}</b>
+          <span>
+            {focus.title} · {fmtMetric(focus.value)} · {focus.stage}
+          </span>
+        </button>
+      )}
       <dl>
         <div>
           <dt>{metric().short}</dt>

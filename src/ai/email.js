@@ -3,6 +3,7 @@ import { PACK, cap, fill } from '../pack'
 import { fmtMoney } from '../lib/stats'
 import { findMember, getState, nextId, pushActivity, setState, updateMember } from '../store'
 import { online } from './nova'
+import { styleOf } from '../agentCfg'
 import { llmChat } from './provider'
 
 // Email goals, subjects and offline fallbacks come from the office pack
@@ -27,15 +28,16 @@ async function generate(deal, rep) {
     try {
       const msg = await llmChat({
         priority: 2,
-        options: { temperature: 0.7, num_predict: 360 },
+        options: { temperature: rep?.temperature ?? 0.7, num_predict: 360 },
+        model: rep?.model || undefined,
         messages: [
           {
             role: 'system',
-            content: `You are ${rep?.name ?? `a ${PACK.terms.worker}`}, ${rep?.role ?? PACK.defaultRole} at ${getState().settings.brand}. You write short, warm, professional emails to ${PACK.terms.client}s. Output only the email: a 'Subject:' line, a blank line, then the body with greeting and sign-off. Under 140 words. No placeholders in square brackets.`,
+            content: `You are ${rep?.name ?? `a ${PACK.terms.worker}`}, ${rep?.role ?? PACK.defaultRole} at ${getState().settings.brand}. You write short, warm, professional emails to ${PACK.terms.client}s. Output only the email: a 'Subject:' line, a blank line, then the body with greeting and sign-off. Under 140 words. No placeholders in square brackets. ${rep ? styleOf(rep) : ''}`,
           },
           {
             role: 'user',
-            content: `Write ${stageOf(deal.stage)?.email?.goal ?? 'a short follow-up email'} to ${first} at ${deal.company}. ${cap(PACK.terms.item)}: ${deal.title}, ${fmtMoney(deal.value)}, stage ${deal.stage}. Mention one concrete benefit for ${deal.company}. Sign off as ${rep?.name ?? 'the team'}.`,
+            content: `Write ${stageOf(deal.stage)?.email?.goal ?? 'a short follow-up email'} to ${first} at ${deal.company}. ${cap(PACK.terms.item)}: ${deal.title}, ${fmtMoney(deal.value)}, stage ${deal.stage}. Mention one concrete benefit for ${deal.company}. Sign off as ${rep?.signature?.trim() || rep?.name || 'the team'}.`,
           },
         ],
       })

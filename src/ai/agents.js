@@ -1,6 +1,7 @@
 import { FLOOR_SEATS } from '../config'
 import { moveDeal } from '../crm'
 import { LOST, OPEN_STAGES, WON, companyOf, stageOf } from '../data/crm'
+import { styleOf } from '../agentCfg'
 import { fill } from '../pack'
 import { fmtMoney } from '../lib/stats'
 import { walking } from '../scene/nav'
@@ -34,7 +35,7 @@ function pickDeal(rep, deals) {
 // message, and the CRM is updated (or the change waits for approval).
 export async function runAgentTask(repId, dealId) {
   const rep = findMember(repId)
-  if (!rep || rep.working) return false
+  if (!rep || rep.working || rep.active === false) return false
   const deal = dealId ? getState().deals.find((d) => d.id === dealId) : pickDeal(rep, getState().deals)
   if (!deal || !OPEN_STAGES.includes(deal.stage)) return false
   const job = jobOf(deal.stage)
@@ -50,7 +51,12 @@ export async function runAgentTask(repId, dealId) {
   }
   if (!text && online()) {
     try {
-      text = await llm(fill(job.prompt, vars), { temperature: 0.8, num_predict: 70 }, `${persona()}\nYou are ${rep.name}, ${rep.role}. Reply with just the sentence, no quotes.`, { context: false, priority: 0 })
+      text = await llm(
+        fill(job.prompt, vars),
+        { temperature: rep.temperature ?? 0.8, num_predict: 70 },
+        `${persona()}\nYou are ${rep.name}, ${rep.role}. ${styleOf(rep)} Reply with just the sentence, no quotes.`,
+        { context: false, priority: 0, model: rep.model || undefined },
+      )
     } catch {
       text = null
     }
@@ -75,7 +81,8 @@ export async function runAgentTask(repId, dealId) {
     deals: s.deals.map((d) => (d.id === deal.id ? { ...d, note: text } : d)),
   }))
   if (to) {
-    if (getState().settings.agentMode === 'approve') {
+    const mode = rep.autonomy && rep.autonomy !== 'inherit' ? rep.autonomy : getState().settings.agentMode
+    if (mode === 'approve') {
       setState((s) => ({ approvals: [entry, ...s.approvals].slice(0, 20) }))
       toast({ tone: 'info', title: `${rep.name} needs your approval`, body: `${deal.company}: ${deal.stage} → ${to}` })
     } else moveDeal(deal.id, to, rep.name)
@@ -102,7 +109,7 @@ export function agentTick() {
   if (s.members.filter((m) => m.working).length >= MAX_WORKING) return
   const idle = s.members
     .slice(0, FLOOR_SEATS)
-    .filter((m) => !m.working && !m.bubble && !m.visiting && !m.coffee && !walking.has(m.id))
+    .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !walking.has(m.id))
     .filter((m) => s.deals.some((d) => d.ownerId === m.id && OPEN_STAGES.includes(d.stage)))
   if (!idle.length) return
   runAgentTask(idle[Math.floor(Math.random() * idle.length)].id)

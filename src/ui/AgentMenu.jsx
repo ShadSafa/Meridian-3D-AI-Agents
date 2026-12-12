@@ -1,0 +1,74 @@
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { runAgentTask } from '../ai/agents'
+import { coach } from '../ai/nova'
+import { draftEmail } from '../ai/email'
+import { OPEN_STAGES } from '../data/crm'
+import { usePortalTarget } from '../lib/usePortalTarget'
+import { PACK } from '../pack'
+import { closeAgentMenu, findMember, openConfig, selectMember, setState, useStore } from '../store'
+import Icon from './Icon'
+
+// The right-click menu on an agent in the 3D office.
+export default function AgentMenu() {
+  const menu = useStore((s) => s.ctxMenu)
+  const deals = useStore((s) => s.deals)
+  const meeting = useStore((s) => s.meeting)
+  const portal = usePortalTarget()
+  const open = Boolean(menu)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && closeAgentMenu()
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', closeAgentMenu)
+    window.addEventListener('wheel', closeAgentMenu, { passive: true })
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', closeAgentMenu)
+      window.removeEventListener('wheel', closeAgentMenu)
+    }
+  }, [open])
+
+  if (!menu) return null
+  const rep = menu.kind === 'member' ? findMember(menu.id) : null
+  const name = menu.kind === 'member' ? rep?.name : menu.kind === 'head' ? PACK.head.name : PACK.coach.name
+  if (menu.kind === 'member' && !rep) return null
+  const top = rep && deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage)).sort((a, b) => b.value - a.value)[0]
+
+  const run = (fn) => () => {
+    closeAgentMenu()
+    fn()
+  }
+  const items = [
+    ['settings', 'Config…', run(() => openConfig({ kind: menu.kind, id: menu.id }))],
+    ...(rep
+      ? [
+          ['sparkle', 'Select', run(() => selectMember(rep.id))],
+          ['activity', `Work next ${PACK.terms.item}`, run(() => runAgentTask(rep.id)), !top || rep.active === false || Boolean(rep.working)],
+          ['mail', top ? `Write email to ${top.company}` : 'Write email', run(() => top && draftEmail(top.id)), !top],
+          ['target', `Coach with ${PACK.coach.name}`, run(() => coach(rep.id)), meeting],
+        ]
+      : []),
+    ...(menu.kind === 'head' ? [['sparkle', `Ask ${PACK.head.name}`, run(() => setState({ novaOpen: true }))]] : []),
+  ]
+
+  // Keep the menu on screen.
+  const x = Math.min(menu.x, window.innerWidth - 230)
+  const y = Math.min(menu.y, window.innerHeight - (items.length * 40 + 70))
+
+  return createPortal(
+    <div className="ctx-layer" onPointerDown={closeAgentMenu} onContextMenu={(e) => { e.preventDefault(); closeAgentMenu() }}>
+      <div className="ctx-menu" role="menu" style={{ left: x, top: Math.max(8, y) }} onPointerDown={(e) => e.stopPropagation()}>
+        <div className="ctx-title">{name}</div>
+        {items.map(([icon, label, onClick, disabled]) => (
+          <button key={label} role="menuitem" disabled={disabled} onClick={onClick}>
+            <Icon name={icon} size={15} />
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>,
+    portal,
+  )
+}

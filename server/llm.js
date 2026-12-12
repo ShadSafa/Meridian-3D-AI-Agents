@@ -39,6 +39,15 @@ export function resolveConfig() {
   return { provider, kind: preset.kind, apiKey: apiKey || '', baseUrl, model, configured, source: saved ? 'saved' : 'env' }
 }
 
+// Models an agent may pick for itself (LLM_ALLOWED_MODELS, comma separated).
+// Empty means every agent uses the office default, so a visitor can never
+// point the client's key at a model nobody approved.
+export function allowedModels() {
+  return String(process.env.LLM_ALLOWED_MODELS ?? '').split(',').map((m) => m.trim()).filter(Boolean)
+}
+
+const pickModel = (asked, fallback) => (typeof asked === 'string' && allowedModels().includes(asked) ? asked : fallback)
+
 export function publicStatus() {
   const c = resolveConfig()
   return {
@@ -49,6 +58,7 @@ export function publicStatus() {
     baseUrl: c.baseUrl ?? null,
     source: c.source,
     keyHint: c.apiKey ? `…${c.apiKey.slice(-4)}` : null,
+    models: allowedModels(),
     providers: Object.entries(PROVIDERS).map(([id, p]) => ({ id, label: p.label, model: p.model, baseUrl: p.baseUrl, needsKey: p.needsKey })),
   }
 }
@@ -142,7 +152,8 @@ export async function chat(request) {
   let upstream
   if (c.kind === 'anthropic') {
     const headers = { 'x-api-key': c.apiKey, 'anthropic-version': '2023-06-01' }
-    const body = toAnthropic(request, c.model)
+    const model = pickModel(request.model, c.model)
+    const body = toAnthropic(request, model)
     upstream = await post(`${c.baseUrl}/v1/messages`, headers, body)
     // Some models reject a temperature: retry once without it.
     if (upstream.status === 400 && body.temperature != null && /temperature/i.test(upstream.text)) {
@@ -152,7 +163,7 @@ export async function chat(request) {
     if (upstream.ok) return fromAnthropic(upstream.data)
   } else {
     const headers = c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}
-    upstream = await post(`${c.baseUrl}/chat/completions`, headers, toOpenAI(request, c.model, c.baseUrl))
+    upstream = await post(`${c.baseUrl}/chat/completions`, headers, toOpenAI(request, pickModel(request.model, c.model), c.baseUrl))
     if (upstream.ok) return fromOpenAI(upstream.data)
   }
   const detail = upstream.data?.error?.message ?? upstream.data?.error ?? upstream.text.slice(0, 200)

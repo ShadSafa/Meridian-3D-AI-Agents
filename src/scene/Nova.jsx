@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { LAYOUT } from '../data/team'
-import { getState, useStore } from '../store'
+import { getState, openAgentMenu, useStore } from '../store'
 import { useAccent } from './materials'
 import { dampAngle, positions } from './nav'
 
@@ -81,7 +81,15 @@ export default function Nova() {
         <meshBasicMaterial color={accent} transparent opacity={0.12} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
 
-      <group ref={group}>
+      <group
+        ref={group}
+        onContextMenu={(e) => {
+          e.stopPropagation()
+          if (e.delta > 6) return
+          e.nativeEvent.preventDefault()
+          openAgentMenu({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, kind: 'coach', id: 'coach' })
+        }}
+      >
         <mesh castShadow>
           <sphereGeometry args={[0.34, 40, 28]} />
           {shell}

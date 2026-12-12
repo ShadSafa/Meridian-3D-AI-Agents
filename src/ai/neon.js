@@ -7,14 +7,14 @@ import { findMember, getState, nextId, pushActivity, pushChat, setHead, setNova,
 import { runAgentTask } from './agents'
 import { draftEmail } from './email'
 import { cancelCoaching, coach, everyoneSeated, llm, online, persona, pipelineLine, readTime, sleep, teamSnapshot, tidy } from './nova'
+import { agentExtra, styleOf } from '../agentCfg'
 import { PACK, cap, fill, packVars } from '../pack'
 import { llmChat } from './provider'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
-// The head agent's name and role come from the office pack.
-const HEAD_NAME = PACK.head.name
+// The head agent's name and role come from the office pack (and the Agent Config popup).
 const { item, items, worker } = PACK.terms
-const headSystem = () => `${persona()}\n${fill(PACK.headPrompt, packVars())}`
+const headSystem = () => `${persona()}\n${fill(PACK.headPrompt, packVars())}\n${styleOf(agentExtra('head'))}`
 
 const TOOLS = [
   ['call_meeting', 'Gather the whole team at the meeting table for a stand-up meeting.', {}],
@@ -103,11 +103,11 @@ export async function callMeeting() {
   cancelCoaching()
   setState({ meeting: true, selectedId: null })
   setNova({ mode: 'meeting', targetId: null, bubble: null })
-  pushActivity({ type: 'meeting', color: '#6e56cf', text: `${HEAD_NAME} called a team stand-up` })
+  pushActivity({ type: 'meeting', color: '#6e56cf', text: `${PACK.head.name} called a team stand-up` })
   const lines = []
   const speak = async (who, text) => {
     if (!live()) return
-    lines.push({ speaker: who === 'neon' ? HEAD_NAME : findMember(who)?.name, text })
+    lines.push({ speaker: who === 'neon' ? PACK.head.name : findMember(who)?.name, text })
     if (who === 'neon') await say(text)
     else {
       updateMember(who, { bubble: text })
@@ -182,7 +182,7 @@ function runTool(name, args) {
     }
     case 'assign_lead': {
       if (!rep || !args.company) return null
-      const deal = addDeal({ title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)], company: String(args.company), value: Number(args.value) || 5000, ownerId: rep.id }, HEAD_NAME)
+      const deal = addDeal({ title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)], company: String(args.company), value: Number(args.value) || 5000, ownerId: rep.id }, PACK.head.name)
       delegate(rep.id, `${rep.name}, new ${item} for you: ${deal.company}. Qualify it.`, () => runAgentTask(rep.id, deal.id))
       return `New ${item} ${deal.company} assigned to ${rep.name}.`
     }
@@ -207,7 +207,7 @@ function runTool(name, args) {
       const deal = getState().deals.find((d) => d.id.toLowerCase() === String(args.deal_id).toLowerCase())
       const stage = STAGES.find((st) => st.toLowerCase() === String(args.stage).toLowerCase())
       if (!deal || !stage) return null
-      moveDeal(deal.id, stage, HEAD_NAME)
+      moveDeal(deal.id, stage, PACK.head.name)
       return `${deal.id} moved to ${stage}.`
     }
     default:
@@ -255,8 +255,9 @@ export async function askNeon(text) {
       const msg = await llmChat({
         messages: [{ role: 'system', content: `${headSystem()}\n\nLive data:\n${teamSnapshot(s)}` }, ...s.chat.slice(-8).map(({ role, content }) => ({ role, content }))],
         tools: TOOLS,
-        options: { temperature: 0.5, num_predict: 220 },
+        options: { temperature: agentExtra('head').temperature ?? 0.5, num_predict: 220 },
         priority: 2,
+        model: agentExtra('head').model || undefined,
       })
       const notes = (msg.tool_calls ?? []).map((call) => {
         let args = call.function?.arguments ?? {}

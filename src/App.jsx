@@ -3,6 +3,8 @@ import { useNova } from './ai/useNova'
 import { installApi } from './api'
 import { useSimulation } from './sim/useSimulation'
 import { selectMember, setState, useStore } from './store'
+import AgentConfig from './ui/AgentConfig'
+import AgentMenu from './ui/AgentMenu'
 import DealModal from './ui/DealModal'
 import EmailModal from './ui/EmailModal'
 import Header from './ui/Header'
@@ -25,6 +27,7 @@ export default function App() {
   const tab = useStore((s) => s.tab)
   const accent = useStore((s) => s.settings.accent)
   const brand = useStore((s) => s.settings.brand)
+  const agentsRev = useStore((s) => s.agentsRev)
   const View = VIEWS[tab]
 
   useEffect(() => installApi(), [])
@@ -55,7 +58,7 @@ export default function App() {
   }, [])
 
   return (
-    <div className="app">
+    <div className="app" key={agentsRev}>
       <Sidebar />
       <div className="main">
         <Header />
@@ -67,6 +70,8 @@ export default function App() {
       <NovaDrawer />
       <DealModal />
       <EmailModal />
+      <AgentConfig />
+      <AgentMenu />
       <Toasts />
     </div>
   )

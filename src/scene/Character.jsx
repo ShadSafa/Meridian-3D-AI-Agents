@@ -5,7 +5,7 @@ import Chibi from './Chibi'
 import { useAccent } from './materials'
 import { applyPose, blink } from './poses'
 import { dampAngle, placeOf, positions, route, walking } from './nav'
-import { getState, selectMember, useStore } from '../store'
+import { getState, openAgentMenu, selectMember, useStore } from '../store'
 import { fmtMoney, fmtShort, seeded, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 
@@ -184,6 +184,12 @@ export default function Character({ member, index }) {
       onClick={(e) => {
         e.stopPropagation()
         selectMember(member.id)
+      }}
+      onContextMenu={(e) => {
+        e.stopPropagation()
+        if (e.delta > 6) return // a right-drag pan, not a click
+        e.nativeEvent.preventDefault()
+        openAgentMenu({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, kind: 'member', id: member.id })
       }}
       onPointerOver={(e) => {
         e.stopPropagation()

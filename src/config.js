@@ -14,6 +14,8 @@ export const DEFAULT_SETTINGS = {
   // What the AI rep agents may do: 'auto' applies their work to the CRM,
   // 'approve' queues it for you to approve, 'off' disables them.
   agentMode: 'auto',
+  // Head / coach overrides from the Agent Config popup.
+  agents: {},
 }
 
 // The 3D office has 10 desks; extra reps still appear everywhere else in the dashboard.

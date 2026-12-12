@@ -11,9 +11,10 @@ async function probe() {
   const status = info?.configured ? 'online' : 'offline'
   const model = info?.configured ? info.model : null
   const provider = info?.configured ? info.label : null
+  const models = info?.models ?? []
   const { ai } = getState()
-  if (ai.status === status && ai.model === model && ai.provider === provider) return
-  setState({ ai: { status, model, provider } })
+  if (ai.status === status && ai.model === model && ai.provider === provider && ai.models.join() === models.join()) return
+  setState({ ai: { status, model, provider, models } })
 }
 
 function autopilot() {

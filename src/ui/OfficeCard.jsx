@@ -11,7 +11,7 @@ import { fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { cameraApi } from '../scene/cameraApi'
 import Scene from '../scene/Scene'
-import { openModal, selectMember, setState, useStore } from '../store'
+import { openConfig, openModal, selectMember, setState, useStore } from '../store'
 import { Avatar } from './bits'
 import Icon from './Icon'
 
@@ -73,6 +73,10 @@ function MemberPopup() {
             Coach
           </button>
         </div>
+        <button className="btn light full" onClick={() => openConfig({ kind: 'member', id: member.id })}>
+          <Icon name="settings" size={16} />
+          Config
+        </button>
         <button className="btn soft full" onClick={() => top && draftEmail(top.id)} disabled={!top || Boolean(member.working)}>
           <Icon name="mail" size={16} />
           {top ? `Write email to ${top.company}` : 'No open deal to email'}

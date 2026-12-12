@@ -102,3 +102,5 @@ src/store.js   Global store with localStorage persistence
 - The 3D floor seats the first 10 team members; more still appear everywhere else.
 - With real data keep agents on **Approve** so nothing changes stage without a human.
 - Requires a WebGL-capable browser. Built with React 19, three.js, @react-three/fiber and @react-three/drei.
+
+- [`docs/AGENT-CONFIG.md`](docs/AGENT-CONFIG.md): the right-click **Config** popup for every agent.

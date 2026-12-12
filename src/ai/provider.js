@@ -40,15 +40,16 @@ function pump() {
 
 // messages: [{ role: 'system' | 'user' | 'assistant', content }]
 // tools:    [{ type: 'function', function: { name, description, parameters } }]
+// model:    optional per-agent model (only honoured if the server allows it)
 // options:  { temperature, num_predict }   (num_predict = max output tokens)
 // Resolves to { content, tool_calls: [{ function: { name, arguments } }] }.
-export function llmChat({ messages, tools, options, priority = 1 }) {
+export function llmChat({ messages, tools, options, priority = 1, model }) {
   return new Promise((resolve, reject) => {
     const run = async () => {
       const res = await fetch(`${BASE}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, tools, options }),
+        body: JSON.stringify({ messages, tools, options, model }),
       })
       if (!res.ok) throw new Error(`Gateway responded ${res.status}`)
       return res.json()

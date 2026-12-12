@@ -3,6 +3,7 @@ import { fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '../lib/stats
 import { walking } from '../scene/nav'
 import { findMember, getState, pushActivity, setNova, updateMember } from '../store'
 import { PACK, fill, packVars } from '../pack'
+import { agentExtra, styleOf } from '../agentCfg'
 import { llmChat } from './provider'
 import { LOST, OPEN_STAGES, WON } from '../data/crm'
 
@@ -58,8 +59,9 @@ export function teamSnapshot(state = getState()) {
 
 // One-shot generation. Leave `context` on to include the live team numbers;
 // small focused jobs (a rep's email) skip it so they answer much faster.
-export async function llm(prompt, options, system = persona(), { context = true, priority = 1 } = {}) {
+export async function llm(prompt, options, system = persona(), { context = true, priority = 1, model } = {}) {
   const msg = await llmChat({
+    model,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: context ? `${teamSnapshot()}\n\n${prompt}` : prompt },
@@ -84,9 +86,12 @@ function fallbackTip(m) {
 async function coachingTip(member) {
   if (online()) {
     try {
+      const coachCfg = agentExtra('coach')
       const tip = await llm(
-        `You are ${PACK.coach.name}, the coach robot. You just flew over to ${member.name}'s desk. Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
-        { temperature: 0.9, num_predict: 70 },
+        `You are ${PACK.coach.name}, the coach robot. ${styleOf(coachCfg)} You just flew over to ${member.name}'s desk. Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
+        { temperature: coachCfg.temperature ?? 0.9, num_predict: 70 },
+        persona(),
+        { model: coachCfg.model || undefined },
       )
       if (tip) return tip
     } catch {

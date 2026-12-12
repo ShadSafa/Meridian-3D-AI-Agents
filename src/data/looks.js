@@ -47,6 +47,14 @@ export function makeMember(partial = {}) {
     calls: Number(partial.calls) || 0,
     skill: Number(partial.skill) || 1,
     task: partial.task ?? 'typing',
+    // Behaviour (Agent Config popup)
+    active: partial.active ?? true,
+    autonomy: partial.autonomy ?? 'inherit', // inherit | auto | approve
+    tone: partial.tone ?? '',
+    instructions: partial.instructions ?? '',
+    signature: partial.signature ?? '',
+    model: partial.model ?? '',
+    temperature: partial.temperature ?? 0.8,
     celebrateUntil: 0,
     guidedUntil: 0,
     lastDeal: null,

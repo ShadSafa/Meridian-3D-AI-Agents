@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { HEAD } from '../data/team'
-import { getState, setState, useStore } from '../store'
+import { getState, openAgentMenu, setState, useStore } from '../store'
 import { SpeechBubble } from './Character'
 import Chibi from './Chibi'
 import { dampAngle, headRoute, headSeat, HEAD_SEAT, meetingSeat, positions, walking } from './nav'
@@ -76,6 +76,12 @@ export default function Head() {
       onClick={(e) => {
         e.stopPropagation()
         setState({ novaOpen: true })
+      }}
+      onContextMenu={(e) => {
+        e.stopPropagation()
+        if (e.delta > 6) return // a right-drag pan, not a click
+        e.nativeEvent.preventDefault()
+        openAgentMenu({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY, kind: 'head', id: HEAD.id })
       }}
       onPointerOver={(e) => {
         e.stopPropagation()

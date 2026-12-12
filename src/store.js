@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { PACK } from './pack'
+import { applyAgentOverrides } from './agentCfg'
 import { DEFAULT_SETTINGS, STORAGE_KEY } from './config'
 import { SEED_DEALS, syncDealCounter } from './data/crm'
 import { SEED_MEMBERS } from './data/team'
@@ -16,6 +17,7 @@ function load(key) {
 const saved = load(STORAGE_KEY) ?? {}
 const settings = { ...DEFAULT_SETTINGS, ...saved.settings }
 setMoneyFormat(settings.currency, settings.locale)
+applyAgentOverrides(settings.agents)
 if (saved.deals) syncDealCounter(saved.deals)
 
 // A tiny global store. React components subscribe with useStore(selector);
@@ -35,6 +37,9 @@ let state = {
   novaOpen: false,
   expanded: false,
   selectedId: null,
+  config: null, // { kind: 'member' | 'head' | 'coach', id?, draft? }: the Agent Config popup
+  ctxMenu: null, // right-click menu { x, y, kind, id }
+  agentsRev: 0,
   meeting: false,
   autoCoach: true,
   nova: { mode: 'patrol', targetId: null, bubble: null },
@@ -44,7 +49,7 @@ let state = {
   emailOpen: null,
   approvals: [],
   meetings: [],
-  ai: { status: 'checking', model: null, provider: null },
+  ai: { status: 'checking', model: null, provider: null, models: [] },
   chat: [
     {
       id: 0,
@@ -103,6 +108,16 @@ export function toast(message) {
 export const setNova = (patch) => setState((s) => ({ nova: { ...s.nova, ...patch } }))
 export const setHead = (patch) => setState((s) => ({ head: { ...s.head, ...patch } }))
 export const selectMember = (id) => setState({ selectedId: id })
+export const openConfig = (config) => setState({ config, ctxMenu: null })
+export const closeConfig = () => setState({ config: null })
+export const openAgentMenu = (menu) => setState({ ctxMenu: menu })
+export const closeAgentMenu = () => state.ctxMenu && setState({ ctxMenu: null })
+// Saves the head or coach overrides and re-mounts the app so every label updates.
+export function saveAgentOverride(kind, patch) {
+  const agents = { ...state.settings.agents, [kind]: patch ? { ...state.settings.agents?.[kind], ...patch } : undefined }
+  applyAgentOverrides(agents)
+  setState({ settings: { ...state.settings, agents }, agentsRev: state.agentsRev + 1 })
+}
 export const findMember = (id) => state.members.find((m) => m.id === id)
 export function setTab(tab) {
   setState({ tab, expanded: false })

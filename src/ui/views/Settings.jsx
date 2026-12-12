@@ -1,13 +1,13 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { FLOOR_SEATS } from '../../config'
-import { ACCESSORIES, HAIR_COLORS, HAIR_STYLES, OUTFITS, SHIRT_COLORS, SKIN_TONES, makeMember } from '../../data/looks'
+import { makeMember } from '../../data/looks'
 import { fmtMoney } from '../../lib/stats'
 import { PACK, cap } from '../../pack'
-import { getState, setState, toast, updateSettings, useStore } from '../../store'
+import { getState, openConfig, setState, toast, updateSettings, useStore } from '../../store'
 import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty } from '../../workspace'
 import { Avatar, Card } from '../bits'
 import AiProviderForm from '../AiProviderForm'
-import CharacterPreview from '../CharacterPreview'
+import { Choice, Swatches } from '../controls'
 import Icon from '../Icon'
 
 const ACCENTS = ['#F26B3A', '#2F6FEB', '#1FA971', '#7B61FF', '#E5484D', '#0EA5E9', '#2A2A2E']
@@ -20,128 +20,6 @@ const CURRENCIES = [
   ['AED', 'en-AE'],
   ['SAR', 'en-SA'],
 ]
-
-function Swatches({ colors, value, onChange, label }) {
-  return (
-    <div className="swatches" role="radiogroup" aria-label={label}>
-      {colors.map((c) => (
-        <button key={c} type="button" role="radio" aria-checked={value === c} aria-label={c} className={value === c ? 'on' : ''} style={{ '--c': c }} onClick={() => onChange(c)} />
-      ))}
-    </div>
-  )
-}
-
-function Choice({ options, value, onChange }) {
-  return (
-    <div className="segmented wrap">
-      {options.map(([key, label]) => (
-        <button key={key} type="button" className={(value ?? '') === key ? 'active' : ''} onClick={() => onChange(key)}>
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function RepEditor({ initial, onClose }) {
-  const [draft, setDraft] = useState(initial)
-  const [pose, setPose] = useState('wave')
-  const set = (key) => (value) => setDraft((d) => ({ ...d, [key]: value }))
-  const isNew = !getState().members.some((m) => m.id === initial.id)
-
-  const save = () => {
-    const rep = { ...draft, name: draft.name.trim() || `New ${PACK.terms.worker}`, target: Number(draft.target) || 0, accessory: draft.accessory || null }
-    setState((s) => ({ members: isNew ? [...s.members, rep] : s.members.map((m) => (m.id === rep.id ? { ...m, ...rep } : m)) }))
-    toast({ tone: 'info', title: isNew ? `${rep.name} joined the team` : `${rep.name} updated` })
-    onClose()
-  }
-
-  return (
-    <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal studio">
-        <header>
-          <div>
-            <h3>{isNew ? `Add a ${PACK.terms.worker}` : `Edit ${initial.name}`}</h3>
-            <p>Design the 3D character that works on your sales floor.</p>
-          </div>
-          <button type="button" className="icon-btn ghost" onClick={onClose} aria-label="Close">
-            <Icon name="x" size={18} />
-          </button>
-        </header>
-        <div className="studio-body">
-          <div className="studio-preview">
-            <CharacterPreview member={draft} pose={pose} />
-            <div className="segmented small">
-              {[
-                ['wave', 'Wave'],
-                ['talk', 'On call'],
-                ['champion', 'Cheer'],
-                ['walk', 'Walk'],
-              ].map(([k, l]) => (
-                <button key={k} className={pose === k ? 'active' : ''} onClick={() => setPose(k)}>
-                  {l}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="studio-form">
-            <div className="form-grid">
-              <label>
-                <span>Name</span>
-                <input value={draft.name} onChange={(e) => set('name')(e.target.value)} />
-              </label>
-              <label>
-                <span>Role</span>
-                <input value={draft.role} onChange={(e) => set('role')(e.target.value)} />
-              </label>
-              <label>
-                <span>Monthly target</span>
-                <input type="number" min="0" step="1000" value={draft.target} onChange={(e) => set('target')(e.target.value)} />
-              </label>
-              <label>
-                <span>Sales this month</span>
-                <input type="number" min="0" step="100" value={draft.sales} onChange={(e) => set('sales')(Number(e.target.value) || 0)} />
-              </label>
-            </div>
-            <div className="field">
-              <span>Team colour</span>
-              <Swatches label="Team colour" colors={SHIRT_COLORS} value={draft.color} onChange={set('color')} />
-            </div>
-            <div className="field">
-              <span>Skin tone</span>
-              <Swatches label="Skin tone" colors={SKIN_TONES} value={draft.skin} onChange={set('skin')} />
-            </div>
-            <div className="field">
-              <span>Hair</span>
-              <Choice options={HAIR_STYLES} value={draft.hair} onChange={set('hair')} />
-            </div>
-            <div className="field">
-              <span>{draft.hair === 'hijab' ? 'Hijab colour' : 'Hair colour'}</span>
-              <Swatches label="Hair colour" colors={HAIR_COLORS} value={draft.hairColor} onChange={set('hairColor')} />
-            </div>
-            <div className="field">
-              <span>Outfit</span>
-              <Choice options={OUTFITS} value={draft.outfit} onChange={set('outfit')} />
-            </div>
-            <div className="field">
-              <span>Accessory</span>
-              <Choice options={ACCESSORIES} value={draft.accessory} onChange={set('accessory')} />
-            </div>
-          </div>
-        </div>
-        <footer>
-          <button type="button" className="btn light" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="button" className="btn dark" onClick={save}>
-            <Icon name="check" size={16} />
-            {isNew ? 'Add to team' : 'Save changes'}
-          </button>
-        </footer>
-      </div>
-    </div>
-  )
-}
 
 function removeRep(id) {
   const { members, deals } = getState()
@@ -156,7 +34,6 @@ export default function Settings() {
   const deals = useStore((s) => s.deals)
   const ai = useStore((s) => s.ai)
   const autoCoach = useStore((s) => s.autoCoach)
-  const [editing, setEditing] = useState(null)
   const jsonInput = useRef()
   const csvInput = useRef()
 
@@ -280,10 +157,10 @@ export default function Settings() {
             <div>
               <h3>Team & characters</h3>
               <p>
-                {members.length} {PACK.terms.workers} · the first {FLOOR_SEATS} sit on the 3D floor. Click Edit to open the Character Studio.
+                {members.length} {PACK.terms.workers} · the first {FLOOR_SEATS} sit on the 3D floor. Click Config (or right-click an agent in the 3D office) to change everything about an agent.
               </p>
             </div>
-            <button className="btn dark" onClick={() => setEditing(makeMember({ name: '' }))}>
+            <button className="btn dark" onClick={() => openConfig({ kind: 'member', draft: makeMember({ name: '' }) })}>
               <Icon name="plus" size={16} />
               Add {PACK.terms.worker}
             </button>
@@ -299,8 +176,8 @@ export default function Settings() {
                   </small>
                 </div>
                 <span className={`pill ${i < FLOOR_SEATS ? 'tone-green' : 'tone-gray'}`}>{i < FLOOR_SEATS ? 'On the floor' : 'Off the floor'}</span>
-                <button className="btn light sm" onClick={() => setEditing(m)}>
-                  Edit
+                <button className="btn light sm" onClick={() => openConfig({ kind: 'member', id: m.id })}>
+                  Config
                 </button>
                 <button className="icon-btn ghost" disabled={members.length <= 1} onClick={() => removeRep(m.id)} aria-label={`Remove ${m.name}`} title={`Remove ${PACK.terms.worker}`}>
                   <Icon name="x" size={16} />
@@ -358,7 +235,6 @@ MeridianHQ.importWorkspace({ members, deals })`}</pre>
         </Card>
       </div>
 
-      {editing && <RepEditor key={editing.id} initial={editing} onClose={() => setEditing(null)} />}
     </div>
   )
 }

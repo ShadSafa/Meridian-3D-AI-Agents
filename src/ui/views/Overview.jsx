@@ -319,7 +319,7 @@ function WorkforceCard() {
             <h3>AI workforce</h3>
             <p>
               <span className={`pulse ${ai.status}`} />
-              {ai.model ? `Local · ${ai.model}` : 'Built-in agents'}
+              {ai.model ? `${ai.provider ?? "AI"} · ${ai.model}` : 'Built-in agents'}
             </p>
           </div>
         </div>

@@ -2947,7 +2947,7 @@ dd {
   background: var(--amber-soft);
 }
 
-.approvals > b {
+.approvals-head > b {
   font-size: 12.5px;
   color: var(--amber);
 }
@@ -2961,8 +2961,36 @@ dd {
   background: var(--card);
 }
 
+.approvals,
+.approval .grow {
+  min-width: 0;
+}
+
+.approval .grow {
+  flex: 1;
+}
+
+.approval .icon-btn {
+  flex-shrink: 0;
+}
+
+.approvals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.approvals-head div {
+  display: flex;
+  gap: 6px;
+}
+
 .approval b {
   display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12.5px;
 }
 

@@ -334,11 +334,23 @@ function WorkforceCard() {
 
       {approvals.length > 0 && (
         <div className="approvals">
-          <b>{approvals.length} waiting for your approval</b>
+          <div className="approvals-head">
+            <b>{approvals.length} waiting for your approval</b>
+            {approvals.length > 1 && (
+              <div>
+                <button className="btn light sm" onClick={() => approvals.forEach((a) => approve(a.id, true))}>
+                  Approve all
+                </button>
+                <button className="btn light sm" onClick={() => approvals.forEach((a) => approve(a.id, false))}>
+                  Reject all
+                </button>
+              </div>
+            )}
+          </div>
           {approvals.slice(0, 3).map((a) => (
             <div key={a.id} className="approval">
               <Avatar name={rep(a.repId)?.name ?? '?'} color={rep(a.repId)?.color} size={26} />
-              <span className="grow">
+              <span className="grow" title={a.text}>
                 <b>
                   {a.company}: {a.from} → {a.to}
                 </b>

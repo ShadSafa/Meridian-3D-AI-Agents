@@ -7,6 +7,7 @@ import { getState, openConfig, setState, toast, updateSettings, useStore } from 
 import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty } from '../../workspace'
 import { Avatar, Card } from '../bits'
 import AccessCard from '../AccessCard'
+import AdapterCard from '../AdapterCard'
 import AiProviderForm from '../AiProviderForm'
 import { session } from '../../session'
 import { Choice, Swatches } from '../controls'
@@ -236,6 +237,7 @@ MeridianHQ.work('sophie')                      // Sophie's AI agent works the ne
 MeridianHQ.importWorkspace({ members, deals })`}</pre>
         </Card>
 
+        <AdapterCard />
         <AccessCard />
       </div>
 

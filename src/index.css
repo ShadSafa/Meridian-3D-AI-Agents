@@ -4226,3 +4226,8 @@ kbd {
 .user-list small { font-size: 12px; color: var(--muted); }
 .user-list select { height: 36px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 .user-add { margin-top: 14px; align-items: end; }
+
+/* Connected system card */
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 13px; }
+.kv dt { color: var(--muted, #6b6b73); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }

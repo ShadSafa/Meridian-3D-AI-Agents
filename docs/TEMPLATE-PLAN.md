@@ -70,7 +70,7 @@ Not done in Phase 1, moved on:
 - Configurable floor layout beyond 10 desks, and the wall logo and colours per pack.
 
 **Phase 2: data and product plumbing (1 to 2 weeks)**
-- `DataAdapter` interface (`getAgents`, `getTasks`, `subscribe`, `command`) with a mock adapter and a REST/webhook adapter. This replaces the `window.MeridianHQ` approach for production use.
+- **Done:** `DataAdapter` interface (`getAgents`, `getTasks`, `subscribe`, `command`) with a mock adapter and a REST/webhook adapter, see [ADAPTERS.md](ADAPTERS.md). `window.MeridianHQ` stays for demos and scripts only.
 - **Done:** persistence on the server so state is shared across users, and basic login (see [SHARED-DATA.md](SHARED-DATA.md)). It is a JSON file, not SQLite or Postgres, which is enough for one client's team; swap `server/store.js` if one outgrows it.
 - **Done:** configurable metrics (a pack `metrics` block, see [OFFICE-PACKS.md](OFFICE-PACKS.md)) and a Customer Support pack. An Operations pack is a new JSON file now.
 

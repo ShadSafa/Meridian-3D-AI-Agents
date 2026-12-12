@@ -40,7 +40,7 @@ async function push() {
   if (json === lastJson) return
   sending = true
   try {
-    const res = await apiJson('PUT', '/api/workspace', { rev: session.rev, data: JSON.parse(json) })
+    const res = await apiJson('PUT', '/api/workspace', { rev: session.rev, data: JSON.parse(json), clientId })
     session.rev = res.rev
     lastJson = json
   } catch (err) {
@@ -84,8 +84,11 @@ export function startSync() {
 
   const events = new EventSource('/api/events')
   events.addEventListener('rev', (e) => {
-    const { rev } = JSON.parse(e.data)
-    if (rev !== session.rev) pull().catch(() => {})
+    const { rev, client } = JSON.parse(e.data)
+    // Our own save echoing back (or an older one) is nothing new, and pulling it
+    // would overwrite changes made since.
+    if (client === clientId || rev <= session.rev) return
+    pull().catch(() => {})
   })
   // A brand-new server has nothing saved yet: store this browser's data first.
   if (!session.rev) push()

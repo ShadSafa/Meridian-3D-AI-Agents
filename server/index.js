@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import { authEnabled, clearCookie, createUser, deleteUser, listUsers, sessionCookie, sessionUser, updateUser, verifyLogin, verifyOwn } from './auth.js'
+import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvents, sendCommand, webhookAllowed } from './adapter.js'
 import { chat, clearSaved, publicStatus, saveConfig } from './llm.js'
 import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
 
@@ -86,6 +87,9 @@ const streams = new Set()
 onWorkspaceChange((evt) => {
   for (const res of streams) res.write(`event: rev\ndata: ${JSON.stringify(evt)}\n\n`)
 })
+onFeed((evt) => {
+  for (const res of streams) res.write(`event: feed\ndata: ${JSON.stringify(evt)}\n\n`)
+})
 setInterval(() => {
   for (const res of streams) res.write(': keep-alive\n\n')
 }, 25_000).unref()
@@ -100,6 +104,13 @@ function basicAuthOk(req) {
 
 async function api(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/healthz') return send(res, 200, { ok: true })
+
+  // The outside system pushes events here. It has its own token, not a login.
+  if (req.method === 'POST' && url.pathname === '/api/webhook') {
+    if (!webhookAllowed(req)) return send(res, 401, { error: 'Bad or missing webhook token.' })
+    const body = await readJson(req)
+    return send(res, 200, pushEvents(Array.isArray(body) ? body : (body.events ?? [body])))
+  }
 
   // ---- sign-in and sessions ----
   const user = sessionUser(req)
@@ -157,7 +168,7 @@ async function api(req, res, url) {
     }
     if (req.method === 'PUT') {
       const body = await readJson(req, 8_000_000)
-      const out = putWorkspace(body.data, body.rev, user?.name ?? 'someone')
+      const out = putWorkspace(body.data, body.rev, user?.name ?? 'someone', String(body.clientId ?? '').slice(0, 40))
       return out.ok ? send(res, 200, { rev: out.workspace.rev }) : send(res, 409, { error: 'Someone else saved first.', workspace: out.workspace })
     }
   }
@@ -168,6 +179,12 @@ async function api(req, res, url) {
     req.on('close', () => streams.delete(res))
     return
   }
+  // ---- the connected system (see server/adapter.js) ----
+  if (req.method === 'GET' && url.pathname === '/api/adapter') return send(res, 200, adapterInfo())
+  if (req.method === 'GET' && url.pathname === '/api/adapter/snapshot') return send(res, 200, await fetchSnapshot())
+  if (req.method === 'GET' && url.pathname === '/api/adapter/feed') return send(res, 200, { events: pendingEvents() })
+  if (req.method === 'POST' && url.pathname === '/api/adapter/ack') return send(res, 200, { acked: ackEvents((await readJson(req)).seq) })
+  if (req.method === 'POST' && url.pathname === '/api/adapter/command') return send(res, 200, await sendCommand(await readJson(req)))
   if (req.method === 'POST' && url.pathname === '/api/lease') {
     const { clientId } = await readJson(req)
     return send(res, 200, { leader: claimLease(String(clientId ?? '')) })
@@ -215,7 +232,7 @@ http
   .createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
     if (url.pathname === '/healthz' || url.pathname === '/api/healthz') return send(res, 200, 'ok')
-    if (!basicAuthOk(req)) return send(res, 401, 'Authentication required', { 'www-authenticate': 'Basic realm="Meridian HQ"' })
+    if (url.pathname !== '/api/webhook' && !basicAuthOk(req)) return send(res, 401, 'Authentication required', { 'www-authenticate': 'Basic realm="Meridian HQ"' })
     try {
       if (url.pathname.startsWith('/api/')) await api(req, res, url)
       else serveStatic(req, res, url)

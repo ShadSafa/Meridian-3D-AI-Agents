@@ -34,14 +34,14 @@ export function validWorkspace(data) {
 
 // Saves when the caller saw the latest revision; otherwise returns the latest so
 // the client can take it.
-export function putWorkspace(data, baseRev, by) {
+export function putWorkspace(data, baseRev, by, client = '') {
   if (!validWorkspace(data)) throw Object.assign(new Error('Invalid workspace.'), { status: 400 })
   const current = workspace?.rev ?? 0
   if (Number(baseRev) !== current) return { ok: false, workspace }
   const { members, deals, emails = [], settings = {} } = data
   workspace = { rev: current + 1, updatedAt: Date.now(), updatedBy: by, data: { members, deals, emails, settings } }
   writeJson('workspace.json', workspace)
-  for (const fn of listeners) fn({ rev: workspace.rev, by })
+  for (const fn of listeners) fn({ rev: workspace.rev, by, client })
   return { ok: true, workspace }
 }
 

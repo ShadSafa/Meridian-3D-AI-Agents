@@ -2,6 +2,7 @@ import { CLOSED, LOST, OPEN_STAGES, WON, nextDealId } from './data/crm'
 import { PACK, cap } from './pack'
 import { fmtMetric } from './lib/stats'
 import { applyKpi } from './agentCfg'
+import { notify } from './adapters/outbox'
 import { bumpKpis } from './kpis'
 import { findMember, getState, nextId, pushActivity, setState, toast } from './store'
 
@@ -24,6 +25,7 @@ export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
   const now = Date.now()
   const owner = findMember(deal.ownerId)
   const reopening = deal.stage === WON && stage !== WON
+  notify({ type: 'task.move', id, stage, from: deal.stage }, by)
 
   setState((st) => ({
     deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, stage, updatedAt: now }, { kind: 'stage', from: deal.stage, to: stage, by }) : d)),
@@ -64,12 +66,13 @@ export function advanceDeal(id, by) {
   moveDeal(id, OPEN_STAGES[i + 1] ?? WON, by)
 }
 
-export function addDeal({ title, company, value, ownerId, stage = OPEN_STAGES[0] }, by = 'You') {
+export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGES[0], ...extra }, by = 'You') {
   const now = Date.now()
-  const deal = { id: nextDealId(), title, company, value: Number(value) || 0, stage, ownerId, createdAt: now, updatedAt: now, history: [{ at: now, kind: 'created', to: stage, by }] }
+  const deal = { ...extra, id: id ?? nextDealId(), title, company, value: Number(value) || 0, stage, ownerId, createdAt: now, updatedAt: now, history: [{ at: now, kind: 'created', to: stage, by }] }
   const owner = findMember(ownerId)
   setState((s) => ({ deals: [deal, ...s.deals] }))
-  pushActivity({ type: 'new', dealId: deal.id, memberId: ownerId, color: owner?.color, text: `${by === 'You' ? 'You added' : `${owner?.name} added`} ${company} as a new ${PACK.terms.item}` })
+  notify({ type: 'task.create', task: { id: deal.id, title, company, value: deal.value, stage, ownerId } }, by)
+  if (by !== 'import') pushActivity({ type: 'new', dealId: deal.id, memberId: ownerId, color: owner?.color, text: `${by === 'You' ? 'You added' : `${owner?.name} added`} ${company} as a new ${PACK.terms.item}` })
   if (by === 'You') toast({ tone: 'info', title: 'Deal created', body: `${company} · ${title}` })
   return deal
 }
@@ -84,6 +87,7 @@ export function updateDeal(id, patch, by = 'You') {
   if ('value' in next) next.value = Math.max(0, Number(next.value) || 0)
   const changed = Object.keys(EDITABLE).filter((k) => k in next && (next[k] ?? '') !== (deal[k] ?? ''))
   if (!changed.length) return
+  notify({ type: 'task.update', id, patch: Object.fromEntries(changed.map((k) => [k, next[k]])) }, by)
   const text = `${by} edited ${changed.map((k) => EDITABLE[k]).join(', ')}`
   setState((s) => ({
     deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, ...next, updatedAt: Date.now() }, { kind: 'edit', text, by }) : d)),
@@ -101,9 +105,10 @@ export function deleteDealNote(id, noteId) {
   setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? { ...d, notes: (d.notes ?? []).filter((n) => n.id !== noteId) } : d)) }))
 }
 
-export function deleteDeal(id) {
+export function deleteDeal(id, by = 'You') {
   const deal = getState().deals.find((d) => d.id === id)
   if (!deal) return
+  notify({ type: 'task.delete', id }, by)
   setState((s) => ({
     deals: s.deals.filter((d) => d.id !== id),
     approvals: s.approvals.filter((a) => a.dealId !== id),

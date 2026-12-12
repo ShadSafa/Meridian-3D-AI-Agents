@@ -37,6 +37,7 @@ let state = {
   panel: null,
   focusDeal: null,
   dealOpen: null, // id of the deal shown in the details panel
+  adapter: null, // status of the connected system (see src/adapters)
   contactQuery: '',
   novaOpen: false,
   expanded: false,

@@ -29,6 +29,7 @@ export default function CameraRig() {
     c.touches.two = ACTION.TOUCH_DOLLY_SCREEN_PAN
     c.setBoundary(BOUNDS)
     cameraApi.attach(c)
+    c.addEventListener('sleep', cameraApi.remember)
 
     const down = (e) => {
       if (typing() || e.metaKey || e.ctrlKey) return
@@ -44,6 +45,7 @@ export default function CameraRig() {
     window.addEventListener('keyup', up)
     window.addEventListener('blur', clear)
     return () => {
+      c.removeEventListener('sleep', cameraApi.remember)
       cameraApi.attach(null)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)

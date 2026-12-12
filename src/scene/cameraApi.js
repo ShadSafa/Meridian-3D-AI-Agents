@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { STORAGE_KEY } from '../config'
 import { LAYOUT } from '../data/team'
 import { positions } from './nav'
 
@@ -8,6 +9,17 @@ let controls = null
 // The views to return to after zooming in on a rep or after a meeting.
 let saved = null
 let beforeMeeting = null
+// The view you left the camera in is remembered across refreshes (per browser).
+// Zooming on a rep or a meeting is temporary and never saved.
+const VIEW_KEY = () => `${STORAGE_KEY}:view`
+const stored = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY()))
+    return Array.isArray(v) && v.length === 6 && v.every(Number.isFinite) ? v : null
+  } catch {
+    return null
+  }
+}
 const view = () => [...controls.getPosition(new Vector3()).toArray(), ...controls.getTarget(new Vector3()).toArray()]
 
 export const cameraApi = {
@@ -15,10 +27,24 @@ export const cameraApi = {
     controls = c
     saved = null
     beforeMeeting = null
-    c?.setLookAt(...HOME, false)
+    c?.setLookAt(...(stored() ?? HOME), false)
+  },
+  // Called when the camera comes to rest: keep a free view for the next visit.
+  remember() {
+    if (!controls || saved || beforeMeeting) return
+    try {
+      localStorage.setItem(VIEW_KEY(), JSON.stringify(view().map((n) => Math.round(n * 1000) / 1000)))
+    } catch {
+      // Storage full or blocked: the default view is used next time.
+    }
   },
   home() {
     saved = null
+    try {
+      localStorage.removeItem(VIEW_KEY())
+    } catch {
+      // Nothing saved to forget.
+    }
     controls?.setLookAt(...HOME, true)
   },
   // Frame the meeting table, remembering the view to come back to afterwards.

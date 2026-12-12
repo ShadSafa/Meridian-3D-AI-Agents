@@ -4132,12 +4132,12 @@ kbd {
 .dp-progress { padding: 16px 14px 14px; border-radius: 18px; background: var(--soft); }
 .dp-steps { display: flex; list-style: none; margin: 0; padding: 0; }
 .dp-step { position: relative; flex: 1 1 0; min-width: 0; }
-.dp-step::before { content: ''; position: absolute; top: 13px; left: -50%; right: 50%; height: 3px; border-radius: 2px; background: var(--line); }
+.dp-step::before { content: ''; z-index: 0; position: absolute; top: 13px; left: -50%; right: 50%; height: 3px; border-radius: 2px; background: var(--line); }
 .dp-step:first-child::before { display: none; }
 .dp-step.done::before, .dp-step.current::before { background: var(--accent); }
 .dp-step button { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 2px; text-align: center; cursor: pointer; }
-.dp-step button:disabled { cursor: default; }
-.dp-dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--card); box-shadow: 0 0 0 2px var(--line); transition: transform .12s; }
+.dp-step button:disabled { cursor: default; opacity: 1; }
+.dp-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--card); box-shadow: 0 0 0 2px var(--line); transition: transform .12s; }
 .dp-step button:not(:disabled):hover .dp-dot { transform: scale(1.12); box-shadow: 0 0 0 2px var(--accent); }
 .dp-step.done .dp-dot { color: #fff; background: var(--accent); box-shadow: none; }
 .dp-step.current .dp-dot { color: #fff; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 5px var(--accent); }

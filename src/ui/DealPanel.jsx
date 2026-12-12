@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { draftEmail } from '../ai/email'
 import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
-import { CLOSED, LOST, OPEN_STAGES, STAGE_LABEL, WON, companyOf, emailOf } from '../data/crm'
+import { CLOSED, LOST, OPEN_STAGES, WON, companyOf, emailOf } from '../data/crm'
 import { fmtMoney, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
@@ -63,9 +63,9 @@ function Progress({ deal, now }) {
           const isEnd = stage === WON
           return (
             <li key={stage} className={`dp-step ${state}${isEnd ? ' end' : ''}`}>
-              <button type="button" onClick={() => go(stage)} disabled={stage === deal.stage} title={stage === deal.stage ? 'Current stage' : `Move to ${STAGE_LABEL[stage]}`}>
+              <button type="button" onClick={() => go(stage)} disabled={stage === deal.stage} title={stage === deal.stage ? 'Current stage' : `Move to ${stage}`}>
                 <span className="dp-dot">{state === 'done' || (isEnd && state === 'current') ? <Icon name="check" size={13} /> : i + 1}</span>
-                <b>{STAGE_LABEL[stage]}</b>
+                <b>{stage}</b>
                 <small>{time[stage] != null && (state !== 'todo' || lost) ? span(time[stage]) : state === 'current' ? 'now' : ''}</small>
               </button>
             </li>
@@ -74,7 +74,7 @@ function Progress({ deal, now }) {
       </ol>
       {lost && (
         <p className="dp-lost">
-          <i /> This {PACK.terms.item} was marked <b>{STAGE_LABEL[LOST]}</b>
+          <i /> This {PACK.terms.item} was marked <b>{LOST}</b>
           {time[LOST] != null && ` ${span(time[LOST])} ago`}.
         </p>
       )}
@@ -84,18 +84,18 @@ function Progress({ deal, now }) {
             <span className="flip">
               <Icon name="arrow" size={15} />
             </span>
-            {closed ? `Reopen at ${STAGE_LABEL[prev]}` : `Back to ${STAGE_LABEL[prev]}`}
+            {closed ? `Reopen at ${prev}` : `Back to ${prev}`}
           </button>
         )}
         <span className="grow" />
         {!closed && (
           <button type="button" className="btn light danger" onClick={() => go(LOST)}>
-            Mark {STAGE_LABEL[LOST].toLowerCase()}
+            Mark {LOST.toLowerCase()}
           </button>
         )}
         {next && (
           <button type="button" className="btn dark" onClick={() => go(next)}>
-            {next === WON ? `Mark ${STAGE_LABEL[WON].toLowerCase()}` : `Advance to ${STAGE_LABEL[next]}`}
+            {next === WON ? `Mark ${WON.toLowerCase()}` : `Advance to ${next}`}
             <Icon name="arrow" size={15} />
           </button>
         )}
@@ -181,7 +181,7 @@ function Details({ deal, members }) {
         </label>
         <label>
           <span>Value</span>
-          <input type="number" min="0" step="10" value={form.value} onChange={set('value')} />
+          <input type="number" min="0" step="1" value={form.value} onChange={set('value')} />
         </label>
         <label>
           <span>Owner</span>
@@ -234,10 +234,10 @@ function Details({ deal, members }) {
 function Activity({ deal, emails, now }) {
   const rows = useMemo(() => {
     const list = (deal.history ?? []).map((h) => {
-      if (h.kind === 'stage') return { at: h.at, icon: 'arrow', tone: h.to === WON ? 'green' : h.to === LOST ? 'red' : 'blue', title: `Moved to ${STAGE_LABEL[h.to] ?? h.to}`, sub: `from ${STAGE_LABEL[h.from] ?? h.from} · by ${h.by}` }
+      if (h.kind === 'stage') return { at: h.at, icon: 'arrow', tone: h.to === WON ? 'green' : h.to === LOST ? 'red' : 'blue', title: `Moved to ${h.to}`, sub: `from ${h.from} · by ${h.by}` }
       if (h.kind === 'agent') return { at: h.at, icon: 'sparkle', tone: 'violet', title: h.title ?? 'Agent work', sub: `${h.by}: “${h.text}”` }
       if (h.kind === 'edit') return { at: h.at, icon: 'settings', tone: 'gray', title: h.text, sub: '' }
-      return { at: h.at, icon: 'plus', tone: 'gray', title: `Added as ${STAGE_LABEL[h.to] ?? h.to}`, sub: `by ${h.by}` }
+      return { at: h.at, icon: 'plus', tone: 'gray', title: `Added as ${h.to}`, sub: `by ${h.by}` }
     })
     if (!list.some((r) => r.title.startsWith('Added'))) list.push({ at: deal.createdAt, icon: 'plus', tone: 'gray', title: 'Created', sub: '' })
     for (const e of emails) list.push({ at: e.at, icon: 'mail', tone: 'amber', title: e.subject ? `Email drafted: ${e.subject}` : 'Email drafted', sub: '' })
@@ -283,7 +283,7 @@ function Emails({ deal, emails, now }) {
                 <span className="grow">
                   <b>{e.status === 'writing' ? 'Writing…' : e.subject || '(no subject)'}</b>
                   <small>
-                    To {e.to || e.contact || e.company} · {STAGE_LABEL[e.stage] ?? e.stage}
+                    To {e.to || e.contact || e.company} · {e.stage}
                   </small>
                 </span>
                 <time>{timeAgo(e.at, now)}</time>

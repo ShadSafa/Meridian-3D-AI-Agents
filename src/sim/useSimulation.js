@@ -37,6 +37,20 @@ function step() {
       setTimeout(() => updateMember(rep.id, { coffee: false }), 11000)
     }
   }
+  // Idle agents take a break on the lounge sofa (two seats), those with nothing
+  // to work on first.
+  const onSofa = s.members.filter((m) => m.lounge).length
+  if (!s.meeting && onSofa < 2 && Math.random() < 0.2) {
+    const openBy = new Set(s.deals.filter((d) => OPEN_STAGES.includes(d.stage)).map((d) => d.ownerId))
+    const idle = s.members.slice(0, FLOOR_SEATS).filter((m) => !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !walking.has(m.id) && m.active !== false)
+    const bored = idle.filter((m) => !openBy.has(m.id))
+    const pool = bored.length ? bored : idle
+    const rep = pool[Math.floor(Math.random() * pool.length)]
+    if (rep) {
+      updateMember(rep.id, { lounge: true })
+      setTimeout(() => updateMember(rep.id, { lounge: false }), 22000 + Math.random() * 20000)
+    }
+  }
   if (!s.settings.demo) return
 
   if (s.settings.agentMode === 'off' && Math.random() < (s.meeting ? 0.15 : 0.55)) {

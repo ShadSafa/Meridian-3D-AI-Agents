@@ -116,7 +116,7 @@ export function agentTick() {
   if (s.members.filter((m) => m.working).length >= MAX_WORKING) return
   const idle = s.members
     .slice(0, FLOOR_SEATS)
-    .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !walking.has(m.id))
+    .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !walking.has(m.id))
     .filter((m) => s.deals.some((d) => d.ownerId === m.id && OPEN_STAGES.includes(d.stage)))
   if (!idle.length) return
   runAgentTask(idle[Math.floor(Math.random() * idle.length)].id)

@@ -41,6 +41,13 @@ const POSES = {
     head: [-0.42, 0.5 + Math.sin(t * 2) * 0.05],
     bob: 0,
   }),
+  relax: (t) => ({
+    legs: [SIT, SIT],
+    armL: [-0.55, 0.14],
+    armR: [-0.55, -0.14],
+    head: [-0.04 + Math.sin(t * 0.6) * 0.03, Math.sin(t * 0.35) * 0.3],
+    bob: 0,
+  }),
   meeting: (t) => ({
     legs: [SIT, SIT],
     armL: [-1.0, 0.12],

@@ -4,7 +4,8 @@ import { Html } from '@react-three/drei'
 import Chibi from './Chibi'
 import { useAccent } from './materials'
 import { applyPose, blink } from './poses'
-import { dampAngle, placeOf, positions, route, walking } from './nav'
+import { MathUtils } from 'three'
+import { SOFA_SEAT_HEIGHT, claimSofa, dampAngle, placeOf, positions, releaseSofa, route, walking } from './nav'
 import { getState, openAgentMenu, selectMember, useStore } from '../store'
 import { fmtMetric, fmtMetricShort, seeded, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
@@ -79,6 +80,7 @@ function seatedPose(s, m, place) {
   if (Date.now() < m.celebrateUntil) return 'cheer'
   if (place === 'cabin') return m.bubble ? 'standTalk' : 'stand'
   if (place === 'coffee') return 'sip'
+  if (place === 'sofa') return m.bubble ? 'talk' : 'relax'
   if (place === 'meeting') return m.bubble ? 'meetingTalk' : s.head.bubble || s.nova.bubble ? 'briefing' : 'meeting'
   if (m.bubble) return 'talk'
   if (s.nova.mode === 'guiding' && s.nova.targetId === m.id) return 'listen'
@@ -115,6 +117,7 @@ export default function Character({ member, index }) {
     return () => {
       delete positions[member.id]
       walking.delete(member.id)
+      releaseSofa(member.id)
     }
   }, [member.id, index])
 
@@ -129,9 +132,14 @@ export default function Character({ member, index }) {
     if (!m) return
 
     // Finish the current walk, then head wherever the rep is needed now.
-    const goal = s.meeting ? 'meeting' : m.visiting ? 'cabin' : m.coffee ? 'coffee' : 'desk'
+    let goal = s.meeting ? 'meeting' : m.visiting ? 'cabin' : m.coffee ? 'coffee' : m.lounge && !m.working ? 'sofa' : 'desk'
+    if (goal === 'sofa') {
+      n.seat = claimSofa(m.id)
+      if (n.seat === -1) goal = 'desk' // both seats taken
+    } else if (n.at !== 'sofa') releaseSofa(m.id)
     if (!n.path.length && goal !== n.at) {
-      n.path = route(index, n.at, goal)
+      if (n.at === 'sofa') releaseSofa(m.id)
+      n.path = route(index, n.at, goal, n.seat)
       n.at = goal
       n.delay = goal === 'meeting' ? (index % 10) * 0.12 : 0
       walking.add(m.id)
@@ -157,12 +165,15 @@ export default function Character({ member, index }) {
       }
       pose = 'walk'
     } else if (!n.path.length) {
-      n.yaw = placeOf(index, n.at).yaw
+      n.yaw = placeOf(index, n.at, n.seat).yaw
       pose = seatedPose(s, m, n.at)
     } else {
       pose = 'type'
     }
 
+    // Sofa cushions sit higher than office chairs: rise as the last steps are taken.
+    const onSofa = n.at === 'sofa' && n.path.length <= 1
+    g.position.y = MathUtils.damp(g.position.y, onSofa ? SOFA_SEAT_HEIGHT : 0, 8, dt)
     g.rotation.y = dampAngle(g.rotation.y, n.yaw, 9, dt)
     applyPose(rig.current, pose, t, dt)
     blink(rig.current, t)

@@ -79,6 +79,35 @@ export function pathToCoffee(index) {
   return [...open, { x: coffeeSpot.x - 0.05, z }, { x: coffeeSpot.x, z: coffeeSpot.z }]
 }
 
+// The lounge sofa (placed in Office.jsx at x -7.4, z 4.2, facing the camera).
+// Two seats, one per cushion. The back of the sofa faces the desks, so people
+// walk round its right-hand end and sit down from the front.
+const SOFA = { x: -7.4, z: 4.2 }
+export const SOFA_SEATS = 2
+const sofaSeats = Array(SOFA_SEATS).fill(null)
+export const SOFA_SEAT_HEIGHT = 0.2 // the cushion is higher than an office chair
+
+export function claimSofa(id) {
+  const held = sofaSeats.indexOf(id)
+  if (held !== -1) return held
+  const free = sofaSeats.indexOf(null)
+  if (free !== -1) sofaSeats[free] = id
+  return free
+}
+
+export function releaseSofa(id) {
+  const i = sofaSeats.indexOf(id)
+  if (i !== -1) sofaSeats[i] = null
+}
+
+export const sofaSeat = (seat) => ({ x: SOFA.x + (seat === 0 ? -0.64 : 0.64), z: SOFA.z + 0.1, yaw: 0 })
+
+export function pathToSofa(index, seat = 0) {
+  const side = toOpenFloor(index)[0]
+  const spot = sofaSeat(seat)
+  return [side, { x: side.x, z: SOFA.z - 1.1 }, { x: SOFA.x + 1.9, z: SOFA.z - 1.1 }, { x: SOFA.x + 1.9, z: SOFA.z + 0.85 }, { x: spot.x, z: SOFA.z + 0.85 }, { x: spot.x, z: spot.z }]
+}
+
 export function pathToCabin(index) {
   const off = (index % 3) * 0.35 - 0.35
   return [...toOpenFloor(index), DOOR_OUT, DOOR_IN, { x: visitSpot.x + off, z: visitSpot.z }]
@@ -90,15 +119,16 @@ const back = (path, index) => {
 }
 
 // Walking routes between the three places a rep can be.
-export function route(index, from, to) {
+export function route(index, from, to, seat = 0) {
   if (from === to) return []
-  const leg = { meeting: pathToMeeting, cabin: pathToCabin, coffee: pathToCoffee }
+  const leg = { meeting: pathToMeeting, cabin: pathToCabin, coffee: pathToCoffee, sofa: (i) => pathToSofa(i, seat) }
   if (from === 'desk') return leg[to](index)
   if (to === 'desk') return back(leg[from](index), index)
-  return [...route(index, from, 'desk'), ...route(index, 'desk', to)]
+  return [...route(index, from, 'desk', seat), ...route(index, 'desk', to, seat)]
 }
 
-export function placeOf(index, place) {
+export function placeOf(index, place, seat = 0) {
+  if (place === 'sofa') return sofaSeat(seat)
   if (place === 'meeting') return meetingSeat(index)
   if (place === 'coffee') return coffeeSpot
   if (place === 'cabin') {

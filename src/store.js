@@ -28,7 +28,7 @@ if (saved.deals) syncDealCounter(saved.deals)
 let state = {
   settings,
   // Transient on-floor state never survives a reload.
-  members: (saved.members ?? SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false })),
+  members: (saved.members ?? SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false, lounge: false })),
   deals: saved.deals ?? SEED_DEALS,
   activity: [],
   toasts: [],
@@ -163,7 +163,7 @@ subscribe(() => {
 })
 
 // The persisted part of a member: everything except what only exists on the 3D floor.
-export const TRANSIENT = ['bubble', 'visiting', 'working', 'coffee']
+export const TRANSIENT = ['bubble', 'visiting', 'working', 'coffee', 'lounge']
 export const persistable = ({ members, deals, emails, settings }) => ({
   members: members.map((m) => Object.fromEntries(Object.entries(m).filter(([k]) => !TRANSIENT.includes(k)))),
   deals,
@@ -183,7 +183,7 @@ export function applyWorkspace(data) {
     settings: nextSettings,
     deals: data.deals,
     emails: (data.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
-    members: data.members.map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, ...s.members.find((x) => x.id === m.id), ...m })),
+    members: data.members.map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, lounge: false, ...s.members.find((x) => x.id === m.id), ...m })),
     agentsRev: JSON.stringify(nextSettings.agents ?? {}) === prev ? s.agentsRev : s.agentsRev + 1,
   }))
 }

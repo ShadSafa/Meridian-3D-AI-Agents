@@ -1,14 +1,16 @@
 {
-  "_comment": "Per-client branding and office pack. Loaded at startup, so it can be edited on the server without rebuilding. Packs: sales, real-estate, recruiting. Use \"packUrl\" for a custom pack file. Any key from DEFAULT_SETTINGS in src/config.js can be overridden here.",
-  "pack": "sales",
-  "brand": "Meridian HQ",
-  "wordmark": "meridian",
-  "accent": "#F26B3A",
+  "_comment": "Standards (standards-hrc.com): HR consultancy and training. Copy this file to public/client.config.json.",
+  "pack": "standards",
+  "brand": "Standards HQ",
+  "wordmark": "standards",
+  "accent": "#D0A030",
+  "font": "'Open Sans'",
+  "fontUrl": "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;500;600&display=swap",
   "currency": "USD",
   "locale": "en-US",
   "adminName": "Admin",
-  "adminRole": "Sales Manager",
+  "adminRole": "Programs Director",
   "demo": true,
   "agentMode": "approve",
-  "storageKey": "meridian-hq:v1"
+  "storageKey": "standards-hq:v1"
 }

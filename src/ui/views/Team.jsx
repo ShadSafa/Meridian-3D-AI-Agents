@@ -4,12 +4,21 @@ import { OPEN_STAGES } from '../../data/crm'
 import { fmtKpi } from '../../agentCfg'
 import { fmtMetric, fmtMoney, kpiCatalog, kpiOf, pctOf, rankedBy, statusOf, teamTotals } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
-import { selectMember, setTab, useStore } from '../../store'
+import { getState, openConfig, selectMember, setState, setTab, useStore } from '../../store'
+import { makeMember } from '../../data/looks'
+import { FLOOR_SEATS } from '../../config'
 import { Avatar, Card } from '../bits'
 import TrainerLibrary from '../TrainerLibrary'
 import Icon from '../Icon'
 import RankBy from '../RankBy'
 import { metric } from '../../metrics'
+
+function removeRep(id) {
+  const { members, deals } = getState()
+  if (members.length <= 1) return
+  const rest = members.filter((m) => m.id !== id)
+  setState({ members: rest, deals: deals.map((d) => (d.ownerId === id ? { ...d, ownerId: rest[0].id } : d)), selectedId: null })
+}
 
 export default function Team() {
   const members = useStore((s) => s.members)
@@ -36,9 +45,15 @@ export default function Team() {
       <div className="view-head">
         <div>
           <h1>Team</h1>
-          <p>{members.length} {PACK.terms.workers} on the floor. Coach anyone with {PACK.coach.name}, or jump to them in the 3D office.</p>
+          <p>{members.length} {PACK.terms.workers} on the floor (the first {FLOOR_SEATS} sit in the 3D office). Coach anyone with {PACK.coach.name}, or jump to them in the 3D office.</p>
         </div>
-        <RankBy />
+        <div className="head-actions">
+          <RankBy />
+          <button className="btn dark" onClick={() => openConfig({ kind: 'member', draft: makeMember({ name: '' }) })}>
+            <Icon name="plus" size={16} />
+            Add {PACK.terms.worker}
+          </button>
+        </div>
       </div>
 
       <div className="summary-row">
@@ -148,6 +163,12 @@ export default function Team() {
                 >
                   <Icon name="grid" size={16} />
                   On floor
+                </button>
+                <button className="btn light" onClick={() => openConfig({ kind: 'member', id: m.id })}>
+                  Config
+                </button>
+                <button className="icon-btn ghost" disabled={members.length <= 1} onClick={() => removeRep(m.id)} aria-label={`Remove ${m.name}`} title={`Remove ${PACK.terms.worker}`}>
+                  <Icon name="x" size={16} />
                 </button>
               </div>
             </Card>

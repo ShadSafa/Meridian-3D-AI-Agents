@@ -1,11 +1,8 @@
 import { useRef } from 'react'
-import { FLOOR_SEATS } from '../../config'
-import { makeMember } from '../../data/looks'
-import { fmtMetric } from '../../lib/stats'
 import { PACK, cap } from '../../pack'
-import { getState, openConfig, setState, toast, updateSettings, useStore } from '../../store'
+import { setState, toast, updateSettings, useStore } from '../../store'
 import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty } from '../../workspace'
-import { Avatar, Card } from '../bits'
+import { Card } from '../bits'
 import AccessCard from '../AccessCard'
 import AdapterCard from '../AdapterCard'
 import AiProviderForm from '../AiProviderForm'
@@ -24,16 +21,8 @@ const CURRENCIES = [
   ['SAR', 'en-SA'],
 ]
 
-function removeRep(id) {
-  const { members, deals } = getState()
-  if (members.length <= 1) return
-  const rest = members.filter((m) => m.id !== id)
-  setState({ members: rest, deals: deals.map((d) => (d.ownerId === id ? { ...d, ownerId: rest[0].id } : d)), selectedId: null })
-}
-
 export default function Settings() {
   const settings = useStore((s) => s.settings)
-  const members = useStore((s) => s.members)
   const deals = useStore((s) => s.deals)
   const ai = useStore((s) => s.ai)
   const autoCoach = useStore((s) => s.autoCoach)
@@ -53,7 +42,7 @@ export default function Settings() {
       <div className="view-head">
         <div>
           <h1>Settings</h1>
-          <p>Make {settings.brand} yours: brand, team, characters and data. Changes save automatically in this browser.</p>
+          <p>Make {settings.brand} yours: brand, AI and data. Changes save automatically in this browser.</p>
         </div>
       </div>
 
@@ -153,41 +142,6 @@ export default function Settings() {
               <span />
             </span>
           </label>
-        </Card>
-
-        <Card className="span-2">
-          <div className="card-head">
-            <div>
-              <h3>Team & characters</h3>
-              <p>
-                {members.length} {PACK.terms.workers} · the first {FLOOR_SEATS} sit on the 3D floor. Click Config (or right-click an agent in the 3D office) to change everything about an agent.
-              </p>
-            </div>
-            <button className="btn dark" onClick={() => openConfig({ kind: 'member', draft: makeMember({ name: '' }) })}>
-              <Icon name="plus" size={16} />
-              Add {PACK.terms.worker}
-            </button>
-          </div>
-          <div className="rep-list">
-            {members.map((m, i) => (
-              <div key={m.id} className="rep-row">
-                <Avatar name={m.name} color={m.color} size={36} />
-                <div className="grow">
-                  <b>{m.name}</b>
-                  <small>
-                    {m.role} · target {fmtMetric(m.target)}
-                  </small>
-                </div>
-                <span className={`pill ${i < FLOOR_SEATS ? 'tone-green' : 'tone-gray'}`}>{i < FLOOR_SEATS ? 'On the floor' : 'Off the floor'}</span>
-                <button className="btn light sm" onClick={() => openConfig({ kind: 'member', id: m.id })}>
-                  Config
-                </button>
-                <button className="icon-btn ghost" disabled={members.length <= 1} onClick={() => removeRep(m.id)} aria-label={`Remove ${m.name}`} title={`Remove ${PACK.terms.worker}`}>
-                  <Icon name="x" size={16} />
-                </button>
-              </div>
-            ))}
-          </div>
         </Card>
 
         <Card className="span-2">

@@ -3,6 +3,8 @@ import { addAttendees, applySeatFee, recordPayment, removeAttendee, removePaymen
 import { RSVPS, RSVP_LABEL, attendeeStats, attendeesCsv, dueOf, paidOf, payState } from '../lib/attendees'
 import { fmtMetric } from '../lib/stats'
 import { toast } from '../store'
+import { metric } from '../metrics'
+import { PACK } from '../pack'
 import Icon from './Icon'
 
 const PAY_LABEL = { none: '—', unpaid: 'Unpaid', partial: 'Part paid', paid: 'Paid' }
@@ -127,6 +129,8 @@ export default function AttendeesTab({ deal }) {
           <b>{fmtMetric(s.outstanding)}</b>
         </div>
       </div>
+
+      <p className="dp-empty at-hint">Each payment you record counts toward the owner's {metric().label.toLowerCase()} right away; winning this {PACK.terms.item} adds nothing on top.</p>
 
       <div className="form-grid at-event">
         <Field label="Date" type="date" value={deal.eventDate ?? ''} onCommit={(v) => updateEvent(deal.id, { eventDate: v })} />

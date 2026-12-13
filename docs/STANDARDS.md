@@ -24,7 +24,7 @@ Every item is a **proposal** for a consulting service, an in-house training or a
 | Fees & payment | Invoices and collects fees |
 | Delivered & paid (won) / Declined (lost) | Thank-you with certificates, or a gracious close |
 
-The dashboard figure is **Fees collected**: a proposal's value is credited only when it reaches Delivered & paid.
+The dashboard figure is **Fees collected**: money counts as attendee payments are recorded (see below).
 
 Agents know the whole catalogue (about 100 courses in 8 categories) through the pack's persona. The full list with durations is in `examples/standards/catalogue.json`.
 
@@ -47,7 +47,9 @@ Each proposal has an **Attendees** tab (turned on by `"attendees": true` in the 
 - **Copy emails** (for the current filter, e.g. everyone with no reply) and **Export CSV**.
 - The agents see the summary ("12 invited: 7 confirmed of 14 seats… $2,400 outstanding") in their Invitations, Replies and Fees prompts and in drafted emails.
 
-Attendees are stored on the proposal, so they save and sync with it. The proposal's own value is still the headline fee; attendee payments do not change it.
+Attendees are stored on the proposal, so they save and sync with it.
+
+**Fees collected follows real payments.** Recording a payment adds it to the proposal owner's "Fees collected" (leaderboard, targets, dashboard, reports and the agent's revenue KPI) straight away; removing a payment or an attendee takes it back. Winning a proposal that has attendees adds nothing on top, so nothing counts twice. A proposal with no attendees still credits its value when it is won, as before. Deleting a proposal, reopening a won one, or changing its owner moves the credited money accordingly. The proposal's own value stays the quoted fee. The demo payments on the seed data are not counted, so the starting figures stay as they are.
 
 ## Not built yet
 

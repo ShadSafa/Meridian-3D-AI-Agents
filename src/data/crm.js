@@ -87,7 +87,7 @@ function seedAttendees(rnd, deal) {
     const rsvp = late ? (r < 0.25 ? 'yes' : 'invited') : r < 0.7 ? 'yes' : r < 0.82 ? 'maybe' : r < 0.9 ? 'no' : 'invited'
     const owes = rsvp === 'yes'
     const paidAll = deal.stage === WON || (deal.stage === ATTENDEE_STAGES[2] && rnd() < 0.55)
-    const payments = owes && paidAll ? [{ id: `p${i}`, at: deal.updatedAt, amount: fee, method: 'transfer' }] : []
+    const payments = owes && paidAll ? [{ id: `p${i}`, at: deal.updatedAt, amount: fee, method: 'transfer', credited: false }] : []
     return { id: `${deal.id}-a${i}`, name, email: `${name.toLowerCase().replace(/\s+/g, '.')}@${co}.co`, phone: '', rsvp, fee, waived: false, payments, invitedAt: deal.createdAt }
   })
   const date = new Date(now + (7 + Math.floor(rnd() * 30)) * DAY).toISOString().slice(0, 10)

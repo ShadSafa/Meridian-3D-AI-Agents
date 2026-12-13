@@ -9,11 +9,34 @@ import { findMember, getState, nextId, pushActivity, setState, toast } from './s
 const HISTORY_MAX = 80
 export const addHistory = (deal, entry) => ({ ...deal, history: [...(deal.history ?? []), { at: Date.now(), ...entry }].slice(-HISTORY_MAX) })
 
+// Offices that track attendees (pack flag "attendees") count money when it
+// arrives: each recorded payment credits the owner, and winning such a
+// proposal credits nothing extra. Other proposals credit their value on a win.
+export const paysByAttendees = (deal) => Boolean(PACK.attendees) && (deal.attendees?.length ?? 0) > 0
+// What a win credited. Older saved deals have no `winCredit`: they credited their value.
+export const winCreditOf = (deal) => (deal.stage === WON || deal.winCredit != null ? (deal.winCredit ?? deal.value) : 0)
+
 // Takes back what a win credited to the owner (reopening or deleting a won deal).
-const uncredit = (members, deal) =>
-  members.map((m) =>
-    m.id === deal.ownerId ? applyKpi(applyKpi({ ...m, sales: Math.max(0, m.sales - deal.value), deals: Math.max(0, m.deals - 1) }, 'won', -1), 'revenue', -deal.value) : m,
+// `withPayments` also takes back the attendee payments that were credited (deleting).
+const uncredit = (members, deal, withPayments = false) => {
+  const amount = winCreditOf(deal) + (withPayments ? creditedPayments(deal) : 0)
+  return members.map((m) =>
+    m.id === deal.ownerId
+      ? applyKpi(applyKpi({ ...m, sales: Math.max(0, m.sales - amount), deals: Math.max(0, m.deals - (deal.stage === WON ? 1 : 0)) }, 'won', deal.stage === WON ? -1 : 0), 'revenue', -amount)
+      : m,
   )
+}
+
+// Sum of attendee payments that were credited to the owner's figure.
+export const creditedPayments = (deal) =>
+  (deal.attendees ?? []).reduce((sum, a) => sum + (a.payments ?? []).reduce((t, p) => (p.credited === false ? t : t + (Number(p.amount) || 0)), 0), 0)
+
+// Moves a credited amount between members (a payment arrives, is removed, or the owner changes).
+export function creditOwner(ownerId, delta) {
+  if (!delta) return
+  setState((st) => ({ members: st.members.map((m) => (m.id === ownerId ? applyKpi({ ...m, sales: Math.max(0, m.sales + delta) }, 'revenue', delta) : m)) }))
+  if (delta > 0) bumpKpis(ownerId, 'revenue', delta)
+}
 
 // Applies a stage change and its side effects: a win credits the owner's
 // sales and makes their 3D character celebrate at the desk. `force` lets the
@@ -25,15 +48,16 @@ export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
   const now = Date.now()
   const owner = findMember(deal.ownerId)
   const reopening = deal.stage === WON && stage !== WON
+  const credit = stage === WON ? (paysByAttendees(deal) ? 0 : deal.value) : 0
   notify({ type: 'task.move', id, stage, from: deal.stage }, by)
 
   setState((st) => ({
-    deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, stage, updatedAt: now }, { kind: 'stage', from: deal.stage, to: stage, by }) : d)),
+    deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, stage, updatedAt: now, ...(stage === WON ? { winCredit: credit } : reopening ? { winCredit: undefined } : {}) }, { kind: 'stage', from: deal.stage, to: stage, by }) : d)),
     members:
       stage === WON
         ? st.members.map((m) =>
             m.id === deal.ownerId
-              ? { ...m, sales: m.sales + deal.value, deals: m.deals + 1, celebrateUntil: now + 2800, lastDeal: { amount: deal.value, at: now } }
+              ? { ...m, sales: m.sales + credit, deals: m.deals + 1, celebrateUntil: now + 2800, lastDeal: { amount: paysByAttendees(deal) ? creditedPayments(deal) || deal.value : deal.value, at: now } }
               : m,
           )
         : reopening
@@ -44,7 +68,7 @@ export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
   // KPIs that track wins, revenue and forward moves follow the move.
   if (stage === WON) {
     bumpKpis(deal.ownerId, 'won', 1)
-    bumpKpis(deal.ownerId, 'revenue', deal.value)
+    bumpKpis(deal.ownerId, 'revenue', credit)
   }
   if (OPEN_STAGES.includes(deal.stage) && (stage === WON || OPEN_STAGES.indexOf(stage) > OPEN_STAGES.indexOf(deal.stage))) bumpKpis(deal.ownerId, 'advanced', 1)
 
@@ -88,9 +112,21 @@ export function updateDeal(id, patch, by = 'You') {
   const changed = Object.keys(EDITABLE).filter((k) => k in next && (next[k] ?? '') !== (deal[k] ?? ''))
   if (!changed.length) return
   notify({ type: 'task.update', id, patch: Object.fromEntries(changed.map((k) => [k, next[k]])) }, by)
+  if (next.ownerId && next.ownerId !== deal.ownerId) transferCredit(deal, next.ownerId)
   const text = `${by} edited ${changed.map((k) => EDITABLE[k]).join(', ')}`
   setState((s) => ({
     deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, ...next, updatedAt: Date.now() }, { kind: 'edit', text, by }) : d)),
+  }))
+}
+
+// A new owner takes over the money already credited for this deal.
+function transferCredit(deal, toId) {
+  const amount = winCreditOf(deal) + creditedPayments(deal)
+  if (!amount) return
+  setState((st) => ({
+    members: st.members.map((m) =>
+      m.id === deal.ownerId ? { ...m, sales: Math.max(0, m.sales - amount) } : m.id === toId ? { ...m, sales: m.sales + amount } : m,
+    ),
   }))
 }
 
@@ -114,7 +150,7 @@ export function deleteDeal(id, by = 'You') {
     approvals: s.approvals.filter((a) => a.dealId !== id),
     emails: s.emails.filter((e) => e.dealId !== id),
     dealOpen: s.dealOpen === id ? null : s.dealOpen,
-    members: deal.stage === WON ? uncredit(s.members, deal) : s.members,
+    members: uncredit(s.members, deal, true),
   }))
   toast({ tone: 'info', title: 'Deal deleted', body: `${deal.company} · ${deal.title}` })
 }

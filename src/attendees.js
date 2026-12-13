@@ -1,4 +1,4 @@
-import { addHistory } from './crm'
+import { addHistory, creditOwner } from './crm'
 import { fmtMetric } from './lib/stats'
 import { parseAttendees } from './lib/attendees'
 import { getState, setState, toast } from './store'
@@ -46,19 +46,30 @@ export function updateAttendee(id, attId, patch) {
   patchAttendee(id, attId, (a) => ({ ...a, ...next }), `You edited ${nameOf(id, attId)}`)
 }
 
+// A payment credits the proposal owner's "fees collected" figure, unless the
+// proposal was already won and credited its full value (then it would count twice).
 export function recordPayment(id, attId, amount, method = 'transfer') {
   const value = Number(amount)
   if (!(value > 0)) return
+  const deal = getState().deals.find((d) => d.id === id)
   const name = nameOf(id, attId)
-  patchAttendee(id, attId, (a) => ({ ...a, payments: [...(a.payments ?? []), { id: uid(), at: Date.now(), amount: value, method }] }), `Payment of ${fmtMetric(value)} from ${name}`)
+  const credited = !(deal?.winCredit > 0)
+  patchAttendee(id, attId, (a) => ({ ...a, payments: [...(a.payments ?? []), { id: uid(), at: Date.now(), amount: value, method, credited }] }), `Payment of ${fmtMetric(value)} from ${name}`)
+  if (credited && deal) creditOwner(deal.ownerId, value)
   toast({ tone: 'win', title: `Payment received`, body: `${name} · ${fmtMetric(value)}` })
 }
 
 export function removePayment(id, attId, payId) {
+  const deal = getState().deals.find((d) => d.id === id)
+  const pay = deal?.attendees?.find((a) => a.id === attId)?.payments?.find((p) => p.id === payId)
+  if (pay && pay.credited !== false) creditOwner(deal.ownerId, -pay.amount)
   patchAttendee(id, attId, (a) => ({ ...a, payments: (a.payments ?? []).filter((p) => p.id !== payId) }), `Payment removed for ${nameOf(id, attId)}`)
 }
 
 export function removeAttendee(id, attId) {
+  const deal = getState().deals.find((d) => d.id === id)
+  const paid = (deal?.attendees?.find((a) => a.id === attId)?.payments ?? []).reduce((t, p) => (p.credited === false ? t : t + p.amount), 0)
+  if (paid) creditOwner(deal.ownerId, -paid)
   const name = nameOf(id, attId)
   edit(id, (d) => ({ ...d, attendees: (d.attendees ?? []).filter((a) => a.id !== attId) }), `You removed ${name}`)
 }

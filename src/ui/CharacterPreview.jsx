@@ -5,7 +5,7 @@ import { NeutralToneMapping } from 'three'
 import Chibi from '../scene/Chibi'
 import { applyPose, blink } from '../scene/poses'
 
-const POSES = ['wave', 'champion', 'talk', 'walk']
+const POSES = ['wave', 'champion', 'talk', 'walk', 'smokeStand']
 
 function Figure({ look, pose }) {
   const rig = useRef(null)

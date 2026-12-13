@@ -16,7 +16,7 @@ const TABS = {
   head: [['profile', 'Profile'], ['look', 'Look'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
   coach: [['profile', 'Profile'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
 }
-const POSES = [['wave', 'Wave'], ['talk', 'On call'], ['champion', 'Cheer'], ['walk', 'Walk']]
+const POSES = [['wave', 'Wave'], ['talk', 'On call'], ['champion', 'Cheer'], ['walk', 'Walk'], ['smokeStand', 'Smoke']]
 
 // What each kind of agent starts from when the popup opens.
 function initialDraft(config) {
@@ -196,7 +196,7 @@ function AgentConfigForm({ config }) {
   const isMember = kind === 'member'
   const [draft, setDraft] = useState(() => initialDraft(config))
   const [tab, setTab] = useState('profile')
-  const [pose, setPose] = useState('wave')
+  const [pose, setPose] = useState(() => (isMember && config.id && getState().members.find((m) => m.id === config.id)?.smoker !== false ? 'smokeStand' : 'wave'))
   const models = useStore((s) => s.ai.models)
   const defaultModel = useStore((s) => s.ai.model)
   const set = (key) => (value) => setDraft((d) => ({ ...d, [key]: value }))
@@ -251,9 +251,9 @@ function AgentConfigForm({ config }) {
       <div className={showPreview ? 'studio-body' : 'cfg-body'}>
         {showPreview && (
           <div className="studio-preview">
-            <CharacterPreview member={look} pose={pose} />
+            <CharacterPreview member={look} pose={pose === 'smokeStand' && !(isMember && look.smoker !== false) ? 'wave' : pose} />
             <div className="segmented small">
-              {POSES.map(([k, l]) => (
+              {POSES.filter(([k]) => k !== 'smokeStand' || (isMember && look.smoker !== false)).map(([k, l]) => (
                 <button key={k} className={pose === k ? 'active' : ''} onClick={() => setPose(k)}>
                   {l}
                 </button>

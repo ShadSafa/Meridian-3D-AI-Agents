@@ -489,6 +489,10 @@ function Chibi({ look, ref, ...props }) {
                 <mesh material={mats.accent} position-y={-0.058}>
                   <cylinderGeometry args={[0.0125, 0.0125, 0.012, 8]} />
                 </mesh>
+                <mesh position-y={0.04}>
+                  <cylinderGeometry args={[0.0118, 0.0118, 0.032, 8]} />
+                  <meshStandardMaterial color="#a8703c" roughness={0.8} />
+                </mesh>
               </group>
             )}
             {side > 0 && (

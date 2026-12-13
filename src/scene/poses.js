@@ -60,6 +60,18 @@ const POSES = {
       bob: 0,
     }
   },
+  // The same drag-and-puff, standing (the Look preview).
+  smokeStand: (t) => {
+    const c = (t % 6) / 6
+    const up = Math.min(1, Math.max(0, Math.sin(c * Math.PI * 2 - 0.4) * 2.2))
+    return {
+      legs: [0, 0],
+      armL: [0.05, -0.1],
+      armR: [-0.3 - up * 1.8, -0.15 - up * 0.2],
+      head: [-0.05 - up * 0.06, Math.sin(t * 0.5) * 0.15 * (1 - up)],
+      bob: 0,
+    }
+  },
   meeting: (t) => ({
     legs: [SIT, SIT],
     armL: [-1.0, 0.12],
@@ -149,10 +161,10 @@ export function applyPose(rig, name, t, dt) {
   if (rig.brows) rig.brows.position.y = damp(rig.brows.position.y, excited ? 0.02 : curious ? 0.01 : 0, 10, dt)
   if (rig.phone) rig.phone.visible = name === 'call'
   if (rig.cup) rig.cup.visible = name === 'sip'
-  if (rig.cig) rig.cig.visible = name === 'smoke'
+  if (rig.cig) rig.cig.visible = name.startsWith('smoke')
   if (rig.smoke) {
-    rig.smoke.visible = name === 'smoke'
-    if (name === 'smoke') {
+    rig.smoke.visible = name.startsWith('smoke')
+    if (name.startsWith('smoke')) {
       rig.smoke.children.forEach((puff, i) => {
         const age = (t * 0.28 + i / 3) % 1
         puff.position.set(Math.sin(age * 6 + i) * 0.05, age * 0.5, age * 0.1)

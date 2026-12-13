@@ -2983,6 +2983,10 @@ dd {
   flex: 1;
 }
 
+.approval .btn {
+  flex-shrink: 0;
+}
+
 .approval .icon-btn {
   flex-shrink: 0;
 }

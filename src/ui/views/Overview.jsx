@@ -359,6 +359,11 @@ function WorkforceCard() {
                 </b>
                 <small>“{a.text}”</small>
               </span>
+              {a.fileId && (
+                <button className="btn light sm" onClick={() => setState({ libraryOpen: true, libraryFolder: a.dealId })}>
+                  Review
+                </button>
+              )}
               <button className="icon-btn sm" onClick={() => approve(a.id, true)} aria-label="Approve">
                 <Icon name="check" size={14} />
               </button>

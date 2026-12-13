@@ -487,8 +487,9 @@ function Chibi({ look, ref, ...props }) {
                   <cylinderGeometry args={[0.011, 0.011, 0.11, 8]} />
                   <meshStandardMaterial color={look.cigarette === 'brown' ? '#6b4423' : '#f4f1ea'} roughness={0.7} />
                 </mesh>
-                <mesh material={mats.accent} position-y={-0.058}>
+                <mesh position-y={-0.058}>
                   <cylinderGeometry args={[0.0125, 0.0125, 0.012, 8]} />
+                  <meshStandardMaterial color="#ff6a00" emissive="#ff4500" emissiveIntensity={0.9} roughness={0.5} />
                 </mesh>
                 <mesh position-y={0.04}>
                   <cylinderGeometry args={[0.0118, 0.0118, 0.032, 8]} />

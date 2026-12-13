@@ -2,6 +2,7 @@ import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
 import { LOST, OPEN_STAGES, WON } from '../data/crm'
 import { collectedOf, owedOf, realizedOf } from './attendees'
+import { PAST_REVENUE, PAST_TARGET } from '../data/team'
 let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 let symbol = '$'
 
@@ -144,3 +145,33 @@ export const initials = (name) =>
     .map((p) => p[0])
     .slice(0, 2)
     .join('')
+
+// Money that really arrived, by how many months ago (0 = this month). Attendee
+// payments count on the day they were recorded; a won proposal without attendees
+// counts its value on the day it was won. Only credited money is included, so
+// the months always add up to what the leaderboard shows.
+export function monthlyCredits(deals, now = new Date()) {
+  const out = {}
+  const add = (at, amount) => {
+    if (!(amount > 0) || !at) return
+    const d = new Date(at)
+    const back = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth())
+    out[Math.max(0, back)] = (out[Math.max(0, back)] ?? 0) + amount
+  }
+  for (const d of deals) {
+    for (const a of d.attendees ?? []) for (const p of a.payments ?? []) if (p.credited !== false) add(p.at, Number(p.amount))
+    if (d.stage === WON) add([...(d.history ?? [])].reverse().find((h) => h.kind === 'stage' && h.to === WON)?.at ?? d.updatedAt, d.winCredit ?? d.value)
+  }
+  return out
+}
+
+// The 12-month revenue and target series for the charts. Other offices use the
+// demo history plus this month's total. Offices that track attendees layer the
+// real money on the demo history month by month, and this month shows what is
+// left of the team total, so the last point always equals the headline figure.
+export function revenueSeries(totals, credits = {}) {
+  const past = PAST_REVENUE.map((v, i) => v + (PACK.attendees ? credits[11 - i] ?? 0 : 0))
+  const earlier = PACK.attendees ? Object.entries(credits).reduce((s, [back, v]) => (Number(back) > 0 ? s + v : s), 0) : 0
+  const current = Math.max(0, totals.sales - earlier)
+  return { revenue: [...past, current], targets: [...PAST_TARGET, totals.target], prev: past[past.length - 1] }
+}

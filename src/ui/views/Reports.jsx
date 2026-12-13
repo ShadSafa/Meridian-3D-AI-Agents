@@ -2,10 +2,10 @@ import { useId, useMemo, useState } from 'react'
 import { exportDealsCsv } from '../../crm'
 import { LOST, OPEN_STAGES, STAGES, WON } from '../../data/crm'
 import { PACK } from '../../pack'
-import { MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
+import { MONTHS } from '../../data/team'
 import { barPath, hbarPath, niceMax } from '../../lib/chart'
 import { fmtKpi } from '../../agentCfg'
-import { fmtMetric, fmtMetricShort, fmtMoney, kpiCatalog, kpiOf, pctOf, pipelineStats, ranked, teamTotals } from '../../lib/stats'
+import { fmtMetric, fmtMetricShort, fmtMoney, kpiCatalog, kpiOf, monthlyCredits, pctOf, pipelineStats, ranked, revenueSeries, teamTotals } from '../../lib/stats'
 import { useStore } from '../../store'
 import { Card } from '../bits'
 import Icon from '../Icon'
@@ -166,8 +166,7 @@ export default function Reports() {
   const deals = useStore((s) => s.deals)
   const t = teamTotals(members)
   const p = pipelineStats(deals)
-  const revenue = [...PAST_REVENUE, t.sales]
-  const targets = [...PAST_TARGET, t.target]
+  const { revenue, targets } = revenueSeries(t, useMemo(() => monthlyCredits(deals), [deals]))
   const byRep = useMemo(() => ranked(members).map((m) => ({ label: m.name, value: m.sales, note: `${pctOf(m.sales, m.target)}% of target` })), [members])
   const byStage = STAGES.map((stage) => ({ label: stage, value: stage === WON ? p.won.value : p.get(stage).value, note: `${p.get(stage).count} ${PACK.terms.items}`, highlight: false }))
   const ytd = revenue.reduce((a, b) => a + b, 0)

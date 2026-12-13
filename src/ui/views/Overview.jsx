@@ -4,8 +4,8 @@ import { CLOSED, LOST, OPEN_STAGES, WON } from '../../data/crm'
 import { approve } from '../../ai/agents'
 import { draftEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
-import { CURRENT_MONTH, MONTHS, PAST_REVENUE, PAST_TARGET } from '../../data/team'
-import { fmtDate, fmtMetric, fmtMetricShort, fmtShort, kpiCatalog, kpiOf, pctOf, pipelineStats, rankedBy, teamTotals, timeAgo } from '../../lib/stats'
+import { CURRENT_MONTH, MONTHS } from '../../data/team'
+import { fmtDate, fmtMetric, fmtMetricShort, fmtShort, kpiCatalog, kpiOf, monthlyCredits, pctOf, pipelineStats, rankedBy, revenueSeries, teamTotals, timeAgo } from '../../lib/stats'
 import { fmtKpi } from '../../agentCfg'
 import { useNow } from '../../lib/useNow'
 import { barPath, niceMax } from '../../lib/chart'
@@ -25,7 +25,7 @@ function RevenueCard() {
   const t = teamTotals(members)
   const p = pipelineStats(deals)
   const shown = useAnimatedNumber(t.sales)
-  const prev = PAST_REVENUE[PAST_REVENUE.length - 1]
+  const { prev } = revenueSeries(t, useMemo(() => monthlyCredits(deals), [deals]))
   const stages = [
     { stage: OPEN_STAGES[Math.max(0, OPEN_STAGES.length - 2)], note: 'Awaiting reply' },
     { stage: OPEN_STAGES[OPEN_STAGES.length - 1], note: 'Closing soon' },
@@ -119,8 +119,10 @@ function RevenueChart() {
   const t = teamTotals(members)
   const [hover, setHover] = useState(null)
   const id = useId().replace(/:/g, '')
-  const revenue = [...PAST_REVENUE, t.sales].slice(-8)
-  const targets = [...PAST_TARGET, t.target].slice(-8)
+  const deals = useStore((s) => s.deals)
+  const series = revenueSeries(t, useMemo(() => monthlyCredits(deals), [deals]))
+  const revenue = series.revenue.slice(-8)
+  const targets = series.targets.slice(-8)
   const months = MONTHS.slice(-8)
   const W = 420
   const H = 220

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
-import { CURRENT_MONTH, LAYOUT, MONTHS, PAST_REVENUE, PAST_TARGET } from '../data/team'
-import { fmtMetric, fmtMetricShort, pctOf } from '../lib/stats'
+import { CURRENT_MONTH, LAYOUT, MONTHS } from '../data/team'
+import { fmtMetric, fmtMetricShort, monthlyCredits, pctOf, revenueSeries } from '../lib/stats'
 import { useStore } from '../store'
 import { useAccent } from './materials'
 import { canvasTexture, UI_FONT } from './textures'
@@ -27,10 +27,8 @@ function hatch(ctx, accent) {
 }
 
 // The office TV: revenue (white) stacked with what's left to target (orange stripes).
-function drawRevenue(ctx, totals, accent) {
-  const revenue = [...PAST_REVENUE, totals.sales]
-  const targets = [...PAST_TARGET, totals.target]
-  const prev = PAST_REVENUE[PAST_REVENUE.length - 1]
+function drawRevenue(ctx, totals, accent, credits) {
+  const { revenue, targets, prev } = revenueSeries(totals, credits)
   const delta = ((totals.sales - prev) / prev) * 100
 
   ctx.fillStyle = '#161618'
@@ -100,10 +98,11 @@ function drawRevenue(ctx, totals, accent) {
 export default function WallScreen() {
   const sales = useStore((s) => s.members.reduce((sum, m) => sum + m.sales, 0))
   const target = useStore((s) => s.members.reduce((sum, m) => sum + m.target, 0))
+  const creditsKey = useStore((s) => JSON.stringify(monthlyCredits(s.deals)))
   const accent = useAccent()
   const texture = useMemo(
-    () => canvasTexture(CW, CH, (ctx) => drawRevenue(ctx, { sales, target, progress: pctOf(sales, target) }, accent)),
-    [sales, target, accent],
+    () => canvasTexture(CW, CH, (ctx) => drawRevenue(ctx, { sales, target, progress: pctOf(sales, target) }, accent, JSON.parse(creditsKey))),
+    [sales, target, accent, creditsKey],
   )
   useEffect(() => () => texture.dispose(), [texture])
 

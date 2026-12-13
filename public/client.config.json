@@ -28,15 +28,33 @@
     ]
   },
   "docTheme": {
-    "primary": "#202A44",
+    "primary": "#202040",
     "accent": "#D0A030",
-    "ink": "#2B303B",
+    "ink": "#202040",
     "muted": "#5A6173",
-    "paper": "#F5F0EB",
+    "paper": "#F6F7FA",
     "headingFont": "Montserrat",
     "bodyFont": "Garet",
     "footer": "STANDARDS · Work today. A better tomorrow. · standards-hrc.com",
-    "web": "www.standards-hrc.com"
+    "web": "www.standards-hrc.com",
+    "badge": "15 YEARS OF EXCELLENCE",
+    "tagline": "Research · Customization · Excellence",
+    "motto": "A vision beyond standards",
+    "company": "STANDARDS HRC",
+    "highlights": [
+      "15 years of excellence",
+      "4 offices serving 12 countries",
+      "93% learning outcome satisfaction",
+      "Practical content, interactive delivery"
+    ],
+    "address": [
+      "Beirut HQ (Verdun, Tamer Mallat Street, 7th floor)",
+      "Doha | Dubai | NYC",
+      "+961 1 790 435 | +961 81 774 208",
+      "info@standards-hrc.com",
+      "standards-hrc.com"
+    ],
+    "whyName": "Standards-HRC"
   },
   "fonts": [
     {

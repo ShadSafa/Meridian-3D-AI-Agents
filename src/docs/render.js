@@ -217,9 +217,9 @@ async function toDocx(spec, t) {
 }
 
 // ---------- PowerPoint ----------
-// Follows the company's catalogue design: a warm paper background, navy lettering,
-// titles with a light first part and a bold last word, the logo at the top and the
-// website at the bottom. Course outlines use the catalogue's navy course page.
+// Follows the company's proposal template: a split cover (paper left, navy right),
+// content slides with a navy band, the logo and a gold rule, white cards with gold
+// bars, a navy closing slide with the office details and next steps.
 const chunk = (list, n) => (list.length ? Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n)) : [[]])
 
 async function toPptx(spec, t) {
@@ -230,94 +230,175 @@ async function toPptx(spec, t) {
   p.title = spec.title
   const NAVY = t.hex.primary
   const PAPER = t.hex.paper
-  const web = (t.web || t.footer.split('·').pop() || '').trim().toUpperCase()
+  const GOLD = t.hex.accent
+  const GREY = t.hex.muted
+  const DEEP = '002060'
+  const CARD = '2A2A57'
+  const EDGE = 'D7DBE6'
   const H = { fontFace: t.headingFont }
-  const B = { fontFace: t.bodyFont, color: t.hex.ink }
-  const light = t.logos.light
-  const dark = t.logos.dark
-
-  // "Programme and format" -> light "Programme and", bold "format"
-  const titleRuns = (text, color, size) => {
-    const parts = String(text).trim().split(' ')
-    const last = parts.pop()
-    return [
-      ...(parts.length ? [{ text: `${parts.join(' ')} `, options: { bold: false, fontSize: size, color, ...H } }] : []),
-      { text: last, options: { bold: true, fontSize: size, color, ...H } },
-    ]
-  }
+  const B = { fontFace: t.bodyFont }
+  const dark = t.logos.dark || t.logos.light
+  const client = spec.client || ''
+  const date = (spec.meta ?? []).find(([k]) => /^date/i.test(k))?.[1] || new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })
+  const year = (String(date).match(/\d{4}/) ?? [new Date().getFullYear()])[0]
+  const forWhom = (spec.meta ?? []).find(([k]) => /^prepared for/i.test(k))?.[1] || client
   const logoAt = (slide, lg, x, y, w) => lg && slide.addImage({ data: lg.data, x, y, w, h: w / lg.ratio })
-  const footer = (slide, onDark) => web && slide.addText(web, { x: 3.2, y: 6.95, w: 6.9, h: 0.35, align: 'center', fontFace: t.headingFont, bold: true, fontSize: 12, color: onDark ? PAPER : NAVY })
+  const box = (s, text, o) => s.addText(text, { margin: 0, valign: 'middle', ...o })
+  const rule = (s, x, y, w) => s.addShape('line', { x, y, w, h: 0, line: { color: GOLD, width: 1 } })
+  const note = (s, text, color = GREY) => box(s, text, { x: 0.75, y: 7.1, w: 12, h: 0.2, align: 'right', italic: true, fontSize: 9, color, ...B })
+  const foot = client ? `Prepared for ${client} - for client presentation` : ''
 
-  // Cover
+  // ----- Cover: paper left, navy right -----
   const cover = p.addSlide()
   cover.background = { color: PAPER }
-  logoAt(cover, light, (13.33 - 4.6) / 2, 0.9, 4.6)
-  if (!light) cover.addText(t.brand.toUpperCase(), { x: 1, y: 1, w: 11.33, h: 0.8, align: 'center', bold: true, fontSize: 30, color: NAVY, ...H })
-  cover.addText(titleRuns(spec.title, NAVY, 38), { x: 1, y: 2.5, w: 11.33, h: 1.7, align: 'center', valign: 'middle' })
-  cover.addShape('rect', { x: 6.07, y: 4.35, w: 1.2, h: 0.06, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
-  if (spec.subtitle) cover.addText(spec.subtitle, { x: 1, y: 4.55, w: 11.33, h: 0.5, align: 'center', fontSize: 20, color: t.hex.accent, fontFace: t.bodyFont })
-  const sub = (spec.meta ?? []).map(([k, v]) => `${k}: ${v}`).slice(0, 3).join('   ·   ')
-  if (sub) cover.addText(sub, { x: 1, y: 5.2, w: 11.33, h: 0.7, align: 'center', fontSize: 12, color: t.hex.muted, fontFace: t.bodyFont, valign: 'top' })
-  footer(cover, false)
+  cover.addShape('rect', { x: 6.3, y: 0, w: 7.03, h: 7.5, fill: { color: NAVY }, line: { color: NAVY } })
+  cover.addShape('rect', { x: 6.3, y: 0, w: 7.03, h: 7.5, fill: { color: DEEP, transparency: 55 }, line: { type: 'none' } })
+  box(cover, year, { x: 0.65, y: 0.9, w: 3.5, h: 1.05, bold: true, fontSize: 60, color: GOLD, ...H })
+  if (t.badge) box(cover, t.badge, { x: 0.7, y: 2.15, w: 4.8, h: 0.3, bold: true, fontSize: 10, color: GOLD, ...H })
+  const heading = String(spec.title).toUpperCase()
+  const size = heading.length <= 16 ? 36 : heading.length <= 34 ? 28 : 22
+  box(cover, [{ text: heading, options: { breakLine: Boolean(spec.kind) } }, ...(spec.kind ? [{ text: String(spec.kind).toUpperCase(), options: {} }] : [])], { x: 0.68, y: 2.5, w: 5.25, h: 1.3, bold: true, fontSize: size, color: NAVY, ...H })
+  const prepared = [client || forWhom ? `Prepared for ${client || forWhom}` : '', `Date: ${date}`].filter(Boolean)
+  box(cover, prepared.map((x, i) => ({ text: x, options: { breakLine: i < prepared.length - 1 } })), { x: 0.7, y: 3.95, w: 5.3, h: 0.7, fontSize: 13, color: GREY, ...B })
+  cover.addShape('rect', { x: 0.72, y: 5.1, w: 0.18, h: 0.18, fill: { color: GOLD }, line: { color: GOLD } })
+  box(cover, t.company || t.brand.toUpperCase(), { x: 0.96, y: 5.05, w: 3.6, h: 0.24, bold: true, fontSize: 14, color: NAVY, ...H })
+  const contact = client && forWhom !== client ? String(forWhom).replace(new RegExp(`,?\\s*${client.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`), '') : ''
+  if (contact) box(cover, `Contact: ${contact}`, { x: 6.8, y: 1.1, w: 6.2, h: 0.3, bold: true, fontSize: 10, color: GOLD, ...H })
+  if (t.tagline) box(cover, t.tagline, { x: 6.8, y: 1.5, w: 5.8, h: 0.35, bold: true, fontSize: 14, color: 'FFFFFF', ...B })
+  rule(cover, 6.8, 2.0, 2.2)
+  if (t.motto) box(cover, t.motto, { x: 6.8, y: 2.12, w: 4.8, h: 0.3, italic: true, fontSize: 12, color: 'FFFFFF', ...B })
+  logoAt(cover, dark, 10.07, 6.66, 2.45)
 
-  for (const sec of spec.sections) {
+  // ----- Content slides -----
+  const slide = (title, cont) => {
+    const s = p.addSlide()
+    s.background = { color: PAPER }
+    s.addShape('rect', { x: 0, y: 0, w: 13.33, h: 0.45, fill: { color: NAVY }, line: { color: NAVY } })
+    s.addShape('rect', { x: 0, y: 0.45, w: 13.33, h: 0.08, fill: { color: GOLD }, line: { color: GOLD } })
+    logoAt(s, dark, 0.68, 0.06, 1.67)
+    box(s, cont ? `${title} (continued)` : title, { x: 0.75, y: 0.78, w: 11.8, h: 0.55, bold: true, fontSize: 28, color: NAVY, ...H })
+    rule(s, 0.75, 1.55, 2.6)
+    note(s, foot)
+    return s
+  }
+  const BOTTOM = 6.95
+  const lines = (text, cpl) => Math.max(1, Math.ceil(String(text).length / cpl))
+  // A white card with a gold bar: a label (optional) and text.
+  const row = (s, y, label, text) => {
+    const h = Math.max(0.62, 0.3 + 0.25 * lines(text, label ? 85 : 120))
+    s.addShape('roundRect', { x: 0.78, y, w: 12, h, fill: { color: 'FFFFFF' }, line: { color: EDGE, width: 1 }, rectRadius: 0.05 })
+    s.addShape('rect', { x: 0.78, y, w: 0.18, h, fill: { color: GOLD }, line: { color: GOLD } })
+    if (label) box(s, label, { x: 1.1, y: y + 0.1, w: 3, h: h - 0.2, bold: true, fontSize: 15, color: NAVY, ...H })
+    box(s, text, { x: label ? 4.2 : 1.2, y: y + 0.1, w: label ? 8.3 : 11.2, h: h - 0.2, fontSize: 12.5, color: label ? GREY : NAVY, ...B })
+    return h + 0.16
+  }
+
+  spec.sections.forEach((sec, idx) => {
     if (sec.course) {
-      // The catalogue's course page: navy, with the objectives and outline side by side.
+      // Course page: navy, gold bar, introduction, then objectives and outline in cards.
       const c = sec.course
-      const objs = chunk(c.objectives ?? [], 9)
-      const outs = chunk(c.outlines ?? [], 12)
+      const objs = chunk(c.objectives ?? [], 8)
+      const outs = chunk(c.outlines ?? [], 10)
       const pages = Math.max(objs.length, outs.length)
       for (let i = 0; i < pages; i++) {
         const s = p.addSlide()
         s.background = { color: NAVY }
-        s.addShape('rect', { x: 12.2, y: 0, w: 1.13, h: 7.5, fill: { color: PAPER }, line: { color: PAPER } })
-        s.addText((c.category ?? '').toUpperCase().split('').join(' '), { x: 9.015, y: 3.185, w: 7.5, h: 1.13, align: 'center', valign: 'middle', rotate: 270, fontSize: 18, color: t.hex.accent, fontFace: t.headingFont, charSpacing: 2 })
-        s.addText(i ? `${c.title} (continued)` : c.title, { x: 0.5, y: 0.45, w: 9.2, h: 0.9, fontSize: 28, bold: true, color: PAPER, valign: 'middle', ...H })
-        logoAt(s, dark, 10.1, 0.5, 1.9)
-        let y = 1.55
+        s.addShape('rect', { x: 0, y: 0, w: 0.35, h: 7.5, fill: { color: GOLD }, line: { color: GOLD } })
+        box(s, (i ? `${c.title} (continued)` : c.title).toUpperCase(), { x: 0.78, y: 0.55, w: 9.6, h: 0.7, bold: true, fontSize: 24, color: 'FFFFFF', ...H })
+        logoAt(s, dark, 10.8, 0.62, 1.9)
+        rule(s, 0.82, 1.35, 2.6)
+        const meta = [c.category, c.days ? `${c.days} day${c.days === 1 ? '' : 's'}${c.hours ? ` · ${c.hours} hours` : ''}` : ''].filter(Boolean).join('   ·   ')
+        if (meta) box(s, meta, { x: 0.82, y: 1.45, w: 11.5, h: 0.3, bold: true, fontSize: 11, color: GOLD, ...H })
+        let y = 1.9
         if (i === 0 && c.introduction) {
-          s.addText([{ text: 'Introduction :', options: { bold: true, breakLine: true, fontSize: 14 } }, { text: c.introduction, options: { fontSize: 13 } }], { x: 0.6, y, w: 11.2, h: 1.9, valign: 'top', color: PAPER, fontFace: t.bodyFont })
-          y += 2.05
+          box(s, c.introduction, { x: 0.82, y, w: 11.8, h: 1.25, valign: 'top', fontSize: 12.5, color: 'FFFFFF', ...B })
+          y += 1.4
         }
-        const list = (head, items, x) =>
-          items.length &&
-          s.addText([{ text: head, options: { bold: true, breakLine: true, fontSize: 14 } }, ...items.map((it) => ({ text: `– ${it}`, options: { fontSize: 13, breakLine: true } }))], { x, y, w: 5.5, h: 7.0 - y, valign: 'top', color: PAPER, fontFace: t.bodyFont, paraSpaceAfter: 3 })
-        list('Objectives:', objs[i] ?? [], 0.6)
-        list('Outlines:', outs[i] ?? [], 6.3)
-        footer(s, true)
+        const col = (head, items, x) => {
+          if (!items.length) return
+          s.addShape('roundRect', { x, y, w: 5.85, h: 6.95 - y, fill: { color: CARD }, line: { color: GOLD, width: 1 }, rectRadius: 0.06 })
+          s.addText([{ text: head, options: { bold: true, breakLine: true, fontSize: 14, color: GOLD, fontFace: t.headingFont } }, ...items.map((it) => ({ text: `– ${it}`, options: { fontSize: 11.5, color: 'FFFFFF', breakLine: true } }))], { x: x + 0.2, y: y + 0.12, w: 5.45, h: 6.95 - y - 0.24, valign: 'top', margin: 0, paraSpaceAfter: 3, ...B })
+        }
+        col('Objectives', objs[i] ?? [], 0.82)
+        col('Outline', outs[i] ?? [], 6.85)
+        note(s, foot)
       }
-      continue
+      return
     }
-    const s = p.addSlide()
-    s.background = { color: PAPER }
-    s.addText(titleRuns(sec.heading, NAVY, 30), { x: 0.6, y: 0.45, w: 9.4, h: 0.9, valign: 'middle' })
-    logoAt(s, light, 10.5, 0.55, 2.2)
-    s.addShape('rect', { x: 0.6, y: 1.4, w: 1.2, h: 0.06, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
-    let y = 1.85
-    for (const para of sec.paragraphs ?? []) {
-      s.addText(para, { x: 0.6, y, w: 12.1, h: 1.4, fontSize: 17, valign: 'top', ...B })
-      y += 1.5
+
+    // A pricing section (a table with money columns) gets the template's pricing layout.
+    if (sec.table?.money && sec.table.rows.length && sec.table.head.length === 2) {
+      const s = slide(sec.heading)
+      const [first, ...rest] = rowsOf(sec.table)
+      s.addShape('roundRect', { x: 0.78, y: 2.0, w: 6.3, h: 4.3, fill: { color: 'FFFFFF' }, line: { color: NAVY, width: 1 }, rectRadius: 0.05 })
+      box(s, sec.table.head[1] === 'Amount' ? 'Investment' : sec.table.head[1], { x: 1.1, y: 2.25, w: 5.6, h: 0.35, bold: true, fontSize: 16, color: NAVY, ...H })
+      box(s, first[1], { x: 1.1, y: 2.75, w: 5.6, h: 0.9, bold: true, fontSize: 36, color: GOLD, ...H })
+      box(s, first[0], { x: 1.1, y: 3.7, w: 5.6, h: 0.5, fontSize: 12.5, color: GREY, ...B })
+      rest.slice(0, 5).forEach((r, i) => {
+        box(s, r[0], { x: 1.1, y: 4.35 + i * 0.35, w: 3.4, h: 0.3, fontSize: 12.5, color: GREY, ...B })
+        box(s, r[1], { x: 4.4, y: 4.35 + i * 0.35, w: 2.3, h: 0.3, align: 'right', bold: true, fontSize: 13, color: NAVY, ...H })
+      })
+      if (sec.paragraphs?.length) {
+        s.addShape('roundRect', { x: 7.4, y: 2.0, w: 5.35, h: 4.3, fill: { color: DEEP }, line: { color: NAVY, width: 1 }, rectRadius: 0.05 })
+        box(s, 'Commercial Assumptions', { x: 7.7, y: 2.25, w: 4.8, h: 0.35, bold: true, fontSize: 16, color: GOLD, ...H })
+        box(s, sec.paragraphs.map((x, i) => ({ text: x, options: { breakLine: i < sec.paragraphs.length - 1 } })), { x: 7.7, y: 2.8, w: 4.8, h: 3.2, valign: 'top', fontSize: 13, color: 'FFFFFF', paraSpaceAfter: 8, ...B })
+      }
+      return
     }
-    if (sec.bullets?.length) {
-      s.addText(sec.bullets.map((b) => ({ text: b, options: { bullet: { code: '25A0', color: t.hex.accent }, breakLine: true } })), { x: 0.6, y, w: 12.1, h: Math.min(4.6, 0.62 * sec.bullets.length + 0.4), fontSize: 18, paraSpaceAfter: 10, valign: 'top', ...B })
-      y += Math.min(4.6, 0.62 * sec.bullets.length + 0.4)
+
+    let s = slide(sec.heading)
+    let y = 2.05
+    const need = (h) => {
+      if (y + h <= BOTTOM) return
+      s = slide(sec.heading, true)
+      y = 2.05
+    }
+    // Opening slide: the text on the left and a "why us" card on the right.
+    const paras = sec.paragraphs ?? []
+    if (idx === 0 && paras.length && t.highlights?.length && !sec.bullets?.length && !sec.table) {
+      box(s, paras.map((x, i) => ({ text: x, options: { breakLine: i < paras.length - 1 } })), { x: 0.75, y: 2.0, w: 6.3, h: 3.2, valign: 'top', fontSize: 15, color: NAVY, paraSpaceAfter: 12, ...B })
+      s.addShape('roundRect', { x: 7.4, y: 2.0, w: 5.15, h: 3.2, fill: { color: 'FFFFFF' }, line: { color: EDGE, width: 1 }, rectRadius: 0.05 })
+      box(s, `Why ${t.whyName || t.brand}`, { x: 7.75, y: 2.23, w: 4.6, h: 0.35, bold: true, fontSize: 16, color: NAVY, ...H })
+      box(s, t.highlights.map((x, i) => ({ text: x, options: { breakLine: i < t.highlights.length - 1 } })), { x: 7.75, y: 2.7, w: 4.7, h: 2.2, fontSize: 14, color: GREY, paraSpaceAfter: 6, ...B })
+      return
+    }
+    for (const para of paras) {
+      const h = 0.3 * lines(para, 105) + 0.2
+      need(h)
+      box(s, para, { x: 0.75, y, w: 11.8, h, valign: 'top', fontSize: 15, color: NAVY, ...B })
+      y += h + 0.15
+    }
+    for (const b of sec.bullets ?? []) {
+      const h = Math.max(0.62, 0.3 + 0.25 * lines(b, 120))
+      need(h)
+      y += row(s, y, '', b)
     }
     if (sec.table) {
-      const wide = sec.table.head.length > 4
-      const head = sec.table.head.map((h) => ({ text: h, options: { bold: true, color: PAPER, fill: { color: NAVY }, fontFace: t.headingFont } }))
-      const rows = rowsOf(sec.table).slice(0, 12).map((r, i) => r.map((c) => ({ text: c, options: { fill: { color: i % 2 ? PAPER : 'FFFFFF' }, color: t.hex.ink, fontFace: t.bodyFont } })))
-      s.addTable([head, ...rows], { x: 0.6, y, w: 12.1, fontSize: wide ? 11 : 15, border: { type: 'solid', color: 'DDD6CC', pt: 0.5 }, colW: sec.table.head.length === 2 ? [4.2, 7.9] : undefined, margin: 0.08 })
+      if (sec.table.head.length === 2) {
+        for (const [k, v] of rowsOf(sec.table)) {
+          need(Math.max(0.62, 0.3 + 0.25 * lines(v, 85)))
+          y += row(s, y, k, v)
+        }
+      } else {
+        const wide = sec.table.head.length > 4
+        const head = sec.table.head.map((h) => ({ text: h, options: { bold: true, color: 'FFFFFF', fill: { color: NAVY }, fontFace: t.headingFont } }))
+        const body = rowsOf(sec.table).slice(0, 12).map((r, i) => r.map((c) => ({ text: c, options: { fill: { color: i % 2 ? PAPER : 'FFFFFF' }, color: NAVY, fontFace: t.bodyFont } })))
+        s.addTable([head, ...body], { x: 0.78, y, w: 12, fontSize: wide ? 11 : 13, border: { type: 'solid', color: EDGE, pt: 0.5 }, margin: 0.08 })
+      }
     }
-    footer(s, false)
-  }
+  })
 
+  // ----- Closing slide -----
   const end = p.addSlide()
-  end.background = { color: PAPER }
-  logoAt(end, light, (13.33 - 4.6) / 2, 1.4, 4.6)
-  end.addText(titleRuns('Thank you', NAVY, 36), { x: 1, y: 3.4, w: 11.33, h: 1, align: 'center', valign: 'middle' })
-  end.addShape('rect', { x: 6.07, y: 4.5, w: 1.2, h: 0.06, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
-  end.addText(t.footer.split('·').slice(1, 2).join('').trim() || '', { x: 1, y: 4.7, w: 11.33, h: 0.5, align: 'center', fontSize: 18, color: t.hex.accent, fontFace: t.bodyFont })
-  footer(end, false)
+  end.background = { color: NAVY }
+  end.addShape('rect', { x: 0, y: 0, w: 13.33, h: 7.5, fill: { color: DEEP, transparency: 68 }, line: { type: 'none' } })
+  logoAt(end, dark, 5.67, 1.0, 2.12)
+  const addr = t.address?.length ? t.address : [t.footer]
+  box(end, addr.map((x, i) => ({ text: x, options: { breakLine: i < addr.length - 1 } })), { x: 4.0, y: 2.4, w: 5.7, h: 2.0, align: 'center', fontSize: 13, color: 'FFFFFF', ...B })
+  const nextSec = spec.sections.find((x) => /next steps/i.test(x.heading) && x.bullets?.length)
+  const steps = (nextSec?.bullets ?? ['Confirm the scope and participant list', 'Confirm preferred dates', 'Approve the commercial terms and start date']).slice(0, 4)
+  box(end, client ? `Next Steps for ${client}` : 'Next Steps', { x: 4.2, y: 5.15, w: 5.3, h: 0.3, align: 'center', bold: true, fontSize: 14, color: GOLD, ...H })
+  box(end, steps.map((x, i) => ({ text: `${i + 1}) ${x}`, options: { breakLine: i < steps.length - 1 } })), { x: 3.1, y: 5.45, w: 7.2, h: 1.05, align: 'center', fontSize: 11.8, color: 'FFFFFF', ...B })
   return p.write({ outputType: 'blob' })
 }
 

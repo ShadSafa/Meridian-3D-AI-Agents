@@ -7,7 +7,7 @@ import { courseFor, courseSection } from '../library'
 import { getState } from '../store'
 
 // A document is a plain spec, independent of the file format:
-//   { title, subtitle, meta: [[label, value]], sections: [{ heading, paragraphs?, bullets?, table?: { head, rows, money? } }] }
+//   { client?, kind?, title, subtitle, meta: [[label, value]], sections: [{ heading, paragraphs?, bullets?, table?: { head, rows, money? } }] }
 // The renderers (render.js) turn the same spec into PDF, PPTX, DOCX or XLSX.
 
 export const FORMATS = { pdf: 'PDF', pptx: 'PowerPoint', xlsx: 'Excel', docx: 'Word' }
@@ -77,6 +77,8 @@ function builders(deal, owner) {
         owner,
       )
       return {
+        client: f.company,
+        kind: 'Proposal',
         title: deal.title,
         subtitle: `Proposal for ${f.company}`,
         meta: [['Prepared for', f.contact ? `${f.contact}, ${f.company}` : f.company], ['Prepared by', sign.join(', ')], ['Date', stamp()], ['Reference', deal.id]],
@@ -93,6 +95,7 @@ function builders(deal, owner) {
 
     async invitation() {
       return {
+        client: f.company,
         title: `You're invited: ${deal.title}`,
         subtitle: brand,
         meta: [['Reference', deal.id], ['Date issued', stamp()]],
@@ -107,6 +110,7 @@ function builders(deal, owner) {
     async attendees() {
       const rows = (deal.attendees ?? []).map((a) => [a.name, a.email || '', a.phone || '', RSVP_LABEL[a.rsvp], dueOf(a), paidOf(a), Math.max(0, dueOf(a) - paidOf(a)), payState(a)])
       return {
+        client: f.company,
         title: `Attendees: ${deal.title}`,
         subtitle: f.company,
         meta: [['Reference', deal.id], ['Date', day(deal.eventDate)], ['Venue', deal.venue || 'To be confirmed'], ['Updated', stamp()]],
@@ -121,6 +125,7 @@ function builders(deal, owner) {
     async statement() {
       const rows = (deal.attendees ?? []).filter((a) => dueOf(a) > 0 || paidOf(a) > 0).map((a) => [a.name, dueOf(a), paidOf(a), Math.max(0, dueOf(a) - paidOf(a)), payState(a)])
       return {
+        client: f.company,
         title: `Fee statement: ${deal.title}`,
         subtitle: f.company,
         meta: [['Reference', deal.id], ['Statement date', stamp()], ['Issued by', brand]],
@@ -135,6 +140,7 @@ function builders(deal, owner) {
     async summary() {
       const history = (deal.history ?? []).slice(-8).reverse().map((h) => [new Date(h.at).toLocaleDateString(), h.kind === 'stage' ? `Moved to ${h.to}` : h.text || h.title || 'Update', h.by ?? ''])
       return {
+        client: f.company,
         title: `${deal.company}: status report`,
         subtitle: deal.title,
         meta: [['Reference', deal.id], ['Stage', stageOf(deal.stage)?.label ?? deal.stage], ['Date', stamp()]],

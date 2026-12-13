@@ -13,6 +13,12 @@ export const DEFAULT_DOC_THEME = {
   headingFont: 'Arial',
   bodyFont: 'Arial',
   footer: '',
+  badge: '', // small line on the cover, e.g. 15 YEARS OF EXCELLENCE
+  tagline: '', // cover, right panel
+  motto: '', // cover, right panel
+  company: '', // name on the cover, defaults to the brand
+  highlights: [], // 'Why us' card on the first slide
+  address: [], // contact lines on the closing slide
   web: '', // website shown on covers and slide footers, e.g. www.example.com
 }
 

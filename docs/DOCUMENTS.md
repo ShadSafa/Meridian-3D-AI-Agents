@@ -69,3 +69,7 @@ When a remark cannot be applied without the AI model (offline), the rep leaves i
 - **Course dropdown.** Creating or editing a card shows a "Course from the catalogue" list grouped by category. Picking a course sets the title and remembers the course, so its proposal carries the real objectives and outline (no title matching needed).
 - **Adding courses.** Open the cabinet and use "Add a course" in the Company library band, or add entries to `public/courses.json` (same fields as the existing ones). Courses added in the app are saved with the shared settings.
 - **Fonts.** Put the font files in `public/fonts/` and list them in `client.config.json`, e.g. `"fonts": [{ "family": "Montserrat", "weight": 400, "url": "/fonts/Montserrat-Regular.ttf" }, { "family": "Montserrat", "weight": 700, "url": "/fonts/Montserrat-Bold.ttf" }]`. The app loads them, and PDFs embed any `.ttf`/`.otf` files whose family matches `docTheme.headingFont` / `bodyFont`. PowerPoint and Word only name the font, so it shows on computers that have it installed.
+
+## The PowerPoint template
+
+Decks follow the company's proposal template: a split cover (year, badge, title, "Prepared for", date, contact and motto), content slides with a navy band, logo and gold rule, white cards with gold bars, a pricing slide, a navy course page, and a closing slide with the office details and next steps. The wording on the cover and closing slides comes from `docTheme` in `client.config.json` (`badge`, `tagline`, `motto`, `company`, `whyName`, `highlights`, `address`).

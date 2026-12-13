@@ -1944,9 +1944,118 @@ dd {
 }
 
 @container (max-width: 250px) {
-  .rep-stats {
+  .rep .rep-stats {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* Cleaner team cards */
+.team-grid > .rep {
+  padding: 18px;
+  gap: 16px;
+}
+
+.rep .rep-head b {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.rep .rep-head small {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.rep-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rep-meta .rank-badge {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rep-progress > div:first-child {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.rep-progress b {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.rep-progress .meter.big {
+  height: 6px;
+}
+
+.rep-stats {
+  gap: 6px;
+}
+
+.rep .rep-stats div {
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: var(--soft);
+  text-align: center;
+}
+
+
+.rep-stats dt {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rep-stats dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rep .rep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.rep .rep-actions .btn {
+  flex: 1 1 100%;
+  height: 36px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.rep .rep-actions .btn:first-child {
+  height: 36px;
+}
+
+.rep .rep-actions .icon-btn.soft {
+  flex: 1 1 0;
+  width: auto;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--muted);
+}
+
+.rep .rep-actions .icon-btn.soft:not(:disabled):hover {
+  color: var(--ink, inherit);
+  background: var(--line, rgba(0, 0, 0, 0.1));
+}
+
+.rep .rep-actions .icon-btn.danger:not(:disabled):hover {
+  color: #e5484d;
 }
 
 .rep-head {

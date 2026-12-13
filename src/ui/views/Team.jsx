@@ -102,9 +102,11 @@ export default function Team() {
                   <b>{m.name}</b>
                   <small>{m.role}</small>
                 </div>
+              </div>
+              <div className="rep-meta">
+                <span className={`status-chip tone-${status.tone}`}>{status.label}</span>
                 <span className="rank-badge">#{i + 1}</span>
               </div>
-              <span className={`status-chip tone-${status.tone}`}>{status.label}</span>
               <div className="rep-progress">
                 <div>
                   <b>{fmtMetric(m.sales)}</b>
@@ -151,24 +153,25 @@ export default function Team() {
               )}
               <div className="rep-actions">
                 <button className="btn dark" onClick={() => coach(m.id)} disabled={coaching}>
-                  <Icon name="sparkle" size={16} />
+                  <Icon name="sparkle" size={14} />
                   {coaching ? 'Coaching…' : 'Coach'}
                 </button>
                 <button
-                  className="btn light"
+                  className="icon-btn soft"
+                  title="Show on the 3D floor"
+                  aria-label={`Show ${m.name} on the floor`}
                   onClick={() => {
                     setTab('overview')
                     selectMember(m.id)
                   }}
                 >
-                  <Icon name="grid" size={16} />
-                  On floor
+                  <Icon name="grid" size={15} />
                 </button>
-                <button className="btn light" onClick={() => openConfig({ kind: 'member', id: m.id })}>
-                  Config
+                <button className="icon-btn soft" title="Configure" aria-label={`Configure ${m.name}`} onClick={() => openConfig({ kind: 'member', id: m.id })}>
+                  <Icon name="settings" size={15} />
                 </button>
-                <button className="icon-btn ghost" disabled={members.length <= 1} onClick={() => removeRep(m.id)} aria-label={`Remove ${m.name}`} title={`Remove ${PACK.terms.worker}`}>
-                  <Icon name="x" size={16} />
+                <button className="icon-btn soft danger" disabled={members.length <= 1} onClick={() => removeRep(m.id)} aria-label={`Remove ${m.name}`} title={`Remove ${PACK.terms.worker}`}>
+                  <Icon name="x" size={15} />
                 </button>
               </div>
             </Card>

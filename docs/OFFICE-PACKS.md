@@ -72,3 +72,7 @@ How it fits together:
 - Other optional pack keys: `adminRole` (the signed-in person's job title) and `coachTips` (the coach's lines when no AI is available: `done`, `close`, `lowConversion`, `behind`, `steady`, with `{name} {pct} {gap} {items}`).
 
 See `src/packs/support.json` for a complete non-money pack.
+
+## Attendees (events and trainings)
+
+Set `"attendees": true` at the top level of a pack to add an **Attendees** tab to every item: per-person RSVP, fees and payments, event date/venue/seats, CSV export. See `docs/STANDARDS.md`. Use `{attendees}` in a stage's `job.prompt` to give the agent the current attendee summary.

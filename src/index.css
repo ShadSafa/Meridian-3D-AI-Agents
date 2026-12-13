@@ -4238,3 +4238,23 @@ kbd {
 .mp-deal small { font-size: 11px; color: #6b6b73; }
 .mp-deal b { font-size: 14px; }
 .mp-deal span { font-size: 12px; color: #55555d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Attendees tab (training and event packs) */
+.at-event { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.at-apply { display: flex; align-items: end; }
+.at-paste { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.at-paste textarea { width: 100%; border-radius: 12px; border: 1px solid var(--line); padding: 10px; font: inherit; resize: vertical; }
+.at-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.at-list > li { display: grid; grid-template-columns: minmax(0, 1.6fr) auto auto auto auto auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 14px; background: var(--soft); }
+.at-who { min-width: 0; display: flex; flex-direction: column; }
+.at-who small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-rsvp { border-radius: 10px; padding: 6px 8px; border: 1px solid var(--line); background: var(--card); }
+.at-rsvp.yes { background: var(--green-soft); } .at-rsvp.no { background: var(--red-soft); } .at-rsvp.maybe { background: var(--amber-soft); }
+.at-fee { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+.at-fee input[type='number'], .at-pay input[type='number'] { width: 84px; border-radius: 10px; border: 1px solid var(--line); padding: 6px 8px; background: var(--card); }
+.at-pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--soft-2); color: var(--ink-2); white-space: nowrap; }
+.at-pill.paid { background: var(--green-soft); color: var(--green); } .at-pill.unpaid { background: var(--red-soft); color: var(--red); } .at-pill.partial { background: var(--amber-soft); color: var(--amber); }
+.at-pay { display: flex; flex-wrap: wrap; gap: 6px; max-width: 260px; }
+.at-pay ul { list-style: none; margin: 0; padding: 0; width: 100%; font-size: 12px; color: var(--muted); }
+.at-pay li button { margin-left: 6px; }
+.dp-facts em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 12px; }

@@ -7,6 +7,7 @@ import { fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, nextId, setState, toast, updateMember } from '../store'
+import { attendeeSummary } from '../lib/attendees'
 import { draftEmail } from './email'
 import { llm, online, persona, readTime, sleep } from './nova'
 
@@ -23,6 +24,7 @@ const dealVars = (d, extra = {}) => ({
   value: fmtMetric(d.value),
   first: contactOf(d),
   stage: d.stage,
+  attendees: attendeeSummary(d, fmtMetric) || 'No attendees recorded yet.',
   ...extra,
 })
 

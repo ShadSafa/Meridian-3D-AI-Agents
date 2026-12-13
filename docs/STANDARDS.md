@@ -36,8 +36,21 @@ Navy `#202A44`, Gold `#D0A030` (the accent), Montserrat for headings and Open Sa
 
 `examples/standards/proposal-template.html` is a 7-slide proposal deck in the Standards style. Fill the `{{placeholders}}`, open it in a browser and print to PDF (landscape). The agents' proposal emails use the same structure.
 
+## Attendees: RSVPs and payments
+
+Each proposal has an **Attendees** tab (turned on by `"attendees": true` in the pack):
+
+- **Event details:** date, RSVP-by date, venue, seats and fee per attendee.
+- **Add attendees** by pasting lines (`Name, email, phone`, or just an email). Duplicate emails are skipped.
+- **RSVP** per person: No reply, Confirmed, Maybe, Declined. The header shows confirmed vs seats and flags when the event is full.
+- **Fees:** each attendee has a fee (waivable). Record one or several payments (transfer, card, cash, invoice); the status shows Unpaid, Part paid or Paid. Declined and waived attendees owe nothing.
+- **Copy emails** (for the current filter, e.g. everyone with no reply) and **Export CSV**.
+- The agents see the summary ("12 invited: 7 confirmed of 14 seats… $2,400 outstanding") in their Invitations, Replies and Fees prompts and in drafted emails.
+
+Attendees are stored on the proposal, so they save and sync with it. The proposal's own value is still the headline fee; attendee payments do not change it.
+
 ## Not built yet
 
-- Per-attendee RSVP and payment tracking (today these are pipeline stages per proposal, with the agents sending the emails). A real attendee list with paid/unpaid status needs the DataAdapter or a small registrations module.
-- Sending emails and invoices: agents draft them; sending needs the client's mail or invoicing system connected through the adapter.
+- Sending invitations, reminders and invoices: agents draft the emails; sending needs the client's mail or invoicing system connected through the adapter. Online payment links are not included either.
+- Attendees do not sync to the client's own CRM (the adapter only carries the proposal).
 - The Standards logo artwork is not included; the wordmark is text.

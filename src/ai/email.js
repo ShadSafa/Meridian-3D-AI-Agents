@@ -2,6 +2,7 @@ import { companyOf, emailOf, stageOf } from '../data/crm'
 import { PACK, cap, fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
 import { findMember, getState, nextId, pushActivity, setState, updateMember } from '../store'
+import { attendeeSummary } from '../lib/attendees'
 import { online } from './nova'
 import { styleOf } from '../agentCfg'
 import { llmChat } from './provider'
@@ -38,7 +39,7 @@ async function generate(deal, rep) {
           },
           {
             role: 'user',
-            content: `Write ${stageOf(deal.stage)?.email?.goal ?? 'a short follow-up email'} to ${first} at ${deal.company}. ${cap(PACK.terms.item)}: ${deal.title}, ${fmtMetric(deal.value)}, stage ${deal.stage}. Mention one concrete benefit for ${deal.company}. Sign off as ${rep?.signature?.trim() || rep?.name || 'the team'}.`,
+            content: `Write ${stageOf(deal.stage)?.email?.goal ?? 'a short follow-up email'} to ${first} at ${deal.company}. ${cap(PACK.terms.item)}: ${deal.title}, ${fmtMetric(deal.value)}, stage ${deal.stage}. ${PACK.attendees && deal.attendees?.length ? `Attendees: ${attendeeSummary(deal, fmtMetric)} ` : ''}Mention one concrete benefit for ${deal.company}. Sign off as ${rep?.signature?.trim() || rep?.name || 'the team'}.`,
           },
         ],
       })

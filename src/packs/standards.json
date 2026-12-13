@@ -1,6 +1,7 @@
 {
   "id": "standards",
   "name": "HR consultancy and training (Standards)",
+  "attendees": true,
   "terms": {
     "item": "proposal",
     "items": "proposals",
@@ -322,7 +323,7 @@
       "weight": 6,
       "job": {
         "title": "Sending invitations",
-        "prompt": "Invitations for \"{title}\" ({company}) are going out. In ONE sentence (max 22 words) say who is invited, the date, and the RSVP deadline.",
+        "prompt": "Invitations for \"{title}\" ({company}) are going out. Attendee status: {attendees} In ONE sentence (max 22 words) say who is invited, the date, and the RSVP deadline.",
         "fallback": "Sending invitations for \"{titleLower}\" with date, venue, agenda and an RSVP link."
       },
       "email": {
@@ -339,7 +340,7 @@
       "weight": 6,
       "job": {
         "title": "Collecting replies",
-        "prompt": "Track RSVPs for \"{title}\" ({company}). In ONE sentence (max 22 words) say how many have confirmed, who is still pending, and when the follow-up is.",
+        "prompt": "Track RSVPs for \"{title}\" ({company}). Attendee status: {attendees} In ONE sentence (max 22 words) say how many have confirmed, who is still pending, and when the follow-up is.",
         "fallback": "Chasing pending RSVPs for \"{titleLower}\" and confirming the final headcount with {company}."
       },
       "email": {
@@ -356,7 +357,7 @@
       "weight": 5,
       "job": {
         "title": "Collecting fees",
-        "prompt": "Fees for \"{title}\" ({company}, {value}). In ONE sentence (max 22 words) say what has been invoiced, what is paid, and the next collection step.",
+        "prompt": "Fees for \"{title}\" ({company}, {value}). Attendee status: {attendees} In ONE sentence (max 22 words) say what has been collected, what is outstanding, and the next collection step.",
         "fallback": "Invoice for {value} issued to {company}. Following up with finance for payment confirmation.",
         "dropIf": "refused|cancelled|will not pay|dispute"
       },

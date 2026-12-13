@@ -70,8 +70,33 @@ export function makeDeal(rnd, at = Date.now(), stage) {
 
 const rnd = seeded(7)
 const now = Date.now()
+// Demo attendees for event-style packs, so the Attendees tab is not empty.
+const GIVEN = ['Rita', 'Ziad', 'Karim', 'Hala', 'Fadi', 'Dana', 'Omar', 'Layla', 'Walid', 'Nadine', 'Samir', 'Joumana', 'Tarek', 'Reem']
+const FAMILY = ['Haddad', 'Khoury', 'Nassar', 'Saab', 'Aoun', 'Barakat', 'Mansour', 'Fares', 'Daher']
+const ATTENDEE_STAGES = ['Invitations', 'Registrations', 'Payment']
+function seedAttendees(rnd, deal) {
+  const stageIdx = STAGES.indexOf(deal.stage)
+  if (stageIdx < STAGES.indexOf(ATTENDEE_STAGES[0]) || deal.stage === LOST) return deal
+  const count = 6 + Math.floor(rnd() * 8)
+  const fee = Math.max(50, Math.round(deal.value / count / 10) * 10)
+  const co = deal.company.toLowerCase().replace(/[^a-z0-9]/g, '')
+  const late = deal.stage === ATTENDEE_STAGES[0]
+  const attendees = Array.from({ length: count }, (_, i) => {
+    const name = `${GIVEN[Math.floor(rnd() * GIVEN.length)]} ${FAMILY[Math.floor(rnd() * FAMILY.length)]}`
+    const r = rnd()
+    const rsvp = late ? (r < 0.25 ? 'yes' : 'invited') : r < 0.7 ? 'yes' : r < 0.82 ? 'maybe' : r < 0.9 ? 'no' : 'invited'
+    const owes = rsvp === 'yes'
+    const paidAll = deal.stage === WON || (deal.stage === ATTENDEE_STAGES[2] && rnd() < 0.55)
+    const payments = owes && paidAll ? [{ id: `p${i}`, at: deal.updatedAt, amount: fee, method: 'transfer' }] : []
+    return { id: `${deal.id}-a${i}`, name, email: `${name.toLowerCase().replace(/\s+/g, '.')}@${co}.co`, phone: '', rsvp, fee, waived: false, payments, invitedAt: deal.createdAt }
+  })
+  const date = new Date(now + (7 + Math.floor(rnd() * 30)) * DAY).toISOString().slice(0, 10)
+  return { ...deal, attendees, seats: count + 2, seatFee: fee, eventDate: date, venue: 'Beirut HQ, Verdun' }
+}
+
 export const SEED_DEALS = Array.from({ length: 30 }, () => {
   const created = now - (1 + rnd() * 26) * DAY
   const deal = makeDeal(rnd, created, pickStage(rnd()))
-  return { ...deal, updatedAt: created + rnd() * (now - created) }
+  const seeded = { ...deal, updatedAt: created + rnd() * (now - created) }
+  return PACK.attendees ? seedAttendees(rnd, seeded) : seeded
 })

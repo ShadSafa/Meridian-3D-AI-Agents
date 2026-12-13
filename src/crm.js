@@ -7,7 +7,7 @@ import { bumpKpis } from './kpis'
 import { findMember, getState, nextId, pushActivity, setState, toast } from './store'
 
 const HISTORY_MAX = 80
-const addHistory = (deal, entry) => ({ ...deal, history: [...(deal.history ?? []), { at: Date.now(), ...entry }].slice(-HISTORY_MAX) })
+export const addHistory = (deal, entry) => ({ ...deal, history: [...(deal.history ?? []), { at: Date.now(), ...entry }].slice(-HISTORY_MAX) })
 
 // Takes back what a win credited to the owner (reopening or deleting a won deal).
 const uncredit = (members, deal) =>

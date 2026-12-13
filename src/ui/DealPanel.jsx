@@ -9,7 +9,9 @@ import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK, cap } from '../pack'
 import { closeDeal, setState, useStore } from '../store'
 import { Avatar, CompanyLogo, StagePill } from './bits'
+import AttendeesTab from './AttendeesTab'
 import Icon from './Icon'
+import { attendeeStats } from '../lib/attendees'
 import { metric } from '../metrics'
 
 const TABS = [
@@ -19,6 +21,8 @@ const TABS = [
   ['emails', 'Emails'],
   ['notes', 'Notes'],
 ]
+// Training and event offices (pack flag "attendees") also track who is coming and who has paid.
+const PANEL_TABS = PACK.attendees ? [TABS[0], ['attendees', 'Attendees'], ...TABS.slice(1)] : TABS
 const STEPS = [...OPEN_STAGES, WON]
 const DAY = 864e5
 
@@ -120,6 +124,16 @@ function Progress({ deal, now, owner, ask }) {
   )
 }
 
+function AttendeeLine({ deal }) {
+  const s = attendeeStats(deal)
+  return (
+    <p className="dp-contact">
+      <Icon name="contacts" size={15} /> {s.yes}
+      {s.seats ? `/${s.seats}` : ''} confirmed · {s.pending} no reply · {fmtMetric(s.collected)} of {fmtMetric(s.expected)} collected
+    </p>
+  )
+}
+
 function Overview({ deal, owner, now, emails, ask }) {
   const company = companyOf(deal.company)
   const contact = deal.contact || company.contact
@@ -151,6 +165,7 @@ function Overview({ deal, owner, now, emails, ask }) {
           {(deal.phone || company.phone) && <span> · {deal.phone || company.phone}</span>}
         </p>
       )}
+      {PACK.attendees && (deal.attendees ?? []).length > 0 && <AttendeeLine deal={deal} />}
       {deal.note && (
         <blockquote className="dp-note">
           <small>Latest agent note</small>“{deal.note}”
@@ -385,7 +400,7 @@ function Panel({ id }) {
   if (!id || !deal) return null
   const owner = members.find((m) => m.id === deal.ownerId)
   const emails = allEmails.filter((e) => e.dealId === deal.id)
-  const counts = { emails: emails.length, notes: (deal.notes ?? []).length }
+  const counts = { emails: emails.length, notes: (deal.notes ?? []).length, attendees: (deal.attendees ?? []).length }
 
   return createPortal(
     <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && closeDeal()}>
@@ -410,7 +425,7 @@ function Panel({ id }) {
         </header>
 
         <div className="segmented small cfg-tabs" role="tablist">
-          {TABS.map(([key, label]) => (
+          {PANEL_TABS.map(([key, label]) => (
             <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>
               {label}
               {counts[key] > 0 && <span>{counts[key]}</span>}
@@ -422,6 +437,7 @@ function Panel({ id }) {
         {tab === 'details' && <Details key={`${deal.id}:${deal.updatedAt}`} deal={deal} members={members} owner={owner} ask={setConfirm} />}
         {tab === 'activity' && <Activity deal={deal} emails={emails} now={now} />}
         {tab === 'emails' && <Emails deal={deal} emails={emails} now={now} />}
+        {tab === 'attendees' && PACK.attendees && <AttendeesTab deal={deal} />}
         {tab === 'notes' && <Notes deal={deal} now={now} />}
 
         {confirm && (

@@ -268,5 +268,15 @@ http
   .listen(PORT, () => {
     console.log(`Meridian HQ listening on :${PORT}`)
     const ai = resolveConfig()
+    if (!ai.configured) {
+      // Help find a misplaced or misnamed .env (names only, never values).
+      const here = process.cwd()
+      const found = fs.readdirSync(here).filter((f) => /^\.env/i.test(f))
+      console.log(`Looking for .env in ${here}: ${found.length ? `found ${found.join(', ')}` : 'no .env file there'}`)
+      if (fs.existsSync(path.join(here, '.env'))) {
+        const names = fs.readFileSync(path.join(here, '.env'), 'utf8').split(/\r?\n/).map((l) => l.replace(/^\s*export\s+/, '').match(/^\s*([A-Z_]+)\s*=\s*(\S?)/)).filter(Boolean).map((m) => `${m[1]}${m[2] ? '' : ' (empty)'}`)
+        console.log(`.env has: ${names.join(', ') || 'no settings'}`)
+      }
+    }
     console.log(ai.configured ? `AI: ${ai.provider} (${ai.model}), key from ${ai.source === 'saved' ? 'Settings' : '.env'}` : `AI: not configured (${ai.provider === 'none' ? 'no LLM_API_KEY found in the environment or .env' : `${ai.provider} needs a key`}). Admin token ${ADMIN_TOKEN ? 'is set' : 'is NOT set'}.`)
   })

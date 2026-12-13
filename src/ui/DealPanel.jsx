@@ -195,6 +195,7 @@ function Details({ deal, members, owner, ask }) {
   const dirty = Object.keys(initial).some((k) => form[k] !== initial[k])
   const valid = form.title.trim() && form.company.trim() && Number(form.value) >= 0 && form.ownerId
   const [confirm, setConfirm] = useState(false)
+  const library = useStore((s) => s.settings.trainerLibrary) ?? []
 
   return (
     <form
@@ -251,6 +252,27 @@ function Details({ deal, members, owner, ask }) {
           onChange={(trainers) => setForm((f) => ({ ...f, trainers }))}
           addLabel="Add a trainer"
           max={9}
+          extra={
+            library.length > 0 && (
+              <select
+                className="select"
+                value=""
+                onChange={(e) => {
+                  const t = library.find((x) => x.id === e.target.value)
+                  if (t) setForm((f) => ({ ...f, trainers: [...f.trainers, { libId: t.id, name: t.name, role: t.role, credentials: t.credentials, context: t.context, photo: t.photo, responsibilities: '' }] }))
+                }}
+                aria-label="Add from the trainer library"
+              >
+                <option value="">Add from the trainer library…</option>
+                {library.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                    {t.role ? ` · ${t.role}` : ''}
+                  </option>
+                ))}
+              </select>
+            )
+          }
         />
         <ListEditor
           title="Timeline (for the proposal's Timeline & Milestones slide)"

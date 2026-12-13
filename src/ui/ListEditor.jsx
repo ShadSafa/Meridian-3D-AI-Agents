@@ -2,7 +2,7 @@ import Icon from './Icon'
 
 // A small editable list of rows (trainers, milestones…). `fields` is
 // [{ key, label, wide? }]; rows are plain objects kept in `value`.
-export default function ListEditor({ title, hint, fields, value, onChange, addLabel, max = 12 }) {
+export default function ListEditor({ title, hint, fields, value, onChange, addLabel, max = 12, extra }) {
   const rows = value ?? []
   const set = (i, key, v) => onChange(rows.map((r, j) => (j === i ? { ...r, [key]: v } : r)))
   return (
@@ -19,6 +19,7 @@ export default function ListEditor({ title, hint, fields, value, onChange, addLa
           </button>
         </div>
       ))}
+      {rows.length < max && extra}
       {rows.length < max && (
         <button type="button" className="btn light sm" onClick={() => onChange([...rows, {}])}>
           <Icon name="plus" size={14} />

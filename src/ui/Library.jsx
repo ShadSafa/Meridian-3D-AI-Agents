@@ -7,6 +7,7 @@ import { PACK } from '../pack'
 import { setState, useStore } from '../store'
 import { FileRow, FormatBadge, NewDocument } from './DocFiles'
 import Icon from './Icon'
+import TrainerLibrary from './TrainerLibrary'
 import { libraryFiles, loadCourses } from '../library'
 
 const PER_SHELF = 4
@@ -105,7 +106,6 @@ function CompanyLibrary() {
   useEffect(() => {
     loadCourses().then(setCourses)
   }, [])
-  if (!files.length && !courses?.length) return null
   const total = (courses?.length ?? 0) + (custom?.length ?? 0)
   return (
     <div className="company-lib">
@@ -131,6 +131,7 @@ function CompanyLibrary() {
           </li>
         ))}
       </ul>
+      <TrainerLibrary />
     </div>
   )
 }

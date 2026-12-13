@@ -16,6 +16,8 @@ export const DEFAULT_SETTINGS = {
   fonts: [],
   // Courses added in the app, next to the catalogue (see src/library.js).
   customCourses: [],
+  // The company's trainers, added in the cabinet's Company library and shared by every rep.
+  trainerLibrary: [],
   // Document colours, fonts and footer (see src/docs/theme.js). Empty = neutral defaults with the office accent.
   docTheme: null,
   currency: 'USD',

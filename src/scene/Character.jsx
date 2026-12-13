@@ -81,7 +81,7 @@ function seatedPose(s, m, place) {
   if (place === 'cabin') return m.bubble ? 'standTalk' : 'stand'
   if (place === 'coffee') return 'sip'
   if (place === 'cabinet') return m.bubble ? 'standTalk' : 'stand'
-  if (place === 'sofa') return m.bubble ? 'talk' : 'smoke'
+  if (place === 'sofa') return m.bubble ? 'talk' : m.smoker === false ? 'relax' : 'smoke'
   if (m.bubble) return 'talk'
   if (s.nova.mode === 'guiding' && s.nova.targetId === m.id) return 'listen'
   if (m.working) return 'type'

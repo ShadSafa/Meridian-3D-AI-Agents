@@ -316,9 +316,20 @@ function AgentConfigForm({ config }) {
                 <span>Hair</span>
                 <Choice options={HAIR_STYLES} value={look.hair} onChange={setLookKey('hair')} />
               </div>
-              <div className="field">
-                <span>{look.hair === 'hijab' ? 'Hijab colour' : 'Hair colour'}</span>
-                <Swatches label="Hair colour" colors={HAIR_COLORS} value={look.hairColor} onChange={setLookKey('hairColor')} />
+              <div className="look-row">
+                <div className="field">
+                  <span>{look.hair === 'hijab' ? 'Hijab colour' : 'Hair colour'}</span>
+                  <Swatches label="Hair colour" colors={HAIR_COLORS} value={look.hairColor} onChange={setLookKey('hairColor')} />
+                </div>
+                {isMember && (
+                  <div className="field smoker-field">
+                    <span>Smoker</span>
+                    <label className="switch" title="Smokes a cigarette when resting on the couch">
+                      <input type="checkbox" checked={look.smoker !== false} onChange={(e) => set('smoker')(e.target.checked)} />
+                      <span />
+                    </label>
+                  </div>
+                )}
               </div>
               <div className="field">
                 <span>Outfit</span>

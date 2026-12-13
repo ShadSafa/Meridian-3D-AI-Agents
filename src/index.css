@@ -4764,3 +4764,6 @@ body {
 .floor-title h1 { color: #151515; }
 .controls-hint, .controls-hint span { font-weight: 500; }
 .nova-tag, .nova-tag * { color: inherit; }
+
+.look-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.look-row .smoker-field { min-width: 150px; }

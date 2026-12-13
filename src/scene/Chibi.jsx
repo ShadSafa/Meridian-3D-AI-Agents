@@ -486,7 +486,7 @@ function Chibi({ look, ref, ...props }) {
                 <mesh material={mats.white}>
                   <cylinderGeometry args={[0.011, 0.011, 0.11, 8]} />
                 </mesh>
-                <mesh material={mats.accent} position-y={0.058}>
+                <mesh material={mats.accent} position-y={-0.058}>
                   <cylinderGeometry args={[0.0125, 0.0125, 0.012, 8]} />
                 </mesh>
               </group>

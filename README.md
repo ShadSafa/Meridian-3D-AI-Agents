@@ -97,7 +97,7 @@ src/store.js   Global store with localStorage persistence
 ## Notes
 
 - With the Meridian server running, team data is stored on the server and shared live between everyone who opens the dashboard, with optional user login (see [docs/SHARED-DATA.md](docs/SHARED-DATA.md)). Without it the dashboard falls back to browser storage. Packs can change what the office measures (money or counts), and a Customer Support pack ships. A DataAdapter connects the client's own CRM or helpdesk (polling, webhook and write-back), see [docs/ADAPTERS.md](docs/ADAPTERS.md).
-- The 3D floor seats the first 10 team members; more still appear everywhere else.
+- The 3D floor seats the first 16 team members; more still appear everywhere else.
 - With real data keep agents on **Approve** so nothing changes stage without a human.
 - Requires a WebGL-capable browser. Built with React 19, three.js, @react-three/fiber and @react-three/drei.
 

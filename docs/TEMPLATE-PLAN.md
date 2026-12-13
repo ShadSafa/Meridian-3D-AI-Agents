@@ -31,7 +31,7 @@ Health: `npm run build` and `npm run lint` pass. Bundle is about 1.4 MB (400 KB 
 4. ~~AI runs through a local Ollama proxy.~~ Fixed in Phase 1: server-side gateway, Claude by default, client's own provider and key supported.
 5. **No auth, no multi-tenancy.** Fine for one deployment per client, not for shared hosting.
 6. **Single 1.4 MB chunk.** Needs code-splitting, mainly the three.js scene.
-7. **Floor plan fixed at 10 desks.** Larger teams do not appear in the 3D scene.
+7. **Floor plan fixed at 16 desks.** Larger teams do not appear in the 3D scene.
 8. **No tests, no CI.**
 
 ## 3. Architecture for the template
@@ -67,7 +67,7 @@ AI gateway:  Ollama (local)  |  Claude API  |  OpenAI, behind a small server rou
 Not done in Phase 1, moved on:
 - **Customer Support and Operations packs.** These need configurable metrics (tickets, SLAs) because the dashboard's numbers are still revenue and target based. Moved to Phase 2.
 - **A Paperclip-style demo pack.** Needs its real agent roster and workflows, which live on the VPS. Drop them into a pack file and it works.
-- Configurable floor layout beyond 10 desks, and the wall logo and colours per pack.
+- Configurable floor layout beyond 16 desks, and the wall logo and colours per pack.
 
 **Phase 2: data and product plumbing (1 to 2 weeks)**
 - **Done:** `DataAdapter` interface (`getAgents`, `getTasks`, `subscribe`, `command`) with a mock adapter and a REST/webhook adapter, see [ADAPTERS.md](ADAPTERS.md). `window.MeridianHQ` stays for demos and scripts only.

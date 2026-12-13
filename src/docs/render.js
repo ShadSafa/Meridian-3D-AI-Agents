@@ -491,7 +491,11 @@ async function toXlsx(spec, t) {
   return new Blob([buf], { type: MIME.xlsx })
 }
 
-export async function renderDocument(spec, format) {
+// Older versions pasted the boss's remarks into the document as a "Revisions requested" section. Never print those.
+const withoutRemarks = (spec) => ({ ...spec, sections: spec.sections.filter((x) => !/^revisions requested$/i.test(x.heading)) })
+
+export async function renderDocument(rawSpec, format) {
+  const spec = withoutRemarks(rawSpec)
   const t = docTheme()
   t.logos = await docLogos()
   const blob = await { pdf: toPdf, docx: toDocx, pptx: toPptx, xlsx: toXlsx }[format](format === 'pptx' ? spec : flatten(spec), t)

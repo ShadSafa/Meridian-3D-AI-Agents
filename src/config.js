@@ -40,3 +40,12 @@ export let STORAGE_KEY = 'meridian-hq:v1'
 export const setStorageKey = (key) => {
   STORAGE_KEY = key
 }
+
+// Settings that belong to the client's design, not to the shared workspace: they always
+// follow client.config.json, so a workspace saved earlier cannot hide a new logo or theme.
+const CLIENT_OWNED = ['logo', 'docTheme', 'library', 'fonts', 'font', 'fontUrl']
+export const withClientDesign = (settings) => {
+  const out = { ...DEFAULT_SETTINGS, ...settings }
+  for (const k of CLIENT_OWNED) if (DEFAULT_SETTINGS[k] != null && !(Array.isArray(DEFAULT_SETTINGS[k]) && !DEFAULT_SETTINGS[k].length)) out[k] = DEFAULT_SETTINGS[k]
+  return out
+}

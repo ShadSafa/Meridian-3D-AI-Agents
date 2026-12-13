@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { PACK } from './pack'
 import { applyAgentOverrides } from './agentCfg'
-import { DEFAULT_SETTINGS, STORAGE_KEY } from './config'
+import { STORAGE_KEY, withClientDesign } from './config'
 import { SEED_DEALS, syncDealCounter } from './data/crm'
 import { SEED_MEMBERS } from './data/team'
 import { setMoneyFormat } from './lib/stats'
@@ -18,7 +18,7 @@ function load(key) {
 // Shared data from the server when there is one (a brand-new server starts
 // from this browser's data, or the demo data), else browser storage.
 const saved = session.workspace ?? load(STORAGE_KEY) ?? {}
-const settings = { ...DEFAULT_SETTINGS, ...saved.settings }
+const settings = withClientDesign(saved.settings)
 setMoneyFormat(settings.currency, settings.locale)
 applyAgentOverrides(settings.agents)
 if (saved.deals) syncDealCounter(saved.deals)
@@ -178,7 +178,7 @@ export const persistable = ({ members, deals, emails, settings }) => ({
 // people), keeping each member's on-floor state.
 export function applyWorkspace(data) {
   const prev = JSON.stringify(state.settings.agents ?? {})
-  const nextSettings = { ...DEFAULT_SETTINGS, ...data.settings }
+  const nextSettings = withClientDesign(data.settings)
   setMoneyFormat(nextSettings.currency, nextSettings.locale)
   applyAgentOverrides(nextSettings.agents)
   syncDealCounter(data.deals)

@@ -271,7 +271,7 @@ export function GlassWall({ from, to, height = 2.6 }) {
     <group position={[(from[0] + to[0]) / 2, 0, (from[1] + to[1]) / 2]} rotation-y={-yaw}>
       <mesh position-y={height / 2}>
         <boxGeometry args={[length, height, 0.04]} />
-        <meshPhysicalMaterial color="#dfe9f2" roughness={0.08} transparent opacity={0.28} depthWrite={false} />
+        <meshPhysicalMaterial color="#d3e6f7" roughness={0.04} clearcoat={1} transparent opacity={0.2} depthWrite={false} />
       </mesh>
       <mesh position-y={height}>
         <boxGeometry args={[length, 0.06, 0.08]} />

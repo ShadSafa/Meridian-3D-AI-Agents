@@ -4703,3 +4703,6 @@ body {
 }
 .office-card .stage canvas { background: transparent !important; }
 .zoom-controls { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); }
+.add-course .pair input { min-width: 0; flex: 1 1 0; width: 100%; }
+.add-course .pair { min-width: 0; }
+.add-course input[type='number'] { padding-right: 4px; }

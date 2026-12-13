@@ -185,15 +185,15 @@ function Shell({ c }) {
 
       <mesh position={[0, H / 2, -D / 2 - 0.1]} receiveShadow>
         <boxGeometry args={[W + 0.4, H, 0.2]} />
-        <meshStandardMaterial color={c.wall} roughness={0.95} />
+        <meshPhysicalMaterial color={c.wall} roughness={0.25} transparent opacity={0.42} depthWrite={false} clearcoat={0.6} />
       </mesh>
       <mesh position={[-3.2, H / 2, -D / 2 + 0.005]} receiveShadow>
         <boxGeometry args={[9.4, H, 0.01]} />
-        <meshStandardMaterial color={c.accentWall} roughness={0.95} />
+        <meshPhysicalMaterial color={c.accentWall} roughness={0.3} transparent opacity={0.6} depthWrite={false} />
       </mesh>
       <mesh position={[-W / 2 - 0.1, H / 2, 0]} receiveShadow>
         <boxGeometry args={[0.2, H, D]} />
-        <meshStandardMaterial color={c.wall} roughness={0.95} />
+        <meshPhysicalMaterial color={c.wall} roughness={0.25} transparent opacity={0.42} depthWrite={false} clearcoat={0.6} />
       </mesh>
       <mesh position={[0, 0.07, -D / 2 + 0.02]}>
         <boxGeometry args={[W, 0.14, 0.04]} />

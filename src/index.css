@@ -4527,3 +4527,22 @@ kbd {
 .tl-photo { display: flex; align-items: center; gap: 10px; }
 .trainers-section { margin-top: 16px; }
 .trainer-lib h3 { margin: 0; font-size: 18px; }
+
+/* Trainer library cards (same grid as the team cards) */
+.trainer-lib { gap: 14px; }
+.trainer-lib .tl-head { align-items: center; justify-content: space-between; flex-wrap: nowrap; }
+.trainer-lib .tl-head .hint { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.tl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 900px) { .tl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .tl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .tl-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1800px) { .tl-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.tl-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 18px 14px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.tl-card .tl-avatar { width: 64px; height: 64px; font-size: 18px; margin-bottom: 6px; }
+.tl-card b { font-size: 14.5px; font-weight: 600; line-height: 1.25; }
+.tl-card small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.tl-card em { font-style: normal; font-size: 11.5px; color: var(--ink-2); line-height: 1.35; }
+.tl-actions { display: flex; gap: 6px; width: 100%; margin-top: auto; padding-top: 12px; }
+.tl-actions .btn { flex: 1; height: 32px; font-size: 12.5px; font-weight: 500; }
+.tl-actions .icon-btn.soft { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--soft); color: var(--muted); }
+.tl-actions .icon-btn.danger:not(:disabled):hover { color: #e5484d; }

@@ -95,31 +95,34 @@ export default function TrainerLibrary() {
   return (
     <div className="trainer-lib">
       <div className="tl-head">
-        <h3>Trainers</h3>
-        <span className="hint">Shared with every rep · choose them on a proposal card, in its Details tab</span>
-        <button type="button" className="btn light sm" onClick={() => setEditing(editing ? null : {})}>
+        <div className="grow">
+          <h3>Trainers</h3>
+          <span className="hint">Shared with every rep · choose them on a proposal card, in its Details tab</span>
+        </div>
+        <button type="button" className="btn dark" onClick={() => setEditing(editing ? null : {})}>
           {editing ? 'Close' : 'Add a trainer'}
         </button>
       </div>
       {editing && <TrainerForm key={editing.id ?? 'new'} initial={editing.id ? editing : null} onDone={() => setEditing(null)} />}
-      <ul>
+      <div className="tl-grid">
         {list.map((t) => (
-          <li key={t.id}>
+          <div key={t.id} className="tl-card">
             <span className="tl-avatar">{t.photo ? <img src={t.photo} alt="" /> : t.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
-            <span className="grow">
-              {t.name}
-              <small>{[t.role, t.credentials].filter(Boolean).join(' · ')}</small>
-            </span>
-            <button type="button" className="btn light sm" onClick={() => setEditing(t)}>
-              Edit
-            </button>
-            <button type="button" className="icon-btn ghost" aria-label={`Remove ${t.name}`} onClick={() => window.confirm(`Remove ${t.name} from the library? Cards that already use them keep their copy.`) && remove(t)}>
-              <Icon name="x" size={14} />
-            </button>
-          </li>
+            <b>{t.name}</b>
+            <small>{t.role || 'Trainer'}</small>
+            {t.credentials && <em>{t.credentials}</em>}
+            <div className="tl-actions">
+              <button type="button" className="btn light" onClick={() => setEditing(t)}>
+                Edit
+              </button>
+              <button type="button" className="icon-btn soft danger" title="Remove from the library" aria-label={`Remove ${t.name}`} onClick={() => window.confirm(`Remove ${t.name} from the library? Cards that already use them keep their copy.`) && remove(t)}>
+                <Icon name="x" size={15} />
+              </button>
+            </div>
+          </div>
         ))}
-        {!list.length && <li className="hint">No trainers yet.</li>}
-      </ul>
+        {!list.length && <p className="hint">No trainers yet.</p>}
+      </div>
     </div>
   )
 }

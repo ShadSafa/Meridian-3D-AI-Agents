@@ -4323,3 +4323,5 @@ kbd {
 .add-course textarea { width: 100%; resize: vertical; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, #ddd); }
 .add-course .pair { display: flex; gap: 6px; }
 .add-course-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.course-picker { display: flex; flex-direction: column; gap: 6px; }
+.course-picker .course-hits { width: 100%; }

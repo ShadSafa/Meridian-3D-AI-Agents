@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { draftEmail } from '../ai/email'
 import CoursePicker from './CoursePicker'
+import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
 import { CLOSED, LOST, OPEN_STAGES, WON, companyOf, emailOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
@@ -186,7 +187,7 @@ function Overview({ deal, owner, now, emails, ask }) {
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
-    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', email: deal.email ?? '', phone: deal.phone ?? '', expectedClose: deal.expectedClose ?? '' }),
+    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', expectedClose: deal.expectedClose ?? '' }),
     [deal],
   )
   const [form, setForm] = useState(initial)
@@ -243,6 +244,22 @@ function Details({ deal, members, owner, ask }) {
           <span>Phone</span>
           <input value={form.phone} onChange={set('phone')} placeholder={company.phone || '+1 555 0100'} />
         </label>
+        <ListEditor
+          title="Trainers (for the proposal's Trainer Bios slide)"
+          fields={[{ key: 'name', label: 'Name' }, { key: 'role', label: 'Role' }, { key: 'credentials', label: 'Credentials', wide: true }, { key: 'responsibilities', label: 'Responsibilities', wide: true }, { key: 'context', label: 'Industry context', wide: true }]}
+          value={form.trainers}
+          onChange={(trainers) => setForm((f) => ({ ...f, trainers }))}
+          addLabel="Add a trainer"
+          max={9}
+        />
+        <ListEditor
+          title="Timeline (for the proposal's Timeline & Milestones slide)"
+          fields={[{ key: 'label', label: 'Milestone, e.g. Discovery' }, { key: 'date', label: 'Date, e.g. May 20' }, { key: 'who', label: 'With, e.g. CMO + HR' }]}
+          value={form.milestones}
+          onChange={(milestones) => setForm((f) => ({ ...f, milestones }))}
+          addLabel="Add a milestone"
+          max={10}
+        />
       </div>
       <div className="dp-foot">
         <button

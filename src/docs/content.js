@@ -87,6 +87,9 @@ function builders(deal, owner) {
           // The real course content from the company catalogue when the programme is in it.
           course ? courseSection(course) : { heading: 'Objectives', bullets: ['Build the skills your team needs to apply immediately at work', 'Use real examples and exercises from your own context', 'Leave participants with tools, templates and a clear action plan', 'Measure results with feedback and follow-up'] },
           { heading: 'Programme and format', table: { head: ['Item', 'Detail'], rows: [...details, ...(course?.days ? [['Duration', `${course.days} day${course.days === 1 ? '' : 's'}${course.hours ? ` · ${course.hours} hours` : ''}`]] : [])] } },
+          // Trainer bios and the timeline come from the card (Details tab); they are left out when empty.
+          ...((deal.trainers ?? []).filter((t) => t.name?.trim()).length ? [{ heading: 'Trainer Bios', trainers: deal.trainers.filter((t) => t.name?.trim()) }] : []),
+          ...((deal.milestones ?? []).filter((m) => m.label?.trim()).length ? [{ heading: 'Timeline & Milestones', milestones: deal.milestones.filter((m) => m.label?.trim()) }] : []),
           { heading: 'Investment', table: { head: ['Item', 'Amount'], rows: [[deal.title, deal.value], ...(deal.seatFee ? [['Fee per attendee', Number(deal.seatFee)]] : [])], money: [1] }, paragraphs: ['Fees are quoted before tax. Payment terms: as agreed on acceptance.'] },
           { heading: 'Next steps', bullets: ['Confirm the proposal and preferred dates', `Share the attendee list and any objectives you want emphasised`, `${brand} confirms the trainer, venue and materials`, 'Invitations go out and replies are tracked'] },
         ],

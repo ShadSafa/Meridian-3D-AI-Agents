@@ -339,6 +339,45 @@ async function toPptx(spec, t) {
       return
     }
 
+    // Trainer bios: up to three per slide, a round photo (or initials) above each.
+    if (sec.trainers) {
+      chunk(sec.trainers, 3).forEach((group, gi) => {
+        const s = slide(sec.heading, gi > 0)
+        group.forEach((tr, i) => {
+          const x = 1.87 + i * 3.73
+          if (tr.photo) s.addImage({ data: tr.photo, x, y: 2.08, w: 1.45, h: 1.45, rounding: true })
+          else {
+            s.addShape('ellipse', { x, y: 2.08, w: 1.45, h: 1.45, fill: { color: 'E3E8F2' }, line: { color: NAVY, width: 1 } })
+            box(s, String(tr.name).split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase(), { x, y: 2.08, w: 1.45, h: 1.45, align: 'center', bold: true, fontSize: 28, color: GREY, ...H })
+          }
+          box(s, tr.name, { x: x - 0.73, y: 3.7, w: 3, h: 0.35, align: 'center', bold: true, fontSize: 15, color: NAVY, ...H })
+          if (tr.role) box(s, tr.role, { x: x - 0.87, y: 4.08, w: 3.3, h: 0.3, align: 'center', bold: true, fontSize: 10.5, color: GOLD, ...B })
+          const bio = [['Credentials', tr.credentials], ['Responsibilities', tr.responsibilities], ['Industry context', tr.context]].filter(([, v]) => v)
+          if (bio.length) box(s, bio.map(([k, v], j) => ({ text: `${k}: ${v}`, options: { breakLine: j < bio.length - 1 } })), { x: x - 0.91, y: 4.48, w: 3.45, h: 1.9, valign: 'top', fontSize: 9.6, color: GREY, paraSpaceAfter: 4, ...B })
+        })
+      })
+      return
+    }
+
+    // Timeline: boxes above a line, a dot per milestone, date and people below.
+    if (sec.milestones) {
+      chunk(sec.milestones, 5).forEach((group, gi) => {
+        const s = slide(sec.heading, gi > 0)
+        const pitch = group.length <= 4 ? 2.8 : 2.4
+        s.addShape('line', { x: 0.8, y: 3.775, w: 11.8, h: 0, line: { color: 'B4BAC9', width: 2 } })
+        group.forEach((m, i) => {
+          const x = 0.75 + i * pitch
+          const dot = i % 2 ? '1565C0' : GOLD
+          s.addShape('ellipse', { x: x + 0.45, y: 3.45, w: 0.65, h: 0.65, fill: { color: dot }, line: { color: dot, width: 1 } })
+          s.addShape('roundRect', { x, y: 2.25, w: 1.55, h: 1.0, fill: { color: 'FFFFFF' }, line: { color: EDGE, width: 1 }, rectRadius: 0.05 })
+          box(s, m.label, { x: x + 0.1, y: 2.35, w: 1.35, h: 0.8, align: 'center', bold: true, fontSize: m.label.length > 22 ? 10 : 12, color: NAVY, ...H })
+          box(s, [m.date, m.who].filter(Boolean).join(' | '), { x: x - 0.1, y: 4.2, w: 1.75, h: 0.55, valign: 'top', align: 'center', fontSize: 9, color: GREY, ...B })
+        })
+        box(s, sec.note || 'Dates are proposed and subject to final confirmation.', { x: 0.85, y: 5.35, w: 12, h: 0.38, italic: true, fontSize: 11.5, color: GREY, ...B })
+      })
+      return
+    }
+
     // A pricing section (a table with money columns) gets the template's pricing layout.
     if (sec.table?.money && sec.table.rows.length && sec.table.head.length === 2) {
       const s = slide(sec.heading)
@@ -419,7 +458,11 @@ async function toPptx(spec, t) {
 const flatten = (spec) => ({
   ...spec,
   sections: spec.sections.flatMap((sec) =>
-    sec.course
+    sec.trainers
+      ? [{ heading: sec.heading, table: { head: ['Trainer', 'Role', 'Credentials', 'Responsibilities'], rows: sec.trainers.map((x) => [x.name, x.role ?? '', x.credentials ?? '', x.responsibilities ?? '']) } }]
+      : sec.milestones
+        ? [{ heading: sec.heading, table: { head: ['Milestone', 'Date', 'With'], rows: sec.milestones.map((x) => [x.label, x.date ?? '', x.who ?? '']) } }]
+        : sec.course
       ? [
           { heading: sec.course.title, paragraphs: [sec.course.introduction].filter(Boolean) },
           ...(sec.course.objectives?.length ? [{ heading: 'Objectives', bullets: sec.course.objectives }] : []),

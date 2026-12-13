@@ -77,3 +77,7 @@ Decks follow the company's proposal template: a split cover (year, badge, title,
 ## When a rep says the AI is needed
 
 Without a connected AI model a rep can only add the course outline from the catalogue (after you pick the course on the card). Anything else in a remark stays open. To connect the AI, sign in as an admin, open **Settings → AI assistant → Change AI provider or API key**, pick Anthropic Claude, paste the key, Save and Test. Or put `LLM_PROVIDER=anthropic` and `LLM_API_KEY=...` in a `.env` file next to `package.json` and restart `npm start`. The key stays on the server (see `docs/LLM-PROVIDERS.md`).
+
+## Trainer bios and the timeline
+
+On a card's **Details** tab, add the trainers (name, role, credentials, responsibilities, industry context) and the milestones (name, date, who is involved). The proposal then gets a "Trainer Bios" slide (three per slide, initials in the circle) and a "Timeline & Milestones" slide, in the template's look. They are left out when the card has none. In Word, PDF and Excel they appear as tables.

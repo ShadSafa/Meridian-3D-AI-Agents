@@ -102,7 +102,7 @@ export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGE
   return deal
 }
 
-const EDITABLE = { title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', email: 'email', phone: 'phone', expectedClose: 'expected close' }
+const EDITABLE = { title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close' }
 
 // Saves edits from the details panel and records which fields changed.
 export function updateDeal(id, patch, by = 'You') {
@@ -110,7 +110,7 @@ export function updateDeal(id, patch, by = 'You') {
   if (!deal) return
   const next = { ...patch }
   if ('value' in next) next.value = Math.max(0, Number(next.value) || 0)
-  const changed = Object.keys(EDITABLE).filter((k) => k in next && (next[k] ?? '') !== (deal[k] ?? ''))
+  const changed = Object.keys(EDITABLE).filter((k) => k in next && JSON.stringify(next[k] ?? '') !== JSON.stringify(deal[k] ?? ''))
   if (!changed.length) return
   notify({ type: 'task.update', id, patch: Object.fromEntries(changed.map((k) => [k, next[k]])) }, by)
   if (next.ownerId && next.ownerId !== deal.ownerId) transferCredit(deal, next.ownerId)

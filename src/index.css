@@ -4325,3 +4325,8 @@ kbd {
 .add-course-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .course-picker { display: flex; flex-direction: column; gap: 6px; }
 .course-picker .course-hits { width: 100%; }
+.list-editor { display: flex; flex-direction: column; gap: 6px; }
+.list-editor .le-title { font-size: 12px; font-weight: 600; }
+.le-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.le-row input { flex: 1 1 120px; min-width: 0; }
+.le-row input.wide { flex: 1 1 100%; }

@@ -1885,14 +1885,68 @@ dd {
 
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .team-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .team-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1500px) {
+  .team-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1800px) {
+  .team-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+.team-grid > .rep {
+  container-type: inline-size;
+  height: 100%;
 }
 
 .rep {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.rep .rep-head {
+  min-height: 56px;
+  align-items: flex-start;
+}
+
+.rep .rep-head .grow {
+  min-width: 0;
+}
+
+.rep .rep-head small {
+  display: block;
+  line-height: 1.35;
+}
+
+.rep .rep-actions {
+  margin-top: auto;
+}
+
+@container (max-width: 250px) {
+  .rep-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .rep-head {

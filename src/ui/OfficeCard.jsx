@@ -12,7 +12,7 @@ import { fmtMetric, fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { cameraApi } from '../scene/cameraApi'
 import Scene from '../scene/Scene'
-import { openConfig, openDeal, openModal, selectMember, setState, useStore } from '../store'
+import { openConfig, openDeal, openModal, selectMember, setState, toast, useStore } from '../store'
 import { Avatar } from './bits'
 import Icon from './Icon'
 import { metric } from '../metrics'
@@ -186,6 +186,21 @@ export default function OfficeCard({ panel }) {
           <button className="btn light" onClick={() => setState({ novaOpen: true })}>
             <span className="neon-dot" />
             Ask {PACK.head.name}
+          </button>
+          <button
+            className="icon-btn"
+            onClick={(e) => {
+              if (e.shiftKey) {
+                cameraApi.clearHome()
+                toast({ tone: 'success', title: 'Default view cleared', body: 'The office opens on the standard centred view again.' })
+              } else if (cameraApi.saveHome()) {
+                toast({ tone: 'success', title: 'View saved', body: 'The office now opens on this view, and Reset returns to it.' })
+              }
+            }}
+            aria-label="Save this view as the default"
+            title="Save this view as the default (Shift-click to go back to the standard view)"
+          >
+            <Icon name="home" size={16} />
           </button>
           <button className="btn dark" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
             <Icon name="plus" size={16} />

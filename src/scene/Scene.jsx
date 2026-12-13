@@ -5,7 +5,6 @@ import { useStore } from '../store'
 import CameraRig from './CameraRig'
 import Character from './Character'
 import Head from './Head'
-import { PALETTE } from './materials'
 import Nova from './Nova'
 import Office from './Office'
 import WallScreen from './WallScreen'
@@ -19,12 +18,8 @@ function Team() {
 }
 
 export default function Scene() {
-  const bg = PALETTE.bg
-
   return (
     <>
-      <color attach="background" args={[bg]} />
-      <fog attach="fog" args={[bg, 40, 80]} />
       <ambientLight intensity={0.5} />
       <hemisphereLight args={['#ffffff', '#e6e6ea', 0.8]} />
       <directionalLight

@@ -165,11 +165,13 @@ export function applyPose(rig, name, t, dt) {
   if (rig.smoke) {
     rig.smoke.visible = name.startsWith('smoke')
     if (name.startsWith('smoke')) {
+      // Vape clouds are bigger, rise higher and linger longer.
+      const vape = rig.smoke.userData?.vape
       rig.smoke.children.forEach((puff, i) => {
-        const age = (t * 0.28 + i / 3) % 1
-        puff.position.set(Math.sin(age * 6 + i) * 0.05, age * 0.5, age * 0.1)
-        puff.scale.setScalar(0.5 + age * 1.3)
-        puff.material.opacity = 0.5 * (1 - age)
+        const age = (t * (vape ? 0.17 : 0.28) + i / 3) % 1
+        puff.position.set(Math.sin(age * 6 + i) * (vape ? 0.09 : 0.05), age * (vape ? 0.95 : 0.5), age * (vape ? 0.2 : 0.1))
+        puff.scale.setScalar((vape ? 0.9 : 0.5) + age * (vape ? 2.4 : 1.3))
+        puff.material.opacity = (vape ? 0.6 : 0.5) * (1 - age)
       })
     }
   }

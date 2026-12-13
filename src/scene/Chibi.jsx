@@ -529,7 +529,7 @@ function Chibi({ look, ref, ...props }) {
           </group>
         ))}
 
-        <group ref={smoke} position={[0.03, 1.12, 0.3]} visible={false}>
+        <group ref={smoke} position={[0.03, 1.12, 0.3]} userData={{ vape: look.smokeType === 'vape' }} visible={false}>
           {[0, 1, 2].map((i) => (
             <mesh key={i}>
               <sphereGeometry args={[0.07, 10, 8]} />

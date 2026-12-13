@@ -4311,3 +4311,6 @@ kbd {
 .brand:has(.brand-logo) { padding: 8px 18px; }
 .brand-logo { display: block; height: 26px; width: auto; }
 .login-logo { display: block; height: 34px; width: auto; margin: 0 auto 6px; }
+.folder-tick { position: absolute; top: 30px; right: 10px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #2e9e5b; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.folder-tick.part { background: #fff; color: #2e9e5b; border: 2px solid #2e9e5b; }
+.folder-body b { padding-right: 22px; }

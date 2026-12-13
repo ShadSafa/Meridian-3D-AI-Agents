@@ -14,6 +14,7 @@ const close = () => setState({ libraryOpen: false, libraryFolder: null })
 function Folder({ deal, onOpen }) {
   const files = deal.files
   const waiting = files.filter(needsReview).length
+  const approved = files.filter((f) => f.status === 'approved').length
   const formats = [...new Set(files.map((f) => f.format))]
   return (
     <button type="button" className={`folder tone-${STAGE_TONE[deal.stage] ?? 'gray'}`} onClick={onOpen} aria-label={`${deal.company}, ${files.length} documents`}>
@@ -28,6 +29,11 @@ function Folder({ deal, onOpen }) {
           <em>{files.length}</em>
         </span>
       </span>
+      {approved > 0 && (
+        <span className={`folder-tick${approved === files.length ? '' : ' part'}`} title={approved === files.length ? 'All documents approved' : `${approved} of ${files.length} documents approved`}>
+          <Icon name="check" size={12} stroke={3} />
+        </span>
+      )}
       {waiting > 0 && <i className="folder-flag" title={`${waiting} waiting for your review`} />}
     </button>
   )

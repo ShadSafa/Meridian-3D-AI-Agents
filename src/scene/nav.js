@@ -108,9 +108,10 @@ export function pathToSofa(index, seat = 0) {
   return [side, { x: side.x, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z + 0.75 }, { x: spot.x, z: SOFA.z + 0.75 }, { x: spot.x, z: spot.z }]
 }
 
-// The filing cabinet on the open floor (placed in Office.jsx), facing the camera.
-// People walk round its right-hand side and stand in front of it.
-export const CABINET = { x: -1.4, z: 4.9, yaw: 0.55 }
+// The filing cabinet on the open floor (placed in Office.jsx), facing the same
+// way as the sofa (towards the camera). People walk round its right-hand side
+// and stand in front of it.
+export const CABINET = { x: -1.4, z: 4.3, yaw: 0 }
 const front = { x: Math.sin(CABINET.yaw), z: Math.cos(CABINET.yaw) }
 export const cabinetSpot = { x: CABINET.x + front.x * 1.35, z: CABINET.z + front.z * 1.35, yaw: CABINET.yaw + Math.PI }
 

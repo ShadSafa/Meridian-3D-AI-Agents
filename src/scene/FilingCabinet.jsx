@@ -6,8 +6,8 @@ import { getState, setState, useStore } from '../store'
 import { useAccent } from './materials'
 import { useLabelReady } from './useLabelReady'
 
-// The filing cabinet: every document the reps make is filed here. It faces the
-// default camera; click it to open the library of folders.
+// The filing cabinet: every document the reps make is filed here. It faces the same
+// way as the sofa, towards the camera; click it to open the library of folders.
 const DRAWERS = [0.35, 0.82, 1.29, 1.76]
 
 export default function FilingCabinet({ position, rotation = 0 }) {
@@ -50,6 +50,8 @@ export default function FilingCabinet({ position, rotation = 0 }) {
         document.body.style.cursor = ''
       }}
     >
+      {/* 20% wider than the original; the tag and click target stay on the outer group */}
+      <group scale={[1.2, 1, 1]}>
       {/* body */}
       <mesh position={[0, 1.07, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.5, 2.14, 0.72]} />
@@ -95,6 +97,7 @@ export default function FilingCabinet({ position, rotation = 0 }) {
             <meshStandardMaterial color={c} roughness={0.7} />
           </mesh>
         ))}
+      </group>
 
       {labelReady && (
       <Html position={[0, 2.75, 0.2]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>

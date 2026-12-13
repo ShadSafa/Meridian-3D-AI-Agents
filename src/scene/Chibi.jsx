@@ -483,15 +483,16 @@ function Chibi({ look, ref, ...props }) {
             )}
             {side > 0 && (
               <group ref={cig} position={[-0.012, -0.325, 0.07]} rotation-x={Math.PI / 2} visible={false}>
-                <mesh material={mats.white}>
+                <mesh>
                   <cylinderGeometry args={[0.011, 0.011, 0.11, 8]} />
+                  <meshStandardMaterial color={look.cigarette === 'brown' ? '#6b4423' : '#f4f1ea'} roughness={0.7} />
                 </mesh>
                 <mesh material={mats.accent} position-y={-0.058}>
                   <cylinderGeometry args={[0.0125, 0.0125, 0.012, 8]} />
                 </mesh>
                 <mesh position-y={0.04}>
                   <cylinderGeometry args={[0.0118, 0.0118, 0.032, 8]} />
-                  <meshStandardMaterial color="#a8703c" roughness={0.8} />
+                  <meshStandardMaterial color={look.cigarette === 'brown' ? '#c9a36b' : '#a8703c'} roughness={0.8} />
                 </mesh>
               </group>
             )}

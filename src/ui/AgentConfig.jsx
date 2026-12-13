@@ -328,6 +328,16 @@ function AgentConfigForm({ config }) {
                       <input type="checkbox" checked={look.smoker !== false} onChange={(e) => set('smoker')(e.target.checked)} />
                       <span />
                     </label>
+                    {look.smoker !== false && (
+                      <Choice
+                        options={[
+                          ['white', 'White'],
+                          ['brown', 'Brown'],
+                        ]}
+                        value={look.cigarette === 'brown' ? 'brown' : 'white'}
+                        onChange={setLookKey('cigarette')}
+                      />
+                    )}
                   </div>
                 )}
               </div>

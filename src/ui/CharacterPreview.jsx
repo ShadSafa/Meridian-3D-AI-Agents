@@ -18,8 +18,8 @@ function Figure({ look, pose }) {
 
 // A turntable preview of one rep's 3D character, used by the Character Studio.
 export default function CharacterPreview({ member, pose = 'wave' }) {
-  const { skin, color, hair, hairColor, accessory, outfit } = member
-  const look = useMemo(() => ({ skin, color, hair, hairColor, accessory, outfit }), [skin, color, hair, hairColor, accessory, outfit])
+  const { skin, color, hair, hairColor, accessory, outfit, cigarette } = member
+  const look = useMemo(() => ({ skin, color, hair, hairColor, accessory, outfit, cigarette }), [skin, color, hair, hairColor, accessory, outfit, cigarette])
   return (
     <Canvas
       shadows

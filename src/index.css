@@ -4569,11 +4569,11 @@ kbd {
 
 /* ===== Glass-morphism ===== */
 :root {
-  --glass: rgba(255, 255, 255, 0.58);
-  --glass-strong: rgba(255, 255, 255, 0.76);
-  --glass-line: rgba(255, 255, 255, 0.75);
-  --glass-shadow: 0 8px 32px rgba(32, 32, 64, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  --glass-blur: blur(18px) saturate(170%);
+  --glass: rgba(255, 255, 255, 0.42);
+  --glass-strong: rgba(255, 255, 255, 0.64);
+  --glass-line: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 10px 36px rgba(32, 32, 64, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  --glass-blur: blur(28px) saturate(200%);
 }
 
 html,
@@ -4585,9 +4585,9 @@ body,
 body {
   min-height: 100vh;
   background:
-    radial-gradient(900px 600px at 8% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
-    radial-gradient(800px 600px at 95% 8%, rgba(32, 32, 64, 0.16), transparent 70%),
-    radial-gradient(900px 700px at 70% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(900px 600px at 8% 0%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%),
+    radial-gradient(800px 600px at 95% 8%, rgba(47, 111, 235, 0.22), transparent 70%),
+    radial-gradient(900px 700px at 70% 100%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%),
     linear-gradient(160deg, #f4f5fa 0%, #e9ebf4 100%);
   background-attachment: fixed;
 }
@@ -4627,8 +4627,8 @@ body {
 .toast,
 .approval {
   background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(34px) saturate(210%);
+  backdrop-filter: blur(34px) saturate(210%);
   border: 1px solid var(--glass-line);
   box-shadow: 0 16px 48px rgba(32, 32, 64, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
@@ -4639,12 +4639,12 @@ body {
 .data-tile,
 .table th,
 .ai-status {
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
 .column {
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.26);
 }
 
 .form-grid input,
@@ -4653,8 +4653,8 @@ body {
 .df-review textarea,
 .agent-config textarea,
 .agent-config .text-input {
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.9);
 }
 
 .table td {

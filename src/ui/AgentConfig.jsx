@@ -331,6 +331,16 @@ function AgentConfigForm({ config }) {
                     {look.smoker !== false && (
                       <Choice
                         options={[
+                          ['cigarette', 'Cigarette'],
+                          ['vape', 'Vape'],
+                        ]}
+                        value={look.smokeType === 'vape' ? 'vape' : 'cigarette'}
+                        onChange={setLookKey('smokeType')}
+                      />
+                    )}
+                    {look.smoker !== false && (
+                      <Choice
+                        options={[
                           ['white', 'White'],
                           ['brown', 'Brown'],
                         ]}

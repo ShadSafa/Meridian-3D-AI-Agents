@@ -483,18 +483,37 @@ function Chibi({ look, ref, ...props }) {
             )}
             {side > 0 && (
               <group ref={cig} position={[-0.012, -0.325, 0.07]} rotation-x={Math.PI / 2} visible={false}>
-                <mesh>
-                  <cylinderGeometry args={[0.011, 0.011, 0.11, 8]} />
-                  <meshStandardMaterial color={look.cigarette === 'brown' ? '#6b4423' : '#f4f1ea'} roughness={0.7} />
-                </mesh>
-                <mesh position-y={-0.058}>
-                  <cylinderGeometry args={[0.0125, 0.0125, 0.012, 8]} />
-                  <meshStandardMaterial color="#ff6a00" emissive="#ff4500" emissiveIntensity={0.9} roughness={0.5} />
-                </mesh>
-                <mesh position-y={0.04}>
-                  <cylinderGeometry args={[0.0118, 0.0118, 0.032, 8]} />
-                  <meshStandardMaterial color={look.cigarette === 'brown' ? '#c9a36b' : '#a8703c'} roughness={0.8} />
-                </mesh>
+                {look.smokeType === 'vape' ? (
+                  <>
+                    <mesh>
+                      <boxGeometry args={[0.03, 0.1, 0.02]} />
+                      <meshStandardMaterial color={look.cigarette === 'brown' ? '#6b4423' : '#f4f1ea'} roughness={0.35} metalness={0.2} />
+                    </mesh>
+                    <mesh position-y={0.062}>
+                      <cylinderGeometry args={[0.009, 0.011, 0.026, 8]} />
+                      <meshStandardMaterial color="#26262b" roughness={0.5} />
+                    </mesh>
+                    <mesh position={[0, -0.02, 0.0105]}>
+                      <boxGeometry args={[0.012, 0.012, 0.002]} />
+                      <meshStandardMaterial color="#ff6a00" emissive="#ff4500" emissiveIntensity={1.1} />
+                    </mesh>
+                  </>
+                ) : (
+                  <>
+                    <mesh>
+                      <cylinderGeometry args={[0.011, 0.011, 0.11, 8]} />
+                      <meshStandardMaterial color={look.cigarette === 'brown' ? '#6b4423' : '#f4f1ea'} roughness={0.7} />
+                    </mesh>
+                    <mesh position-y={-0.058}>
+                      <cylinderGeometry args={[0.0125, 0.0125, 0.012, 8]} />
+                      <meshStandardMaterial color="#ff6a00" emissive="#ff4500" emissiveIntensity={0.9} roughness={0.5} />
+                    </mesh>
+                    <mesh position-y={0.04}>
+                      <cylinderGeometry args={[0.0118, 0.0118, 0.032, 8]} />
+                      <meshStandardMaterial color={look.cigarette === 'brown' ? '#c9a36b' : '#a8703c'} roughness={0.8} />
+                    </mesh>
+                  </>
+                )}
               </group>
             )}
             {side > 0 && (

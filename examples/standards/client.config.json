@@ -8,7 +8,7 @@
     "dark": "/logo-dark.png"
   },
   "accent": "#D0A030",
-  "font": "'Open Sans'",
+  "font": "Garet",
   "fontUrl": "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;500;600&display=swap",
   "currency": "USD",
   "locale": "en-US",
@@ -24,8 +24,8 @@
     "muted": "#5A6173",
     "paper": "#F5F0EB",
     "headingFont": "Montserrat",
-    "bodyFont": "Open Sans",
-    "footer": "STANDARDS \u00b7 Work today. A better tomorrow. \u00b7 standards-hrc.com",
+    "bodyFont": "Garet",
+    "footer": "STANDARDS · Work today. A better tomorrow. · standards-hrc.com",
     "web": "www.standards-hrc.com"
   },
   "library": {
@@ -37,5 +37,47 @@
         "note": "All courses with objectives and outlines"
       }
     ]
-  }
+  },
+  "fonts": [
+    {
+      "family": "Montserrat",
+      "weight": 400,
+      "url": "/fonts/Montserrat-Regular.ttf"
+    },
+    {
+      "family": "Montserrat",
+      "weight": 700,
+      "url": "/fonts/Montserrat-Bold.ttf"
+    },
+    {
+      "family": "Garet",
+      "weight": 400,
+      "url": "/fonts/Garet-Book.ttf"
+    },
+    {
+      "family": "Garet",
+      "weight": 800,
+      "url": "/fonts/Garet-Heavy.ttf"
+    },
+    {
+      "family": "Montserrat",
+      "weight": 300,
+      "url": "/fonts/Montserrat-Light.ttf"
+    },
+    {
+      "family": "Montserrat",
+      "weight": 500,
+      "url": "/fonts/Montserrat-Medium.ttf"
+    },
+    {
+      "family": "Montserrat",
+      "weight": 600,
+      "url": "/fonts/Montserrat-SemiBold.ttf"
+    },
+    {
+      "family": "Montserrat",
+      "weight": 800,
+      "url": "/fonts/Montserrat-ExtraBold.ttf"
+    }
+  ]
 }

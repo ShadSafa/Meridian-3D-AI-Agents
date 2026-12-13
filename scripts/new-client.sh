@@ -37,6 +37,7 @@ mkdir -p "$target/data"
 if [[ -n "$example" && -f "$src/examples/$example/client.config.json" ]]; then
   cp "$src/examples/$example/client.config.json" "$target/public/client.config.json"
   cp "$src/examples/$example"/logo-*.png "$src/examples/$example"/courses.json "$target/public/" 2>/dev/null || true
+  [ -d "$src/examples/$example/fonts" ] && mkdir -p "$target/public/fonts" && cp "$src/examples/$example"/fonts/* "$target/public/fonts/" 2>/dev/null || true
   [[ -d "$src/examples/$example/library" ]] && cp -r "$src/examples/$example/library" "$target/public/library"
 else
   cat > "$target/public/client.config.json" <<JSON

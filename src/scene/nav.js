@@ -108,18 +108,17 @@ export function pathToSofa(index, seat = 0) {
   return [side, { x: side.x, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z + 0.75 }, { x: spot.x, z: SOFA.z + 0.75 }, { x: spot.x, z: spot.z }]
 }
 
-// The filing cabinet on the open floor (placed in Office.jsx), facing the same
-// way as the sofa (towards the camera). People walk round its right-hand side
+// The filing cabinet stands against the back wall, under the clock (placed in
+// Office.jsx), facing the camera. People come up the open floor on its right
 // and stand in front of it.
-export const CABINET = { x: -1.4, z: 4.3, yaw: 0 }
+export const CABINET = { x: 2.2, z: -LAYOUT.floor.d / 2 + 0.5, yaw: 0 }
 const front = { x: Math.sin(CABINET.yaw), z: Math.cos(CABINET.yaw) }
 export const cabinetSpot = { x: CABINET.x + front.x * 1.35, z: CABINET.z + front.z * 1.35, yaw: CABINET.yaw + Math.PI }
 
 export function pathToCabinet(index) {
   const open = toOpenFloor(index)
   const out = open[open.length - 1]
-  const lane2 = 3.4 + lane(index)
-  return [...open, { x: out.x, z: lane2 }, { x: cabinetSpot.x + 1.5, z: lane2 }, { x: cabinetSpot.x + 1.5, z: cabinetSpot.z }, { x: cabinetSpot.x, z: cabinetSpot.z }]
+  return [...open, { x: out.x, z: cabinetSpot.z }, { x: cabinetSpot.x, z: cabinetSpot.z }]
 }
 
 export function pathToCabin(index) {

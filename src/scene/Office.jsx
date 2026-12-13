@@ -7,7 +7,7 @@ import { LAYOUT } from '../data/team'
 import { timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
-import { CHARCOAL, PALETTE, useAccent } from './materials'
+import { PALETTE, useAccent } from './materials'
 import StaticBatch from './StaticBatch'
 import { CoffeeSteam, SwayingPlant } from './Ambient'
 import FilingCabinet from './FilingCabinet'
@@ -247,31 +247,6 @@ function NeonOffice({ c }) {
   )
 }
 
-function BackCabinet() {
-  const accent = useAccent()
-  return (
-    <group position={[2.2, 0, -D / 2 + 0.35]}>
-      <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.6, 0.84, 0.5]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.35} />
-      </mesh>
-      {[-0.4, 0.4].map((x) => (
-        <mesh key={x} position={[x, 0.42, 0.252]}>
-          <boxGeometry args={[0.74, 0.7, 0.01]} />
-          <meshStandardMaterial color="#f1f1f3" roughness={0.45} />
-        </mesh>
-      ))}
-      <Plant position={[-0.55, 0.84, 0]} scale={0.4} />
-      {[0.15, 0.33, 0.51].map((x, i) => (
-        <mesh key={x} position={[x, 0.84 + 0.14 + i * 0.03, 0]} castShadow>
-          <boxGeometry args={[0.13, 0.28 + i * 0.06, 0.22]} />
-          <meshStandardMaterial color={[accent, CHARCOAL, '#d9d9de'][i]} roughness={0.6} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 export default function Office() {
   const c = PALETTE
   const accent = useAccent()
@@ -283,7 +258,6 @@ export default function Office() {
         <Workstations />
         {LAYOUT.deskX.map((x) => LAYOUT.deskZ.map((z) => <PendantLamp key={`${x}${z}`} position={[x, 4.15, z - 0.2]} drop={H - 4.15} />))}
         <NeonOffice c={c} />
-        <BackCabinet />
 
         <group position={[-7.4, 0, 4.2]}>
           <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0.5]} scale={[1.65, 1, 1]} receiveShadow>

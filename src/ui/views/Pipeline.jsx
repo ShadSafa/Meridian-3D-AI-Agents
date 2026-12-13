@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { CLOSED as DONE, OPEN_STAGES, STAGES, STAGE_TONE, WON } from '../../data/crm'
 import { draftEmail } from '../../ai/email'
 import { exportDealsCsv, moveDeal } from '../../crm'
+import { realizedOf } from '../../lib/attendees'
 import { fmtMetric, fmtMetricShort, pipelineStats, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openDeal, openModal, setState, useStore } from '../../store'
@@ -70,7 +71,7 @@ export default function Pipeline() {
     const mine = owner === 'all' ? deals : deals.filter((d) => d.ownerId === owner)
     return STAGES.map((stage) => {
       const list = mine.filter((d) => d.stage === stage).sort((a, b) => b.updatedAt - a.updatedAt)
-      return { stage, list: CLOSED.has(stage) ? list.slice(0, 8) : list, count: list.length, value: list.reduce((s, d) => s + d.value, 0) }
+      return { stage, list: CLOSED.has(stage) ? list.slice(0, 8) : list, count: list.length, value: list.reduce((s, d) => s + (stage === WON ? realizedOf(d, WON, Boolean(PACK.attendees)) : d.value), 0) }
     })
   }, [deals, owner])
 

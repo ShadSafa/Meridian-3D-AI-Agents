@@ -77,3 +77,17 @@ export function attendeesCsv(deal) {
   for (const a of deal.attendees ?? []) rows.push([a.name, a.email, a.phone, RSVP_LABEL[a.rsvp], dueOf(a), paidOf(a), Math.max(0, dueOf(a) - paidOf(a)), payState(a)])
   return rows.map((r) => r.map(q).join(',')).join('\n')
 }
+
+// Money actually received on a deal: attendee payments.
+export const collectedOf = (deal) => (deal.attendees ?? []).reduce((sum, a) => sum + paidOf(a), 0)
+
+// What a deal has really brought in. Offices that track attendees
+// (`byAttendees`) count payments on deals that have attendees, whatever the stage;
+// everything else counts its value once won.
+export function realizedOf(deal, wonStage, byAttendees) {
+  if (byAttendees && (deal.attendees?.length ?? 0) > 0) return collectedOf(deal)
+  return deal.stage === wonStage ? deal.value : 0
+}
+
+// Still to collect on a deal that tracks attendees (0 for other deals).
+export const owedOf = (deal) => ((deal.attendees?.length ?? 0) > 0 ? attendeeStats(deal).outstanding : 0)

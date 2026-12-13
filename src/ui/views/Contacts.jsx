@@ -1,6 +1,7 @@
 import { PACK, cap } from '../../pack'
 import { useMemo, useState } from 'react'
 import { CLOSED, COMPANIES, OPEN_STAGES, WON, emailOf } from '../../data/crm'
+import { collectedOf, realizedOf } from '../../lib/attendees'
 import { fmtMetric, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openModal, setState, useStore } from '../../store'
@@ -24,13 +25,15 @@ export default function Contacts() {
         const mine = deals.filter((d) => d.company === c.name)
         const won = mine.filter((d) => d.stage === WON)
         const open = mine.filter((d) => !CLOSED.includes(d.stage))
+        // What this account has really paid: attendee payments in event offices, else won values.
+        const paid = mine.reduce((s, d) => s + realizedOf(d, WON, Boolean(PACK.attendees)), 0)
         const latest = [...mine].sort((a, b) => b.updatedAt - a.updatedAt)[0]
         return {
           ...c,
           email: emailOf(c.name),
-          status: won.length ? 'Customer' : open.some((d) => d.stage !== OPEN_STAGES[0]) ? 'Prospect' : 'Lead',
-          value: won.reduce((s, d) => s + d.value, 0),
-          openValue: open.reduce((s, d) => s + d.value, 0),
+          status: won.length || paid > 0 ? 'Customer' : open.some((d) => d.stage !== OPEN_STAGES[0]) ? 'Prospect' : 'Lead',
+          value: paid,
+          openValue: open.reduce((s, d) => s + (PACK.attendees ? Math.max(0, d.value - collectedOf(d)) : d.value), 0),
           deals: mine.length,
           owner: members.find((m) => m.id === latest?.ownerId),
           lastAt: latest?.updatedAt,
@@ -76,7 +79,7 @@ export default function Contacts() {
             ))}
           </div>
           <select className="select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort contacts">
-            <option value="value">Sort by lifetime value</option>
+            <option value="value">Sort by {PACK.attendees ? 'fees collected' : 'lifetime value'}</option>
             <option value="recent">Sort by last activity</option>
             <option value="name">Sort by name</option>
           </select>
@@ -92,7 +95,7 @@ export default function Contacts() {
                 <th>Status</th>
                 <th>{cap(PACK.terms.items)}</th>
                 <th>Open</th>
-                <th>Lifetime value</th>
+                <th>{PACK.attendees ? 'Fees collected' : 'Lifetime value'}</th>
                 <th>Last activity</th>
               </tr>
             </thead>

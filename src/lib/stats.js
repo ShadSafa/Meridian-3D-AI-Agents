@@ -1,6 +1,7 @@
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
 import { LOST, OPEN_STAGES, WON } from '../data/crm'
+import { collectedOf, owedOf, realizedOf } from './attendees'
 let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 let symbol = '$'
 
@@ -110,16 +111,21 @@ export function pipelineStats(deals) {
   for (const d of deals) {
     byStage[d.stage] ??= { count: 0, value: 0 }
     byStage[d.stage].count++
-    byStage[d.stage].value += d.value
+    // Offices that track attendees: an open proposal's value is what is still to be collected.
+    byStage[d.stage].value += PACK.attendees && OPEN_STAGES.includes(d.stage) ? Math.max(0, d.value - collectedOf(d)) : d.value
   }
   const get = (stage) => byStage[stage] ?? { count: 0, value: 0 }
   const open = OPEN_STAGES.reduce(
     (acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }),
     { count: 0, value: 0 },
   )
-  const won = get(WON)
   const lost = get(LOST)
-  return { get, open, won, lost, winRate: pctOf(won.count, won.count + lost.count) }
+  // Money really received: attendee payments in offices that track them, else won values.
+  const realized = (d) => realizedOf(d, WON, Boolean(PACK.attendees))
+  const won = { count: get(WON).count, value: deals.filter((d) => d.stage === WON).reduce((s, d) => s + realized(d), 0) }
+  const collected = deals.reduce((s, d) => s + realized(d), 0)
+  const outstanding = PACK.attendees ? deals.filter((d) => OPEN_STAGES.includes(d.stage) || d.stage === WON).reduce((s, d) => s + owedOf(d), 0) : 0
+  return { get, open, won, lost, collected, outstanding, winRate: pctOf(won.count, won.count + lost.count) }
 }
 
 const dateFmt = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })

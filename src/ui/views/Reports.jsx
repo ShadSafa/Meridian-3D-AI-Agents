@@ -169,15 +169,22 @@ export default function Reports() {
   const revenue = [...PAST_REVENUE, t.sales]
   const targets = [...PAST_TARGET, t.target]
   const byRep = useMemo(() => ranked(members).map((m) => ({ label: m.name, value: m.sales, note: `${pctOf(m.sales, m.target)}% of target` })), [members])
-  const byStage = STAGES.map((stage) => ({ label: stage, value: p.get(stage).value, note: `${p.get(stage).count} ${PACK.terms.items}`, highlight: false }))
+  const byStage = STAGES.map((stage) => ({ label: stage, value: stage === WON ? p.won.value : p.get(stage).value, note: `${p.get(stage).count} ${PACK.terms.items}`, highlight: false }))
   const ytd = revenue.reduce((a, b) => a + b, 0)
 
-  const tiles = [
-    { label: `${metric().label}, last 12 months`, value: fmtMetric(ytd) },
-    { label: 'Best month', value: fmtMetricShort(Math.max(...revenue)) },
-    { label: metric().winRateLabel, value: `${p.winRate}%` },
-    { label: metric().avg, value: fmtMetric(t.avgDeal) },
-  ]
+  const tiles = PACK.attendees
+    ? [
+        { label: `${metric().label}, last 12 months`, value: fmtMetric(ytd) },
+        { label: `Collected on ${PACK.terms.items}`, value: fmtMetric(p.collected) },
+        { label: 'Still to collect', value: fmtMetric(p.outstanding) },
+        { label: metric().winRateLabel, value: `${p.winRate}%` },
+      ]
+    : [
+        { label: `${metric().label}, last 12 months`, value: fmtMetric(ytd) },
+        { label: 'Best month', value: fmtMetricShort(Math.max(...revenue)) },
+        { label: metric().winRateLabel, value: `${p.winRate}%` },
+        { label: metric().avg, value: fmtMetric(t.avgDeal) },
+      ]
 
   return (
     <div className="view">

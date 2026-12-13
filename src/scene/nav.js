@@ -1,7 +1,6 @@
-import { FLOOR_SEATS } from '../config'
 import { LAYOUT } from '../data/team'
 
-const { deskX, deskZ, seatOffset, sideGap, corridorZ, clearX, meeting, cabin } = LAYOUT
+const { deskX, deskZ, extraDesks, seatOffset, sideGap, corridorZ, clearX, cabin } = LAYOUT
 
 // Live world positions of every character (and Nova), shared with the camera
 // and with Nova so they can follow people around without React re-renders.
@@ -10,11 +9,11 @@ export const positions = {}
 // Ids of characters currently walking somewhere.
 export const walking = new Set()
 
-// Meeting chairs: one per desk plus Neon's seat at the head of the table.
-export const MEETING_SEATS = FLOOR_SEATS + 1
-export const HEAD_SEAT = FLOOR_SEATS
-
+// The first desks are a grid on the left; the rest fill the open floor on the right.
+const GRID = deskX.length * deskZ.length
+const onRight = (index) => index >= GRID
 export function deskOf(index) {
+  if (onRight(index)) return extraDesks[(index - GRID) % extraDesks.length]
   return { x: deskX[index % deskX.length], z: deskZ[Math.floor(index / deskX.length)] }
 }
 
@@ -23,51 +22,24 @@ export function deskSeat(index) {
   return { x: desk.x, z: desk.z - seatOffset, yaw: 0 }
 }
 
-// Neon sits at angle π (the far side of the table, facing the camera).
-const seatAngle = (index) => (index === HEAD_SEAT ? Math.PI : Math.PI + ((index + 1) * Math.PI * 2) / MEETING_SEATS)
-
-const ringPoint = (angle, radius = meeting.ringRadius) => ({
-  x: meeting.x + Math.sin(angle) * radius,
-  z: meeting.z + Math.cos(angle) * radius,
-})
-
-export function meetingSeat(index) {
-  const angle = seatAngle(index)
-  const p = ringPoint(angle, meeting.seatRadius)
-  return { ...p, angle, yaw: Math.atan2(meeting.x - p.x, meeting.z - p.z) }
-}
-
 export const headSeat = { x: cabin.desk.x, z: cabin.desk.z - 0.6, yaw: 0 }
 export const visitSpot = { ...cabin.visit, yaw: Math.atan2(headSeat.x - cabin.visit.x, headSeat.z - cabin.visit.z) }
 
 const DOOR_OUT = { x: cabin.doorX, z: cabin.z1 + 0.55 }
 const DOOR_IN = { x: cabin.doorX, z: cabin.z1 - 0.9 }
-const angleOf = (p) => Math.atan2(p.x - meeting.x, p.z - meeting.z)
-
-function ringArc(from, to, radius) {
-  const delta = wrapAngle(to - from)
-  const steps = Math.max(1, Math.ceil(Math.abs(delta) / 0.35))
-  return Array.from({ length: steps + 1 }, (_, k) => ringPoint(from + (delta * k) / steps, radius))
-}
-
+const extraGap = 1.1
 const lane = (index) => ((index % 10) - 4.5) * 0.08
 
 // Desk -> walkway -> aisle (own lane) -> open floor.
 function toOpenFloor(index) {
   const seat = deskSeat(index)
-  const sideX = seat.x + sideGap
+  // Right-hand desks leave by the gap on their left, the others by the gap on their right.
+  const sideX = onRight(index) ? seat.x - extraGap : seat.x + sideGap
   return [
     { x: sideX, z: seat.z },
     { x: sideX, z: corridorZ + lane(index) },
     { x: clearX + lane(index), z: corridorZ + lane(index) },
   ]
-}
-
-export function pathToMeeting(index) {
-  const open = toOpenFloor(index)
-  const target = meetingSeat(index)
-  const exit = open[open.length - 1]
-  return [...open, ...ringArc(angleOf(exit), target.angle, meeting.ringRadius + (index % 2) * 0.3), { x: target.x, z: target.z }]
 }
 
 // The coffee corner by the left wall.
@@ -134,7 +106,7 @@ const back = (path, index) => {
 // Walking routes between the three places a rep can be.
 export function route(index, from, to, seat = 0) {
   if (from === to) return []
-  const leg = { meeting: pathToMeeting, cabin: pathToCabin, coffee: pathToCoffee, cabinet: pathToCabinet, sofa: (i) => pathToSofa(i, seat) }
+  const leg = { cabin: pathToCabin, coffee: pathToCoffee, cabinet: pathToCabinet, sofa: (i) => pathToSofa(i, seat) }
   if (from === 'desk') return leg[to](index)
   if (to === 'desk') return back(leg[from](index), index)
   return [...route(index, from, 'desk', seat), ...route(index, 'desk', to, seat)]
@@ -142,7 +114,6 @@ export function route(index, from, to, seat = 0) {
 
 export function placeOf(index, place, seat = 0) {
   if (place === 'sofa') return sofaSeat(seat)
-  if (place === 'meeting') return meetingSeat(index)
   if (place === 'coffee') return coffeeSpot
   if (place === 'cabinet') return cabinetSpot
   if (place === 'cabin') {
@@ -150,15 +121,6 @@ export function placeOf(index, place, seat = 0) {
     return { ...p, yaw: Math.atan2(headSeat.x - p.x, headSeat.z - p.z) }
   }
   return deskSeat(index)
-}
-
-// Neon: office chair <-> head of the meeting table.
-export function headRoute(from, to) {
-  if (from === to) return []
-  const seat = meetingSeat(HEAD_SEAT)
-  const ring = ringPoint(seat.angle)
-  const out = [{ x: headSeat.x - 1.35, z: headSeat.z }, DOOR_IN, DOOR_OUT, ring, { x: seat.x, z: seat.z }]
-  return to === 'meeting' ? out : [...out.slice(0, -1).reverse(), { x: headSeat.x, z: headSeat.z }]
 }
 
 export function wrapAngle(a) {

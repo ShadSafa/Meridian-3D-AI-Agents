@@ -13,7 +13,6 @@ export default function NovaDrawer() {
   const ai = useStore((s) => s.ai)
   const autoCoach = useStore((s) => s.autoCoach)
   const nova = useStore((s) => s.nova)
-  const meeting = useStore((s) => s.meeting)
   const members = useStore((s) => s.members)
   const [text, setText] = useState('')
   const list = useRef()
@@ -21,8 +20,8 @@ export default function NovaDrawer() {
 
   const weakest = useMemo(() => [...members].sort((a, b) => a.sales / a.target - b.sales / b.target)[0], [members])
   const target = members.find((m) => m.id === nova.targetId)
-  const quick = [meeting ? 'End the meeting' : 'Run the daily stand-up', 'Summarise the pipeline', weakest ? `${weakest.name}, follow up your biggest ${PACK.terms.item}` : null, weakest ? `Coach ${weakest.name}` : null].filter(Boolean)
-  const doing = meeting ? 'Chairing the stand-up' : nova.mode === 'guiding' ? `${PACK.coach.name} is coaching ${target?.name ?? '…'}` : `Running the ${PACK.terms.office}`
+  const quick = ['Summarise the pipeline', weakest ? `${weakest.name}, follow up your biggest ${PACK.terms.item}` : null, weakest ? `Coach ${weakest.name}` : null].filter(Boolean)
+  const doing = nova.mode === 'guiding' ? `${PACK.coach.name} is coaching ${target?.name ?? '…'}` : `Running the ${PACK.terms.office}`
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' })

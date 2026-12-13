@@ -6,7 +6,7 @@ import { NeutralToneMapping } from 'three'
 import { runAgentTask } from '../ai/agents'
 import { draftEmail } from '../ai/email'
 import { CLOSED, OPEN_STAGES } from '../data/crm'
-import { callMeeting, delegate, endMeeting } from '../ai/neon'
+import { delegate } from '../ai/neon'
 import { coach } from '../ai/nova'
 import { fmtMetric, fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
@@ -20,14 +20,13 @@ import { metric } from '../metrics'
 function MemberPopup() {
   const member = useStore((s) => s.members.find((m) => m.id === s.selectedId))
   const nova = useStore((s) => s.nova)
-  const meeting = useStore((s) => s.meeting)
   const openDeals = useStore((s) => s.deals)
   const lastWork = useStore((s) => s.agentLog.find((e) => e.repId === s.selectedId))
   const now = useNow(1000)
   if (!member) return null
-  const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { meeting, nova }, now)
+  const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { nova }, now)
   const coaching = nova.mode === 'guiding' && nova.targetId === member.id
-  const busy = Boolean(member.working || member.visiting || meeting)
+  const busy = Boolean(member.working || member.visiting)
   const mine = openDeals.filter((d) => d.ownerId === member.id && !CLOSED.includes(d.stage))
   const open = mine.length
   const top = [...mine].sort((a, b) => b.value - a.value)[0]
@@ -111,7 +110,7 @@ function MemberPopup() {
           <button className="btn light grow" onClick={() => delegate(member.id, `${member.name}, let's review your pipeline.`, () => runAgentTask(member.id))} disabled={busy}>
             Call to {PACK.head.name}
           </button>
-          <button className="btn light grow" onClick={() => coach(member.id)} disabled={coaching || meeting}>
+          <button className="btn light grow" onClick={() => coach(member.id)} disabled={coaching}>
             Coach
           </button>
         </div>
@@ -130,7 +129,6 @@ function MemberPopup() {
 
 export default function OfficeCard({ panel }) {
   const expanded = useStore((s) => s.expanded)
-  const meeting = useStore((s) => s.meeting)
   const working = useStore((s) => s.members.filter((m) => m.working).length)
   const count = useStore((s) => s.members.length)
   const name = useStore((s) => s.settings.adminName)
@@ -181,7 +179,7 @@ export default function OfficeCard({ panel }) {
           </h1>
           <p>
             <span className="live-dot" />
-            {count} AI {PACK.terms.workers} · {working ? `${working} working on ${PACK.terms.items}` : meeting ? 'stand-up in progress' : `${PACK.head.name} is running the floor`}
+            {count} AI {PACK.terms.workers} · {working ? `${working} working on ${PACK.terms.items}` : `${PACK.head.name} is running the floor`}
           </p>
         </div>
         <div className="head-actions">
@@ -192,10 +190,6 @@ export default function OfficeCard({ panel }) {
           <button className="btn dark" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
             <Icon name="plus" size={16} />
             New {PACK.terms.item}
-          </button>
-          <button className={`btn ${meeting ? 'accent' : 'light'}`} onClick={meeting ? endMeeting : callMeeting}>
-            <Icon name={meeting ? 'home' : 'meeting'} size={16} />
-            {meeting ? 'End meeting' : 'Stand-up'}
           </button>
           <button
             className="icon-btn"

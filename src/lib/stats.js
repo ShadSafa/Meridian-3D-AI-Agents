@@ -76,9 +76,8 @@ export function teamTotals(members) {
   return { sales, target, deals, calls, avgDeal: deals ? sales / deals : 0, progress: pctOf(sales, target) }
 }
 
-export function statusOf(member, { meeting, nova }, now) {
+export function statusOf(member, { nova }, now) {
   if (now < member.celebrateUntil) return { label: `${cap(PACK.terms.item)} closed!`, tone: 'win' }
-  if (meeting) return { label: 'In meeting', tone: 'meet' }
   if (nova.mode === 'guiding' && nova.targetId === member.id) return { label: `${PACK.coach.name} coaching`, tone: 'ai' }
   if (now < member.guidedUntil) return { label: `Boosted by ${PACK.coach.name}`, tone: 'ai' }
   return member.task === 'calling' ? { label: 'On a call', tone: 'call' } : { label: 'Working', tone: 'work' }

@@ -142,7 +142,7 @@ const MAX_WORKING = 2
 // reps working at once so the local model always has the next job ready.
 export function agentTick() {
   const s = getState()
-  if (s.settings.agentMode === 'off' || s.meeting) return
+  if (s.settings.agentMode === 'off') return
   if (s.members.filter((m) => m.working).length >= MAX_WORKING) return
   const idle = s.members
     .slice(0, FLOOR_SEATS)

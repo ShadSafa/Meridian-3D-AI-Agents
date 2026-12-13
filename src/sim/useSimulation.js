@@ -29,7 +29,7 @@ function step() {
   if (members.some((m, i) => m !== s.members[i])) setState({ members })
 
   // Now and then someone strolls over for a coffee.
-  if (!s.meeting && !s.members.some((m) => m.coffee) && Math.random() < 0.12) {
+  if (!s.members.some((m) => m.coffee) && Math.random() < 0.12) {
     const idle = s.members.slice(0, FLOOR_SEATS).filter((m) => !m.working && !m.bubble && !m.visiting && !walking.has(m.id))
     const rep = idle[Math.floor(Math.random() * idle.length)]
     if (rep) {
@@ -40,7 +40,7 @@ function step() {
   // Idle agents take a break on the lounge sofa (SOFA_SEATS of them), those with nothing
   // to work on first.
   const onSofa = s.members.filter((m) => m.lounge).length
-  if (!s.meeting && onSofa < SOFA_SEATS && Math.random() < 0.2) {
+  if (onSofa < SOFA_SEATS && Math.random() < 0.2) {
     const openBy = new Set(s.deals.filter((d) => OPEN_STAGES.includes(d.stage)).map((d) => d.ownerId))
     const idle = s.members.slice(0, FLOOR_SEATS).filter((m) => !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !m.filing && !walking.has(m.id) && m.active !== false)
     const bored = idle.filter((m) => !openBy.has(m.id))
@@ -53,7 +53,7 @@ function step() {
   }
   if (!s.settings.demo) return
 
-  if (s.settings.agentMode === 'off' && Math.random() < (s.meeting ? 0.15 : 0.55)) {
+  if (s.settings.agentMode === 'off' && Math.random() < 0.55) {
     const open = s.deals.filter((d) => OPEN_STAGES.includes(d.stage))
     const weights = open.map((d) => {
       const owner = members.find((m) => m.id === d.ownerId)

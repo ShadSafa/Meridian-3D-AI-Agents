@@ -3,7 +3,6 @@ import { useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
-import { LAYOUT } from '../data/team'
 import { getState, openAgentMenu, useStore } from '../store'
 import { useAccent } from './materials'
 import { dampAngle, positions } from './nav'
@@ -13,12 +12,11 @@ const UP = new THREE.Vector3(0, 1, 0)
 const goal = new THREE.Vector3()
 const from = new THREE.Vector3()
 const to = new THREE.Vector3()
-const M = LAYOUT.meeting
 
 const shell = <meshPhysicalMaterial color="#ffffff" roughness={0.18} clearcoat={1} clearcoatRoughness={0.08} />
 
 // Nova, the floating AI coach. Patrols above the desks, flies to whoever it is
-// coaching and projects a light beam on them, or hosts meetings at the table.
+// coaching and projects a light beam on them.
 export default function Nova() {
   const accent = useAccent()
   const group = useRef()
@@ -44,7 +42,6 @@ export default function Nova() {
     const p = nova.mode === 'guiding' ? positions[nova.targetId] : null
 
     if (p) goal.set(p.x + 0.75, 2.05, p.z + 0.65)
-    else if (nova.mode === 'meeting') goal.set(M.x, 2.3, M.z)
     else goal.set(-3.2 + Math.sin(t * 0.19) * 5, 3.1, -0.4 + Math.sin(t * 0.38) * 2)
     const arrived = g.position.distanceTo(goal) < 0.35
 
@@ -53,7 +50,7 @@ export default function Nova() {
     g.position.y += (goal.y + Math.sin(t * 2.2) * 0.08 - g.position.y) * k
     g.position.z += (goal.z - g.position.z) * k
 
-    const look = p ?? (nova.mode === 'meeting' ? null : state.camera.position)
+    const look = p ?? state.camera.position
     const yaw = look ? Math.atan2(look.x - g.position.x, look.z - g.position.z) : t * 0.5
     g.rotation.y = dampAngle(g.rotation.y, yaw, 4, dt)
 
@@ -163,7 +160,7 @@ export default function Nova() {
           <Html position={[0, 0.85, 0]} center zIndexRange={[15, 0]} style={{ pointerEvents: 'none' }}>
             {bubble ? (
               <div className="nova-bubble">
-                <b>{mode === 'meeting' ? `${PACK.coach.name} · Team briefing` : `${PACK.coach.name} → ${target?.name ?? 'team'}`}</b>
+                <b>{`${PACK.coach.name} → ${target?.name ?? 'team'}`}</b>
                 <p>{bubble}</p>
               </div>
             ) : (

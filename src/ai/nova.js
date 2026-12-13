@@ -49,7 +49,7 @@ export function teamSnapshot(state = getState()) {
     .map((m) => `${m.name} (${pctOf(m.sales, m.target)}% of target)`)
   return [
     `${CURRENT_MONTH} so far: team revenue ${fmtMetric(t.sales)} of ${fmtMetric(t.target)} (${t.progress}%), ${t.deals} ${PACK.terms.items}, average ${PACK.terms.item} ${fmtMetric(t.avgDeal)}.`,
-    state.meeting ? 'The team is in a meeting at the table right now.' : 'Everyone is working at their desks.',
+    'Everyone is working at their desks.',
     'Leaderboard:',
     ...rows,
     `Furthest from target: ${behind.join(' and ')}.`,
@@ -110,22 +110,22 @@ async function coachingTip(member) {
 }
 
 // Every Nova flight bumps the session, so a stale coaching run never
-// overrides a newer one (for example a meeting called mid-flight).
+// overrides a newer one (for example a new coaching request).
 let session = 0
 export const cancelCoaching = () => session++
 
 export async function coach(memberId) {
   const member = findMember(memberId)
-  if (!member || getState().meeting) return
+  if (!member) return
   const mine = ++session
   setNova({ mode: 'guiding', targetId: memberId, bubble: null })
   const [tip] = await Promise.all([coachingTip(member), sleep(2000)])
-  if (mine !== session || getState().meeting) return
+  if (mine !== session) return
   setNova({ bubble: tip })
   updateMember(memberId, { guidedUntil: Date.now() + 45000, lastTip: tip })
   pushActivity({ type: 'coach', memberId, color: member.color, text: `${PACK.coach.name} coached ${member.name}`, detail: tip })
   await sleep(readTime(tip) + 1500)
-  if (mine !== session || getState().meeting) return
+  if (mine !== session) return
   setNova({ mode: 'patrol', targetId: null, bubble: null })
 }
 

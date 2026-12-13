@@ -43,11 +43,10 @@ Edit `client.config.json` later and reload the page; no rebuild is needed. Put t
 
 | Who | What |
 |---|---|
-| **Head agent** (Neon in the sales pack) | Takes commands from the chat drawer or the 3D office: "run the stand-up", "Emma, follow up Nimbus Labs", "move DL-1042 to Won", "show the revenue". Uses LLM tool calls, with a built-in parser when AI is offline. |
+| **Head agent** (Neon in the sales pack) | Takes commands from the chat drawer or the 3D office: "Emma, follow up Nimbus Labs", "move DL-1042 to Won", "show the revenue". Uses LLM tool calls, with a built-in parser when AI is offline. |
 | **Team agents** | Each picks its next open item and does the stage's job with the LLM. The text appears as a speech bubble in 3D, is logged, saved as the item's note, and moves the item. In **Approve** mode each stage change waits for a human. |
 | **Coach robot** (Nova) | Flies to whoever is furthest from target, gives a tip and boosts them for a while. |
 | **Emails** | Full drafts matched to the stage, ready to copy or open in Gmail, Outlook or the mail app. |
-| **Stand-ups** | Everyone walks to the table, reports real numbers, the head agent assigns action items and the minutes are saved. |
 
 3D controls: drag to rotate, right-drag to pan, scroll to zoom, W A S D / arrows to move, Q / E to turn.
 
@@ -61,7 +60,6 @@ MeridianHQ.moveDeal('DL-1042', 'Won')        // owner's revenue goes up and thei
 MeridianHQ.advanceDeal('DL-1042')            // next stage
 MeridianHQ.setRepTask('emma', 'calling')     // 'calling' | 'typing'
 MeridianHQ.celebrate('Jake'); MeridianHQ.coach('Max')
-MeridianHQ.callMeeting(); MeridianHQ.endMeeting()
 MeridianHQ.command('Leo, follow up Kite Logistics')   // any natural-language order to the head agent
 MeridianHQ.work('sophie', 'DL-1042')         // that agent works the item now
 MeridianHQ.addRep({ name: 'Sana', role: 'SDR', hair: 'long', outfit: 'hoodie', color: '#2F6FEB' })

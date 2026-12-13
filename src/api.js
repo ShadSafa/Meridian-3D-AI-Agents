@@ -1,5 +1,5 @@
 import { runAgentTask } from './ai/agents'
-import { askNeon, callMeeting, endMeeting } from './ai/neon'
+import { askNeon } from './ai/neon'
 import { coach } from './ai/nova'
 import { addDeal, advanceDeal, moveDeal } from './crm'
 import { OPEN_STAGES } from './data/crm'
@@ -46,8 +46,6 @@ export function installApi() {
     },
     focus: (key) => selectMember(findRep(key)?.id ?? null),
     showPanel: (panel) => setState({ panel: panel ?? null }),
-    callMeeting,
-    endMeeting,
     command: askNeon,
     work: (key, dealId) => {
       const rep = findRep(key)

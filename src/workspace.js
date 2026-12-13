@@ -105,7 +105,7 @@ export function importDealsCsv(text) {
 
 export function resetDemo() {
   syncDealCounter(SEED_DEALS)
-  setState({ members: SEED_MEMBERS, deals: SEED_DEALS, activity: [], selectedId: null, meeting: false })
+  setState({ members: SEED_MEMBERS, deals: SEED_DEALS, activity: [], selectedId: null })
   updateSettings(DEFAULT_SETTINGS)
   toast({ tone: 'info', title: 'Demo data restored' })
 }

@@ -20,7 +20,7 @@ async function probe() {
 
 function autopilot() {
   const s = getState()
-  if (isLeader() && s.autoCoach && !s.meeting && s.nova.mode === 'patrol') coachSomeone()
+  if (isLeader() && s.autoCoach && s.nova.mode === 'patrol') coachSomeone()
 }
 
 // Watches the AI gateway and lets the coach robot coach the team on its own.

@@ -5,7 +5,6 @@ import { useStore } from '../store'
 import CameraRig from './CameraRig'
 import Character from './Character'
 import Head from './Head'
-import HoloTable from './HoloTable'
 import { PALETTE } from './materials'
 import Nova from './Nova'
 import Office from './Office'
@@ -50,7 +49,6 @@ export default function Scene() {
 
       <Office />
       <WallScreen />
-      <HoloTable />
       <Team />
       <Head />
       <Nova />

@@ -14,7 +14,6 @@ import { metric } from '../../metrics'
 export default function Team() {
   const members = useStore((s) => s.members)
   const deals = useStore((s) => s.deals)
-  const meeting = useStore((s) => s.meeting)
   const nova = useStore((s) => s.nova)
   const now = useNow(1000)
   const t = teamTotals(members)
@@ -77,7 +76,7 @@ export default function Team() {
         {list.map((m, i) => {
           const rk = rankKpi ? kpiOf(m, rankBy) : null
           const pct = pctOf(m.sales, m.target)
-          const status = statusOf(m, { meeting, nova }, now)
+          const status = statusOf(m, { nova }, now)
           const open = deals.filter((d) => d.ownerId === m.id && OPEN_STAGES.includes(d.stage))
           const coaching = nova.mode === 'guiding' && nova.targetId === m.id
           return (

@@ -35,7 +35,7 @@ A key saved from the dashboard wins over `.env`.
 | `custom` | Any OpenAI-compatible server (vLLM, LM Studio, Azure-style gateways, a client's private endpoint) | base URL, model, key if the server needs one |
 | `none` | No AI. Agents use the built-in rule-based assistant | nothing |
 
-Tool calling is required for the head agent's commands ("call a meeting"); every provider above supports it for capable models.
+Tool calling is required for the head agent's commands ("follow up a client"); every provider above supports it for capable models.
 
 ## Cost and safety controls
 

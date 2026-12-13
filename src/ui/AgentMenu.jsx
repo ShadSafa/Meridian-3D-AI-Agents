@@ -13,7 +13,6 @@ import Icon from './Icon'
 export default function AgentMenu() {
   const menu = useStore((s) => s.ctxMenu)
   const deals = useStore((s) => s.deals)
-  const meeting = useStore((s) => s.meeting)
   const portal = usePortalTarget()
   const open = Boolean(menu)
 
@@ -48,7 +47,7 @@ export default function AgentMenu() {
           ['activity', `Work next ${PACK.terms.item}`, run(() => runAgentTask(rep.id)), !top || rep.active === false || Boolean(rep.working)],
           ['mail', top ? `Write email to ${top.company}` : 'Write email', run(() => top && draftEmail(top.id)), !top],
           ['kanban', top ? `Open ${top.company}` : `Open ${PACK.terms.item}`, run(() => top && openDeal(top.id)), !top],
-          ['target', `Coach with ${PACK.coach.name}`, run(() => coach(rep.id)), meeting],
+          ['target', `Coach with ${PACK.coach.name}`, run(() => coach(rep.id))],
         ]
       : []),
     ...(menu.kind === 'head' ? [['sparkle', `Ask ${PACK.head.name}`, run(() => setState({ novaOpen: true }))]] : []),

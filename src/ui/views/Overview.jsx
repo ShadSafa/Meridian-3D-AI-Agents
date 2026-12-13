@@ -265,49 +265,12 @@ const MODES = [
   ['off', 'Off'],
 ]
 
-function MinutesModal({ meeting, onClose }) {
-  return (
-    <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal">
-        <header>
-          <div>
-            <h3>Stand-up minutes</h3>
-            <p>{fmtDate(meeting.at)} · chaired by {PACK.head.name}</p>
-          </div>
-          <button className="icon-btn ghost" onClick={onClose} aria-label="Close">
-            <Icon name="x" size={18} />
-          </button>
-        </header>
-        <ol className="minutes">
-          {meeting.lines.map((l, i) => (
-            <li key={i}>
-              <b>{l.speaker}</b>
-              <p>{l.text}</p>
-            </li>
-          ))}
-        </ol>
-        <h4 className="minutes-h">Action items</h4>
-        <ul className="minutes-actions">
-          {meeting.actions.map((a) => (
-            <li key={a.dealId}>
-              <Icon name="check" size={14} />
-              {a.text}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  )
-}
-
 function WorkforceCard() {
   const ai = useStore((s) => s.ai)
   const mode = useStore((s) => s.settings.agentMode)
   const log = useStore((s) => s.agentLog)
   const approvals = useStore((s) => s.approvals)
-  const meetings = useStore((s) => s.meetings)
   const members = useStore((s) => s.members)
-  const [minutes, setMinutes] = useState(null)
   const now = useNow(10000)
   const rep = (id) => members.find((m) => m.id === id)
 
@@ -399,11 +362,7 @@ function WorkforceCard() {
           <Icon name="sparkle" size={16} />
           Command {PACK.head.name}
         </button>
-        <button className="btn soft grow" disabled={!meetings.length} onClick={() => setMinutes(meetings[0])}>
-          Last minutes
-        </button>
       </div>
-      {minutes && <MinutesModal meeting={minutes} onClose={() => setMinutes(null)} />}
     </Card>
   )
 }

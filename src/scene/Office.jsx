@@ -178,6 +178,10 @@ function Shell({ c }) {
         <planeGeometry args={[12.4, 6.6]} />
         <meshStandardMaterial color={c.zone} roughness={0.9} />
       </mesh>
+      <mesh rotation-x={-Math.PI / 2} position={[6.5, 0.003, 2.55]} receiveShadow>
+        <planeGeometry args={[6.4, 5.5]} />
+        <meshStandardMaterial color={c.zone} roughness={0.9} />
+      </mesh>
 
       <mesh position={[0, H / 2, -D / 2 - 0.1]} receiveShadow>
         <boxGeometry args={[W + 0.4, H, 0.2]} />
@@ -256,7 +260,7 @@ export default function Office() {
       <StaticBatch key={`${colors}|${accent}`}>
         <Shell c={c} />
         <Workstations />
-        {LAYOUT.deskX.map((x) => LAYOUT.deskZ.map((z) => <PendantLamp key={`${x}${z}`} position={[x, 4.15, z - 0.2]} drop={H - 4.15} />))}
+        {[...LAYOUT.deskX.flatMap((x) => LAYOUT.deskZ.map((z) => ({ x, z }))), ...LAYOUT.extraDesks].map(({ x, z }) => <PendantLamp key={`${x}${z}`} position={[x, 4.15, z - 0.2]} drop={H - 4.15} />)}
         <NeonOffice c={c} />
 
         <group position={[-7.4, 0, 4.2]}>

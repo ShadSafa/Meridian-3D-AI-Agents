@@ -3,7 +3,7 @@ import { PACK } from './pack'
 import { applyAgentOverrides } from './agentCfg'
 import { STORAGE_KEY, withClientDesign } from './config'
 import { SEED_DEALS, syncDealCounter } from './data/crm'
-import { SEED_MEMBERS } from './data/team'
+import { SEED_MEMBERS, withNewRoster } from './data/team'
 import { setMoneyFormat } from './lib/stats'
 import { session } from './session'
 
@@ -28,7 +28,7 @@ if (saved.deals) syncDealCounter(saved.deals)
 let state = {
   settings,
   // Transient on-floor state never survives a reload.
-  members: (saved.members ?? SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false, lounge: false })),
+  members: (saved.members ? withNewRoster(saved.members) : SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false, lounge: false })),
   deals: saved.deals ?? SEED_DEALS,
   activity: [],
   toasts: [],
@@ -49,7 +49,6 @@ let state = {
   config: null, // { kind: 'member' | 'head' | 'coach', id?, draft? }: the Agent Config popup
   ctxMenu: null, // right-click menu { x, y, kind, id }
   agentsRev: 0,
-  meeting: false,
   autoCoach: true,
   nova: { mode: 'patrol', targetId: null, bubble: null },
   head: { bubble: null, busy: false },
@@ -57,14 +56,13 @@ let state = {
   emails: (saved.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
   emailOpen: null,
   approvals: [],
-  meetings: [],
   ai: { status: 'checking', model: null, provider: null, models: [] },
   chat: [
     {
       id: 0,
       role: 'assistant',
       content:
-        `Hi, I'm ${PACK.head.name}, your ${PACK.head.role}. I run this office: tell me to call a meeting, have a ${PACK.terms.worker} follow up a ${PACK.terms.client}, assign a new ${PACK.terms.item}, move a ${PACK.terms.item} or coach someone, and the team will do it.`,
+        `Hi, I'm ${PACK.head.name}, your ${PACK.head.role}. I run this office: have a ${PACK.terms.worker} follow up a ${PACK.terms.client}, assign a new ${PACK.terms.item}, move a ${PACK.terms.item} or coach someone, and the team will do it.`,
     },
   ],
   chatBusy: false,
@@ -186,7 +184,7 @@ export function applyWorkspace(data) {
     settings: nextSettings,
     deals: data.deals,
     emails: (data.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
-    members: data.members.map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, lounge: false, ...s.members.find((x) => x.id === m.id), ...m })),
+    members: withNewRoster(data.members).map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, lounge: false, ...s.members.find((x) => x.id === m.id), ...m })),
     agentsRev: JSON.stringify(nextSettings.agents ?? {}) === prev ? s.agentsRev : s.agentsRev + 1,
   }))
 }

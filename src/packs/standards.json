@@ -288,6 +288,188 @@
           "level": 4
         }
       ]
+    },
+    {
+      "id": "hana",
+      "name": "Hana",
+      "role": "Corporate Training Partner",
+      "color": "#1565C0",
+      "skin": "#f3c9a8",
+      "hair": "long",
+      "hairColor": "#6b3f1d",
+      "accessory": null,
+      "outfit": "blazer",
+      "sales": 33800,
+      "target": 46000,
+      "deals": 12,
+      "calls": 140,
+      "skill": 1.0,
+      "skills": [
+        {
+          "name": "PowerPoint decks",
+          "level": 3
+        },
+        {
+          "name": "Word documents",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "ziad",
+      "name": "Ziad",
+      "role": "Learning Needs Analyst",
+      "color": "#D0A030",
+      "skin": "#d8a27c",
+      "hair": "short",
+      "hairColor": "#17171c",
+      "accessory": "glasses",
+      "outfit": "tee",
+      "sales": 29500,
+      "target": 44000,
+      "deals": 11,
+      "calls": 120,
+      "skill": 0.95,
+      "skills": [
+        {
+          "name": "Excel sheets",
+          "level": 3
+        },
+        {
+          "name": "PDF documents",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "yara",
+      "name": "Yara",
+      "role": "Curriculum & Content Designer",
+      "color": "#202A44",
+      "skin": "#e8b896",
+      "hair": "bun",
+      "hairColor": "#2b1a12",
+      "accessory": null,
+      "outfit": "blazer",
+      "sales": 26400,
+      "target": 42000,
+      "deals": 10,
+      "calls": 110,
+      "skill": 0.9,
+      "skills": [
+        {
+          "name": "PowerPoint decks",
+          "level": 3
+        },
+        {
+          "name": "PDF documents",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "samer",
+      "name": "Samer",
+      "role": "Public Programs Coordinator",
+      "color": "#1565C0",
+      "skin": "#c68e6a",
+      "hair": "curly",
+      "hairColor": "#17171c",
+      "accessory": "headset",
+      "outfit": "hoodie",
+      "sales": 24100,
+      "target": 40000,
+      "deals": 10,
+      "calls": 160,
+      "skill": 0.9,
+      "skills": [
+        {
+          "name": "Word documents",
+          "level": 3
+        },
+        {
+          "name": "PDF documents",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "dalia",
+      "name": "Dalia",
+      "role": "Marketing & Lead Generation",
+      "color": "#D0A030",
+      "skin": "#f3c9a8",
+      "hair": "bob",
+      "hairColor": "#8a6a2f",
+      "accessory": "headset",
+      "outfit": "tee",
+      "sales": 21800,
+      "target": 38000,
+      "deals": 9,
+      "calls": 180,
+      "skill": 0.85,
+      "skills": [
+        {
+          "name": "Word documents",
+          "level": 3
+        },
+        {
+          "name": "Excel sheets",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "elias",
+      "name": "Elias",
+      "role": "Venue & Logistics Coordinator",
+      "color": "#202A44",
+      "skin": "#e0b08a",
+      "hair": "spiky",
+      "hairColor": "#3a2418",
+      "accessory": null,
+      "outfit": "hoodie",
+      "sales": 19600,
+      "target": 36000,
+      "deals": 8,
+      "calls": 130,
+      "skill": 0.85,
+      "skills": [
+        {
+          "name": "Excel sheets",
+          "level": 3
+        },
+        {
+          "name": "Word documents",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "id": "rima",
+      "name": "Rima",
+      "role": "Certification & Exams Coordinator",
+      "color": "#1565C0",
+      "skin": "#d8a27c",
+      "hair": "hijab",
+      "hairColor": "#2b2b33",
+      "accessory": null,
+      "outfit": "blazer",
+      "sales": 17200,
+      "target": 34000,
+      "deals": 8,
+      "calls": 100,
+      "skill": 0.8,
+      "skills": [
+        {
+          "name": "PDF documents",
+          "level": 3
+        },
+        {
+          "name": "Word documents",
+          "level": 3
+        }
+      ]
     }
   ],
   "companies": [

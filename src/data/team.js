@@ -11,7 +11,15 @@ export const LAYOUT = {
   sideGap: 1.2, // walkway between two desks, measured from a seat
   corridorZ: -0.75, // aisle between the two desk rows
   clearX: 3.1, // everything right of this line is open floor
-  meeting: { x: 6.7, z: 2.75, tableRadius: 1.3, seatRadius: 1.9, ringRadius: 2.55 },
+  // More desks on the open floor to the right of the first ten.
+  extraDesks: [
+    { x: 4.4, z: 1.2 },
+    { x: 6.6, z: 1.2 },
+    { x: 8.8, z: 1.2 },
+    { x: 4.4, z: 3.9 },
+    { x: 6.6, z: 3.9 },
+    { x: 8.8, z: 3.9 },
+  ],
   // The head agent's glass office in the back-right corner.
   cabin: { x0: 4.4, z1: -1.7, doorX: 5.2, desk: { x: 7.5, z: -4.6 }, visit: { x: 7.1, z: -3.55 } },
   screen: { x: -3.2, y: 2.7, w: 7, h: 3.5 },
@@ -48,3 +56,6 @@ export const MONTHS = Array.from({ length: 12 }, (_, i) => {
   return d.toLocaleString('en-US', { month: 'short' })
 })
 export const CURRENT_MONTH = now.toLocaleString('en-US', { month: 'long' })
+
+// A saved workspace keeps its own team; people added to the pack since it was saved join it at the end.
+export const withNewRoster = (members) => [...members, ...SEED_MEMBERS.filter((m) => !members.some((x) => x.id === m.id))]

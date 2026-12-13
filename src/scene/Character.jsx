@@ -82,7 +82,6 @@ function seatedPose(s, m, place) {
   if (place === 'coffee') return 'sip'
   if (place === 'cabinet') return m.bubble ? 'standTalk' : 'stand'
   if (place === 'sofa') return m.bubble ? 'talk' : 'relax'
-  if (place === 'meeting') return m.bubble ? 'meetingTalk' : s.head.bubble || s.nova.bubble ? 'briefing' : 'meeting'
   if (m.bubble) return 'talk'
   if (s.nova.mode === 'guiding' && s.nova.targetId === m.id) return 'listen'
   if (m.working) return 'type'
@@ -100,10 +99,9 @@ export default function Character({ member, index }) {
 
   const labelReady = useLabelReady()
   const selected = useStore((s) => s.selectedId === member.id)
-  const meeting = useStore((s) => s.meeting)
   const nova = useStore((s) => s.nova)
   const now = useNow(1000)
-  const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { meeting, nova }, now)
+  const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { nova }, now)
 
   const { skin, color, hair, hairColor, accessory, outfit } = member
   const look = useMemo(() => ({ skin, color, hair, hairColor, accessory, outfit }), [skin, color, hair, hairColor, accessory, outfit])
@@ -133,7 +131,7 @@ export default function Character({ member, index }) {
     if (!m) return
 
     // Finish the current walk, then head wherever the rep is needed now.
-    let goal = s.meeting ? 'meeting' : m.visiting ? 'cabin' : m.filing ? 'cabinet' : m.coffee ? 'coffee' : m.lounge && !m.working ? 'sofa' : 'desk'
+    let goal = m.visiting ? 'cabin' : m.filing ? 'cabinet' : m.coffee ? 'coffee' : m.lounge && !m.working ? 'sofa' : 'desk'
     if (goal === 'sofa') {
       n.seat = claimSofa(m.id)
       if (n.seat === -1) goal = 'desk' // both seats taken
@@ -142,7 +140,7 @@ export default function Character({ member, index }) {
       if (n.at === 'sofa') releaseSofa(m.id)
       n.path = route(index, n.at, goal, n.seat)
       n.at = goal
-      n.delay = goal === 'meeting' ? (index % 10) * 0.12 : 0
+      n.delay = 0
       walking.add(m.id)
     }
     if (n.delay > 0) n.delay -= dt

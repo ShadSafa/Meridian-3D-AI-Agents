@@ -5,13 +5,13 @@ import { HEAD } from '../data/team'
 import { getState, openAgentMenu, setState, useStore } from '../store'
 import { SpeechBody } from './Character'
 import Chibi from './Chibi'
-import { dampAngle, headRoute, headSeat, HEAD_SEAT, meetingSeat, positions, walking } from './nav'
+import { dampAngle, headSeat, positions, walking } from './nav'
 import { applyPose, blink } from './poses'
 import { useLabelReady } from './useLabelReady'
 
 const SPEED = 2.2
 
-// Neon, the AI head of sales. Works from the glass office, chairs meetings,
+// Neon, the AI head of sales. Works from the glass office
 // and briefs reps who are sent to the office.
 export default function Head() {
   const group = useRef()
@@ -34,13 +34,6 @@ export default function Head() {
     const dt = Math.min(delta, 0.05)
     const t = state.clock.elapsedTime + 3.3
     const s = getState()
-    const goal = s.meeting ? 'meeting' : 'office'
-    if (!n.path.length && goal !== n.at) {
-      n.path = headRoute(n.at, goal)
-      n.at = goal
-      walking.add(HEAD.id)
-    }
-
     let pose
     if (n.path.length) {
       const wp = n.path[0]
@@ -57,9 +50,6 @@ export default function Head() {
         g.position.z += (dz / dist) * SPEED * dt
       }
       pose = 'walk'
-    } else if (n.at === 'meeting') {
-      n.yaw = meetingSeat(HEAD_SEAT).yaw
-      pose = s.head.bubble ? 'meetingTalk' : 'meeting'
     } else {
       // Face a rep who came to the office, otherwise the screen.
       const visitor = s.members.find((m) => m.visiting && positions[m.id] && !walking.has(m.id))

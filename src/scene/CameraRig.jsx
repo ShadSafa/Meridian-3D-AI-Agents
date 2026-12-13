@@ -17,7 +17,6 @@ const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.ta
 export default function CameraRig() {
   const ref = useRef()
   const selectedId = useStore((s) => s.selectedId)
-  const meeting = useStore((s) => s.meeting)
 
   useEffect(() => {
     const c = ref.current
@@ -60,14 +59,6 @@ export default function CameraRig() {
     else if (previous.current) cameraApi.unfocus()
     previous.current = selectedId
   }, [selectedId])
-
-  // Move to the meeting table, and back to where you were when it ends.
-  const wasMeeting = useRef(false)
-  useEffect(() => {
-    if (meeting) cameraApi.meeting()
-    else if (wasMeeting.current) cameraApi.leaveMeeting()
-    wasMeeting.current = meeting
-  }, [meeting])
 
   useFrame((_, delta) => {
     if (!keys.size) return

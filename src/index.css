@@ -4302,3 +4302,8 @@ kbd {
 .folder-flag { position: absolute; top: 18px; right: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
 .lib-folder { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 16px; border-radius: 18px; background: var(--card); }
 .lib-folder h4 { margin: 0; font-size: 20px; }
+
+/* Client logo images (see settings.logo) */
+.brand:has(.brand-logo) { padding: 8px 18px; }
+.brand-logo { display: block; height: 26px; width: auto; }
+.login-logo { display: block; height: 34px; width: auto; margin: 0 auto 6px; }

@@ -26,7 +26,7 @@ export default function Login() {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
-        <h1>{DEFAULT_SETTINGS.brand || 'Meridian HQ'}</h1>
+        {DEFAULT_SETTINGS.logo?.light ? <img className="login-logo" src={DEFAULT_SETTINGS.logo.light} alt={DEFAULT_SETTINGS.brand} /> : <h1>{DEFAULT_SETTINGS.brand || 'Meridian HQ'}</h1>}
         <p>Sign in to see your team.</p>
         <label>
           <span>Username</span>

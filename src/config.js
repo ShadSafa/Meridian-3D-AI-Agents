@@ -3,6 +3,9 @@
 export const DEFAULT_SETTINGS = {
   brand: 'Meridian HQ',
   wordmark: 'meridian',
+  // Optional logo images (URLs, e.g. '/logo-light.png'): `light` has dark lettering for light
+  // backgrounds, `dark` has light lettering for dark ones. Transparent PNGs work best.
+  logo: null,
   accent: '#F26B3A',
   // Optional brand font: a CSS font-family and a stylesheet URL (e.g. Google Fonts).
   font: '',

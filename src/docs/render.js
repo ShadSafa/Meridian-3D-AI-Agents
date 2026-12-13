@@ -1,6 +1,6 @@
 import { fmtMetric } from '../lib/stats'
 import { MIME } from './content'
-import { docTheme } from './theme'
+import { docLogos, docTheme } from './theme'
 
 // Turns a document spec into a file in the client's colours and fonts. The
 // libraries are loaded only when a document is made, so they stay out of the
@@ -40,6 +40,7 @@ async function toPdf(spec, t) {
   doc.rect(0, 0, W, 52, 'F')
   fill(t.hex.accent)
   doc.rect(0, 52, W, 2.2, 'F')
+  if (t.logos.dark) doc.addImage(t.logos.dark.data, t.logos.dark.type.toUpperCase(), W - M - 40, 7, 40, 40 / t.logos.dark.ratio)
   doc.setFont('helvetica', 'bold').setFontSize(22)
   set('FFFFFF')
   const title = doc.splitTextToSize(spec.title, maxW)
@@ -130,12 +131,23 @@ async function toPdf(spec, t) {
 // ---------- Word ----------
 async function toDocx(spec, t) {
   const d = await import('docx')
-  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, Footer, PageNumber, AlignmentType, BorderStyle } = d
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, Footer, PageNumber, AlignmentType, BorderStyle, ImageRun } = d
   const run = (text, o = {}) => new TextRun({ text: String(text), font: t.bodyFont, color: t.hex.ink, size: 22, ...o })
   const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
   const line = { style: BorderStyle.SINGLE, size: 4, color: 'E2E5EC' }
 
+  const logo = t.logos.dark
   const children = [
+    ...(logo
+      ? [
+          new Paragraph({
+            shading: { type: ShadingType.CLEAR, fill: t.hex.primary },
+            indent: { left: 200, right: 200 },
+            spacing: { before: 120, after: 160 },
+            children: [new ImageRun({ type: logo.type === 'jpg' ? 'jpg' : 'png', data: Uint8Array.from(atob(logo.base64), (c) => c.charCodeAt(0)), transformation: { width: 150, height: Math.round(150 / logo.ratio) } })],
+          }),
+        ]
+      : []),
     new Paragraph({
       shading: { type: ShadingType.CLEAR, fill: t.hex.primary },
       spacing: { before: 0, after: 0 },
@@ -219,6 +231,7 @@ async function toPptx(spec, t) {
   cover.addText(spec.subtitle ?? '', { x: 0.6, y: 3.8, w: 11.5, h: 0.5, fontSize: 18, color: t.hex.accent, fontFace: t.bodyFont })
   const sub = (spec.meta ?? []).map(([k, v]) => `${k}: ${v}`).slice(0, 3).join('   ·   ')
   if (sub) cover.addText(sub, { x: 0.6, y: 4.5, w: 11.5, h: 0.8, fontSize: 12, color: 'D8DCE6', fontFace: t.bodyFont, valign: 'top' })
+  if (t.logos.dark) cover.addImage({ data: t.logos.dark.data, x: 0.6, y: 0.5, w: 3, h: 3 / t.logos.dark.ratio })
   mark(cover, true)
 
   for (const sec of spec.sections) {
@@ -226,7 +239,7 @@ async function toPptx(spec, t) {
     s.background = { color: 'FFFFFF' }
     s.addShape('rect', { x: 0, y: 0, w: 13.33, h: 1.25, fill: { color: t.hex.primary }, line: { color: t.hex.primary } })
     s.addShape('rect', { x: 0, y: 1.25, w: 13.33, h: 0.06, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
-    s.addText(sec.heading, { x: 0.6, y: 0.2, w: 12, h: 0.85, fontSize: 28, color: 'FFFFFF', valign: 'middle', ...H })
+    s.addText(sec.heading, { x: 0.6, y: 0.2, w: t.logos.dark ? 9.2 : 12, h: 0.85, fontSize: 28, color: 'FFFFFF', valign: 'middle', ...H })
     let y = 1.7
     for (const para of sec.paragraphs ?? []) {
       s.addText(para, { x: 0.6, y, w: 12.1, h: 1.4, fontSize: 17, valign: 'top', ...B })
@@ -242,6 +255,7 @@ async function toPptx(spec, t) {
       const rows = rowsOf(sec.table).slice(0, 12).map((r, i) => r.map((c) => ({ text: c, options: { fill: { color: i % 2 ? 'FFFFFF' : t.hex.paper }, color: t.hex.ink, fontFace: t.bodyFont } })))
       s.addTable([head, ...rows], { x: 0.6, y, w: 12.1, fontSize: wide ? 11 : 15, border: { type: 'solid', color: 'E2E5EC', pt: 0.5 }, colW: sec.table.head.length === 2 ? [4.2, 7.9] : undefined, margin: 0.08 })
     }
+    if (t.logos.dark) s.addImage({ data: t.logos.dark.data, x: 13.33 - 0.6 - 2.2, y: (1.25 - 2.2 / t.logos.dark.ratio) / 2, w: 2.2, h: 2.2 / t.logos.dark.ratio })
     mark(s, false)
   }
 
@@ -250,6 +264,7 @@ async function toPptx(spec, t) {
   end.addText('Thank you', { x: 0.6, y: 2.4, w: 12, h: 1.2, fontSize: 44, color: 'FFFFFF', ...H })
   end.addShape('rect', { x: 0.6, y: 3.7, w: 1.4, h: 0.07, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
   end.addText(t.footer, { x: 0.6, y: 4, w: 12, h: 0.5, fontSize: 18, color: t.hex.accent, fontFace: t.bodyFont })
+  if (t.logos.dark) end.addImage({ data: t.logos.dark.data, x: 0.6, y: 0.5, w: 3, h: 3 / t.logos.dark.ratio })
   mark(end, true)
   return p.write({ outputType: 'blob' })
 }
@@ -271,7 +286,11 @@ async function toXlsx(spec, t) {
   cover.getCell('A1').value = spec.title
   cover.getCell('A1').font = { bold: true, size: 18, color: { argb: 'FFFFFFFF' }, name: t.headingFont }
   cover.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: `FF${t.hex.primary}` } }
-  cover.getRow(1).height = 34
+  cover.getRow(1).height = 40
+  if (t.logos.dark) {
+    const id = wb.addImage({ base64: t.logos.dark.data, extension: t.logos.dark.type === 'jpg' ? 'jpeg' : 'png' })
+    cover.addImage(id, { tl: { col: 1.7, row: 0.17 }, ext: { width: 120, height: 120 / t.logos.dark.ratio } })
+  }
   cover.mergeCells('A2:B2')
   cover.getCell('A2').value = spec.subtitle ?? ''
   cover.getCell('A2').font = { size: 12, color: { argb: `FF${t.hex.accent}` }, name: t.bodyFont }
@@ -314,6 +333,7 @@ async function toXlsx(spec, t) {
 
 export async function renderDocument(spec, format) {
   const t = docTheme()
+  t.logos = await docLogos()
   const blob = await { pdf: toPdf, docx: toDocx, pptx: toPptx, xlsx: toXlsx }[format](spec, t)
   return blob.type === MIME[format] ? blob : new Blob([blob], { type: MIME[format] })
 }

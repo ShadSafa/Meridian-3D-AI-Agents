@@ -109,10 +109,16 @@ export default function Header() {
   return (
     <header className="header">
       <div className="brand">
-        <span className="brand-mark">
-          <Icon name="layers" size={18} stroke={2.2} />
-        </span>
-        <b>{settings.brand}</b>
+        {settings.logo?.light ? (
+          <img className="brand-logo" src={settings.logo.light} alt={settings.brand} />
+        ) : (
+          <>
+            <span className="brand-mark">
+              <Icon name="layers" size={18} stroke={2.2} />
+            </span>
+            <b>{settings.brand}</b>
+          </>
+        )}
       </div>
 
       <nav className="widget-bar" aria-label="Dashboard widgets">

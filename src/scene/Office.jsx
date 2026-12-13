@@ -1,5 +1,7 @@
 import { PACK } from '../pack'
 import { useEffect, useMemo } from 'react'
+import { useTexture } from '@react-three/drei'
+import { SRGBColorSpace } from 'three'
 import { FLOOR_SEATS } from '../config'
 import { LAYOUT } from '../data/team'
 import { timeAgo } from '../lib/stats'
@@ -56,7 +58,27 @@ function Window({ position, seed }) {
   )
 }
 
+// The client's logo on the wall when one is set; it replaces the wordmark.
+function BrandLogo({ url }) {
+  const texture = useTexture(url, (t) => {
+    t.colorSpace = SRGBColorSpace
+  })
+  const ratio = texture.image ? texture.image.width / texture.image.height : 5
+  const w = Math.min(3.2, 0.8 * ratio)
+  return (
+    <mesh position={[-W / 2 + 0.03, 3.05, -0.3]} rotation-y={Math.PI / 2}>
+      <planeGeometry args={[w, w / ratio]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} />
+    </mesh>
+  )
+}
+
 function Brand({ c }) {
+  const logo = useStore((s) => s.settings.logo?.light)
+  return logo ? <BrandLogo url={logo} /> : <WordMark c={c} />
+}
+
+function WordMark({ c }) {
   const accent = useAccent()
   const wordmark = useStore((s) => s.settings.wordmark)
   const texture = useMemo(() => brandText(wordmark, { ink: c.ink, accent }), [wordmark, c.ink, accent])

@@ -8,7 +8,9 @@ First client of the HR vertical. Standards teaches, coaches and advises (Beirut 
 scripts/new-client.sh standards --example standards --dir /docker --up
 ```
 
-or copy `examples/standards/client.config.json` to `public/client.config.json` and run `npm start`.
+or copy `examples/standards/client.config.json` and `examples/standards/logo-*.png` into `public/` and run `npm start`.
+
+The logos are transparent PNGs made from the supplied files: `logo-light.png` (navy lettering) is used on light surfaces (top bar, login, the office wall, white document pages) and `logo-dark.png` (cream lettering) on navy ones (document covers and header bands).
 
 ## What the office does
 

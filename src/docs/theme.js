@@ -27,3 +27,46 @@ export function docTheme() {
   t.hex = { primary: clean(t.primary), accent: clean(t.accent), ink: clean(t.ink), muted: clean(t.muted), paper: clean(t.paper) }
   return t
 }
+
+// The client's logo, as picture data for documents. `light` is the version for
+// light backgrounds (dark lettering), `dark` for dark ones (light lettering).
+// Returns {} when no logo is configured or it cannot be loaded.
+const logoCache = new Map()
+async function loadLogo(url) {
+  if (!url) return null
+  if (!logoCache.has(url)) {
+    logoCache.set(
+      url,
+      (async () => {
+        try {
+          const res = await fetch(url)
+          if (!res.ok) return null
+          const blob = await res.blob()
+          const data = await new Promise((resolve, reject) => {
+            const fr = new FileReader()
+            fr.onload = () => resolve(fr.result)
+            fr.onerror = reject
+            fr.readAsDataURL(blob)
+          })
+          const dim = await new Promise((resolve, reject) => {
+            const img = new Image()
+            img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight })
+            img.onerror = reject
+            img.src = data
+          })
+          const type = (blob.type || 'image/png').split('/')[1].replace('jpeg', 'jpg')
+          return { data, type, base64: String(data).split(',')[1], ratio: dim.w / dim.h }
+        } catch {
+          return null
+        }
+      })(),
+    )
+  }
+  return logoCache.get(url)
+}
+
+export async function docLogos() {
+  const l = getState().settings.logo ?? {}
+  const [light, dark] = await Promise.all([loadLogo(l.light || l.dark), loadLogo(l.dark || l.light)])
+  return { light, dark }
+}

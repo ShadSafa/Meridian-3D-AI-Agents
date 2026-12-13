@@ -9,11 +9,14 @@ import { useLabelReady } from './useLabelReady'
 // The filing cabinet: every document the reps make is filed here. It faces the same
 // way as the sofa, towards the camera; click it to open the library of folders.
 const DRAWERS = [0.35, 0.82, 1.29, 1.76]
+const FILE_DRAWER = 1 // the drawer a rep opens to file a document
 
 export default function FilingCabinet({ position, rotation = 0 }) {
   const accent = useAccent()
   const total = useStore((s) => s.deals.reduce((n, d) => n + (d.files?.length ?? 0), 0))
   const waiting = useStore((s) => s.deals.reduce((n, d) => n + (d.files ?? []).filter((f) => f.status === 'ready').length, 0))
+  // A rep is standing at the cabinet filing something: a drawer slides open for them.
+  const filing = useStore((s) => s.members.some((m) => m.atCabinet))
   const [hover, setHover] = useState(false)
   const labelReady = useLabelReady()
   const drawers = useRef([])
@@ -26,7 +29,8 @@ export default function FilingCabinet({ position, rotation = 0 }) {
       if (!d) return
       // The top drawer slides out on hover; a new filing nudges them in turn.
       const nudge = pulse > 0 ? Math.max(0, Math.sin(state.clock.elapsedTime * 7 - i * 1.2)) * 0.06 * pulse : 0
-      d.position.z = MathUtils.damp(d.position.z, 0.355 + (hover && i === 0 ? 0.28 : 0) + nudge, 8, dt)
+      const out = (hover && i === 0 ? 0.28 : 0) + (filing && i === FILE_DRAWER ? 0.5 : 0)
+      d.position.z = MathUtils.damp(d.position.z, 0.355 + out + nudge, 6, dt)
     })
     if (glow.current) glow.current.emissiveIntensity = 0.15 + pulse * 1.2 + (hover ? 0.4 : 0)
   })
@@ -89,14 +93,17 @@ export default function FilingCabinet({ position, rotation = 0 }) {
         </group>
       ))}
 
-      {/* a few folders sticking out of the top drawer when it is open */}
-      {hover &&
-        ['#F3C969', accent, '#8FB8DE', '#E8E4D8'].map((c, i) => (
-          <mesh key={c} position={[-0.45 + i * 0.3, 1.95, 0.62]} rotation-z={(i - 1.5) * 0.04}>
-            <boxGeometry args={[0.24, 0.3, 0.02]} />
-            <meshStandardMaterial color={c} roughness={0.7} />
-          </mesh>
-        ))}
+      {/* a few folders standing in a drawer when it is open */}
+      {[hover && 0, filing && FILE_DRAWER]
+        .filter((i) => i !== false)
+        .map((i) =>
+          ['#F3C969', accent, '#8FB8DE', '#E8E4D8'].map((c, j) => (
+            <mesh key={`${i}${c}`} position={[-0.45 + j * 0.3, DRAWERS[i] + 0.22, 0.62 + (i === FILE_DRAWER ? 0.22 : 0)]} rotation-z={(j - 1.5) * 0.04}>
+              <boxGeometry args={[0.24, 0.3, 0.02]} />
+              <meshStandardMaterial color={c} roughness={0.7} />
+            </mesh>
+          )),
+        )}
       </group>
 
       {labelReady && (

@@ -36,6 +36,7 @@ mkdir -p "$target/data"
 
 if [[ -n "$example" && -f "$src/examples/$example/client.config.json" ]]; then
   cp "$src/examples/$example/client.config.json" "$target/public/client.config.json"
+  cp "$src/examples/$example"/logo-*.png "$target/public/" 2>/dev/null || true
 else
   cat > "$target/public/client.config.json" <<JSON
 {

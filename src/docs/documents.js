@@ -28,7 +28,7 @@ async function walkToCabinet(repId, dealId, label) {
   updateMember(repId, { filing: true, atCabinet: false, working: { label, dealId } })
   const start = Date.now()
   while (Date.now() - start < 40000 && !findMember(repId)?.atCabinet) await sleep(300)
-  await sleep(1500)
+  await sleep(2400) // long enough to see the drawer slide open and the file go in
 }
 const leaveCabinet = (repId) => updateMember(repId, { filing: false, atCabinet: false })
 

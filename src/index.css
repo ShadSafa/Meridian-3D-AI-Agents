@@ -4566,3 +4566,126 @@ kbd {
 .toggle-row small { display: block; margin-top: 2px; line-height: 1.45; max-width: 52ch; }
 .data-actions { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .data-tile { min-height: 112px; }
+
+/* ===== Glass-morphism ===== */
+:root {
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-strong: rgba(255, 255, 255, 0.76);
+  --glass-line: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 8px 32px rgba(32, 32, 64, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --glass-blur: blur(18px) saturate(170%);
+}
+
+html,
+body,
+#root {
+  background: transparent;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 600px at 8% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(800px 600px at 95% 8%, rgba(32, 32, 64, 0.16), transparent 70%),
+    radial-gradient(900px 700px at 70% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    linear-gradient(160deg, #f4f5fa 0%, #e9ebf4 100%);
+  background-attachment: fixed;
+}
+
+.card,
+.side-group,
+.brand,
+.tabs,
+.icon-group,
+.profile,
+.popover,
+.menu,
+.ctx-menu,
+.date-chip,
+.wallet,
+.kpi-grid,
+.column,
+.widget-bar,
+.member-pop,
+.controls-hint,
+.floor-title,
+.login-card,
+.table-wrap,
+.rank-by,
+.select,
+.search-field,
+.btn.light {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+}
+
+.drawer,
+.modal,
+.toast,
+.approval {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 16px 48px rgba(32, 32, 64, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.deal,
+.tl-card,
+.lib-folder,
+.data-tile,
+.table th,
+.ai-status {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.column {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.form-grid input,
+.form-grid select,
+.email-fields textarea,
+.df-review textarea,
+.agent-config textarea,
+.agent-config .text-input {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.table td {
+  background: transparent;
+}
+
+.btn.light:not(:disabled):hover {
+  background: var(--glass-strong);
+}
+
+.tag {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  :root {
+    --glass: rgba(255, 255, 255, 0.92);
+    --glass-strong: rgba(255, 255, 255, 0.97);
+  }
+}
+
+/* ===== Overview: calmer name tags, hint bar ===== */
+.tag { padding: 3px 8px 3px 6px; font-size: 10.5px; }
+.tag span { display: none; }
+.tag.tone-ai span,
+.tag.tone-win span,
+.tag.is-selected span,
+.tag.head span { display: inline; }
+.controls-hint { opacity: 0.55; transition: opacity 0.2s; }
+.controls-hint:hover { opacity: 1; }
+
+.header { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }

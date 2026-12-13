@@ -48,6 +48,18 @@ const POSES = {
     head: [-0.04 + Math.sin(t * 0.6) * 0.03, Math.sin(t * 0.35) * 0.3],
     bob: 0,
   }),
+  // Resting on the couch with a cigarette: now and then a drag, then a puff of smoke.
+  smoke: (t) => {
+    const c = (t % 8) / 8
+    const up = Math.min(1, Math.max(0, Math.sin(c * Math.PI * 2 - 0.4) * 2.2))
+    return {
+      legs: [SIT, SIT],
+      armL: [-0.55, 0.14],
+      armR: [-0.55 - up * 1.55, -0.12 - up * 0.2],
+      head: [-0.04 - up * 0.05 + Math.sin(t * 0.6) * 0.03, Math.sin(t * 0.35) * 0.3 * (1 - up)],
+      bob: 0,
+    }
+  },
   meeting: (t) => ({
     legs: [SIT, SIT],
     armL: [-1.0, 0.12],
@@ -137,6 +149,18 @@ export function applyPose(rig, name, t, dt) {
   if (rig.brows) rig.brows.position.y = damp(rig.brows.position.y, excited ? 0.02 : curious ? 0.01 : 0, 10, dt)
   if (rig.phone) rig.phone.visible = name === 'call'
   if (rig.cup) rig.cup.visible = name === 'sip'
+  if (rig.cig) rig.cig.visible = name === 'smoke'
+  if (rig.smoke) {
+    rig.smoke.visible = name === 'smoke'
+    if (name === 'smoke') {
+      rig.smoke.children.forEach((puff, i) => {
+        const age = (t * 0.28 + i / 3) % 1
+        puff.position.set(Math.sin(age * 6 + i) * 0.05, age * 0.5, age * 0.1)
+        puff.scale.setScalar(0.5 + age * 1.3)
+        puff.material.opacity = 0.5 * (1 - age)
+      })
+    }
+  }
 }
 
 export function blink(rig, t) {

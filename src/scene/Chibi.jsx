@@ -407,20 +407,22 @@ function Chibi({ look, ref, ...props }) {
   const armR = useRef()
   const phone = useRef()
   const cup = useRef()
+  const cig = useRef()
+  const smoke = useRef()
   const head = useRef()
   const eyes = useRef()
   const brows = useRef()
   const smile = useRef()
   const mouthOpen = useRef()
   useImperativeHandle(ref, () => {
-    const parts = { legL, legR, body, armL, armR, phone, cup, head, eyes, brows, smile, mouthOpen }
+    const parts = { legL, legR, body, armL, armR, phone, cup, cig, smoke, head, eyes, brows, smile, mouthOpen }
     return Object.fromEntries(Object.entries(parts).map(([k, r]) => [k, r.current]))
   })
 
   // Merge the meshes that move together (one draw call per material per
   // joint) while keeping every animated joint separate.
   useLayoutEffect(() => {
-    const moving = new Set([armL, armR, head, eyes, brows, smile, mouthOpen, phone, cup].map((r) => r.current))
+    const moving = new Set([armL, armR, head, eyes, brows, smile, mouthOpen, phone, cup, cig, smoke].map((r) => r.current))
     const skip = (o) => moving.has(o)
     const undo = [body, head, eyes, brows, armL, armR].map((r) => batchMeshes(r.current, { skip: (o) => o !== r.current && skip(o) }))
     return () => undo.forEach((fn) => fn())
@@ -480,6 +482,16 @@ function Chibi({ look, ref, ...props }) {
               </group>
             )}
             {side > 0 && (
+              <group ref={cig} position={[-0.012, -0.325, 0.07]} rotation-x={Math.PI / 2} visible={false}>
+                <mesh material={mats.white}>
+                  <cylinderGeometry args={[0.011, 0.011, 0.11, 8]} />
+                </mesh>
+                <mesh material={mats.accent} position-y={0.058}>
+                  <cylinderGeometry args={[0.0125, 0.0125, 0.012, 8]} />
+                </mesh>
+              </group>
+            )}
+            {side > 0 && (
               <group ref={phone} position={[-0.045, -0.28, 0.01]} visible={false}>
                 <mesh material={mats.gear}>
                   <boxGeometry args={[0.022, 0.13, 0.065]} />
@@ -491,6 +503,15 @@ function Chibi({ look, ref, ...props }) {
             )}
           </group>
         ))}
+
+        <group ref={smoke} position={[0.03, 1.12, 0.3]} visible={false}>
+          {[0, 1, 2].map((i) => (
+            <mesh key={i}>
+              <sphereGeometry args={[0.07, 10, 8]} />
+              <meshBasicMaterial color="#e9e9ee" transparent opacity={0.5} depthWrite={false} />
+            </mesh>
+          ))}
+        </group>
 
         <group ref={head} position={[0, 1.06, 0]}>
           <mesh material={mats.skin} castShadow>

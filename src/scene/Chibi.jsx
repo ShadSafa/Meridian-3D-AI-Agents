@@ -486,15 +486,15 @@ function Chibi({ look, ref, ...props }) {
                 {look.smokeType === 'vape' ? (
                   <>
                     <mesh>
-                      <boxGeometry args={[0.03, 0.1, 0.02]} />
+                      <boxGeometry args={[0.04, 0.17, 0.028]} />
                       <meshStandardMaterial color={look.cigarette === 'brown' ? '#6b4423' : '#f4f1ea'} roughness={0.35} metalness={0.2} />
                     </mesh>
-                    <mesh position-y={0.062}>
-                      <cylinderGeometry args={[0.009, 0.011, 0.026, 8]} />
+                    <mesh position-y={0.1}>
+                      <cylinderGeometry args={[0.012, 0.015, 0.04, 10]} />
                       <meshStandardMaterial color="#26262b" roughness={0.5} />
                     </mesh>
-                    <mesh position={[0, -0.02, 0.0105]}>
-                      <boxGeometry args={[0.012, 0.012, 0.002]} />
+                    <mesh position={[0, -0.04, 0.0145]}>
+                      <boxGeometry args={[0.016, 0.016, 0.002]} />
                       <meshStandardMaterial color="#ff6a00" emissive="#ff4500" emissiveIntensity={1.1} />
                     </mesh>
                   </>

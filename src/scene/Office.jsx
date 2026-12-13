@@ -9,7 +9,7 @@ import { CHARCOAL, PALETTE, useAccent } from './materials'
 import StaticBatch from './StaticBatch'
 import { CoffeeSteam, SwayingPlant } from './Ambient'
 import FilingCabinet from './FilingCabinet'
-import { deskOf, deskSeat, headSeat } from './nav'
+import { CABINET, deskOf, deskSeat, headSeat } from './nav'
 import { brandText, canvasTexture, skylineTexture, UI_FONT, woodTexture } from './textures'
 import {
   Bookshelf,
@@ -283,7 +283,7 @@ export default function Office() {
       <SwayingPlant position={[9.4, 0, 5.9]} scale={1} seed={4} />
       <SwayingPlant position={[3.4, 0, 5.9]} scale={0.85} seed={5} />
       {/* Faces the default camera (up and to the right of the front wall). */}
-      <FilingCabinet position={[-1.4, 0, 4.9]} rotation={0.55} />
+      <FilingCabinet position={[CABINET.x, 0, CABINET.z]} rotation={CABINET.yaw} />
     </>
   )
 }

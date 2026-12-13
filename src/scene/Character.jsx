@@ -6,7 +6,7 @@ import { useAccent } from './materials'
 import { applyPose, blink } from './poses'
 import { MathUtils } from 'three'
 import { SOFA_SEAT_HEIGHT, claimSofa, dampAngle, placeOf, positions, releaseSofa, route, walking } from './nav'
-import { getState, openAgentMenu, selectMember, useStore } from '../store'
+import { getState, openAgentMenu, selectMember, updateMember, useStore } from '../store'
 import { fmtMetric, fmtMetricShort, seeded, statusOf } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { useLabelReady } from './useLabelReady'
@@ -80,6 +80,7 @@ function seatedPose(s, m, place) {
   if (Date.now() < m.celebrateUntil) return 'cheer'
   if (place === 'cabin') return m.bubble ? 'standTalk' : 'stand'
   if (place === 'coffee') return 'sip'
+  if (place === 'cabinet') return m.bubble ? 'standTalk' : 'stand'
   if (place === 'sofa') return m.bubble ? 'talk' : 'relax'
   if (place === 'meeting') return m.bubble ? 'meetingTalk' : s.head.bubble || s.nova.bubble ? 'briefing' : 'meeting'
   if (m.bubble) return 'talk'
@@ -132,7 +133,7 @@ export default function Character({ member, index }) {
     if (!m) return
 
     // Finish the current walk, then head wherever the rep is needed now.
-    let goal = s.meeting ? 'meeting' : m.visiting ? 'cabin' : m.coffee ? 'coffee' : m.lounge && !m.working ? 'sofa' : 'desk'
+    let goal = s.meeting ? 'meeting' : m.visiting ? 'cabin' : m.filing ? 'cabinet' : m.coffee ? 'coffee' : m.lounge && !m.working ? 'sofa' : 'desk'
     if (goal === 'sofa') {
       n.seat = claimSofa(m.id)
       if (n.seat === -1) goal = 'desk' // both seats taken
@@ -167,6 +168,7 @@ export default function Character({ member, index }) {
     } else if (!n.path.length) {
       n.yaw = placeOf(index, n.at, n.seat).yaw
       pose = seatedPose(s, m, n.at)
+      if (n.at === 'cabinet' && !m.atCabinet) updateMember(m.id, { atCabinet: true })
     } else {
       pose = 'type'
     }

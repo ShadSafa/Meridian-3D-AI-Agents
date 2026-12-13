@@ -108,6 +108,19 @@ export function pathToSofa(index, seat = 0) {
   return [side, { x: side.x, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z + 0.75 }, { x: spot.x, z: SOFA.z + 0.75 }, { x: spot.x, z: spot.z }]
 }
 
+// The filing cabinet on the open floor (placed in Office.jsx), facing the camera.
+// People walk round its right-hand side and stand in front of it.
+export const CABINET = { x: -1.4, z: 4.9, yaw: 0.55 }
+const front = { x: Math.sin(CABINET.yaw), z: Math.cos(CABINET.yaw) }
+export const cabinetSpot = { x: CABINET.x + front.x * 1.35, z: CABINET.z + front.z * 1.35, yaw: CABINET.yaw + Math.PI }
+
+export function pathToCabinet(index) {
+  const open = toOpenFloor(index)
+  const out = open[open.length - 1]
+  const lane2 = 3.4 + lane(index)
+  return [...open, { x: out.x, z: lane2 }, { x: cabinetSpot.x + 1.5, z: lane2 }, { x: cabinetSpot.x + 1.5, z: cabinetSpot.z }, { x: cabinetSpot.x, z: cabinetSpot.z }]
+}
+
 export function pathToCabin(index) {
   const off = (index % 3) * 0.35 - 0.35
   return [...toOpenFloor(index), DOOR_OUT, DOOR_IN, { x: visitSpot.x + off, z: visitSpot.z }]
@@ -121,7 +134,7 @@ const back = (path, index) => {
 // Walking routes between the three places a rep can be.
 export function route(index, from, to, seat = 0) {
   if (from === to) return []
-  const leg = { meeting: pathToMeeting, cabin: pathToCabin, coffee: pathToCoffee, sofa: (i) => pathToSofa(i, seat) }
+  const leg = { meeting: pathToMeeting, cabin: pathToCabin, coffee: pathToCoffee, cabinet: pathToCabinet, sofa: (i) => pathToSofa(i, seat) }
   if (from === 'desk') return leg[to](index)
   if (to === 'desk') return back(leg[from](index), index)
   return [...route(index, from, 'desk', seat), ...route(index, 'desk', to, seat)]
@@ -131,6 +144,7 @@ export function placeOf(index, place, seat = 0) {
   if (place === 'sofa') return sofaSeat(seat)
   if (place === 'meeting') return meetingSeat(index)
   if (place === 'coffee') return coffeeSpot
+  if (place === 'cabinet') return cabinetSpot
   if (place === 'cabin') {
     const p = pathToCabin(index).at(-1)
     return { ...p, yaw: Math.atan2(headSeat.x - p.x, headSeat.z - p.z) }

@@ -1,4 +1,5 @@
 import { addHistory } from '../crm'
+import { sleep } from '../ai/nova'
 import { PACK } from '../pack'
 import { findMember, getState, pushActivity, setState, toast, updateMember } from '../store'
 import { deleteBlob, downloadBlob, putBlob } from './blobs'
@@ -20,6 +21,16 @@ export const teachDocSkill = (memberId, format) =>
 const uid = () => `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 const slug = (t) => String(t).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)
 const fileName = (deal, kind, version, format) => `${deal.id}_${KINDS[kind].label.replace(/\s+/g, '-')}_${slug(deal.company)}_v${version}.${EXT[format]}`
+
+// The rep carries the document to the cabinet: they walk over, stand at it for
+// a moment, and only then does the file appear (the caller files it afterwards).
+async function walkToCabinet(repId, dealId, label) {
+  updateMember(repId, { filing: true, atCabinet: false, working: { label, dealId } })
+  const start = Date.now()
+  while (Date.now() - start < 40000 && !findMember(repId)?.atCabinet) await sleep(300)
+  await sleep(1500)
+}
+const leaveCabinet = (repId) => updateMember(repId, { filing: false, atCabinet: false })
 
 const patchFile = (dealId, fileId, fn, history) =>
   setState((s) => ({
@@ -45,6 +56,7 @@ export async function createDocument(dealId, { kind, format, by, stage } = {}) {
     const blob = await renderDocument(spec, format)
     const id = uid()
     await putBlob(id, blob)
+    await walkToCabinet(rep.id, dealId, 'Filing it in the cabinet…')
     const now = Date.now()
     const file = {
       id,
@@ -71,6 +83,7 @@ export async function createDocument(dealId, { kind, format, by, stage } = {}) {
     toast({ tone: 'info', title: 'Could not make the document', body: err?.message ?? 'Something went wrong.' })
     return null
   } finally {
+    leaveCabinet(rep.id)
     updateMember(rep.id, { working: null })
   }
 }
@@ -117,6 +130,7 @@ export async function sendBack(dealId, fileId) {
     const version = file.version + 1
     const blobId = uid()
     await putBlob(blobId, blob)
+    if (rep) await walkToCabinet(rep.id, dealId, 'Filing the new version…')
     const now = Date.now()
     const name = fileName(deal, file.kind, version, file.format)
     patchFile(dealId, fileId, (f) => ({
@@ -140,7 +154,10 @@ export async function sendBack(dealId, fileId) {
     patchFile(dealId, fileId, (f) => ({ ...f, status: 'changes', remarks: f.remarks.map((r) => (r.state === 'sent' ? { ...r, state: 'open' } : r)) }))
     toast({ tone: 'info', title: 'Could not revise the document', body: err?.message ?? 'Try again.' })
   } finally {
-    if (rep) updateMember(rep.id, { working: null })
+    if (rep) {
+      leaveCabinet(rep.id)
+      updateMember(rep.id, { working: null })
+    }
   }
 }
 

@@ -50,6 +50,6 @@ The files live on the server in `DATA_DIR/files` (back this folder up with `work
 
 ## Not included yet
 
-- Reps do not walk to the cabinet; it only glows and its drawers move when something is filed.
+- Reps walk to the cabinet and stand at it before the file appears (up to 40 seconds, then it is filed anyway, for example if a meeting starts). The walk only shows in the browser that made the document.
 - Documents are made in the browser that triggers them. An agent working while nobody has the dashboard open will file nothing until someone does.
 - No logo images: the wordmark is text. A client logo can be added to the renderers in `src/docs/render.js`.

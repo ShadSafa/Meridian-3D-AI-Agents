@@ -166,7 +166,7 @@ subscribe(() => {
 })
 
 // The persisted part of a member: everything except what only exists on the 3D floor.
-export const TRANSIENT = ['bubble', 'visiting', 'working', 'coffee', 'lounge']
+export const TRANSIENT = ['bubble', 'visiting', 'working', 'coffee', 'lounge', 'filing', 'atCabinet']
 export const persistable = ({ members, deals, emails, settings }) => ({
   members: members.map((m) => Object.fromEntries(Object.entries(m).filter(([k]) => !TRANSIENT.includes(k)))),
   deals,

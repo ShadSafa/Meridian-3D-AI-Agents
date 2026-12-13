@@ -1396,13 +1396,9 @@
    "Manage stakeholders and resistance while planning for change"
   ],
   "outlines": [
-   "Introduction to Change Management Change Resilience The Six System Factors",
-   "Vision",
-   "Accountability",
-   "Stakeholder Involvement",
-   "Skills Development",
-   "Metrics, Policies & Processes",
-   "Reinforcing Behavior Initiating & Assessing Change Creating the Need & Vision for Change Identifying the Change Team Analyzing Stakeholder Behavior Choosing a Change Strategy Developing & Executing the Change Plan Producing Quick Wins Sustaining Momentum & Making Change Stick ABC-BOC Model"
+   "Introduction to Change Management: Change Resilience; The Six System Factors (Vision, Accountability, Stakeholder Involvement, Skills Development, Metrics, Policies & Processes, Reinforcing Behavior)",
+   "Initiating & Assessing Change: Creating the Need & Vision for Change; Identifying the Change Team; Analyzing Stakeholder Behavior; Choosing a Change Strategy; Developing & Executing the Change Plan; Producing Quick Wins; Sustaining Momentum & Making Change Stick",
+   "ABC-BOC Model"
   ],
   "page": 59
  },
@@ -2340,14 +2336,15 @@
   "hours": 18,
   "introduction": "Effective inventory planning and control are essential for ensuring the right materials are available at the right time while minimizing costs. This 3-day course provides participants with practical tools and techniques to manage inventory efficiently, from setting reorder points and applying ABC analysis to using control systems, valuation methods, and stock counting practices.",
   "objectives": [
-   "ABC and VED Classification Methods",
-   "Ability to Set Min/Max and re-order points with little Stock Counting Planning using ABC Classification to no direction Module 2: Inventory Management Systems I",
-   "Ability to perform Annual Stock Taking process Aggregate Inventory Management and Costs Inventory Levels and Trade-off Decisions while maintaining high quality Demand Types and Control Systems",
-   "Demonstrates ability to apply Practical Inventory Push Systems, MRP, and Time-Phased Planning Management Tools and mentor others to use them Module 3: Inventory Management Systems II",
-   "Ability to master Item Master Management Pull Systems and JIT/Lean Models Reorder Point (ROP) Control EOQ Model for Purchasing Inventory Valuation: FIFO, LIFO, Weighted Average Counting Methods: Periodic and Cycle Counting Inventory Turnover Ratio"
+   "Ability to Set Min/Max and re-order points with little to no direction",
+   "Ability to perform Annual Stock Taking process while maintaining high quality",
+   "Demonstrates ability to apply Practical Inventory Management Tools and mentor others to use them",
+   "Ability to master Item Master Management"
   ],
   "outlines": [
-   "Module 1: Inventory Fundamentals Description, Types, and Classification of Inventory Selective Inventory Control Surplus Identification and Disposal ABC and VED Classification Methods Stock Counting Planning using ABC Classification Module 2: Inventory Management Systems I Aggregate Inventory Management and Costs Inventory Levels and Trade-off Decisions Demand Types and Control Systems Push Systems, MRP, and Time-Phased Planning Module 3: Inventory Management Systems II Pull Systems and JIT/Lean Models Reorder Point (ROP) Control EOQ Model for Purchasing Inventory Valuation: FIFO, LIFO, Weighted Average Counting Methods: Periodic and Cycle Counting Inventory Turnover Ratio"
+   "Module 1: Inventory Fundamentals: Description, Types, and Classification of Inventory; Selective Inventory Control; Surplus Identification and Disposal; ABC and VED Classification Methods; Stock Counting Planning using ABC Classification",
+   "Module 2: Inventory Management Systems I: Aggregate Inventory Management and Costs; Inventory Levels and Trade-off Decisions; Demand Types and Control Systems; Push Systems, MRP, and Time-Phased Planning",
+   "Module 3: Inventory Management Systems II: Pull Systems and JIT/Lean Models; Reorder Point (ROP) Control; EOQ Model for Purchasing; Inventory Valuation: FIFO, LIFO, Weighted Average; Counting Methods: Periodic and Cycle Counting; Inventory Turnover Ratio"
   ],
   "page": 95
  },
@@ -2359,16 +2356,14 @@
   "hours": 18,
   "introduction": "Supply Chain Management is a critical driver of organizational competitiveness, efficiency, and customer satisfaction. This 3-day course equips participants with the concepts, frameworks, and tools needed to analyze complex logistics networks, manage procurement and supplier relationships, and optimize material flows. Through practical insights into sourcing strategies, demand forecasting, ERP integration, and inventory control, participants will learn how to design and execute supply chain strategies that reduce costs, improve responsiveness, and strengthen overall performance.",
   "objectives": [
-   "Strategic Impact and Competitive Advantage (4Rs)",
-   "The broad objective is to provide participants with conceptual Managing Supply–Demand Misalignment Main Supply Chain and Procurement Strategies tools and analytical frameworks to lead and deal with the Procurement Management and Supplier Relationships challenges faced by logistics and supply chain executives. Supply Positioning & Kraljic Purchasing Grid",
-   "Module 2: Supply Chain Challenges & Integration",
-   "The course focuses on strengthening the participants' De-Coupling Concept and Production Environments Managing Uncertainty and Trade-offs understanding of the complexities and analytics of logistics ERP and Interorganizational Integration Tools and supply chains and on developing effective operational E-Business in Supply Chain Sourcing Principles and Procurement Processes strategies. Purchasing Cycle, Methods, and Bidding Pareto Analysis & Strategic Outsourcing Matrix",
-   "It strives to develop the participants' ability to evaluate a -Module 3: Purchasing Execution & Inventory Control firm’s strategy, to formulate managerial policies to guide Supplier Selection and Contracting (Types & Terms) Financial Assessment, Payment & Shipping Terms operations and to expand management focus to a global Total Cost of Ownership (TCO) Material Management and Inventory Optimization perspective. Push Systems (MRP) and Pull Systems (ROP) Selective Inventory Control and Demand Forecasting"
+   "The broad objective is to provide participants with conceptual tools and analytical frameworks to lead and deal with the challenges faced by logistics and supply chain executives.",
+   "The course focuses on strengthening the participants' understanding of the complexities and analytics of logistics and supply chains and on developing effective operational strategies.",
+   "It strives to develop the participants' ability to evaluate a firm’s strategy, to formulate managerial policies to guide operations and to expand management focus to a global perspective."
   ],
   "outlines": [
-   "Module 1: Fundamentals of Logistics and Supply Chain Understanding Logistics & Supply Chain Concepts and Evolution Key Definitions and Cost Components Strategic Impact and Competitive Advantage (4Rs) Managing Supply–Demand Misalignment Main Supply Chain and Procurement Strategies Procurement Management and Supplier Relationships Supply Positioning & Kraljic Purchasing Grid",
-   "Module 2: Supply Chain Challenges & Integration De-Coupling Concept and Production Environments Managing Uncertainty and Trade-offs ERP and Interorganizational Integration Tools E-Business in Supply Chain Sourcing Principles and Procurement Processes Purchasing Cycle, Methods, and Bidding Pareto Analysis & Strategic Outsourcing Matrix",
-   "Module 3: Purchasing Execution & Inventory Control Supplier Selection and Contracting (Types & Terms) Financial Assessment, Payment & Shipping Terms Total Cost of Ownership (TCO) Material Management and Inventory Optimization Push Systems (MRP) and Pull Systems (ROP) Selective Inventory Control and Demand Forecasting"
+   "Module 1: Fundamentals of Logistics and Supply Chain: Understanding Logistics & Supply Chain Concepts and Evolution; Key Definitions and Cost Components; Strategic Impact and Competitive Advantage (4Rs); Managing Supply–Demand Misalignment; Main Supply Chain and Procurement Strategies; Procurement Management and Supplier Relationships; Supply Positioning & Kraljic Purchasing Grid",
+   "Module 2: Supply Chain Challenges & Integration: De-Coupling Concept and Production Environments; Managing Uncertainty and Trade-offs; ERP and Interorganizational Integration Tools; E-Business in Supply Chain; Sourcing Principles and Procurement Processes; Purchasing Cycle, Methods, and Bidding; Pareto Analysis & Strategic Outsourcing Matrix",
+   "Module 3: Purchasing Execution & Inventory Control: Supplier Selection and Contracting (Types & Terms); Financial Assessment, Payment & Shipping Terms; Total Cost of Ownership (TCO); Material Management and Inventory Optimization; Push Systems (MRP) and Pull Systems (ROP); Selective Inventory Control and Demand Forecasting"
   ],
   "page": 96
  },
@@ -2389,9 +2384,9 @@
    "Negotiation skills"
   ],
   "outlines": [
-   "Module 1: Contracting & Tender Preparation Contracting Strategy and Procurement Cycle Elements of Effective Procurement & Competitive Bidding Supplier Selection and Contracting Approaches Importance of Contracts Tender and Bid Preparation Tender Documents & PQQ (Pre-Qualification Questionnaire) Avoiding Tender Pitfalls",
-   "Module 2: Tender Evaluation & Analysis Developing Evaluation Criteria Price, Cost, and Total Cost of Ownership (TCO) Analysis MEAT Scoring Techniques Due Diligence for Supplier, Bid, and Contract Viability",
-   "Module 3: Claims, Negotiation & Dispute Resolution Understanding Claims and Contract Breaches Remedies and Liquidated Damages Dispute Resolution Methods and Conflict Stages Negotiation Skills: Distributive vs. Integrative Approaches Effective Communication and Purchasing Negotiation Tips"
+   "Module 1: Contracting & Tender Preparation: Contracting Strategy and Procurement Cycle; Elements of Effective Procurement & Competitive Bidding; Supplier Selection and Contracting Approaches; Importance of Contracts; Tender and Bid Preparation; Tender Documents & PQQ (Pre-Qualification Questionnaire); Avoiding Tender Pitfalls",
+   "Module 2: Tender Evaluation & Analysis: Developing Evaluation Criteria; Price, Cost, and Total Cost of Ownership (TCO) Analysis; MEAT Scoring Techniques; Due Diligence for Supplier, Bid, and Contract Viability",
+   "Module 3: Claims, Negotiation & Dispute Resolution: Understanding Claims and Contract Breaches; Remedies and Liquidated Damages; Dispute Resolution Methods and Conflict Stages; Negotiation Skills: Distributive vs. Integrative Approaches; Effective Communication and Purchasing Negotiation Tips"
   ],
   "page": 97
  },
@@ -2403,20 +2398,18 @@
   "hours": 18,
   "introduction": "Procurement and contracts are at the heart of successful project delivery and organizational performance. Effective procurement ensures value for money, strong supplier performance, and risk mitigation, while sound contract management safeguards compliance and minimizes disputes. This 3-day course equips participants with practical tools and knowledge to manage the entire procurement and contract lifecycle — from strategy and tendering to risk management and dispute resolution.",
   "objectives": [
-   "Statements of Work & Specification Checklists",
-   "Discuss Elements of Good Procurement Process Basic Contract Types and Evaluation Criteria",
-   "Develop methods of Contractor Performance Price, Cost & Total Cost of Ownership (TCO) Analysis Case Study Application Measurement -Module 2: Contract Management Essentials Key Contract Elements and Objectives",
-   "Learn methods of Tender Evaluation Roles of Contract Manager and Team",
-   "Review Contract Strategies Contract Checklists and Payment Methods Delivery Terms (Incoterms 2020)",
-   "Explore steps in Developing Performance Based Service Inspection, Acceptance & Rejection Procedures Contracts Defects and Workmanship Clauses",
-   "Module 3: Risk & Performance Management",
-   "See examples of important commercial Contract Clauses Risk Assessment in Procurement Managing Force Majeure Challenges",
-   "Be presented the Essential Elements of a Contract 7Rs and 4Ts of Risk Management Handling Contract Changes and Breaches Remedies, Penalties, and Liquidated Damages Types of Bonds and Guarantees"
+   "Discuss Elements of Good Procurement Process",
+   "Develop methods of Contractor Performance Measurement",
+   "Learn methods of Tender Evaluation",
+   "Review Contract Strategies",
+   "Explore steps in Developing Performance Based Service Contracts",
+   "See examples of important commercial Contract Clauses",
+   "Be presented the Essential Elements of a Contract"
   ],
   "outlines": [
-   "Module 1: Contracting Strategies & Procurement Planning Contracting Strategy and Procurement Lifecycle Elements of Effective Bidding and Sourcing Selecting the Right Contract Type and Strategy Role and Importance of Contracts Statements of Work & Specification Checklists Basic Contract Types and Evaluation Criteria Price, Cost & Total Cost of Ownership (TCO) Analysis Case Study Application",
-   "Module 2: Contract Management Essentials Key Contract Elements and Objectives Roles of Contract Manager and Team Contract Checklists and Payment Methods Delivery Terms (Incoterms 2020) Inspection, Acceptance & Rejection Procedures Defects and Workmanship Clauses",
-   "Module 3: Risk & Performance Management Risk Assessment in Procurement Managing Force Majeure Challenges 7Rs and 4Ts of Risk Management Handling Contract Changes and Breaches Remedies, Penalties, and Liquidated Damages Types of Bonds and Guarantees"
+   "Module 1: Contracting Strategies & Procurement Planning: Contracting Strategy and Procurement Lifecycle; Elements of Effective Bidding and Sourcing; Selecting the Right Contract Type and Strategy; Role and Importance of Contracts; Statements of Work & Specification Checklists; Basic Contract Types and Evaluation Criteria; Price, Cost & Total Cost of Ownership (TCO) Analysis; Case Study Application",
+   "Module 2: Contract Management Essentials: Key Contract Elements and Objectives; Roles of Contract Manager and Team; Contract Checklists and Payment Methods; Delivery Terms (Incoterms 2020); Inspection, Acceptance & Rejection Procedures; Defects and Workmanship Clauses",
+   "Module 3: Risk & Performance Management: Risk Assessment in Procurement; Managing Force Majeure Challenges; 7Rs and 4Ts of Risk Management; Handling Contract Changes and Breaches; Remedies, Penalties, and Liquidated Damages; Types of Bonds and Guarantees"
   ],
   "page": 98
  },
@@ -2428,16 +2421,15 @@
   "hours": 18,
   "introduction": "Warehousing is a critical link in the supply chain, ensuring smooth material flow, accurate stock control, and timely delivery to customers. Applying best practices in warehouse operations improves efficiency, reduces errors, and enhances safety and security. This 3-day course equips participants with the knowledge and tools to manage warehouse operations effectively, optimize storage and handling, and apply safety and security standards to achieve operational excellence.",
   "objectives": [
-   "Storage Best Practices and Selective Inventory Control",
-   "Understanding warehousing operations Surplus Identification and Disposal function ABC Classification and Stock Auditing",
-   "Ability to perform Annual Stock Taking Stock Counting Methods, Planning, and Discrepancy Handling process while maintaining high quality -Module 2: Material Storage & Handling",
-   "Demonstrates ability to apply Practical Storage Methods: Stacking and Racking Handling Equipment: Conveyors and Powered Trucks Warehouse - Management Tools and Warehouse Equipment Selection and MHE Requirements mentor others to use them Dock Design and Resource Planning (Staff & MHE)",
-   "Ability to manage warehouse safety and -Module 3: Warehouse Security & Safety security principles Security, Safety, and Maintenance Principles Safety Rules, Housekeeping, and 5S Concept for Warehousing"
+   "Understanding warehousing operations function",
+   "Ability to perform Annual Stock Taking process while maintaining high quality",
+   "Demonstrates ability to apply Practical Warehouse - Management Tools and mentor others to use them",
+   "Ability to manage warehouse safety and security principles"
   ],
   "outlines": [
-   "Module 1: Warehouse Management Fundamentals Introduction and Importance of Warehousing Types and Core Operations of Warehouses Storage Best Practices and Selective Inventory Control Surplus Identification and Disposal ABC Classification and Stock Auditing Stock Counting Methods, Planning, and Discrepancy Handling",
-   "Module 2: Material Storage & Handling Storage Methods: Stacking and Racking Handling Equipment: Conveyors and Powered Trucks Warehouse Equipment Selection and MHE Requirements Dock Design and Resource Planning (Staff & MHE)",
-   "Module 3: Warehouse Security & Safety Security, Safety, and Maintenance Principles Safety Rules, Housekeeping, and 5S Concept for Warehousing"
+   "Module 1: Warehouse Management Fundamentals: Introduction and Importance of Warehousing; Types and Core Operations of Warehouses; Storage Best Practices and Selective Inventory Control; Surplus Identification and Disposal; ABC Classification and Stock Auditing; Stock Counting Methods, Planning, and Discrepancy Handling",
+   "Module 2: Material Storage & Handling: Storage Methods: Stacking and Racking; Handling Equipment: Conveyors and Powered Trucks; Warehouse Equipment Selection and MHE Requirements; Dock Design and Resource Planning (Staff & MHE)",
+   "Module 3: Warehouse Security & Safety: Security, Safety, and Maintenance Principles; Safety Rules, Housekeeping, and 5S Concept for Warehousing"
   ],
   "page": 99
  },
@@ -2449,16 +2441,17 @@
   "hours": null,
   "introduction": "Every manager has the ability to utilize very sophisticated data analysis techniques for forecasting purposes, and an understanding of these techniques is now essential for business managers. For this reason, managers must be alert to the improper use of forecasting techniques because inaccurate forecasts can lead to poor decisions. During this program, participants will learn how to utilize different forecasting techniques that rely on logical methods of manipulating the data that have nee generated by historical events and measure the forecasting errors to improve effectiveness.",
   "objectives": [
-   "By the end of this course, participants will be able to: Types of Demand and Downstream Breakdown Risk Pooling Concept",
-   "Understand the principles and laws of forecasting and their application Qualitative Forecasting Methods in business. Module 2: Quantitative Forecasting Techniques",
-   "Differentiate between macro and micro forecasting and identify types of Naïve, Simple, Weighted & Exponential Moving Average Methods demand. Causal Forecasting and Linear Regression Analysis",
-   "Apply qualitative and quantitative forecasting techniques, including Error Measurement and Validity Testing Multiple Regression Modeling regression and time-series models. Practical Application using Excel & Minitab",
-   "Use tools such as Excel and Minitab to build and test forecasting models. Module 3: Time Series & Forecast Evaluation",
-   "Measure forecasting errors, track performance, and select the best Regression-Based Time Series Forecasting forecasting method for specific business needs. Time Series Decomposition and Seasonality Identification",
-   "Apply demand forecasting to support inventory planning, supply chain Multiplicative Seasonal Models Forecast Error Measurement and Tracking Signals decisions, and operational efficiency. Selecting the Best Forecasting Technique"
+   "Understand the principles and laws of forecasting and their application in business",
+   "Differentiate between macro and micro forecasting and identify types of demand",
+   "Apply qualitative and quantitative forecasting techniques, including regression and time-series models",
+   "Use tools such as Excel and Minitab to build and test forecasting models",
+   "Measure forecasting errors, track performance, and select the best forecasting method for specific business needs",
+   "Apply demand forecasting to support inventory planning, supply chain decisions, and operational efficiency"
   ],
   "outlines": [
-   "Module 1: Forecasting Fundamentals Laws and Process of Forecasting Macro vs. Micro Forecasting Types of Demand and Downstream Breakdown Risk Pooling Concept Qualitative Forecasting Methods Module 2: Quantitative Forecasting Techniques Naïve, Simple, Weighted & Exponential Moving Average Methods Causal Forecasting and Linear Regression Analysis Error Measurement and Validity Testing Multiple Regression Modeling Practical Application using Excel & Minitab Module 3: Time Series & Forecast Evaluation Regression-Based Time Series Forecasting Time Series Decomposition and Seasonality Identification Multiplicative Seasonal Models Forecast Error Measurement and Tracking Signals Selecting the Best Forecasting Technique"
+   "Module 1: Forecasting Fundamentals: Laws and Process of Forecasting; Macro vs. Micro Forecasting; Types of Demand and Downstream Breakdown; Risk Pooling Concept; Qualitative Forecasting Methods",
+   "Module 2: Quantitative Forecasting Techniques: Naïve, Simple, Weighted & Exponential Moving Average Methods; Causal Forecasting and Linear Regression Analysis; Error Measurement and Validity Testing; Multiple Regression Modeling; Practical Application using Excel & Minitab",
+   "Module 3: Time Series & Forecast Evaluation: Regression-Based Time Series Forecasting; Time Series Decomposition and Seasonality Identification; Multiplicative Seasonal Models; Forecast Error Measurement and Tracking Signals; Selecting the Best Forecasting Technique"
   ],
   "page": 100
  },
@@ -2470,15 +2463,17 @@
   "hours": 18,
   "introduction": "In today’s competitive business environment, delays in delivery and supply chain disruptions can significantly impact operations and customer satisfaction. Expediting is a strategic function that ensures suppliers deliver the right materials, in the right quantity, at the right time. This 3-day course equips participants with the skills to manage supplier performance, minimize risks of shortages or delays, and apply effective expediting strategies to strengthen procurement operations.",
   "objectives": [
-   "Apply sourcing principles to reduce risks and lead time Conducting Due Diligence variability. Module 2: Expediting Principles",
-   "Understand the expediting process, its benefits, and its role The Expediting Process and Its Added Value Benefits and Structure of the Expediting Function within procurement. Roles: Field vs. Desk Expeditor",
-   "Differentiate between the responsibilities of field and desk Supplier Positioning with Kraljic Matrix expeditors. Dual Sourcing for Risk Mitigation",
-   "Use tools such as the Kraljic Matrix and dual sourcing to Balancing Safety Stock and Expedited Orders Developing an Expediting Plan (Level, Manner, Frequency) mitigate risks. Expediting Methods of Operation",
-   "Develop effective expediting plans, including levels, Module 3: Purchasing Execution frequency, and methods of operation. Supplier Selection Criteria",
-   "Manage supplier performance and assess the impact of Role of Expediting in Supplier Performance Management Overview of Incoterms 2020 Incoterms on expediting strategies. How Changing Incoterms Affects Expediting"
+   "Apply sourcing principles to reduce risks and lead time variability.",
+   "Understand the expediting process, its benefits, and its role within procurement.",
+   "Differentiate between the responsibilities of field and desk expeditors.",
+   "Use tools such as the Kraljic Matrix and dual sourcing to mitigate risks.",
+   "Develop effective expediting plans, including levels, frequency, and methods of operation.",
+   "Manage supplier performance and assess the impact of Incoterms on expediting strategies."
   ],
   "outlines": [
-   "Module 1: Sourcing Principles Procurement Management and Purchasing Cycle Procurement Processes and Methods Impact of Lead Time and Purchasing Variability on Inventory Conducting Due Diligence Module 2: Expediting Principles The Expediting Process and Its Added Value Benefits and Structure of the Expediting Function Roles: Field vs. Desk Expeditor Supplier Positioning with Kraljic Matrix Dual Sourcing for Risk Mitigation Balancing Safety Stock and Expedited Orders Developing an Expediting Plan (Level, Manner, Frequency) Expediting Methods of Operation Module 3: Purchasing Execution Supplier Selection Criteria Role of Expediting in Supplier Performance Management Overview of Incoterms 2020 How Changing Incoterms Affects Expediting"
+   "Module 1: Sourcing Principles: Procurement Management and Purchasing Cycle; Procurement Processes and Methods; Impact of Lead Time and Purchasing Variability on Inventory; Conducting Due Diligence",
+   "Module 2: Expediting Principles: The Expediting Process and Its Added Value; Benefits and Structure of the Expediting Function; Roles: Field vs. Desk Expeditor; Supplier Positioning with Kraljic Matrix; Dual Sourcing for Risk Mitigation; Balancing Safety Stock and Expedited Orders; Developing an Expediting Plan (Level, Manner, Frequency); Expediting Methods of Operation",
+   "Module 3: Purchasing Execution: Supplier Selection Criteria; Role of Expediting in Supplier Performance Management; Overview of Incoterms 2020; How Changing Incoterms Affects Expediting"
   ],
   "page": 101
  },
@@ -2866,16 +2861,16 @@
   "hours": 18,
   "introduction": "Digital transformation is no longer optional,it is a strategic imperative. Organizations across industries are rethinking how they compete, create value, and deliver services in an increasingly digital economy. This 3-day program equips participants with the frameworks, tools, and insights to design and execute digital transformation strategies that optimize value chains, strengthen competitiveness, and leverage emerging technologies. Participants will learn how to align digital initiatives with corporate priorities, manage cultural change, and harness innovations such as AI, blockchain, IoT, and robotics to drive sustainable business growth.",
   "objectives": [
-   "Develop effective digital transformation strategies and roadmaps for value chains",
-   "Recognize and apply digital technologies across the value chain to enhance performance",
-   "Optimize data and operational flows across value chain partners",
-   "Lead cultural change, empower digital teams, and manage governance in transformation programs",
-   "Identify emerging technologies and evaluate their impact on operations, logistics, and customer ecosystems"
+   "Develop effective digital transformation strategies and roadmaps for value chains.",
+   "Recognize and apply digital technologies across the value chain to enhance performance.",
+   "Optimize data and operational flows across value chain partners.",
+   "Lead cultural change, empower digital teams, and manage governance in transformation programs.",
+   "Identify emerging technologies and evaluate their impact on operations, logistics, and customer ecosystems."
   ],
   "outlines": [
-   "Module 1: Competing in the Digital Economy Shifting Competitive Advantage in the Digital Era Digital-First vs. Traditional Business Models Industry Convergence and Platform Disruption Global and Regional Transformation Benchmarks Executive Role in Setting Digital Vision & Leading Culture Change Empowering Cross-Functional Teams and Managing Stakeholders Digital Governance and Alignment with Corporate Priorities Phasing Digital Initiatives for Impact and Risk Control",
-   "Module 2: Digital Transformation of Value Chains Overview of Value Chain Management and Models Service Value Chain and High-Performance Organizations Digital Transformation Models & ASCM Digital SCOR Evolution of Supply Chains and Digital Strategy Roadmaps Rise of Digital Technology & Omni-Channel Ecosystems Technology Investments and Transformation Management",
-   "Module 3: Digital Value Chain Technologies Technology Impact and Digital Disruption Data Management and Emerging Technologies Artificial Intelligence, Blockchain, and IoT Robotics, 3D Printing, and Cybersecurity in Supply Chains Logistics Technology: ASRS and Self-Driving Vehicles"
+   "Module 1: Competing in the Digital Economy: Shifting Competitive Advantage in the Digital Era; Digital-First vs. Traditional Business Models; Industry Convergence and Platform Disruption; Global and Regional Transformation Benchmarks; Executive Role in Setting Digital Vision & Leading Culture Change; Empowering Cross-Functional Teams and Managing Stakeholders; Digital Governance and Alignment with Corporate Priorities; Phasing Digital Initiatives for Impact and Risk Control",
+   "Module 2: Digital Transformation of Value Chains: Overview of Value Chain Management and Models; Service Value Chain and High-Performance Organizations; Digital Transformation Models & ASCM Digital SCOR; Evolution of Supply Chains and Digital Strategy Roadmaps; Rise of Digital Technology & Omni-Channel Ecosystems; Technology Investments and Transformation Management",
+   "Module 3: Digital Value Chain Technologies: Technology Impact and Digital Disruption; Data Management and Emerging Technologies; Artificial Intelligence, Blockchain, and IoT; Robotics, 3D Printing, and Cybersecurity in Supply Chains; Logistics Technology: ASRS and Self-Driving Vehicles"
   ],
   "page": 118
  },
@@ -2913,21 +2908,18 @@
   "hours": 30,
   "introduction": "Artificial Intelligence is rapidly transforming the way governments operate, make decisions, and deliver services to citizens. This 5-day program Artificial Intelligence Application for Governmentis designed to equip public sector professionals with the knowledge and tools needed to harness AI effectively and responsibly. Participants will explore how AI can enhance administrative efficiency, automate repetitive processes, support policy development, and enable data-driven governance. Through real-world examples, interactive sessions, and practical applications, the program aims to help attendees identify actionable AI opportunities within their departments while ensuring ethical, transparent, and citizen-centered implementation.",
   "objectives": [
-   "AI benefits for efficiency, transparency, accessibility",
-   "Gain a clear understanding of AI's role in modern Risks, limitations, and governance frameworks in public administration",
-   "Enhancing Public Sector Productivity with AI government Introduction to AI-powered assistants for administrative tasks",
-   "Improve administrative efficiency through practical AI Automating document drafting: memos, emails, reports Summarization of long policy papers and citizen feedback applications Translating, rephrasing, and adjusting tone for different audiences",
-   "Learn how to apply AI ethically and responsibly in public •AI for Policy Development, Research, and Citizen Engagement How AI supports faster and deeper policy research service AI in legislative and legal document comparison",
-   "Identify opportunities for automation and data-driven Designing citizen surveys, summarizing public input AI in social media listening and communication with the public decision-making •AI for Operational and Analytical Tasks in Government Data interpretation, visualization, and summarization with AI support",
-   "Leave with a structured action plan or AI use case tailored to Extracting insights from Excel-based reports and datasets their work Using AI to support budgeting, planning, and reporting processes Risk analysis and forecasting with AI support tools",
-   "Responsible AI Adoption and Strategic Planning for Government Principles of ethical and responsible AI use in the public sector Data privacy, transparency, and bias mitigation Building an AI-ready culture within government teams Defining use cases and selecting suitable AI tools (guidelines, not brands)"
+   "Gain a clear understanding of AI's role in modern government",
+   "Improve administrative efficiency through practical AI applications",
+   "Learn how to apply AI ethically and responsibly in public service",
+   "Identify opportunities for automation and data-driven decision-making",
+   "Leave with a structured action plan or AI use case tailored to their work"
   ],
   "outlines": [
-   "Foundations of Artificial Intelligence in Government What is AI? Overview of concepts: Machine Learning, Natural Language Processing, Automation Key types of AI relevant to the public sector Use cases in government: citizen services, e-governance, fraud detection, planning, etc. AI benefits for efficiency, transparency, accessibility Risks, limitations, and governance frameworks in public administration",
-   "Enhancing Public Sector Productivity with AI Introduction to AI-powered assistants for administrative tasks Automating document drafting: memos, emails, reports Summarization of long policy papers and citizen feedback Translating, rephrasing, and adjusting tone for different audiences",
-   "AI for Policy Development, Research, and Citizen Engagement How AI supports faster and deeper policy research AI in legislative and legal document comparison Designing citizen surveys, summarizing public input AI in social media listening and communication with the public",
-   "AI for Operational and Analytical Tasks in Government Data interpretation, visualization, and summarization with AI support Extracting insights from Excel-based reports and datasets Using AI to support budgeting, planning, and reporting processes Risk analysis and forecasting with AI support tools",
-   "Responsible AI Adoption and Strategic Planning for Government Principles of ethical and responsible AI use in the public sector Data privacy, transparency, and bias mitigation Building an AI-ready culture within government teams Defining use cases and selecting suitable AI tools (guidelines, not brands)"
+   "Foundations of Artificial Intelligence in Government: What is AI? Overview of concepts: Machine Learning, Natural Language Processing, Automation; Key types of AI relevant to the public sector; Use cases in government: citizen services, e-governance, fraud detection, planning, etc.; AI benefits for efficiency, transparency, accessibility; Risks, limitations, and governance frameworks in public administration",
+   "Enhancing Public Sector Productivity with AI: Introduction to AI-powered assistants for administrative tasks; Automating document drafting: memos, emails, reports; Summarization of long policy papers and citizen feedback; Translating, rephrasing, and adjusting tone for different audiences",
+   "AI for Policy Development, Research, and Citizen Engagement: How AI supports faster and deeper policy research; AI in legislative and legal document comparison; Designing citizen surveys, summarizing public input; AI in social media listening and communication with the public",
+   "AI for Operational and Analytical Tasks in Government: Data interpretation, visualization, and summarization with AI support; Extracting insights from Excel-based reports and datasets; Using AI to support budgeting, planning, and reporting processes; Risk analysis and forecasting with AI support tools",
+   "Responsible AI Adoption and Strategic Planning for Government: Principles of ethical and responsible AI use in the public sector; Data privacy, transparency, and bias mitigation; Building an AI-ready culture within government teams; Defining use cases and selecting suitable AI tools (guidelines, not brands)"
   ],
   "page": 120
  },

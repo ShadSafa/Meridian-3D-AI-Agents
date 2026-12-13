@@ -299,16 +299,15 @@ async function toPptx(spec, t) {
       const c = sec.course
       // Everything goes on one page, with the type shrinking as the text gets longer;
       // only a very long list is split over two pages.
-      const fits = (items, size, w, h, pre = 2) => items.reduce((n, it) => n + Math.ceil((String(it).length + pre) / ((w * 72) / (size * 0.52))) * ((size * 1.22) / 72) + 3 / 72, 0) <= h
+      const fits = (items, size, w, h, pre = 2) => items.reduce((n, it) => n + Math.ceil((String(it).length + pre) / ((w * 72) / (size * 0.48))) * ((size * 1.2) / 72) + 3 / 72, 0) <= h
       const fitSize = (items, w, h, max, min) => {
         for (let f = max; f > min; f -= 0.5) if (fits(items, f, w, h)) return f
         return min
       }
       const hasIntro = Boolean(c.introduction)
       const introSize = hasIntro ? fitSize([c.introduction], 11.8, 1.25, 12.5, 9) : 12
-      const listH = 6.95 - (hasIntro ? 3.3 : 1.9) - 0.7
-      const listFits = (arr) => fits(arr, 9, 5.45, listH)
-      const parts = listFits(c.objectives ?? []) && listFits(c.outlines ?? []) ? 1 : 2
+      const listH = 6.95 - (hasIntro ? 3.3 : 1.9) - 0.5
+      const parts = fits(c.objectives ?? [], 8, 4.35, listH) && fits(c.outlines ?? [], 8, 6.5, listH) ? 1 : 2
       const objs = chunk(c.objectives ?? [], Math.ceil((c.objectives ?? []).length / parts) || 1)
       const outs = chunk(c.outlines ?? [], Math.ceil((c.outlines ?? []).length / parts) || 1)
       const pages = Math.max(objs.length, outs.length)
@@ -326,14 +325,15 @@ async function toPptx(spec, t) {
           box(s, c.introduction, { x: 0.82, y, w: 11.8, h: 1.25, valign: 'top', fontSize: introSize, color: 'FFFFFF', ...B })
           y += 1.4
         }
-        const col = (head, items, x) => {
+        const room = 6.95 - y - 0.5
+        const size = Math.min(fitSize(objs[i] ?? [], 4.35, room, 11.5, 8), fitSize(outs[i] ?? [], 6.5, room, 11.5, 8))
+        const col = (head, items, x, w) => {
           if (!items.length) return
-          const size = fitSize(items, 5.45, 6.95 - y - 0.7, 11.5, 8.5)
-          s.addShape('roundRect', { x, y, w: 5.85, h: 6.95 - y, fill: { color: CARD }, line: { color: GOLD, width: 1 }, rectRadius: 0.06 })
-          s.addText([{ text: head, options: { bold: true, breakLine: true, fontSize: 14, color: GOLD, fontFace: t.headingFont } }, ...items.map((it) => ({ text: `– ${it}`, options: { fontSize: size, color: 'FFFFFF', breakLine: true } }))], { x: x + 0.2, y: y + 0.12, w: 5.45, h: 6.95 - y - 0.24, valign: 'top', margin: 0, paraSpaceAfter: 3, ...B })
+                    s.addShape('roundRect', { x, y, w, h: 6.95 - y, fill: { color: CARD }, line: { color: GOLD, width: 1 }, rectRadius: 0.06 })
+          s.addText([{ text: head, options: { bold: true, breakLine: true, fontSize: 14, color: GOLD, fontFace: t.headingFont } }, ...items.map((it) => ({ text: `– ${it}`, options: { fontSize: size, color: 'FFFFFF', breakLine: true } }))], { x: x + 0.2, y: y + 0.12, w: w - 0.4, h: 6.95 - y - 0.24, valign: 'top', margin: 0, paraSpaceAfter: 3, ...B })
         }
-        col('Objectives', objs[i] ?? [], 0.82)
-        col('Outline', outs[i] ?? [], 6.85)
+        col('Objectives', objs[i] ?? [], 0.82, 4.75)
+        col('Outline', outs[i] ?? [], 5.8, 6.9)
         note(s, foot)
       }
       return

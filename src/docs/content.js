@@ -187,6 +187,7 @@ export async function reviseSpec(spec, remarks, owner, deal) {
   }
   let next = spec
   const handled = []
+  let noCourse = false
   remarks.forEach((r, i) => {
     if (wantsOutline(r) && course) {
       const has = next.sections.some((x) => x.course)
@@ -201,7 +202,8 @@ export async function reviseSpec(spec, remarks, owner, deal) {
           })()
       next = { ...next, sections }
       handled.push(i)
-    } else if (/logo/i.test(r)) handled.push(i) // the logo is part of every document's design
+    } else if (wantsOutline(r)) noCourse = true
+    else if (/logo/i.test(r)) handled.push(i) // the logo is part of every document's design
   })
-  return { spec: next, handled }
+  return { spec: next, handled, reason: noCourse ? 'no-course' : online() ? 'ai-failed' : 'ai-offline' }
 }

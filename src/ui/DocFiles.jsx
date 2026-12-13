@@ -3,7 +3,7 @@ import { DOC_SKILLS, addRemark, approveFile, createDocument, downloadVersion, ha
 import { FORMATS, KINDS } from '../docs/content'
 import { timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
-import { openDeal, useStore } from '../store'
+import { openDeal, setState, setTab, useStore } from '../store'
 import Icon from './Icon'
 
 const STATUS = { ready: ['Ready for your review', 'amber'], changes: ['Sent back', 'violet'], revising: ['Rep is revising…', 'violet'], approved: ['Approved', 'green'] }
@@ -22,6 +22,7 @@ export function FileRow({ deal, file, showCard }) {
   const [label, tone] = STATUS[file.status] ?? STATUS.ready
   const openRemarks = (file.remarks ?? []).filter((r) => r.state === 'open')
   const busy = file.status === 'revising'
+  const aiOffline = useStore((s) => s.ai.status !== 'online')
   const add = () => {
     addRemark(deal.id, file.id, text)
     setText('')
@@ -49,6 +50,15 @@ export function FileRow({ deal, file, showCard }) {
       {open && (
         <div className="df-review">
           <p className="hint">Download it, read it, then write what needs fixing or adding. {rep?.name ?? 'The rep'} will make a new version.</p>
+          {aiOffline && (
+            <p className="hint ai-hint">
+              The AI model is not connected, so {rep?.name ?? 'the rep'} can only add the course outline from the catalogue. For any other change,{' '}
+              <button type="button" className="df-link" onClick={() => { setState({ libraryOpen: false, libraryFolder: null }); setTab('settings') }}>
+                set up the AI
+              </button>
+              .
+            </p>
+          )}
           {(file.remarks ?? []).length > 0 && (
             <ul className="df-remarks">
               {file.remarks.map((r) => (

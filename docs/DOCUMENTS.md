@@ -73,3 +73,7 @@ When a remark cannot be applied without the AI model (offline), the rep leaves i
 ## The PowerPoint template
 
 Decks follow the company's proposal template: a split cover (year, badge, title, "Prepared for", date, contact and motto), content slides with a navy band, logo and gold rule, white cards with gold bars, a pricing slide, a navy course page, and a closing slide with the office details and next steps. The wording on the cover and closing slides comes from `docTheme` in `client.config.json` (`badge`, `tagline`, `motto`, `company`, `whyName`, `highlights`, `address`).
+
+## When a rep says the AI is needed
+
+Without a connected AI model a rep can only add the course outline from the catalogue (after you pick the course on the card). Anything else in a remark stays open. To connect the AI, sign in as an admin, open **Settings → AI assistant → Change AI provider or API key**, pick Anthropic Claude, paste the key, Save and Test. Or put `LLM_PROVIDER=anthropic` and `LLM_API_KEY=...` in a `.env` file next to `package.json` and restart `npm start`. The key stays on the server (see `docs/LLM-PROVIDERS.md`).

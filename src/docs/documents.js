@@ -143,12 +143,17 @@ export async function sendBack(dealId, fileId) {
   patchFile(dealId, fileId, (f) => ({ ...f, status: 'revising', remarks: f.remarks.map((r) => (r.state === 'open' ? { ...r, state: 'sent' } : r)) }), `You sent a document back to ${rep?.name ?? 'the rep'} with ${open.length} remark${open.length === 1 ? '' : 's'}`)
   if (rep) updateMember(rep.id, { working: { label: 'Revising document…', dealId } })
   try {
-    const { spec, handled } = await reviseSpec(file.spec, open.map((r) => r.text), rep, deal)
+    const { spec, handled, reason } = await reviseSpec(file.spec, open.map((r) => r.text), rep, deal)
     const doneIds = new Set(handled.map((i) => open[i]?.id))
     if (!doneIds.size) {
       // Nothing the rep could do without the AI: leave the remarks open instead of pasting them into the document.
       patchFile(dealId, fileId, (f) => ({ ...f, status: 'changes', remarks: f.remarks.map((r) => (r.state === 'sent' ? { ...r, state: 'open' } : r)) }))
-      toast({ tone: 'info', title: `${rep?.name ?? 'The rep'} could not apply the remarks`, body: 'This needs the AI model. Connect it in Settings, or edit the downloaded file yourself.' })
+      const why = {
+        'no-course': 'No catalogue course is chosen for this card. Open the card, pick the course on its Details tab, save, then send the remark again.',
+        'ai-failed': 'The AI model did not answer. Check Settings → AI assistant, then send it again.',
+        'ai-offline': 'This needs the AI model, and none is connected. Set it up in Settings → AI assistant, or edit the downloaded file yourself.',
+      }[reason]
+      toast({ tone: 'info', title: `${rep?.name ?? 'The rep'} could not apply the remarks`, body: why })
       return
     }
     const blob = await renderDocument(spec, file.format)

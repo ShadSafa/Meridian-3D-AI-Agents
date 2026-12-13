@@ -150,12 +150,12 @@ export default function Team() {
                 </ul>
               )}
               <div className="rep-actions">
-                <button className="btn dark grow" onClick={() => coach(m.id)} disabled={coaching}>
+                <button className="btn dark" onClick={() => coach(m.id)} disabled={coaching}>
                   <Icon name="sparkle" size={16} />
                   {coaching ? 'Coaching…' : 'Coach'}
                 </button>
                 <button
-                  className="btn light grow"
+                  className="btn light"
                   onClick={() => {
                     setTab('overview')
                     selectMember(m.id)

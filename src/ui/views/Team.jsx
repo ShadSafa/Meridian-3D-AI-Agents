@@ -6,6 +6,7 @@ import { fmtMetric, fmtMoney, kpiCatalog, kpiOf, pctOf, rankedBy, statusOf, team
 import { useNow } from '../../lib/useNow'
 import { selectMember, setTab, useStore } from '../../store'
 import { Avatar, Card } from '../bits'
+import TrainerLibrary from '../TrainerLibrary'
 import Icon from '../Icon'
 import RankBy from '../RankBy'
 import { metric } from '../../metrics'
@@ -154,6 +155,10 @@ export default function Team() {
           )
         })}
       </div>
+
+      <Card className="trainers-section">
+        <TrainerLibrary />
+      </Card>
     </div>
   )
 }

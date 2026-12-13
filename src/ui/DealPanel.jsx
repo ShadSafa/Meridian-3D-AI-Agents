@@ -9,7 +9,7 @@ import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK, cap } from '../pack'
-import { closeDeal, setState, useStore } from '../store'
+import { closeDeal, setState, setTab, useStore } from '../store'
 import { Avatar, CompanyLogo, StagePill } from './bits'
 import AttendeesTab from './AttendeesTab'
 import { DocumentsTab } from './DocFiles'
@@ -253,7 +253,7 @@ function Details({ deal, members, owner, ask }) {
           addLabel="Add a trainer"
           max={9}
           extra={
-            library.length > 0 && (
+            library.length > 0 ? (
               <select
                 className="select"
                 value=""
@@ -271,6 +271,13 @@ function Details({ deal, members, owner, ask }) {
                   </option>
                 ))}
               </select>
+            ) : (
+              <small className="hint">
+                No trainers in the library yet.{' '}
+                <button type="button" className="df-link" onClick={() => { closeDeal(); setTab('team') }}>
+                  Add them in the Team tab
+                </button>
+              </small>
             )
           }
         />

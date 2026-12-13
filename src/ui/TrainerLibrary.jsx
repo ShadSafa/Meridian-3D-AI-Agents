@@ -93,8 +93,8 @@ export default function TrainerLibrary() {
   return (
     <div className="trainer-lib">
       <div className="tl-head">
-        <b>Trainers</b>
-        <span className="hint">Shared with every rep · add them to a proposal from the card's Details tab</span>
+        <h3>Trainers</h3>
+        <span className="hint">Shared with every rep · choose them on a proposal card, in its Details tab</span>
         <button type="button" className="btn light sm" onClick={() => setEditing(editing ? null : {})}>
           {editing ? 'Close' : 'Add a trainer'}
         </button>

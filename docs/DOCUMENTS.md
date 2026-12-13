@@ -84,4 +84,4 @@ On a card's **Details** tab, add the trainers (name, role, credentials, responsi
 
 ## The trainer library
 
-The cabinet's **Company library** band has a **Trainers** list shared by every rep: name, role, credentials, industry context and an optional photo (shrunk to a small square). On a card's Details tab, **Add from the trainer library** copies a trainer into that card's Trainers list, where you add what they do on this programme. The photo then appears in the circle on the Trainer Bios slide. Removing a trainer from the library does not change cards that already have them.
+The **Team** tab has a **Trainers** list shared by every rep: name, role, credentials, industry context and an optional photo (shrunk to a small square). On a card's Details tab, **Add from the trainer library** copies a trainer into that card's Trainers list, where you add what they do on this programme. The photo then appears in the circle on the Trainer Bios slide. Removing a trainer from the library does not change cards that already have them.

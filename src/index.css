@@ -4330,7 +4330,7 @@ kbd {
 .le-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .le-row input { flex: 1 1 120px; min-width: 0; }
 .le-row input.wide { flex: 1 1 100%; }
-.trainer-lib { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; gap: 4px; }
+.trainer-lib { margin-top: 0; display: flex; flex-direction: column; gap: 4px; }
 .trainer-lib .tl-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .trainer-lib ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .trainer-lib li { display: flex; align-items: center; gap: 10px; }
@@ -4338,3 +4338,5 @@ kbd {
 .tl-avatar, .tl-photo img, .tl-initials { width: 36px; height: 36px; border-radius: 50%; background: #e3e8f2; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; overflow: hidden; flex: none; }
 .tl-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .tl-photo { display: flex; align-items: center; gap: 10px; }
+.trainers-section { margin-top: 16px; }
+.trainer-lib h3 { margin: 0; font-size: 18px; }

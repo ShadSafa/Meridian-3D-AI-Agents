@@ -297,27 +297,40 @@ async function toPptx(spec, t) {
     if (sec.course) {
       // Course page: navy, gold bar, introduction, then objectives and outline in cards.
       const c = sec.course
-      const objs = chunk(c.objectives ?? [], 8)
-      const outs = chunk(c.outlines ?? [], 10)
+      // Everything goes on one page, with the type shrinking as the text gets longer;
+      // only a very long list is split over two pages.
+      const fits = (items, size, w, h, pre = 2) => items.reduce((n, it) => n + Math.ceil((String(it).length + pre) / ((w * 72) / (size * 0.52))) * ((size * 1.22) / 72) + 3 / 72, 0) <= h
+      const fitSize = (items, w, h, max, min) => {
+        for (let f = max; f > min; f -= 0.5) if (fits(items, f, w, h)) return f
+        return min
+      }
+      const hasIntro = Boolean(c.introduction)
+      const introSize = hasIntro ? fitSize([c.introduction], 11.8, 1.25, 12.5, 9) : 12
+      const listH = 6.95 - (hasIntro ? 3.3 : 1.9) - 0.7
+      const listFits = (arr) => fits(arr, 9, 5.45, listH)
+      const parts = listFits(c.objectives ?? []) && listFits(c.outlines ?? []) ? 1 : 2
+      const objs = chunk(c.objectives ?? [], Math.ceil((c.objectives ?? []).length / parts) || 1)
+      const outs = chunk(c.outlines ?? [], Math.ceil((c.outlines ?? []).length / parts) || 1)
       const pages = Math.max(objs.length, outs.length)
       for (let i = 0; i < pages; i++) {
         const s = p.addSlide()
         s.background = { color: NAVY }
         s.addShape('rect', { x: 0, y: 0, w: 0.35, h: 7.5, fill: { color: GOLD }, line: { color: GOLD } })
-        box(s, (i ? `${c.title} (continued)` : c.title).toUpperCase(), { x: 0.78, y: 0.55, w: 9.6, h: 0.7, bold: true, fontSize: 24, color: 'FFFFFF', ...H })
+        box(s, (i ? `${c.title} (continued)` : c.title).toUpperCase(), { x: 0.78, y: 0.55, w: 9.6, h: 0.7, bold: true, fontSize: c.title.length > 38 ? 18 : 24, color: 'FFFFFF', ...H })
         logoAt(s, dark, 10.8, 0.62, 1.9)
         rule(s, 0.82, 1.35, 2.6)
         const meta = [c.category, c.days ? `${c.days} day${c.days === 1 ? '' : 's'}${c.hours ? ` · ${c.hours} hours` : ''}` : ''].filter(Boolean).join('   ·   ')
         if (meta) box(s, meta, { x: 0.82, y: 1.45, w: 11.5, h: 0.3, bold: true, fontSize: 11, color: GOLD, ...H })
         let y = 1.9
         if (i === 0 && c.introduction) {
-          box(s, c.introduction, { x: 0.82, y, w: 11.8, h: 1.25, valign: 'top', fontSize: 12.5, color: 'FFFFFF', ...B })
+          box(s, c.introduction, { x: 0.82, y, w: 11.8, h: 1.25, valign: 'top', fontSize: introSize, color: 'FFFFFF', ...B })
           y += 1.4
         }
         const col = (head, items, x) => {
           if (!items.length) return
+          const size = fitSize(items, 5.45, 6.95 - y - 0.7, 11.5, 8.5)
           s.addShape('roundRect', { x, y, w: 5.85, h: 6.95 - y, fill: { color: CARD }, line: { color: GOLD, width: 1 }, rectRadius: 0.06 })
-          s.addText([{ text: head, options: { bold: true, breakLine: true, fontSize: 14, color: GOLD, fontFace: t.headingFont } }, ...items.map((it) => ({ text: `– ${it}`, options: { fontSize: 11.5, color: 'FFFFFF', breakLine: true } }))], { x: x + 0.2, y: y + 0.12, w: 5.45, h: 6.95 - y - 0.24, valign: 'top', margin: 0, paraSpaceAfter: 3, ...B })
+          s.addText([{ text: head, options: { bold: true, breakLine: true, fontSize: 14, color: GOLD, fontFace: t.headingFont } }, ...items.map((it) => ({ text: `– ${it}`, options: { fontSize: size, color: 'FFFFFF', breakLine: true } }))], { x: x + 0.2, y: y + 0.12, w: 5.45, h: 6.95 - y - 0.24, valign: 'top', margin: 0, paraSpaceAfter: 3, ...B })
         }
         col('Objectives', objs[i] ?? [], 0.82)
         col('Outline', outs[i] ?? [], 6.85)

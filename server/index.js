@@ -6,7 +6,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { authEnabled, clearCookie, createUser, deleteUser, listUsers, sessionCookie, sessionUser, updateUser, verifyLogin, verifyOwn } from './auth.js'
 import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvents, sendCommand, webhookAllowed } from './adapter.js'
-import { chat, clearSaved, publicStatus, saveConfig } from './llm.js'
+import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm.js'
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
 import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
 
@@ -265,4 +265,8 @@ http
       if (!res.headersSent) send(res, err.status ?? 500, { error: err.message })
     }
   })
-  .listen(PORT, () => console.log(`Meridian HQ listening on :${PORT}`))
+  .listen(PORT, () => {
+    console.log(`Meridian HQ listening on :${PORT}`)
+    const ai = resolveConfig()
+    console.log(ai.configured ? `AI: ${ai.provider} (${ai.model}), key from ${ai.source === 'saved' ? 'Settings' : '.env'}` : `AI: not configured (${ai.provider === 'none' ? 'no LLM_API_KEY found in the environment or .env' : `${ai.provider} needs a key`}). Admin token ${ADMIN_TOKEN ? 'is set' : 'is NOT set'}.`)
+  })

@@ -29,7 +29,7 @@ function readSaved() {
 export function resolveConfig() {
   const saved = readSaved()
   const env = process.env
-  const provider = saved?.provider ?? env.LLM_PROVIDER ?? (env.LLM_API_KEY || env.ANTHROPIC_API_KEY ? 'anthropic' : 'none')
+  const provider = saved?.provider || env.LLM_PROVIDER?.trim().toLowerCase() || (env.LLM_API_KEY || env.ANTHROPIC_API_KEY ? 'anthropic' : 'none')
   const preset = PROVIDERS[provider]
   if (!preset) return { provider: 'none', configured: false, source: 'none' }
   const apiKey = saved ? saved.apiKey : env.LLM_API_KEY || (provider === 'anthropic' ? env.ANTHROPIC_API_KEY : '')

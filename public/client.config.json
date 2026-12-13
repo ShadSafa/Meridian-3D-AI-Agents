@@ -97,5 +97,127 @@
       "weight": 800,
       "url": "/fonts/Montserrat-ExtraBold.ttf"
     }
+  ],
+  "trainerLibrary": [
+    {
+      "id": "T-feras-banna",
+      "name": "Feras Banna",
+      "role": "Business Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/feras-banna.jpg"
+    },
+    {
+      "id": "T-rania-chehayeb",
+      "name": "Rania Chehayeb",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/rania-chehayeb.jpg"
+    },
+    {
+      "id": "T-nadine-abdel-khalek",
+      "name": "Nadine Abdel Khalek",
+      "role": "Business Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/nadine-abdel-khalek.jpg"
+    },
+    {
+      "id": "T-adib-dorra",
+      "name": "Adib Dorra",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/adib-dorra.jpg"
+    },
+    {
+      "id": "T-bassam-karam",
+      "name": "Bassam Karam",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/bassam-karam.jpg"
+    },
+    {
+      "id": "T-ibrahim-khalil",
+      "name": "Ibrahim Khalil",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/ibrahim-khalil.jpg"
+    },
+    {
+      "id": "T-ahmed-amr-rashad",
+      "name": "Ahmed Amr Rashad",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/ahmed-amr-rashad.jpg"
+    },
+    {
+      "id": "T-mohamed-el-tohamy",
+      "name": "Mohamed El Tohamy",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/mohamed-el-tohamy.jpg"
+    },
+    {
+      "id": "T-dana-amhaz",
+      "name": "Dana Amhaz",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/dana-amhaz.jpg"
+    },
+    {
+      "id": "T-dina-chami",
+      "name": "Dina Chami",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/dina-chami.jpg"
+    },
+    {
+      "id": "T-fadi-charafeldine",
+      "name": "Fadi Charafeldine",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/fadi-charafeldine.jpg"
+    },
+    {
+      "id": "T-olfat-beaini",
+      "name": "Olfat Beaini",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/olfat-beaini.jpg"
+    },
+    {
+      "id": "T-rania-el-husseini",
+      "name": "Rania El Husseini",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/rania-el-husseini.jpg"
+    },
+    {
+      "id": "T-sally-hammoud",
+      "name": "Sally Hammoud",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/sally-hammoud.jpg"
+    },
+    {
+      "id": "T-hussein-el-husseini",
+      "name": "Hussein El Husseini",
+      "role": "Consultant | Trainer",
+      "credentials": "",
+      "context": "",
+      "photo": "/trainers/hussein-el-husseini.jpg"
+    }
   ]
 }

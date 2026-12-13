@@ -5,6 +5,8 @@ import Icon from './Icon'
 // The company's trainers, shared by every rep (saved with the shared settings).
 // A card's proposal copies a trainer from here into its Trainer Bios slide.
 const trainersOf = (s) => s.settings.trainerLibrary ?? []
+const remove = (t) =>
+  setState((st) => ({ settings: { ...st.settings, trainerLibrary: (st.settings.trainerLibrary ?? []).filter((x) => x.id !== t.id), trainersRemoved: [...(st.settings.trainersRemoved ?? []), t.id] } }))
 const save = (list) => setState((s) => ({ settings: { ...s.settings, trainerLibrary: list } }))
 
 // A square, small JPEG of the picked photo so it stays light in the shared data.
@@ -111,7 +113,7 @@ export default function TrainerLibrary() {
             <button type="button" className="btn light sm" onClick={() => setEditing(t)}>
               Edit
             </button>
-            <button type="button" className="icon-btn ghost" aria-label={`Remove ${t.name}`} onClick={() => window.confirm(`Remove ${t.name} from the library? Cards that already use them keep their copy.`) && save(list.filter((x) => x.id !== t.id))}>
+            <button type="button" className="icon-btn ghost" aria-label={`Remove ${t.name}`} onClick={() => window.confirm(`Remove ${t.name} from the library? Cards that already use them keep their copy.`) && remove(t)}>
               <Icon name="x" size={14} />
             </button>
           </li>

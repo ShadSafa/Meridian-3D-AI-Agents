@@ -537,8 +537,36 @@ async function toXlsx(spec, t) {
 // Older versions pasted the boss's remarks into the document as a "Revisions requested" section. Never print those.
 const withoutRemarks = (spec) => ({ ...spec, sections: spec.sections.filter((x) => !/^revisions requested$/i.test(x.heading)) })
 
+// Trainer photos saved as web addresses become picture data, so they can go inside the file.
+async function inlinePhotos(spec) {
+  const sections = await Promise.all(
+    spec.sections.map(async (sec) => {
+      if (!sec.trainers) return sec
+      const trainers = await Promise.all(
+        sec.trainers.map(async (tr) => {
+          if (!tr.photo || String(tr.photo).startsWith('data:')) return tr
+          try {
+            const blob = await (await fetch(tr.photo)).blob()
+            const data = await new Promise((resolve, reject) => {
+              const fr = new FileReader()
+              fr.onload = () => resolve(fr.result)
+              fr.onerror = reject
+              fr.readAsDataURL(blob)
+            })
+            return { ...tr, photo: data }
+          } catch {
+            return { ...tr, photo: '' }
+          }
+        }),
+      )
+      return { ...sec, trainers }
+    }),
+  )
+  return { ...spec, sections }
+}
+
 export async function renderDocument(rawSpec, format) {
-  const spec = withoutRemarks(rawSpec)
+  const spec = await inlinePhotos(withoutRemarks(rawSpec))
   const t = docTheme()
   t.logos = await docLogos()
   const blob = await { pdf: toPdf, docx: toDocx, pptx: toPptx, xlsx: toXlsx }[format](format === 'pptx' ? spec : flatten(spec), t)

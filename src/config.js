@@ -49,5 +49,10 @@ const CLIENT_OWNED = ['logo', 'docTheme', 'library', 'fonts', 'font', 'fontUrl']
 export const withClientDesign = (settings) => {
   const out = { ...DEFAULT_SETTINGS, ...settings }
   for (const k of CLIENT_OWNED) if (DEFAULT_SETTINGS[k] != null && !(Array.isArray(DEFAULT_SETTINGS[k]) && !DEFAULT_SETTINGS[k].length)) out[k] = DEFAULT_SETTINGS[k]
+  // Trainers named in client.config.json start the shared library; edits and removals made in the app win.
+  const saved = settings?.trainerLibrary ?? []
+  const removed = settings?.trainersRemoved ?? []
+  const seeds = (DEFAULT_SETTINGS.trainerLibrary ?? []).filter((t) => !saved.some((x) => x.id === t.id) && !removed.includes(t.id))
+  out.trainerLibrary = [...saved, ...seeds]
   return out
 }

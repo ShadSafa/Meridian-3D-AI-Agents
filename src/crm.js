@@ -3,6 +3,7 @@ import { PACK, cap } from './pack'
 import { fmtMetric } from './lib/stats'
 import { applyKpi } from './agentCfg'
 import { notify } from './adapters/outbox'
+import { deleteBlob } from './docs/blobs'
 import { bumpKpis } from './kpis'
 import { findMember, getState, nextId, pushActivity, setState, toast } from './store'
 
@@ -145,6 +146,7 @@ export function deleteDeal(id, by = 'You') {
   const deal = getState().deals.find((d) => d.id === id)
   if (!deal) return
   notify({ type: 'task.delete', id }, by)
+  for (const f of deal.files ?? []) for (const v of f.versions) deleteBlob(v.blobId)
   setState((s) => ({
     deals: s.deals.filter((d) => d.id !== id),
     approvals: s.approvals.filter((a) => a.dealId !== id),

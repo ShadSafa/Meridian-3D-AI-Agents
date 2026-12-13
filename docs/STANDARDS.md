@@ -53,6 +53,10 @@ Attendees are stored on the proposal, so they save and sync with it.
 
 **Monthly chart.** The 12-month revenue chart (Reports, Overview and the office TV) layers real money on the demo history: each payment lands in the month it was recorded, and a won proposal without attendees lands in the month it was won. This month's point is the team total minus money recorded in earlier months, so it always equals the headline figure. Months with nothing recorded keep the demo history. The 12-month total tile and the "vs last month" change use the same series. The demo payments on the seed data are not counted, so the starting figures stay as they are.
 
+## Documents
+
+Standards reps file a proposal deck (PPTX) at the Proposal stage, an invitation (PDF) at Invitations, an attendee list (XLSX) at Replies, and a fee statement (PDF) at Payment, in Standards navy and gold with Montserrat and Open Sans. Review them in the filing cabinet; see `docs/DOCUMENTS.md`.
+
 ## Not built yet
 
 - Sending invitations, reminders and invoices: agents draft the emails; sending needs the client's mail or invoicing system connected through the adapter. Online payment links are not included either.

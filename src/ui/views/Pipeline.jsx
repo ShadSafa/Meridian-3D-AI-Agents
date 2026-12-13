@@ -42,6 +42,12 @@ function DealCard({ deal, owner, now, focused, drafts }) {
           <Icon name="mail" size={14} />
           {drafts > 0 && <i>{drafts}</i>}
         </button>
+        {(deal.files?.length ?? 0) > 0 && (
+          <span className="deal-files" title={`${deal.files.length} document${deal.files.length === 1 ? '' : 's'} in the filing cabinet`}>
+            <Icon name="file" size={13} />
+            {deal.files.length}
+          </span>
+        )}
         <span className="muted">{timeAgo(deal.updatedAt, now)}</span>
         {owner && <Avatar name={owner.name} color={owner.color} size={24} />}
       </div>

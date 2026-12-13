@@ -1,0 +1,163 @@
+import { addHistory } from '../crm'
+import { PACK } from '../pack'
+import { findMember, getState, pushActivity, setState, toast, updateMember } from '../store'
+import { deleteBlob, downloadBlob, putBlob } from './blobs'
+import { EXT, FORMATS, KINDS, buildSpec, reviseSpec } from './content'
+import { renderDocument } from './render'
+
+// Documents live in the filing cabinet and belong to the card (deal) that asked
+// for them. A file keeps its details on the deal: { id, kind, format, title,
+// name, version, status, byId, stage, createdAt, updatedAt, spec, versions[],
+// remarks[] }. status: ready (waiting for you) | changes (sent back to the rep)
+// | revising (the rep is on it) | approved. The bytes are stored by blobs.js.
+
+// ---- skills: a rep can make a format if they have its skill ----
+export const DOC_SKILLS = { pdf: 'PDF documents', pptx: 'PowerPoint decks', xlsx: 'Excel sheets', docx: 'Word documents' }
+export const hasDocSkill = (member, format) => Boolean(member?.skills?.some((s) => s.name === DOC_SKILLS[format]))
+export const teachDocSkill = (memberId, format) =>
+  updateMember(memberId, (m) => (hasDocSkill(m, format) ? {} : { skills: [...(m.skills ?? []), { name: DOC_SKILLS[format], level: 3 }] }))
+
+const uid = () => `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+const slug = (t) => String(t).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)
+const fileName = (deal, kind, version, format) => `${deal.id}_${KINDS[kind].label.replace(/\s+/g, '-')}_${slug(deal.company)}_v${version}.${EXT[format]}`
+
+const patchFile = (dealId, fileId, fn, history) =>
+  setState((s) => ({
+    deals: s.deals.map((d) => {
+      if (d.id !== dealId) return d
+      const next = { ...d, files: (d.files ?? []).map((f) => (f.id === fileId ? fn(f) : f)) }
+      return history ? addHistory(next, { kind: 'edit', text: history, by: 'You' }) : next
+    }),
+  }))
+
+const getFile = (dealId, fileId) => getState().deals.find((d) => d.id === dealId)?.files?.find((f) => f.id === fileId)
+
+// A rep writes a new document for a card and files it in the cabinet.
+export async function createDocument(dealId, { kind, format, by, stage } = {}) {
+  const deal = getState().deals.find((d) => d.id === dealId)
+  if (!deal || !KINDS[kind]) return null
+  const rep = findMember(by ?? deal.ownerId)
+  if (!rep) return null
+  const label = `${KINDS[kind].label} (${FORMATS[format]})`
+  updateMember(rep.id, { working: { label: `Writing ${KINDS[kind].label.toLowerCase()}…`, dealId } })
+  try {
+    const spec = await buildSpec(kind, deal, rep)
+    const blob = await renderDocument(spec, format)
+    const id = uid()
+    await putBlob(id, blob)
+    const now = Date.now()
+    const file = {
+      id,
+      kind,
+      format,
+      title: spec.title,
+      name: fileName(deal, kind, 1, format),
+      version: 1,
+      status: 'ready',
+      byId: rep.id,
+      stage: stage ?? deal.stage,
+      createdAt: now,
+      updatedAt: now,
+      size: blob.size,
+      spec,
+      versions: [{ v: 1, blobId: id, at: now, size: blob.size, name: fileName(deal, kind, 1, format) }],
+      remarks: [],
+    }
+    setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? addHistory({ ...d, files: [...(d.files ?? []), file] }, { kind: 'edit', text: `${rep.name} filed ${label} in the cabinet`, by: rep.name }) : d)), cabinetPulse: now }))
+    pushActivity({ type: 'email', dealId, memberId: rep.id, color: rep.color, text: `${rep.name} filed a ${label.toLowerCase()} for ${deal.company}`, detail: spec.title })
+    toast({ tone: 'info', title: `${rep.name} filed a document`, body: `${deal.company} · ${label}` })
+    return file
+  } catch (err) {
+    toast({ tone: 'info', title: 'Could not make the document', body: err?.message ?? 'Something went wrong.' })
+    return null
+  } finally {
+    updateMember(rep.id, { working: null })
+  }
+}
+
+// Documents the pack wants made automatically at a stage (pack.docs.auto), by
+// reps who have the skill, once per card.
+export async function autoDocuments(rep, deal) {
+  const wanted = PACK.docs?.auto?.[deal.stage] ?? []
+  for (const { kind, format } of wanted) {
+    const fresh = getState().deals.find((d) => d.id === deal.id)
+    if (!fresh || !hasDocSkill(rep, format)) continue
+    if ((fresh.files ?? []).some((f) => f.kind === kind && f.stage === deal.stage)) continue
+    if (kind === 'attendees' && !(fresh.attendees?.length > 0)) continue
+    await createDocument(deal.id, { kind, format, by: rep.id, stage: deal.stage })
+  }
+}
+
+export function addRemark(dealId, fileId, text) {
+  const body = text.trim()
+  if (!body) return
+  patchFile(dealId, fileId, (f) => ({ ...f, remarks: [...(f.remarks ?? []), { id: uid(), at: Date.now(), text: body, state: 'open' }] }))
+}
+
+export function removeRemark(dealId, fileId, remarkId) {
+  patchFile(dealId, fileId, (f) => ({ ...f, remarks: (f.remarks ?? []).filter((r) => r.id !== remarkId) }))
+}
+
+export function approveFile(dealId, fileId) {
+  patchFile(dealId, fileId, (f) => ({ ...f, status: 'approved', updatedAt: Date.now() }), 'You approved a document')
+}
+
+// Sends the open remarks back: the rep revises the document into a new version.
+export async function sendBack(dealId, fileId) {
+  const deal = getState().deals.find((d) => d.id === dealId)
+  const file = getFile(dealId, fileId)
+  const open = (file?.remarks ?? []).filter((r) => r.state === 'open')
+  if (!deal || !file || !open.length || file.status === 'revising') return
+  const rep = findMember(file.byId) ?? findMember(deal.ownerId)
+  patchFile(dealId, fileId, (f) => ({ ...f, status: 'revising', remarks: f.remarks.map((r) => (r.state === 'open' ? { ...r, state: 'sent' } : r)) }), `You sent a document back to ${rep?.name ?? 'the rep'} with ${open.length} remark${open.length === 1 ? '' : 's'}`)
+  if (rep) updateMember(rep.id, { working: { label: 'Revising document…', dealId } })
+  try {
+    const spec = await reviseSpec(file.spec, open.map((r) => r.text), rep)
+    const blob = await renderDocument(spec, file.format)
+    const version = file.version + 1
+    const blobId = uid()
+    await putBlob(blobId, blob)
+    const now = Date.now()
+    const name = fileName(deal, file.kind, version, file.format)
+    patchFile(dealId, fileId, (f) => ({
+      ...f,
+      spec,
+      title: spec.title,
+      version,
+      name,
+      size: blob.size,
+      status: 'ready',
+      updatedAt: now,
+      versions: [...f.versions, { v: version, blobId, at: now, size: blob.size, name }],
+      remarks: f.remarks.map((r) => (r.state === 'sent' ? { ...r, state: 'done', doneInVersion: version } : r)),
+    }))
+    if (rep) {
+      pushActivity({ type: 'email', dealId, memberId: rep.id, color: rep.color, text: `${rep.name} revised the ${KINDS[file.kind].label.toLowerCase()} for ${deal.company} (v${version})` })
+      toast({ tone: 'info', title: `${rep.name} sent back version ${version}`, body: `${deal.company} · ${KINDS[file.kind].label}` })
+    }
+    setState({ cabinetPulse: now })
+  } catch (err) {
+    patchFile(dealId, fileId, (f) => ({ ...f, status: 'changes', remarks: f.remarks.map((r) => (r.state === 'sent' ? { ...r, state: 'open' } : r)) }))
+    toast({ tone: 'info', title: 'Could not revise the document', body: err?.message ?? 'Try again.' })
+  } finally {
+    if (rep) updateMember(rep.id, { working: null })
+  }
+}
+
+export async function downloadVersion(dealId, fileId, v) {
+  const file = getFile(dealId, fileId)
+  const ver = file?.versions.find((x) => x.v === (v ?? file.version))
+  if (!ver) return
+  const ok = await downloadBlob(ver.blobId, ver.name)
+  if (!ok) toast({ tone: 'info', title: 'File not found', body: 'The file is no longer on the server.' })
+}
+
+export function removeFile(dealId, fileId) {
+  const file = getFile(dealId, fileId)
+  if (!file) return
+  for (const v of file.versions) deleteBlob(v.blobId)
+  setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? addHistory({ ...d, files: (d.files ?? []).filter((f) => f.id !== fileId) }, { kind: 'edit', text: `You removed ${file.name}`, by: 'You' }) : d)) }))
+}
+
+export const filesOf = (deals) => deals.flatMap((d) => (d.files ?? []).map((f) => ({ ...f, dealId: d.id })))
+export const needsReview = (f) => f.status === 'ready'

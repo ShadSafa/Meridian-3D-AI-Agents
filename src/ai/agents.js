@@ -8,6 +8,7 @@ import { fmtMetric } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, nextId, setState, toast, updateMember } from '../store'
 import { attendeeSummary } from '../lib/attendees'
+import { autoDocuments } from '../docs/documents'
 import { draftEmail } from './email'
 import { llm, online, persona, readTime, sleep } from './nova'
 
@@ -71,6 +72,9 @@ export async function runAgentTask(repId, dealId) {
     await sleep(2200)
     text = fill(job.fallback, vars)
   }
+
+  // Reps with a document skill file the documents this stage calls for (pack.docs.auto).
+  await autoDocuments(rep, deal)
 
   const idx = OPEN_STAGES.indexOf(deal.stage)
   let to = OPEN_STAGES[idx + 1] ?? WON

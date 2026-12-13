@@ -7,6 +7,8 @@ export const DEFAULT_SETTINGS = {
   // Optional brand font: a CSS font-family and a stylesheet URL (e.g. Google Fonts).
   font: '',
   fontUrl: '',
+  // Document colours, fonts and footer (see src/docs/theme.js). Empty = neutral defaults with the office accent.
+  docTheme: null,
   currency: 'USD',
   locale: 'en-US',
   adminName: 'Admin',

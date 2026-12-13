@@ -49,7 +49,7 @@ export const KPI_PRESETS = [
 ]
 export const presetFor = (role = '') => KPI_PRESETS.find(([re]) => re.test(role))
 
-export const SKILL_SUGGESTIONS = ['Negotiation', 'Cold outreach', 'Discovery calls', 'Objection handling', 'Closing', 'Follow-up discipline', 'Product knowledge', 'Writing', 'Data analysis', 'Customer empathy', 'Scheduling']
+export const SKILL_SUGGESTIONS = ['Negotiation', 'Cold outreach', 'Discovery calls', 'Objection handling', 'Closing', 'Follow-up discipline', 'Product knowledge', 'Writing', 'Data analysis', 'Customer empathy', 'Scheduling', 'PDF documents', 'PowerPoint decks', 'Excel sheets', 'Word documents']
 export const LEVELS = ['Beginner', 'Developing', 'Solid', 'Strong', 'Expert']
 
 let kpiSeq = 0

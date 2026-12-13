@@ -1,0 +1,55 @@
+# Documents and the filing cabinet
+
+Reps write real documents (PDF, PowerPoint, Excel, Word) in the client's colours and fonts and file them in the **filing cabinet** in the 3D office. You review them, write remarks, and send them back for corrections.
+
+## What you see
+
+- **The cabinet** stands on the open floor facing the default camera. Its label shows how many documents are filed and how many wait for your review. Click it to open the library.
+- **The library** is a set of shelves with one folder per card (proposal/deal). The folder colour follows the card's stage; a dot means something waits for you. Filter by type or search by client. Open a folder to see its documents.
+- **Each card** also has a **Documents** tab (and a paperclip count on its pipeline card). Everything a rep files is attached to the card that asked for it.
+
+## The review loop
+
+1. **Download** the file and read it on your computer.
+2. In **Review**, add one or more remarks ("add a slide on pricing", "use the early-bird fee").
+3. **Send back to the rep.** The rep revises the document into a new version (v2, v3...). Older versions stay downloadable.
+4. **Approve** it when it is right. Documents can be deleted too.
+
+With the AI online, the rep rewrites the document from your remarks. With the AI offline, your remarks are added to the document as a "Revisions requested" section so nothing is lost.
+
+## Document skills
+
+A rep can make a format if they have its skill (Config > Skills): **PDF documents**, **PowerPoint decks**, **Excel sheets**, **Word documents**. Asking a rep from a card's Documents tab teaches them the skill automatically. Reps also file documents on their own as they work, when the pack says so.
+
+Types: Proposal (PPTX, DOCX, PDF), Invitation (PDF, DOCX), Attendee list (XLSX, PDF), Fee statement (PDF, XLSX), Status report (DOCX, PDF). The content comes from the card: client, programme, dates, venue, fees, attendees and payments, plus a short AI-written introduction when the AI is online.
+
+## Pack settings
+
+```jsonc
+// In the pack: documents filed automatically when a rep finishes work at a stage
+"docs": { "auto": { "Proposal": [{ "kind": "proposal", "format": "pptx" }],
+                    "Payment":  [{ "kind": "statement", "format": "pdf" }] } },
+// Roster members can start with skills
+"roster": [{ "name": "Omar", "skills": [{ "name": "PowerPoint decks", "level": 4 }] }]
+```
+
+## Brand colours and fonts
+
+In `client.config.json`:
+
+```json
+"docTheme": { "primary": "#202A44", "accent": "#D0A030", "ink": "#2B303B", "muted": "#5A6173", "paper": "#F6F7FA",
+              "headingFont": "Montserrat", "bodyFont": "Open Sans", "footer": "STANDARDS · standards-hrc.com" }
+```
+
+Without `docTheme`, documents use neutral colours with the office accent and Arial. Word and PowerPoint files name the fonts, so they look right on computers that have them installed (otherwise the viewer substitutes one). PDFs always use Helvetica, because fonts are not embedded.
+
+## Where files are stored
+
+The files live on the server in `DATA_DIR/files` (back this folder up with `workspace.json`); the workspace keeps their details on the card, so they sync like everything else. With no server (plain `npm run dev`) they stay in the browser. Deleting a card deletes its files.
+
+## Not included yet
+
+- Reps do not walk to the cabinet; it only glows and its drawers move when something is filed.
+- Documents are made in the browser that triggers them. An agent working while nobody has the dashboard open will file nothing until someone does.
+- No logo images: the wordmark is text. A client logo can be added to the renderers in `src/docs/render.js`.

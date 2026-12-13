@@ -112,3 +112,7 @@ scripts/new-client.sh acme --pack real-estate --brand "Acme Realty" --accent "#2
 ```
 
 Creates `/docker/meridian-hq-acme/` with its own config, `.env` (free port, random admin token) and data folder. Put the client's LLM key in `.env`. A ready client example is in `examples/standards/` (see `docs/STANDARDS.md`). `npm test` checks every pack; CI runs lint, tests, build and a Docker build.
+
+## Documents
+
+Reps write proposals, invitations, attendee lists, fee statements and reports as PDF, PowerPoint, Excel or Word in the client's brand, and file them in the filing cabinet in the office. See `docs/DOCUMENTS.md`.

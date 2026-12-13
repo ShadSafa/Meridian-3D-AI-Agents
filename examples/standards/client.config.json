@@ -12,5 +12,15 @@
   "adminRole": "Programs Director",
   "demo": true,
   "agentMode": "approve",
-  "storageKey": "standards-hq:v1"
+  "storageKey": "standards-hq:v1",
+  "docTheme": {
+    "primary": "#202A44",
+    "accent": "#D0A030",
+    "ink": "#2B303B",
+    "muted": "#5A6173",
+    "paper": "#F6F7FA",
+    "headingFont": "Montserrat",
+    "bodyFont": "Open Sans",
+    "footer": "STANDARDS · Work today. A better tomorrow. · standards-hrc.com"
+  }
 }

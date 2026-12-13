@@ -61,7 +61,25 @@
       "target": 64000,
       "deals": 16,
       "calls": 150,
-      "skill": 1.3
+      "skill": 1.3,
+      "skills": [
+        {
+          "name": "PDF documents",
+          "level": 4
+        },
+        {
+          "name": "PowerPoint decks",
+          "level": 4
+        },
+        {
+          "name": "Excel sheets",
+          "level": 4
+        },
+        {
+          "name": "Word documents",
+          "level": 4
+        }
+      ]
     },
     {
       "id": "nour",
@@ -77,7 +95,17 @@
       "target": 60000,
       "deals": 14,
       "calls": 170,
-      "skill": 1.2
+      "skill": 1.2,
+      "skills": [
+        {
+          "name": "PowerPoint decks",
+          "level": 4
+        },
+        {
+          "name": "Word documents",
+          "level": 4
+        }
+      ]
     },
     {
       "id": "rami",
@@ -93,7 +121,17 @@
       "target": 56000,
       "deals": 12,
       "calls": 210,
-      "skill": 1.1
+      "skill": 1.1,
+      "skills": [
+        {
+          "name": "PDF documents",
+          "level": 4
+        },
+        {
+          "name": "Excel sheets",
+          "level": 4
+        }
+      ]
     },
     {
       "id": "lina",
@@ -109,7 +147,17 @@
       "target": 50000,
       "deals": 12,
       "calls": 240,
-      "skill": 1.15
+      "skill": 1.15,
+      "skills": [
+        {
+          "name": "PDF documents",
+          "level": 4
+        },
+        {
+          "name": "Excel sheets",
+          "level": 4
+        }
+      ]
     },
     {
       "id": "maya",
@@ -125,7 +173,17 @@
       "target": 48000,
       "deals": 11,
       "calls": 200,
-      "skill": 1.05
+      "skill": 1.05,
+      "skills": [
+        {
+          "name": "PDF documents",
+          "level": 4
+        },
+        {
+          "name": "Word documents",
+          "level": 4
+        }
+      ]
     },
     {
       "id": "omar",
@@ -141,7 +199,21 @@
       "target": 44000,
       "deals": 10,
       "calls": 180,
-      "skill": 0.95
+      "skill": 0.95,
+      "skills": [
+        {
+          "name": "PowerPoint decks",
+          "level": 4
+        },
+        {
+          "name": "Word documents",
+          "level": 4
+        },
+        {
+          "name": "PDF documents",
+          "level": 4
+        }
+      ]
     },
     {
       "id": "sara",
@@ -157,7 +229,17 @@
       "target": 42000,
       "deals": 9,
       "calls": 160,
-      "skill": 0.9
+      "skill": 0.9,
+      "skills": [
+        {
+          "name": "Word documents",
+          "level": 4
+        },
+        {
+          "name": "PDF documents",
+          "level": 4
+        }
+      ]
     },
     {
       "id": "jad",
@@ -173,7 +255,17 @@
       "target": 38000,
       "deals": 8,
       "calls": 260,
-      "skill": 0.85
+      "skill": 0.85,
+      "skills": [
+        {
+          "name": "Excel sheets",
+          "level": 4
+        },
+        {
+          "name": "PDF documents",
+          "level": 4
+        }
+      ]
     },
     {
       "id": "tala",
@@ -189,7 +281,13 @@
       "target": 36000,
       "deals": 7,
       "calls": 190,
-      "skill": 0.8
+      "skill": 0.8,
+      "skills": [
+        {
+          "name": "Word documents",
+          "level": 4
+        }
+      ]
     }
   ],
   "companies": [
@@ -398,5 +496,33 @@
     "lowConversion": "{name}, many proposals are not converting. Call each client after sending: ask what would make the programme a better fit.",
     "behind": "{name}, you are behind target. Focus on the {items} in invitations and replies: full seats mean fees collected.",
     "steady": "{name}, steady progress. Send the next reminder to pending invitees and prepare the following proposal."
+  },
+  "docs": {
+    "auto": {
+      "Proposal": [
+        {
+          "kind": "proposal",
+          "format": "pptx"
+        }
+      ],
+      "Invitations": [
+        {
+          "kind": "invitation",
+          "format": "pdf"
+        }
+      ],
+      "Registrations": [
+        {
+          "kind": "attendees",
+          "format": "xlsx"
+        }
+      ],
+      "Payment": [
+        {
+          "kind": "statement",
+          "format": "pdf"
+        }
+      ]
+    }
   }
 }

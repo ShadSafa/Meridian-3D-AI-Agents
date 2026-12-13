@@ -38,6 +38,9 @@ let state = {
   focusDeal: null,
   dealOpen: null, // id of the deal shown in the details panel
   adapter: null, // status of the connected system (see src/adapters)
+  libraryOpen: false, // the filing cabinet screen
+  libraryFolder: null, // deal id of the open folder
+  cabinetPulse: 0, // when a document was last filed (the cabinet glows)
   contactQuery: '',
   novaOpen: false,
   expanded: false,

@@ -1,0 +1,169 @@
+import { useState } from 'react'
+import { DOC_SKILLS, addRemark, approveFile, createDocument, downloadVersion, hasDocSkill, removeFile, removeRemark, sendBack, teachDocSkill } from '../docs/documents'
+import { FORMATS, KINDS } from '../docs/content'
+import { timeAgo } from '../lib/stats'
+import { useNow } from '../lib/useNow'
+import { openDeal, useStore } from '../store'
+import Icon from './Icon'
+
+const STATUS = { ready: ['Ready for your review', 'amber'], changes: ['Sent back', 'violet'], revising: ['Rep is revising…', 'violet'], approved: ['Approved', 'green'] }
+const size = (n) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`)
+
+export function FormatBadge({ format }) {
+  return <span className={`fmt fmt-${format}`}>{format.toUpperCase()}</span>
+}
+
+// One document: download, remarks for the rep, send back, approve.
+export function FileRow({ deal, file, showCard }) {
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  const now = useNow(30000)
+  const rep = useStore((s) => s.members.find((m) => m.id === file.byId))
+  const [label, tone] = STATUS[file.status] ?? STATUS.ready
+  const openRemarks = (file.remarks ?? []).filter((r) => r.state === 'open')
+  const busy = file.status === 'revising'
+  const add = () => {
+    addRemark(deal.id, file.id, text)
+    setText('')
+  }
+  return (
+    <li className={`df ${open ? 'open' : ''}`}>
+      <div className="df-main">
+        <FormatBadge format={file.format} />
+        <div className="df-title">
+          <b>{file.title}</b>
+          <small>
+            {showCard ? `${deal.company} · ` : ''}
+            {KINDS[file.kind]?.label} · v{file.version} · {size(file.size)} · {rep?.name ?? 'Rep'} · {timeAgo(file.updatedAt, now)}
+          </small>
+        </div>
+        <span className={`pill tone-${tone}`}>{label}</span>
+        <button type="button" className="btn light" onClick={() => downloadVersion(deal.id, file.id)} disabled={busy}>
+          <Icon name="download" size={15} />
+          Download
+        </button>
+        <button type="button" className="btn soft" onClick={() => setOpen(!open)} aria-expanded={open}>
+          Review{openRemarks.length ? ` (${openRemarks.length})` : ''}
+        </button>
+      </div>
+      {open && (
+        <div className="df-review">
+          <p className="hint">Download it, read it, then write what needs fixing or adding. {rep?.name ?? 'The rep'} will make a new version.</p>
+          {(file.remarks ?? []).length > 0 && (
+            <ul className="df-remarks">
+              {file.remarks.map((r) => (
+                <li key={r.id} className={r.state}>
+                  <span>{r.text}</span>
+                  <small>
+                    {r.state === 'open' ? 'Not sent yet' : r.state === 'sent' ? 'With the rep' : `Done in v${r.doneInVersion}`}
+                    {r.state === 'open' && (
+                      <button type="button" onClick={() => removeRemark(deal.id, file.id, r.id)}>
+                        Remove
+                      </button>
+                    )}
+                  </small>
+                </li>
+              ))}
+            </ul>
+          )}
+          <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Add a slide on pricing options, and use the logo on the cover…" onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && add()} />
+          <div className="dp-actions">
+            <button type="button" className="btn light" disabled={!text.trim()} onClick={add}>
+              <Icon name="plus" size={15} />
+              Add remark
+            </button>
+            <button type="button" className="btn dark" disabled={!openRemarks.length || busy} onClick={() => sendBack(deal.id, file.id)}>
+              <Icon name="send" size={15} />
+              Send back to {rep?.name ?? 'rep'}
+            </button>
+            <span className="grow" />
+            {file.versions.length > 1 && (
+              <select className="select" value="" onChange={(e) => e.target.value && downloadVersion(deal.id, file.id, Number(e.target.value))} aria-label="Older versions">
+                <option value="">Older versions</option>
+                {file.versions.slice(0, -1).map((v) => (
+                  <option key={v.v} value={v.v}>
+                    Version {v.v}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button type="button" className="btn light" disabled={file.status === 'approved' || busy} onClick={() => approveFile(deal.id, file.id)}>
+              <Icon name="check" size={15} />
+              Approve
+            </button>
+            <button type="button" className="btn light danger" onClick={() => window.confirm('Remove this document and all its versions?') && removeFile(deal.id, file.id)}>
+              Delete
+            </button>
+          </div>
+          {showCard && (
+            <button type="button" className="df-link" onClick={() => openDeal(deal.id)}>
+              Open the card for {deal.company}
+            </button>
+          )}
+        </div>
+      )}
+    </li>
+  )
+}
+
+// Ask the card's owner to write a new document.
+export function NewDocument({ deal }) {
+  const owner = useStore((s) => s.members.find((m) => m.id === deal.ownerId))
+  const [kind, setKind] = useState('proposal')
+  const [format, setFormat] = useState('pptx')
+  const [busy, setBusy] = useState(false)
+  const formats = KINDS[kind].formats
+  const learns = owner && !hasDocSkill(owner, format)
+  const pick = (k) => {
+    setKind(k)
+    if (!KINDS[k].formats.includes(format)) setFormat(KINDS[k].formats[0])
+  }
+  const go = async () => {
+    if (!owner) return
+    setBusy(true)
+    if (learns) teachDocSkill(owner.id, format)
+    await createDocument(deal.id, { kind, format, by: owner.id })
+    setBusy(false)
+  }
+  return (
+    <div className="df-new">
+      <select className="select" value={kind} onChange={(e) => pick(e.target.value)} aria-label="Document type">
+        {Object.entries(KINDS).map(([k, v]) => (
+          <option key={k} value={k}>
+            {v.label}
+          </option>
+        ))}
+      </select>
+      <select className="select" value={format} onChange={(e) => setFormat(e.target.value)} aria-label="File format">
+        {formats.map((f) => (
+          <option key={f} value={f}>
+            {FORMATS[f]} (.{f})
+          </option>
+        ))}
+      </select>
+      <button type="button" className="btn dark" disabled={busy || !owner || owner.working} onClick={go}>
+        <Icon name="file" size={15} />
+        {busy ? 'Writing…' : `Ask ${owner?.name ?? 'the rep'} to write it`}
+      </button>
+      {learns && <small className="hint">{owner.name} will learn the “{DOC_SKILLS[format]}” skill first.</small>}
+    </div>
+  )
+}
+
+export function DocumentsTab({ deal }) {
+  const files = deal.files ?? []
+  return (
+    <div className="dp-pane">
+      <NewDocument deal={deal} />
+      {files.length === 0 ? (
+        <p className="dp-empty">No documents for this {`card`} yet. They are filed in the cabinet in the office.</p>
+      ) : (
+        <ul className="df-list">
+          {[...files].reverse().map((f) => (
+            <FileRow key={f.id} deal={deal} file={f} />
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

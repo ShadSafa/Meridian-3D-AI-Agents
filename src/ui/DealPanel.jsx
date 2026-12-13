@@ -10,6 +10,7 @@ import { PACK, cap } from '../pack'
 import { closeDeal, setState, useStore } from '../store'
 import { Avatar, CompanyLogo, StagePill } from './bits'
 import AttendeesTab from './AttendeesTab'
+import { DocumentsTab } from './DocFiles'
 import Icon from './Icon'
 import { attendeeStats } from '../lib/attendees'
 import { metric } from '../metrics'
@@ -22,7 +23,7 @@ const TABS = [
   ['notes', 'Notes'],
 ]
 // Training and event offices (pack flag "attendees") also track who is coming and who has paid.
-const PANEL_TABS = PACK.attendees ? [TABS[0], ['attendees', 'Attendees'], ...TABS.slice(1)] : TABS
+const PANEL_TABS = PACK.attendees ? [TABS[0], ['attendees', 'Attendees'], ['documents', 'Documents'], ...TABS.slice(1)] : [TABS[0], ['documents', 'Documents'], ...TABS.slice(1)]
 const STEPS = [...OPEN_STAGES, WON]
 const DAY = 864e5
 
@@ -400,7 +401,7 @@ function Panel({ id }) {
   if (!id || !deal) return null
   const owner = members.find((m) => m.id === deal.ownerId)
   const emails = allEmails.filter((e) => e.dealId === deal.id)
-  const counts = { emails: emails.length, notes: (deal.notes ?? []).length, attendees: (deal.attendees ?? []).length }
+  const counts = { emails: emails.length, notes: (deal.notes ?? []).length, attendees: (deal.attendees ?? []).length, documents: (deal.files ?? []).length }
 
   return createPortal(
     <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && closeDeal()}>
@@ -438,6 +439,7 @@ function Panel({ id }) {
         {tab === 'activity' && <Activity deal={deal} emails={emails} now={now} />}
         {tab === 'emails' && <Emails deal={deal} emails={emails} now={now} />}
         {tab === 'attendees' && PACK.attendees && <AttendeesTab deal={deal} />}
+        {tab === 'documents' && <DocumentsTab deal={deal} />}
         {tab === 'notes' && <Notes deal={deal} now={now} />}
 
         {confirm && (

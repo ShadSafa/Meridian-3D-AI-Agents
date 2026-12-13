@@ -10,6 +10,7 @@ import AgentMenu from './ui/AgentMenu'
 import DealModal from './ui/DealModal'
 import DealPanel from './ui/DealPanel'
 import EmailModal from './ui/EmailModal'
+import Library from './ui/Library'
 import Header from './ui/Header'
 import NovaDrawer from './ui/NovaDrawer'
 import Sidebar from './ui/Sidebar'
@@ -90,6 +91,7 @@ export default function App() {
       <NovaDrawer />
       <DealModal />
       <DealPanel />
+      <Library />
       <EmailModal />
       <AgentConfig />
       <AgentMenu />

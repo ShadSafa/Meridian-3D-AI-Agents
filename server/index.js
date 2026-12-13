@@ -7,6 +7,7 @@ import path from 'node:path'
 import { authEnabled, clearCookie, createUser, deleteUser, listUsers, sessionCookie, sessionUser, updateUser, verifyLogin, verifyOwn } from './auth.js'
 import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvents, sendCommand, webhookAllowed } from './adapter.js'
 import { chat, clearSaved, publicStatus, saveConfig } from './llm.js'
+import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
 import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
@@ -156,6 +157,29 @@ async function api(req, res, url) {
     if (req.method === 'DELETE' && id) {
       if (id === user?.id) return send(res, 400, { error: "You can't remove your own account." })
       deleteUser(id)
+      return send(res, 200, { ok: true })
+    }
+  }
+
+  // ---- generated documents (binary files; the workspace keeps their details) ----
+  if (url.pathname.startsWith('/api/files/')) {
+    if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
+    const id = url.pathname.split('/')[3]
+    if (!validId(id)) return send(res, 400, { error: 'Bad file id.' })
+    if (req.method !== 'GET' && req.headers['x-mhq'] !== '1') return send(res, 403, { error: 'Missing request header.' })
+    if (req.method === 'PUT') {
+      saveFile(id, await readBody(req))
+      return send(res, 200, { ok: true })
+    }
+    if (req.method === 'GET') {
+      const data = readFile(id)
+      if (!data) return send(res, 404, { error: 'No such file.' })
+      const name = (url.searchParams.get('name') ?? 'document').replace(/[^\w .()-]/g, '_').slice(0, 120)
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': data.length, 'content-disposition': `attachment; filename="${name}"`, 'cache-control': 'no-store' })
+      return res.end(data)
+    }
+    if (req.method === 'DELETE') {
+      removeFile(id)
       return send(res, 200, { ok: true })
     }
   }

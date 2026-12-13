@@ -28,6 +28,8 @@ Every item is a **proposal** for a consulting service, an in-house training or a
 
 The dashboard figure is **Fees collected**: money counts as attendee payments are recorded (see below).
 
+**Company library.** `examples/standards/courses.json` holds all 127 courses of the 2026 catalogue with their introduction, objectives and outlines, and `library/` holds the catalogue PDF. Both are listed under `library` in `client.config.json`, shown as the "Company library" band at the top of the filing cabinet, and every rep uses them: a proposal for a catalogue course includes its real outline (on a navy course slide in PowerPoint, like the catalogue's course pages), and a remark such as "add the course outline" is applied from the catalogue. Copy `courses.json`, `logo-*.png` and `library/` into `public/` next to `client.config.json`.
+
 Agents know the whole catalogue (about 100 courses in 8 categories) through the pack's persona. The full list with durations is in `examples/standards/catalogue.json`.
 
 ## Branding

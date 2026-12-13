@@ -6,6 +6,8 @@ export const DEFAULT_SETTINGS = {
   // Optional logo images (URLs, e.g. '/logo-light.png'): `light` has dark lettering for light
   // backgrounds, `dark` has light lettering for dark ones. Transparent PNGs work best.
   logo: null,
+  // Company library: { catalogue: '/courses.json', files: [{ title, url, note }] } (see src/library.js).
+  library: null,
   accent: '#F26B3A',
   // Optional brand font: a CSS font-family and a stylesheet URL (e.g. Google Fonts).
   font: '',

@@ -3,6 +3,7 @@ import { companyOf, emailOf, stageOf } from '../data/crm'
 import { attendeeStats, attendeesCsv, dueOf, paidOf, payState, RSVP_LABEL } from '../lib/attendees'
 import { fmtMetric } from '../lib/stats'
 import { PACK } from '../pack'
+import { courseFor, courseSection } from '../library'
 import { getState } from '../store'
 
 // A document is a plain spec, independent of the file format:
@@ -69,6 +70,7 @@ function builders(deal, owner) {
   ]
   return {
     async proposal() {
+      const course = await courseFor(deal.title)
       const intro = await write(
         `Write ONE warm, direct paragraph (max 70 words, no markdown) introducing a proposal from ${brand} to ${f.company} for "${deal.title}". Plain language, no jargon.`,
         `Thank you for the opportunity to support ${f.company}. This proposal sets out how ${brand} would deliver "${deal.title}": a practical, tailored programme built around your people, your goals and your local context.`,
@@ -80,8 +82,9 @@ function builders(deal, owner) {
         meta: [['Prepared for', f.contact ? `${f.contact}, ${f.company}` : f.company], ['Prepared by', sign.join(', ')], ['Date', stamp()], ['Reference', deal.id]],
         sections: [
           { heading: 'Introduction', paragraphs: [intro] },
-          { heading: 'Objectives', bullets: ['Build the skills your team needs to apply immediately at work', 'Use real examples and exercises from your own context', 'Leave participants with tools, templates and a clear action plan', 'Measure results with feedback and follow-up'] },
-          { heading: 'Programme and format', table: { head: ['Item', 'Detail'], rows: details } },
+          // The real course content from the company catalogue when the programme is in it.
+          course ? courseSection(course) : { heading: 'Objectives', bullets: ['Build the skills your team needs to apply immediately at work', 'Use real examples and exercises from your own context', 'Leave participants with tools, templates and a clear action plan', 'Measure results with feedback and follow-up'] },
+          { heading: 'Programme and format', table: { head: ['Item', 'Detail'], rows: [...details, ...(course?.days ? [['Duration', `${course.days} day${course.days === 1 ? '' : 's'}${course.hours ? ` · ${course.hours} hours` : ''}`]] : [])] } },
           { heading: 'Investment', table: { head: ['Item', 'Amount'], rows: [[deal.title, deal.value], ...(deal.seatFee ? [['Fee per attendee', Number(deal.seatFee)]] : [])], money: [1] }, paragraphs: ['Fees are quoted before tax. Payment terms: as agreed on acceptance.'] },
           { heading: 'Next steps', bullets: ['Confirm the proposal and preferred dates', `Share the attendee list and any objectives you want emphasised`, `${brand} confirms the trainer, venue and materials`, 'Invitations go out and replies are tracked'] },
         ],
@@ -152,24 +155,47 @@ export async function buildSpec(kind, deal, owner) {
   return make()
 }
 
-// The rep revises a document after the boss's remarks. With the AI online it
-// rewrites the spec; otherwise the remarks are added as a clearly marked section.
-export async function reviseSpec(spec, remarks, owner) {
+// The rep revises a document after the boss's remarks. Returns { spec, handled }
+// where handled lists the indexes of the remarks that were applied. With the AI
+// online it rewrites the spec; offline it applies what it can (such as adding
+// the course outline from the company catalogue) and leaves the rest open.
+export async function reviseSpec(spec, remarks, owner, deal) {
+  const wantsOutline = (r) => /outline|syllabus|curriculum|agenda|objectives?|course (content|catalog)|catalog(ue)?/i.test(r)
+  const course = deal ? await courseFor(deal.title) : null
   if (online()) {
     try {
       const plain = { ...spec }
       delete plain.csv
+      const ref = course && remarks.some(wantsOutline) ? `\nCompany catalogue entry for this programme (use it for any outline or objectives; keep it as a section shaped {"heading":"Programme outline","course":{...}}):\n${JSON.stringify(courseSection(course).course).slice(0, 3500)}\n` : ''
       const text = await llm(
-        `Here is a document as JSON:\n${JSON.stringify(plain).slice(0, 6000)}\n\nThe boss asks for these corrections:\n${remarks.map((r, i) => `${i + 1}. ${r}`).join('\n')}\n\nReturn ONLY the full corrected document as JSON in exactly the same shape. Keep everything the boss did not mention.`,
+        `Here is a document as JSON:\n${JSON.stringify(plain).slice(0, 6000)}\n${ref}\nThe boss asks for these corrections:\n${remarks.map((r, i) => `${i + 1}. ${r}`).join('\n')}\n\nReturn ONLY the full corrected document as JSON in exactly the same shape. Keep everything the boss did not mention.`,
         { temperature: 0.2, num_predict: 1800 },
         undefined,
         { context: false, priority: 2, model: owner?.model || undefined },
       )
       const json = JSON.parse(String(text).match(/\{[\s\S]*\}/)?.[0] ?? '')
-      if (json && typeof json.title === 'string' && Array.isArray(json.sections) && json.sections.length) return { ...spec, ...json, csv: spec.csv }
+      if (json && typeof json.title === 'string' && Array.isArray(json.sections) && json.sections.length) return { spec: { ...spec, ...json, csv: spec.csv }, handled: remarks.map((_, i) => i) }
     } catch {
-      // use the fallback below
+      // use the offline path below
     }
   }
-  return { ...spec, sections: [...spec.sections, { heading: 'Revisions requested', bullets: remarks }] }
+  let next = spec
+  const handled = []
+  remarks.forEach((r, i) => {
+    if (wantsOutline(r) && course) {
+      const has = next.sections.some((x) => x.course)
+      const section = courseSection(course)
+      const sections = has
+        ? next.sections.map((x) => (x.course ? section : x))
+        : (() => {
+            // replace the generic objectives, or go in after the introduction
+            const at = next.sections.findIndex((x) => /^objectives$/i.test(x.heading))
+            if (at >= 0) return next.sections.map((x, j) => (j === at ? section : x))
+            return [...next.sections.slice(0, 1), section, ...next.sections.slice(1)]
+          })()
+      next = { ...next, sections }
+      handled.push(i)
+    } else if (/logo/i.test(r)) handled.push(i) // the logo is part of every document's design
+  })
+  return { spec: next, handled }
 }

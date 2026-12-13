@@ -143,7 +143,14 @@ export async function sendBack(dealId, fileId) {
   patchFile(dealId, fileId, (f) => ({ ...f, status: 'revising', remarks: f.remarks.map((r) => (r.state === 'open' ? { ...r, state: 'sent' } : r)) }), `You sent a document back to ${rep?.name ?? 'the rep'} with ${open.length} remark${open.length === 1 ? '' : 's'}`)
   if (rep) updateMember(rep.id, { working: { label: 'Revising document…', dealId } })
   try {
-    const spec = await reviseSpec(file.spec, open.map((r) => r.text), rep)
+    const { spec, handled } = await reviseSpec(file.spec, open.map((r) => r.text), rep, deal)
+    const doneIds = new Set(handled.map((i) => open[i]?.id))
+    if (!doneIds.size) {
+      // Nothing the rep could do without the AI: leave the remarks open instead of pasting them into the document.
+      patchFile(dealId, fileId, (f) => ({ ...f, status: 'changes', remarks: f.remarks.map((r) => (r.state === 'sent' ? { ...r, state: 'open' } : r)) }))
+      toast({ tone: 'info', title: `${rep?.name ?? 'The rep'} could not apply the remarks`, body: 'This needs the AI model. Connect it in Settings, or edit the downloaded file yourself.' })
+      return
+    }
     const blob = await renderDocument(spec, file.format)
     const version = file.version + 1
     const blobId = uid()
@@ -158,10 +165,10 @@ export async function sendBack(dealId, fileId) {
       version,
       name,
       size: blob.size,
-      status: 'ready',
+      status: doneIds.size < open.length ? 'changes' : 'ready',
       updatedAt: now,
       versions: [...f.versions, { v: version, blobId, at: now, size: blob.size, name }],
-      remarks: f.remarks.map((r) => (r.state === 'sent' ? { ...r, state: 'done', doneInVersion: version } : r)),
+      remarks: f.remarks.map((r) => (r.state === 'sent' ? (doneIds.has(r.id) ? { ...r, state: 'done', doneInVersion: version } : { ...r, state: 'open' }) : r)),
     }))
     if (rep) {
       pushActivity({ type: 'email', dealId, memberId: rep.id, color: rep.color, text: `${rep.name} revised the ${KINDS[file.kind].label.toLowerCase()} for ${deal.company} (v${version})` })

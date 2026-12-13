@@ -4314,3 +4314,7 @@ kbd {
 .folder-tick { position: absolute; top: 30px; right: 10px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #2e9e5b; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 .folder-tick.part { background: #fff; color: #2e9e5b; border: 2px solid #2e9e5b; }
 .folder-body b { padding-right: 22px; }
+.company-lib { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.6); display: flex; flex-direction: column; gap: 4px; }
+.company-lib ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.company-lib li { display: flex; align-items: center; gap: 10px; }
+.company-lib small { display: block; color: var(--muted, #6d6a63); }

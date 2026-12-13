@@ -3,7 +3,10 @@
   "pack": "standards",
   "brand": "Standards HQ",
   "wordmark": "standards",
-  "logo": { "light": "/logo-light.png", "dark": "/logo-dark.png" },
+  "logo": {
+    "light": "/logo-light.png",
+    "dark": "/logo-dark.png"
+  },
   "accent": "#D0A030",
   "font": "'Open Sans'",
   "fontUrl": "https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;500;600&display=swap",
@@ -19,9 +22,20 @@
     "accent": "#D0A030",
     "ink": "#2B303B",
     "muted": "#5A6173",
-    "paper": "#F6F7FA",
+    "paper": "#F5F0EB",
     "headingFont": "Montserrat",
     "bodyFont": "Open Sans",
-    "footer": "STANDARDS · Work today. A better tomorrow. · standards-hrc.com"
+    "footer": "STANDARDS \u00b7 Work today. A better tomorrow. \u00b7 standards-hrc.com",
+    "web": "www.standards-hrc.com"
+  },
+  "library": {
+    "catalogue": "/courses.json",
+    "files": [
+      {
+        "title": "Training Catalogue 2026",
+        "url": "/library/Standards_Training_Catalogue_2026.pdf",
+        "note": "All courses with objectives and outlines"
+      }
+    ]
   }
 }

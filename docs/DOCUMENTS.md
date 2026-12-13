@@ -57,3 +57,9 @@ The files live on the server in `DATA_DIR/files` (back this folder up with `work
 ## Approval before the rep carries on
 
 When a rep files a stage document (`docs.auto`, e.g. the proposal), the card **stops at that stage** whatever the autonomy setting. The rep presents the document in the cabinet and an item appears under "waiting for your approval". Approving the document (in the cabinet, or the tick on the approval item) moves the card on; sending it back with remarks makes the rep revise it, and it still needs your approval. Rejecting the approval item opens the card's folder in the cabinet. Documents you request yourself never hold a card.
+
+## Design and company library
+
+PowerPoint decks follow the client's catalogue style: warm paper background, navy lettering, titles with a light first part and a bold last word, the logo at the top, the website at the bottom, and a navy "course page" for outlines. Colours, fonts, logos and the website come from `docTheme`, `logo` and `docTheme.web` in `client.config.json`. `library.catalogue` (a JSON list of courses) and `library.files` (downloads such as the catalogue PDF) are the company library; see `src/library.js`.
+
+When a remark cannot be applied without the AI model (offline), the rep leaves it open and says so instead of pasting it into the document.

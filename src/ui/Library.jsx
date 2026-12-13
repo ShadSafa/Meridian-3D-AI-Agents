@@ -7,6 +7,7 @@ import { PACK } from '../pack'
 import { setState, useStore } from '../store'
 import { FileRow, FormatBadge, NewDocument } from './DocFiles'
 import Icon from './Icon'
+import { libraryFiles, loadCourses } from '../library'
 
 const PER_SHELF = 4
 const close = () => setState({ libraryOpen: false, libraryFolder: null })
@@ -36,6 +37,37 @@ function Folder({ deal, onOpen }) {
       )}
       {waiting > 0 && <i className="folder-flag" title={`${waiting} waiting for your review`} />}
     </button>
+  )
+}
+
+// Reference material shared by the whole company (client.config.json: library.files),
+// such as the training catalogue the reps take course outlines from.
+function CompanyLibrary() {
+  const files = libraryFiles()
+  const [courses, setCourses] = useState(null)
+  useEffect(() => {
+    loadCourses().then(setCourses)
+  }, [])
+  if (!files.length) return null
+  return (
+    <div className="company-lib">
+      <b>Company library</b>
+      <span className="hint">Shared with every rep{courses?.length ? ` · ${courses.length} courses with outlines are available to them when writing proposals` : ''}</span>
+      <ul>
+        {files.map((f) => (
+          <li key={f.url}>
+            <Icon name="file" size={16} />
+            <span className="grow">
+              {f.title}
+              {f.note && <small>{f.note}</small>}
+            </span>
+            <a className="btn light sm" href={f.url} download target="_blank" rel="noreferrer">
+              Download
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -99,6 +131,7 @@ function Screen() {
                 ))}
               </div>
             </div>
+            <CompanyLibrary />
             <div className="shelves">
               {shelves.map((row, i) => (
                 <div className="shelf" key={i}>

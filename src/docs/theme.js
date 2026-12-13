@@ -13,6 +13,7 @@ export const DEFAULT_DOC_THEME = {
   headingFont: 'Arial',
   bodyFont: 'Arial',
   footer: '',
+  web: '', // website shown on covers and slide footers, e.g. www.example.com
 }
 
 const clean = (c) => String(c).replace('#', '').toUpperCase()
@@ -22,6 +23,7 @@ export function docTheme() {
   const t = { ...DEFAULT_DOC_THEME, ...(settings.docTheme ?? {}) }
   t.accent = t.accent || settings.accent
   t.brand = settings.brand
+  t.web = t.web || ''
   t.footer = t.footer || settings.brand
   // Same colours without '#', as the PPTX/DOCX/XLSX libraries want them.
   t.hex = { primary: clean(t.primary), accent: clean(t.accent), ink: clean(t.ink), muted: clean(t.muted), paper: clean(t.paper) }

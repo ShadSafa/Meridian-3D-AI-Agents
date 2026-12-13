@@ -216,65 +216,123 @@ async function toDocx(spec, t) {
 }
 
 // ---------- PowerPoint ----------
+// Follows the company's catalogue design: a warm paper background, navy lettering,
+// titles with a light first part and a bold last word, the logo at the top and the
+// website at the bottom. Course outlines use the catalogue's navy course page.
+const chunk = (list, n) => (list.length ? Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n)) : [[]])
+
 async function toPptx(spec, t) {
   const { default: Pptx } = await import('pptxgenjs')
   const p = new Pptx()
   p.layout = 'LAYOUT_WIDE' // 13.33 x 7.5 in
   p.author = t.brand
   p.title = spec.title
-  const H = { fontFace: t.headingFont, bold: true }
+  const NAVY = t.hex.primary
+  const PAPER = t.hex.paper
+  const web = (t.web || t.footer.split('·').pop() || '').trim().toUpperCase()
+  const H = { fontFace: t.headingFont }
   const B = { fontFace: t.bodyFont, color: t.hex.ink }
+  const light = t.logos.light
+  const dark = t.logos.dark
 
-  const mark = (slide, dark) => {
-    const lg = dark ? null : t.logos.light // dark slides already carry the logo at the top
-    if (lg) slide.addImage({ data: lg.data, x: 13.33 - 0.6 - 1.5, y: 6.95, w: 1.5, h: 1.5 / lg.ratio })
-    slide.addText(t.footer.split('·')[0].trim().toUpperCase(), { x: 0.6, y: 6.95, w: 6, h: 0.3, fontFace: t.headingFont, bold: true, fontSize: 10, charSpacing: 3, color: dark ? 'FFFFFF' : t.hex.primary })
+  // "Programme and format" -> light "Programme and", bold "format"
+  const titleRuns = (text, color, size) => {
+    const parts = String(text).trim().split(' ')
+    const last = parts.pop()
+    return [
+      ...(parts.length ? [{ text: `${parts.join(' ')} `, options: { bold: false, fontSize: size, color, ...H } }] : []),
+      { text: last, options: { bold: true, fontSize: size, color, ...H } },
+    ]
   }
+  const logoAt = (slide, lg, x, y, w) => lg && slide.addImage({ data: lg.data, x, y, w, h: w / lg.ratio })
+  const footer = (slide, onDark) => web && slide.addText(web, { x: 3.2, y: 6.95, w: 6.9, h: 0.35, align: 'center', fontFace: t.headingFont, bold: true, fontSize: 12, color: onDark ? PAPER : NAVY })
 
+  // Cover
   const cover = p.addSlide()
-  cover.background = { color: t.hex.primary }
-  cover.addShape('rect', { x: 0.6, y: 3.55, w: 1.4, h: 0.07, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
-  cover.addText(spec.title, { x: 0.6, y: 1.5, w: 11.5, h: 2, valign: 'bottom', fontSize: 38, color: 'FFFFFF', ...H })
-  cover.addText(spec.subtitle ?? '', { x: 0.6, y: 3.8, w: 11.5, h: 0.5, fontSize: 18, color: t.hex.accent, fontFace: t.bodyFont })
+  cover.background = { color: PAPER }
+  logoAt(cover, light, (13.33 - 4.6) / 2, 0.9, 4.6)
+  if (!light) cover.addText(t.brand.toUpperCase(), { x: 1, y: 1, w: 11.33, h: 0.8, align: 'center', bold: true, fontSize: 30, color: NAVY, ...H })
+  cover.addText(titleRuns(spec.title, NAVY, 38), { x: 1, y: 2.5, w: 11.33, h: 1.7, align: 'center', valign: 'middle' })
+  cover.addShape('rect', { x: 6.07, y: 4.35, w: 1.2, h: 0.06, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
+  if (spec.subtitle) cover.addText(spec.subtitle, { x: 1, y: 4.55, w: 11.33, h: 0.5, align: 'center', fontSize: 20, color: t.hex.accent, fontFace: t.bodyFont })
   const sub = (spec.meta ?? []).map(([k, v]) => `${k}: ${v}`).slice(0, 3).join('   ·   ')
-  if (sub) cover.addText(sub, { x: 0.6, y: 4.5, w: 11.5, h: 0.8, fontSize: 12, color: 'D8DCE6', fontFace: t.bodyFont, valign: 'top' })
-  if (t.logos.dark) cover.addImage({ data: t.logos.dark.data, x: 0.6, y: 0.5, w: 3, h: 3 / t.logos.dark.ratio })
-  mark(cover, true)
+  if (sub) cover.addText(sub, { x: 1, y: 5.2, w: 11.33, h: 0.7, align: 'center', fontSize: 12, color: t.hex.muted, fontFace: t.bodyFont, valign: 'top' })
+  footer(cover, false)
 
   for (const sec of spec.sections) {
+    if (sec.course) {
+      // The catalogue's course page: navy, with the objectives and outline side by side.
+      const c = sec.course
+      const objs = chunk(c.objectives ?? [], 9)
+      const outs = chunk(c.outlines ?? [], 12)
+      const pages = Math.max(objs.length, outs.length)
+      for (let i = 0; i < pages; i++) {
+        const s = p.addSlide()
+        s.background = { color: NAVY }
+        s.addShape('rect', { x: 12.2, y: 0, w: 1.13, h: 7.5, fill: { color: PAPER }, line: { color: PAPER } })
+        s.addText((c.category ?? '').toUpperCase().split('').join(' '), { x: 9.015, y: 3.185, w: 7.5, h: 1.13, align: 'center', valign: 'middle', rotate: 270, fontSize: 18, color: t.hex.accent, fontFace: t.headingFont, charSpacing: 2 })
+        s.addText(i ? `${c.title} (continued)` : c.title, { x: 0.5, y: 0.45, w: 9.2, h: 0.9, fontSize: 28, bold: true, color: PAPER, valign: 'middle', ...H })
+        logoAt(s, dark, 10.1, 0.5, 1.9)
+        let y = 1.55
+        if (i === 0 && c.introduction) {
+          s.addText([{ text: 'Introduction :', options: { bold: true, breakLine: true, fontSize: 14 } }, { text: c.introduction, options: { fontSize: 13 } }], { x: 0.6, y, w: 11.2, h: 1.9, valign: 'top', color: PAPER, fontFace: t.bodyFont })
+          y += 2.05
+        }
+        const list = (head, items, x) =>
+          items.length &&
+          s.addText([{ text: head, options: { bold: true, breakLine: true, fontSize: 14 } }, ...items.map((it) => ({ text: `– ${it}`, options: { fontSize: 13, breakLine: true } }))], { x, y, w: 5.5, h: 7.0 - y, valign: 'top', color: PAPER, fontFace: t.bodyFont, paraSpaceAfter: 3 })
+        list('Objectives:', objs[i] ?? [], 0.6)
+        list('Outlines:', outs[i] ?? [], 6.3)
+        footer(s, true)
+      }
+      continue
+    }
     const s = p.addSlide()
-    s.background = { color: 'FFFFFF' }
-    s.addShape('rect', { x: 0, y: 0, w: 13.33, h: 1.25, fill: { color: t.hex.primary }, line: { color: t.hex.primary } })
-    s.addShape('rect', { x: 0, y: 1.25, w: 13.33, h: 0.06, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
-    s.addText(sec.heading, { x: 0.6, y: 0.2, w: t.logos.dark ? 9.2 : 12, h: 0.85, fontSize: 28, color: 'FFFFFF', valign: 'middle', ...H })
-    let y = 1.7
+    s.background = { color: PAPER }
+    s.addText(titleRuns(sec.heading, NAVY, 30), { x: 0.6, y: 0.45, w: 9.4, h: 0.9, valign: 'middle' })
+    logoAt(s, light, 10.5, 0.55, 2.2)
+    s.addShape('rect', { x: 0.6, y: 1.4, w: 1.2, h: 0.06, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
+    let y = 1.85
     for (const para of sec.paragraphs ?? []) {
       s.addText(para, { x: 0.6, y, w: 12.1, h: 1.4, fontSize: 17, valign: 'top', ...B })
       y += 1.5
     }
     if (sec.bullets?.length) {
-      s.addText(sec.bullets.map((b) => ({ text: b, options: { bullet: { code: '25A0', color: t.hex.accent }, breakLine: true } })), { x: 0.6, y, w: 12.1, h: Math.min(4.8, 0.62 * sec.bullets.length + 0.4), fontSize: 18, paraSpaceAfter: 10, valign: 'top', ...B })
-      y += Math.min(4.8, 0.62 * sec.bullets.length + 0.4)
+      s.addText(sec.bullets.map((b) => ({ text: b, options: { bullet: { code: '25A0', color: t.hex.accent }, breakLine: true } })), { x: 0.6, y, w: 12.1, h: Math.min(4.6, 0.62 * sec.bullets.length + 0.4), fontSize: 18, paraSpaceAfter: 10, valign: 'top', ...B })
+      y += Math.min(4.6, 0.62 * sec.bullets.length + 0.4)
     }
     if (sec.table) {
       const wide = sec.table.head.length > 4
-      const head = sec.table.head.map((h) => ({ text: h, options: { bold: true, color: 'FFFFFF', fill: { color: t.hex.primary }, fontFace: t.headingFont } }))
-      const rows = rowsOf(sec.table).slice(0, 12).map((r, i) => r.map((c) => ({ text: c, options: { fill: { color: i % 2 ? 'FFFFFF' : t.hex.paper }, color: t.hex.ink, fontFace: t.bodyFont } })))
-      s.addTable([head, ...rows], { x: 0.6, y, w: 12.1, fontSize: wide ? 11 : 15, border: { type: 'solid', color: 'E2E5EC', pt: 0.5 }, colW: sec.table.head.length === 2 ? [4.2, 7.9] : undefined, margin: 0.08 })
+      const head = sec.table.head.map((h) => ({ text: h, options: { bold: true, color: PAPER, fill: { color: NAVY }, fontFace: t.headingFont } }))
+      const rows = rowsOf(sec.table).slice(0, 12).map((r, i) => r.map((c) => ({ text: c, options: { fill: { color: i % 2 ? PAPER : 'FFFFFF' }, color: t.hex.ink, fontFace: t.bodyFont } })))
+      s.addTable([head, ...rows], { x: 0.6, y, w: 12.1, fontSize: wide ? 11 : 15, border: { type: 'solid', color: 'DDD6CC', pt: 0.5 }, colW: sec.table.head.length === 2 ? [4.2, 7.9] : undefined, margin: 0.08 })
     }
-    if (t.logos.dark) s.addImage({ data: t.logos.dark.data, x: 13.33 - 0.6 - 2.2, y: (1.25 - 2.2 / t.logos.dark.ratio) / 2, w: 2.2, h: 2.2 / t.logos.dark.ratio })
-    mark(s, false)
+    footer(s, false)
   }
 
   const end = p.addSlide()
-  end.background = { color: t.hex.primary }
-  end.addText('Thank you', { x: 0.6, y: 2.4, w: 12, h: 1.2, fontSize: 44, color: 'FFFFFF', ...H })
-  end.addShape('rect', { x: 0.6, y: 3.7, w: 1.4, h: 0.07, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
-  end.addText(t.footer, { x: 0.6, y: 4, w: 12, h: 0.5, fontSize: 18, color: t.hex.accent, fontFace: t.bodyFont })
-  if (t.logos.dark) end.addImage({ data: t.logos.dark.data, x: 0.6, y: 0.5, w: 3, h: 3 / t.logos.dark.ratio })
-  mark(end, true)
+  end.background = { color: PAPER }
+  logoAt(end, light, (13.33 - 4.6) / 2, 1.4, 4.6)
+  end.addText(titleRuns('Thank you', NAVY, 36), { x: 1, y: 3.4, w: 11.33, h: 1, align: 'center', valign: 'middle' })
+  end.addShape('rect', { x: 6.07, y: 4.5, w: 1.2, h: 0.06, fill: { color: t.hex.accent }, line: { color: t.hex.accent } })
+  end.addText(t.footer.split('·').slice(1, 2).join('').trim() || '', { x: 1, y: 4.7, w: 11.33, h: 0.5, align: 'center', fontSize: 18, color: t.hex.accent, fontFace: t.bodyFont })
+  footer(end, false)
   return p.write({ outputType: 'blob' })
 }
+
+// Sections that carry a catalogue course are shown as plain sections in the other formats.
+const flatten = (spec) => ({
+  ...spec,
+  sections: spec.sections.flatMap((sec) =>
+    sec.course
+      ? [
+          { heading: sec.course.title, paragraphs: [sec.course.introduction].filter(Boolean) },
+          ...(sec.course.objectives?.length ? [{ heading: 'Objectives', bullets: sec.course.objectives }] : []),
+          ...(sec.course.outlines?.length ? [{ heading: 'Course outline', bullets: sec.course.outlines }] : []),
+        ]
+      : [sec],
+  ),
+})
 
 // ---------- Excel ----------
 async function toXlsx(spec, t) {
@@ -341,6 +399,6 @@ async function toXlsx(spec, t) {
 export async function renderDocument(spec, format) {
   const t = docTheme()
   t.logos = await docLogos()
-  const blob = await { pdf: toPdf, docx: toDocx, pptx: toPptx, xlsx: toXlsx }[format](spec, t)
+  const blob = await { pdf: toPdf, docx: toDocx, pptx: toPptx, xlsx: toXlsx }[format](format === 'pptx' ? spec : flatten(spec), t)
   return blob.type === MIME[format] ? blob : new Blob([blob], { type: MIME[format] })
 }

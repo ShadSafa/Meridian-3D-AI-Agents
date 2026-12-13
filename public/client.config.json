@@ -12,5 +12,30 @@
   "adminRole": "Programs Director",
   "demo": true,
   "agentMode": "approve",
-  "storageKey": "standards-hq:v1"
+  "storageKey": "standards-hq:v1",
+  "logo": {
+    "light": "/logo-light.png",
+    "dark": "/logo-dark.png"
+  },
+  "library": {
+    "catalogue": "/courses.json",
+    "files": [
+      {
+        "title": "Training Catalogue 2026",
+        "url": "/library/Standards_Training_Catalogue_2026.pdf",
+        "note": "All courses with objectives and outlines"
+      }
+    ]
+  },
+  "docTheme": {
+    "primary": "#202A44",
+    "accent": "#D0A030",
+    "ink": "#2B303B",
+    "muted": "#5A6173",
+    "paper": "#F5F0EB",
+    "headingFont": "Montserrat",
+    "bodyFont": "Open Sans",
+    "footer": "STANDARDS \u00b7 Work today. A better tomorrow. \u00b7 standards-hrc.com",
+    "web": "www.standards-hrc.com"
+  }
 }

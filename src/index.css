@@ -4706,3 +4706,8 @@ body {
 .add-course .pair input { min-width: 0; flex: 1 1 0; width: 100%; }
 .add-course .pair { min-width: 0; }
 .add-course input[type='number'] { padding-right: 4px; }
+
+.controls-hint,
+.controls-hint span { color: #151515; opacity: 1; }
+.controls-hint { background: rgba(255, 255, 255, 0.72); }
+.controls-hint kbd { color: #151515; }

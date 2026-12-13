@@ -4711,3 +4711,35 @@ body {
 .controls-hint span { color: #151515; opacity: 1; }
 .controls-hint { background: rgba(255, 255, 255, 0.72); }
 .controls-hint kbd { color: #151515; }
+
+/* ===== Readability on glass ===== */
+:root {
+  --muted: #55555c;
+  --ink-2: #26262b;
+}
+.view-head p,
+.card-head p,
+.hint,
+.table th,
+.rep-head small,
+.rep-progress span,
+.rep-progress small,
+.rep-stats dt,
+.rep .rep-meta .rank-badge,
+.tl-card small,
+.tl-card em,
+.deal-top small,
+.deal-note,
+.deal-bottom .muted,
+.summary small,
+.toggle-row small,
+.ai-status small,
+.data-tile small,
+.hello p,
+.floor-title p {
+  color: #3d3d44;
+}
+.rep .rep-head small,
+.rep-stats dt,
+.rep-progress small { font-weight: 500; }
+.table th { color: #3d3d44; font-weight: 600; }

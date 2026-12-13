@@ -8,7 +8,7 @@ import { fmtMetric } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, nextId, setState, toast, updateMember } from '../store'
 import { attendeeSummary } from '../lib/attendees'
-import { autoDocuments } from '../docs/documents'
+import { approveFile, autoDocuments, heldFiles } from '../docs/documents'
 import { draftEmail } from './email'
 import { llm, online, persona, readTime, sleep } from './nova'
 
@@ -30,7 +30,7 @@ const dealVars = (d, extra = {}) => ({
 })
 
 function pickDeal(rep, deals) {
-  const mine = deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage))
+  const mine = deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage) && !heldFiles(d).length)
   // The KPI the agent is furthest behind on decides which deal it picks up first.
   const byStage = (a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || a.updatedAt - b.updatedAt
   const focus = focusOf(rep)
@@ -47,6 +47,11 @@ export async function runAgentTask(repId, dealId) {
   if (!deal || !OPEN_STAGES.includes(deal.stage)) return false
   const job = jobOf(deal.stage)
   if (!job) return false
+  // A stage document is waiting in the cabinet for the owner's approval: the rep does not carry on.
+  if (heldFiles(deal).length) {
+    if (dealId) toast({ tone: 'info', title: `${rep.name} is waiting for your approval`, body: `${deal.company}: review the document in the cabinet first.` })
+    return false
+  }
   const vars = dealVars(deal)
   updateMember(repId, { working: { label: `${job.title}…`, dealId: deal.id } })
 
@@ -75,6 +80,7 @@ export async function runAgentTask(repId, dealId) {
 
   // Reps with a document skill file the documents this stage calls for (pack.docs.auto).
   await autoDocuments(rep, deal)
+  const held = heldFiles(getState().deals.find((d) => d.id === deal.id) ?? deal)
 
   const idx = OPEN_STAGES.indexOf(deal.stage)
   let to = OPEN_STAGES[idx + 1] ?? WON
@@ -93,7 +99,12 @@ export async function runAgentTask(repId, dealId) {
       d.id === deal.id ? { ...d, note: text, history: [...(d.history ?? []), { at: Date.now(), kind: 'agent', by: rep.name, text, title: job.title }].slice(-80) } : d,
     ),
   }))
-  if (to) {
+  if (to && held.length) {
+    // Whatever the autonomy setting: the rep presents the document in the cabinet and waits.
+    const f = held[held.length - 1]
+    setState((s) => ({ approvals: [{ ...entry, fileId: f.id, text: `Filed “${f.title}” in the cabinet for your review.` }, ...s.approvals].slice(0, 20) }))
+    toast({ tone: 'info', title: `${rep.name} needs your approval`, body: `${deal.company}: review “${f.title}” in the cabinet.` })
+  } else if (to) {
     const mode = rep.autonomy && rep.autonomy !== 'inherit' ? rep.autonomy : getState().settings.agentMode
     if (mode === 'approve') {
       setState((s) => ({ approvals: [entry, ...s.approvals].slice(0, 20) }))
@@ -108,6 +119,19 @@ export async function runAgentTask(repId, dealId) {
 export function approve(id, accept) {
   const item = getState().approvals.find((a) => a.id === id)
   if (!item) return
+  const deal = getState().deals.find((d) => d.id === item.dealId)
+  const held = item.fileId && deal ? heldFiles(deal) : []
+  if (item.fileId && deal && deal.stage !== item.from) {
+    setState((s) => ({ approvals: s.approvals.filter((a) => a.id !== id) })) // the card has moved on since
+    return
+  }
+  if (held.length) {
+    // The rep is waiting on a document in the cabinet. Approving releases them;
+    // rejecting opens the folder so you can add remarks and send it back.
+    if (accept) held.forEach((f) => approveFile(item.dealId, f.id))
+    else setState({ libraryOpen: true, libraryFolder: item.dealId })
+    return
+  }
   setState((s) => ({ approvals: s.approvals.filter((a) => a.id !== id) }))
   if (accept) moveDeal(item.dealId, item.to, findMember(item.repId)?.name ?? 'rep')
 }

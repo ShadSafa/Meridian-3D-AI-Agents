@@ -24,7 +24,9 @@ async function toPdf(spec, t) {
   const footer = () => {
     doc.setFont('helvetica', 'normal').setFontSize(8)
     set(t.hex.muted)
-    doc.text(t.footer, M, 290)
+    const lg = t.logos.light
+    if (lg) doc.addImage(lg.data, lg.type.toUpperCase(), M, 282.6, 26, 26 / lg.ratio)
+    doc.text(t.footer, M + (lg ? 30 : 0), 290)
     doc.text(`Page ${page}`, W - M, 290, { align: 'right' })
   }
   const room = (h) => {
@@ -200,7 +202,10 @@ async function toDocx(spec, t) {
       {
         footers: {
           default: new Footer({
-            children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${t.footer}   ·   Page `, font: t.bodyFont, size: 16, color: t.hex.muted }), new TextRun({ children: [PageNumber.CURRENT], font: t.bodyFont, size: 16, color: t.hex.muted })] })],
+            children: [
+              ...(t.logos.light ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new ImageRun({ type: t.logos.light.type === 'jpg' ? 'jpg' : 'png', data: Uint8Array.from(atob(t.logos.light.base64), (c) => c.charCodeAt(0)), transformation: { width: 90, height: Math.round(90 / t.logos.light.ratio) } })] })] : []),
+              new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${t.footer}   ·   Page `, font: t.bodyFont, size: 16, color: t.hex.muted }), new TextRun({ children: [PageNumber.CURRENT], font: t.bodyFont, size: 16, color: t.hex.muted })] }),
+            ],
           }),
         },
         children,
@@ -221,6 +226,8 @@ async function toPptx(spec, t) {
   const B = { fontFace: t.bodyFont, color: t.hex.ink }
 
   const mark = (slide, dark) => {
+    const lg = dark ? null : t.logos.light // dark slides already carry the logo at the top
+    if (lg) slide.addImage({ data: lg.data, x: 13.33 - 0.6 - 1.5, y: 6.95, w: 1.5, h: 1.5 / lg.ratio })
     slide.addText(t.footer.split('·')[0].trim().toUpperCase(), { x: 0.6, y: 6.95, w: 6, h: 0.3, fontFace: t.headingFont, bold: true, fontSize: 10, charSpacing: 3, color: dark ? 'FFFFFF' : t.hex.primary })
   }
 

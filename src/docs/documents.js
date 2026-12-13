@@ -1,4 +1,4 @@
-import { addHistory } from '../crm'
+import { addHistory, moveDeal } from '../crm'
 import { sleep } from '../ai/nova'
 import { PACK } from '../pack'
 import { findMember, getState, pushActivity, setState, toast, updateMember } from '../store'
@@ -44,7 +44,7 @@ const patchFile = (dealId, fileId, fn, history) =>
 const getFile = (dealId, fileId) => getState().deals.find((d) => d.id === dealId)?.files?.find((f) => f.id === fileId)
 
 // A rep writes a new document for a card and files it in the cabinet.
-export async function createDocument(dealId, { kind, format, by, stage } = {}) {
+export async function createDocument(dealId, { kind, format, by, stage, gate = false } = {}) {
   const deal = getState().deals.find((d) => d.id === dealId)
   if (!deal || !KINDS[kind]) return null
   const rep = findMember(by ?? deal.ownerId)
@@ -68,6 +68,7 @@ export async function createDocument(dealId, { kind, format, by, stage } = {}) {
       status: 'ready',
       byId: rep.id,
       stage: stage ?? deal.stage,
+      gate, // a stage document: the card waits for your approval before the rep carries on
       createdAt: now,
       updatedAt: now,
       size: blob.size,
@@ -90,6 +91,9 @@ export async function createDocument(dealId, { kind, format, by, stage } = {}) {
 
 // Documents the pack wants made automatically at a stage (pack.docs.auto), by
 // reps who have the skill, once per card.
+// A card whose stage document you have not approved yet: the rep waits.
+export const heldFiles = (deal) => (deal.files ?? []).filter((f) => f.gate && f.stage === deal.stage && f.status !== 'approved')
+
 export async function autoDocuments(rep, deal) {
   const wanted = PACK.docs?.auto?.[deal.stage] ?? []
   for (const { kind, format } of wanted) {
@@ -97,7 +101,7 @@ export async function autoDocuments(rep, deal) {
     if (!fresh || !hasDocSkill(rep, format)) continue
     if ((fresh.files ?? []).some((f) => f.kind === kind && f.stage === deal.stage)) continue
     if (kind === 'attendees' && !(fresh.attendees?.length > 0)) continue
-    await createDocument(deal.id, { kind, format, by: rep.id, stage: deal.stage })
+    await createDocument(deal.id, { kind, format, by: rep.id, stage: deal.stage, gate: true })
   }
 }
 
@@ -113,6 +117,20 @@ export function removeRemark(dealId, fileId, remarkId) {
 
 export function approveFile(dealId, fileId) {
   patchFile(dealId, fileId, (f) => ({ ...f, status: 'approved', updatedAt: Date.now() }), 'You approved a document')
+  releaseHold(dealId)
+}
+
+// Once every stage document of a card is approved, the rep carries on: the card
+// moves on the way it would have without the review.
+function releaseHold(dealId) {
+  const deal = getState().deals.find((d) => d.id === dealId)
+  const item = getState().approvals.find((a) => a.dealId === dealId && a.fileId)
+  if (!deal || !item || heldFiles(deal).length) return
+  setState((s) => ({ approvals: s.approvals.filter((a) => a.id !== item.id) }))
+  const rep = findMember(item.repId)
+  if (item.to) moveDeal(dealId, item.to, rep?.name ?? 'rep')
+  if (rep) updateMember(rep.id, { bubble: 'Thanks, carrying on!' })
+  setTimeout(() => rep && updateMember(rep.id, { bubble: null }), 4000)
 }
 
 // Sends the open remarks back: the rep revises the document into a new version.
@@ -173,6 +191,7 @@ export function removeFile(dealId, fileId) {
   const file = getFile(dealId, fileId)
   if (!file) return
   for (const v of file.versions) deleteBlob(v.blobId)
+  setState((s) => ({ approvals: s.approvals.filter((a) => a.fileId !== fileId) }))
   setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? addHistory({ ...d, files: (d.files ?? []).filter((f) => f.id !== fileId) }, { kind: 'edit', text: `You removed ${file.name}`, by: 'You' }) : d)) }))
 }
 

@@ -81,6 +81,24 @@ export default function FilingCabinet({ position, rotation = 0 }) {
             <boxGeometry args={[0.5, 0.05, 0.04]} />
             <meshStandardMaterial color="#2a2a2e" roughness={0.3} metalness={0.5} />
           </mesh>
+          {/* the tray behind the front: only the part that slides out of the cabinet shows */}
+          <mesh position={[0, -0.1, -0.33]}>
+            <boxGeometry args={[1.34, 0.03, 0.62]} />
+            <meshStandardMaterial color="#aeb4be" roughness={0.5} metalness={0.2} />
+          </mesh>
+          {[-0.67, 0.67].map((x) => (
+            <mesh key={x} position={[x, 0.02, -0.33]}>
+              <boxGeometry args={[0.03, 0.27, 0.62]} />
+              <meshStandardMaterial color="#aeb4be" roughness={0.5} metalness={0.2} />
+            </mesh>
+          ))}
+          {/* folders standing in the tray (hidden by the cabinet until the drawer is out) */}
+          {['#F3C969', accent, '#8FB8DE', '#E8E4D8'].map((c, j) => (
+            <mesh key={c} position={[-0.42 + j * 0.28, 0.03, -0.3 - j * 0.04]} rotation-x={-0.12}>
+              <boxGeometry args={[0.24, 0.28, 0.02]} />
+              <meshStandardMaterial color={c} roughness={0.7} />
+            </mesh>
+          ))}
           {/* label holder */}
           <mesh position={[0, -0.06, 0.04]}>
             <boxGeometry args={[0.42, 0.12, 0.012]} />
@@ -92,18 +110,6 @@ export default function FilingCabinet({ position, rotation = 0 }) {
           </mesh>
         </group>
       ))}
-
-      {/* a few folders standing in a drawer when it is open */}
-      {[hover && 0, filing && FILE_DRAWER]
-        .filter((i) => i !== false)
-        .map((i) =>
-          ['#F3C969', accent, '#8FB8DE', '#E8E4D8'].map((c, j) => (
-            <mesh key={`${i}${c}`} position={[-0.45 + j * 0.3, DRAWERS[i] + 0.22, 0.62 + (i === FILE_DRAWER ? 0.22 : 0)]} rotation-z={(j - 1.5) * 0.04}>
-              <boxGeometry args={[0.24, 0.3, 0.02]} />
-              <meshStandardMaterial color={c} roughness={0.7} />
-            </mesh>
-          )),
-        )}
       </group>
 
       {labelReady && (

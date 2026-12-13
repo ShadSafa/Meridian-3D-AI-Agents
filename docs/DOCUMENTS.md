@@ -53,3 +53,7 @@ The files live on the server in `DATA_DIR/files` (back this folder up with `work
 - Reps walk to the cabinet and stand at it before the file appears (up to 40 seconds, then it is filed anyway, for example if a meeting starts). The walk only shows in the browser that made the document.
 - Documents are made in the browser that triggers them. An agent working while nobody has the dashboard open will file nothing until someone does.
 - No logo images: the wordmark is text. A client logo can be added to the renderers in `src/docs/render.js`.
+
+## Approval before the rep carries on
+
+When a rep files a stage document (`docs.auto`, e.g. the proposal), the card **stops at that stage** whatever the autonomy setting. The rep presents the document in the cabinet and an item appears under "waiting for your approval". Approving the document (in the cabinet, or the tick on the approval item) moves the card on; sending it back with remarks makes the rep revise it, and it still needs your approval. Rejecting the approval item opens the card's folder in the cabinet. Documents you request yourself never hold a card.

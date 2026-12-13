@@ -27,7 +27,16 @@ export function loadCourses() {
   return cache.promise
 }
 
-export const courseFor = async (text) => matchCourse(await loadCourses(), text)
+// The catalogue plus the courses added in the app (kept in the shared settings).
+export const customCourses = () => getState().settings.customCourses ?? []
+export const allCourses = async () => [...(await loadCourses()), ...customCourses()]
+
+// The course a card is about: the one picked on the card, otherwise the best match by title.
+export async function courseFor(deal) {
+  const list = await allCourses()
+  const picked = deal?.courseId && list.find((c) => c.id === deal.courseId)
+  return picked || matchCourse(list, typeof deal === 'string' ? deal : deal?.title)
+}
 
 // The outline section of a document, built from a catalogue course.
 export const courseSection = (c) => ({

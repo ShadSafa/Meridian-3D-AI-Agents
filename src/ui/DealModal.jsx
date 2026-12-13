@@ -6,13 +6,14 @@ import { COMPANIES, DEAL_TITLES, OPEN_STAGES } from '../data/crm'
 import { PACK, cap } from '../pack'
 import { closeModal, useStore } from '../store'
 import Icon from './Icon'
+import CoursePicker from './CoursePicker'
 import { metric } from '../metrics'
 
 function DealForm({ stage, onDone }) {
   const members = useStore((s) => s.members)
   const deals = useStore((s) => s.deals)
   const companies = [...new Set([...COMPANIES.map((c) => c.name), ...deals.map((d) => d.company)])]
-  const [form, setForm] = useState({ title: '', company: '', value: '', ownerId: members[0]?.id ?? '', stage })
+  const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', ownerId: members[0]?.id ?? '', stage })
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const valid = form.title.trim() && form.company.trim() && Number(form.value) > 0 && form.ownerId
 
@@ -36,9 +37,10 @@ function DealForm({ stage, onDone }) {
         </button>
       </header>
       <div className="form-grid">
+        <CoursePicker value={form.courseId} onPick={(c) => setForm((f) => ({ ...f, courseId: c?.id ?? '', title: c ? c.title : f.title }))} />
         <label className="span-2">
           <span>{cap(PACK.terms.item)} title</span>
-          <input autoFocus list="deal-titles" value={form.title} onChange={set('title')} placeholder={`e.g. ${DEAL_TITLES[0]}`} />
+          <input list="deal-titles" value={form.title} onChange={set('title')} placeholder={`e.g. ${DEAL_TITLES[0]}`} />
           <datalist id="deal-titles">
             {DEAL_TITLES.map((t) => (
               <option key={t} value={t} />

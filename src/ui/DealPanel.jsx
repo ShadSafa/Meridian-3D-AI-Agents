@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { draftEmail } from '../ai/email'
+import CoursePicker from './CoursePicker'
 import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
 import { CLOSED, LOST, OPEN_STAGES, WON, companyOf, emailOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
@@ -185,7 +186,7 @@ function Overview({ deal, owner, now, emails, ask }) {
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
-    () => ({ title: deal.title, company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', email: deal.email ?? '', phone: deal.phone ?? '', expectedClose: deal.expectedClose ?? '' }),
+    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', email: deal.email ?? '', phone: deal.phone ?? '', expectedClose: deal.expectedClose ?? '' }),
     [deal],
   )
   const [form, setForm] = useState(initial)
@@ -203,6 +204,7 @@ function Details({ deal, members, owner, ask }) {
       }}
     >
       <div className="form-grid">
+        <CoursePicker value={form.courseId} onPick={(c) => setForm((f) => ({ ...f, courseId: c?.id ?? '', title: c ? c.title : f.title }))} />
         <label className="span-2">
           <span>{cap(PACK.terms.item)} title</span>
           <input value={form.title} onChange={set('title')} />

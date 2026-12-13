@@ -70,7 +70,7 @@ function builders(deal, owner) {
   ]
   return {
     async proposal() {
-      const course = await courseFor(deal.title)
+      const course = await courseFor(deal)
       const intro = await write(
         `Write ONE warm, direct paragraph (max 70 words, no markdown) introducing a proposal from ${brand} to ${f.company} for "${deal.title}". Plain language, no jargon.`,
         `Thank you for the opportunity to support ${f.company}. This proposal sets out how ${brand} would deliver "${deal.title}": a practical, tailored programme built around your people, your goals and your local context.`,
@@ -161,7 +161,7 @@ export async function buildSpec(kind, deal, owner) {
 // the course outline from the company catalogue) and leaves the rest open.
 export async function reviseSpec(spec, remarks, owner, deal) {
   const wantsOutline = (r) => /outline|syllabus|curriculum|agenda|objectives?|course (content|catalog)|catalog(ue)?/i.test(r)
-  const course = deal ? await courseFor(deal.title) : null
+  const course = deal ? await courseFor(deal) : null
   if (online()) {
     try {
       const plain = { ...spec }

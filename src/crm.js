@@ -102,7 +102,7 @@ export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGE
   return deal
 }
 
-const EDITABLE = { title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', email: 'email', phone: 'phone', expectedClose: 'expected close' }
+const EDITABLE = { title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', email: 'email', phone: 'phone', expectedClose: 'expected close' }
 
 // Saves edits from the details panel and records which fields changed.
 export function updateDeal(id, patch, by = 'You') {

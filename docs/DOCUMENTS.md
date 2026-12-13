@@ -63,3 +63,9 @@ When a rep files a stage document (`docs.auto`, e.g. the proposal), the card **s
 PowerPoint decks follow the client's catalogue style: warm paper background, navy lettering, titles with a light first part and a bold last word, the logo at the top, the website at the bottom, and a navy "course page" for outlines. Colours, fonts, logos and the website come from `docTheme`, `logo` and `docTheme.web` in `client.config.json`. `library.catalogue` (a JSON list of courses) and `library.files` (downloads such as the catalogue PDF) are the company library; see `src/library.js`.
 
 When a remark cannot be applied without the AI model (offline), the rep leaves it open and says so instead of pasting it into the document.
+
+## Choosing a course, adding courses and fonts
+
+- **Course dropdown.** Creating or editing a card shows a "Course from the catalogue" list grouped by category. Picking a course sets the title and remembers the course, so its proposal carries the real objectives and outline (no title matching needed).
+- **Adding courses.** Open the cabinet and use "Add a course" in the Company library band, or add entries to `public/courses.json` (same fields as the existing ones). Courses added in the app are saved with the shared settings.
+- **Fonts.** Put the font files in `public/fonts/` and list them in `client.config.json`, e.g. `"fonts": [{ "family": "Montserrat", "weight": 400, "url": "/fonts/Montserrat-Regular.ttf" }, { "family": "Montserrat", "weight": 700, "url": "/fonts/Montserrat-Bold.ttf" }]`. The app loads them, and PDFs embed any `.ttf`/`.otf` files whose family matches `docTheme.headingFont` / `bodyFont`. PowerPoint and Word only name the font, so it shows on computers that have it installed.

@@ -70,6 +70,19 @@ export default function App() {
     return () => link.remove()
   }, [font, fontUrl])
 
+  // The client's own font files (public/fonts), declared as @font-face rules.
+  const fonts = useStore((s) => s.settings.fonts)
+  useEffect(() => {
+    if (!fonts?.length) return
+    const style = document.createElement('style')
+    style.textContent = fonts
+      .filter((f) => f.family && f.url)
+      .map((f) => `@font-face{font-family:'${f.family}';src:url('${f.url}');font-weight:${f.weight ?? 400};font-style:${f.style ?? 'normal'};font-display:swap}`)
+      .join('\n')
+    document.head.appendChild(style)
+    return () => style.remove()
+  }, [fonts])
+
   // Deep link straight to someone, e.g. /?focus=emma
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('focus')

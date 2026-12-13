@@ -72,3 +72,68 @@ export async function docLogos() {
   const [light, dark] = await Promise.all([loadLogo(l.light || l.dark), loadLogo(l.dark || l.light)])
   return { light, dark }
 }
+
+// The client's own fonts for PDFs. `settings.fonts` lists font files in
+// public/fonts, e.g. { family: 'Montserrat', weight: 700, url: '/fonts/Montserrat-Bold.ttf' }.
+// TrueType files are embedded in the PDF; without them the PDF uses Helvetica.
+// (Decks and Word files only name the font, so it shows where the font is installed.)
+const fontData = new Map()
+async function loadFont(url) {
+  if (!fontData.has(url)) {
+    fontData.set(
+      url,
+      fetch(url)
+        .then(async (r) => {
+          if (!r.ok) return null
+          const bytes = new Uint8Array(await r.arrayBuffer())
+          let bin = ''
+          for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+          return btoa(bin)
+        })
+        .catch(() => null),
+    )
+  }
+  return fontData.get(url)
+}
+
+export async function registerPdfFonts(doc, t) {
+  const out = { head: 'helvetica', body: 'helvetica' }
+  const files = (getState().settings.fonts ?? []).filter((f) => /\.(ttf|otf)$/i.test(f.url ?? ''))
+  const done = new Set()
+  for (const f of files) {
+    const style = Number(f.weight) >= 600 ? 'bold' : 'normal'
+    if (done.has(`${f.family}/${style}`)) continue
+    const b64 = await loadFont(f.url)
+    if (!b64) continue
+    try {
+      const file = f.url.split('/').pop()
+      doc.addFileToVFS(file, b64)
+      doc.addFont(file, f.family, style)
+      done.add(`${f.family}/${style}`)
+    } catch {
+      // an unreadable font file: that family stays on Helvetica
+    }
+  }
+  // a family with only one weight uses it for both
+  for (const f of files) {
+    for (const style of ['normal', 'bold']) {
+      if (done.has(`${f.family}/${style}`)) continue
+      const other = style === 'bold' ? 'normal' : 'bold'
+      const src = files.find((x) => x.family === f.family && done.has(`${x.family}/${other}`) && (Number(x.weight) >= 600 ? 'bold' : 'normal') === other)
+      const b64 = src && (await loadFont(src.url))
+      if (!b64) continue
+      try {
+        const file = `${style}-${src.url.split('/').pop()}`
+        doc.addFileToVFS(file, b64)
+        doc.addFont(file, f.family, style)
+        done.add(`${f.family}/${style}`)
+      } catch {
+        // leave it
+      }
+    }
+  }
+  const has = (fam) => done.has(`${fam}/normal`) || done.has(`${fam}/bold`)
+  if (has(t.headingFont)) out.head = t.headingFont
+  if (has(t.bodyFont)) out.body = t.bodyFont
+  return out
+}

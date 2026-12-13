@@ -42,17 +42,81 @@ function Folder({ deal, onOpen }) {
 
 // Reference material shared by the whole company (client.config.json: library.files),
 // such as the training catalogue the reps take course outlines from.
+const lines = (t) => String(t).split('\n').map((l) => l.replace(/^[\s•\-–*\d.]+/, '').trim()).filter(Boolean)
+
+// Adds a course to the company's list, next to the catalogue ones (saved with the shared settings).
+function AddCourse({ onDone }) {
+  const [f, setF] = useState({ title: '', category: '', days: '', hours: '', introduction: '', objectives: '', outlines: '' })
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const submit = (e) => {
+    e.preventDefault()
+    const course = { id: `X${Date.now().toString(36)}`, title: f.title.trim(), category: f.category.trim(), days: Number(f.days) || undefined, hours: Number(f.hours) || undefined, introduction: f.introduction.trim(), objectives: lines(f.objectives), outlines: lines(f.outlines) }
+    setState((s) => ({ settings: { ...s.settings, customCourses: [...(s.settings.customCourses ?? []), course] } }))
+    onDone()
+  }
+  return (
+    <form className="add-course" onSubmit={submit}>
+      <div className="form-grid">
+        <label className="span-2">
+          <span>Course title</span>
+          <input autoFocus value={f.title} onChange={set('title')} />
+        </label>
+        <label>
+          <span>Category</span>
+          <input value={f.category} onChange={set('category')} placeholder="e.g. Soft Skills" />
+        </label>
+        <label>
+          <span>Days · hours</span>
+          <span className="pair">
+            <input type="number" min="0" step="0.5" value={f.days} onChange={set('days')} placeholder="days" />
+            <input type="number" min="0" value={f.hours} onChange={set('hours')} placeholder="hours" />
+          </span>
+        </label>
+        <label className="span-2">
+          <span>Introduction</span>
+          <textarea rows={3} value={f.introduction} onChange={set('introduction')} />
+        </label>
+        <label>
+          <span>Objectives (one per line)</span>
+          <textarea rows={5} value={f.objectives} onChange={set('objectives')} />
+        </label>
+        <label>
+          <span>Outline (one topic per line)</span>
+          <textarea rows={5} value={f.outlines} onChange={set('outlines')} />
+        </label>
+      </div>
+      <div className="add-course-actions">
+        <button type="button" className="btn light sm" onClick={onDone}>
+          Cancel
+        </button>
+        <button type="submit" className="btn dark sm" disabled={!f.title.trim()}>
+          Add course
+        </button>
+      </div>
+    </form>
+  )
+}
+
 function CompanyLibrary() {
   const files = libraryFiles()
+  const custom = useStore((s) => s.settings.customCourses)
   const [courses, setCourses] = useState(null)
+  const [adding, setAdding] = useState(false)
   useEffect(() => {
     loadCourses().then(setCourses)
   }, [])
-  if (!files.length) return null
+  if (!files.length && !courses?.length) return null
+  const total = (courses?.length ?? 0) + (custom?.length ?? 0)
   return (
     <div className="company-lib">
       <b>Company library</b>
-      <span className="hint">Shared with every rep{courses?.length ? ` · ${courses.length} courses with outlines are available to them when writing proposals` : ''}</span>
+      <span className="hint">Shared with every rep{total ? ` · ${total} courses with objectives and outlines to choose from when creating a card` : ''}</span>
+      {total > 0 && (
+        <button type="button" className="btn light sm add-course-btn" onClick={() => setAdding((a) => !a)}>
+          {adding ? 'Close' : 'Add a course'}
+        </button>
+      )}
+      {adding && <AddCourse onDone={() => setAdding(false)} />}
       <ul>
         {files.map((f) => (
           <li key={f.url}>

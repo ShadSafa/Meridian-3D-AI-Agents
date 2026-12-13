@@ -4318,3 +4318,8 @@ kbd {
 .company-lib ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .company-lib li { display: flex; align-items: center; gap: 10px; }
 .company-lib small { display: block; color: var(--muted, #6d6a63); }
+.company-lib .add-course-btn { align-self: flex-start; margin-top: 4px; }
+.add-course { margin-top: 8px; padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.7); }
+.add-course textarea { width: 100%; resize: vertical; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, #ddd); }
+.add-course .pair { display: flex; gap: 6px; }
+.add-course-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }

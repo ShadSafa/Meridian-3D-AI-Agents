@@ -12,6 +12,10 @@ export const DEFAULT_SETTINGS = {
   // Optional brand font: a CSS font-family and a stylesheet URL (e.g. Google Fonts).
   font: '',
   fontUrl: '',
+  // The client's own font files: [{ family, url, weight, style }] pointing into public/fonts.
+  fonts: [],
+  // Courses added in the app, next to the catalogue (see src/library.js).
+  customCourses: [],
   // Document colours, fonts and footer (see src/docs/theme.js). Empty = neutral defaults with the office accent.
   docTheme: null,
   currency: 'USD',

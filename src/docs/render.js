@@ -1,6 +1,6 @@
 import { fmtMetric } from '../lib/stats'
 import { MIME } from './content'
-import { docLogos, docTheme } from './theme'
+import { docLogos, docTheme, registerPdfFonts } from './theme'
 
 // Turns a document spec into a file in the client's colours and fonts. The
 // libraries are loaded only when a document is made, so they stay out of the
@@ -14,6 +14,7 @@ const rgb = (hex) => [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 1
 async function toPdf(spec, t) {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
+  const F = await registerPdfFonts(doc, t)
   const W = 210
   const M = 18
   const maxW = W - M * 2
@@ -22,7 +23,7 @@ async function toPdf(spec, t) {
   const set = (hex) => doc.setTextColor(...rgb(hex))
   const fill = (hex) => doc.setFillColor(...rgb(hex))
   const footer = () => {
-    doc.setFont('helvetica', 'normal').setFontSize(8)
+    doc.setFont(F.body, 'normal').setFontSize(8)
     set(t.hex.muted)
     const lg = t.logos.light
     if (lg) doc.addImage(lg.data, lg.type.toUpperCase(), M, 282.6, 26, 26 / lg.ratio)
@@ -43,11 +44,11 @@ async function toPdf(spec, t) {
   fill(t.hex.accent)
   doc.rect(0, 52, W, 2.2, 'F')
   if (t.logos.dark) doc.addImage(t.logos.dark.data, t.logos.dark.type.toUpperCase(), W - M - 40, 7, 40, 40 / t.logos.dark.ratio)
-  doc.setFont('helvetica', 'bold').setFontSize(22)
+  doc.setFont(F.head, 'bold').setFontSize(22)
   set('FFFFFF')
   const title = doc.splitTextToSize(spec.title, maxW)
   doc.text(title.slice(0, 3), M, 24)
-  doc.setFont('helvetica', 'normal').setFontSize(11)
+  doc.setFont(F.body, 'normal').setFontSize(11)
   set(t.hex.accent)
   if (spec.subtitle) doc.text(spec.subtitle, M, 24 + Math.min(title.length, 3) * 9 + 2)
   y = 66
@@ -56,10 +57,10 @@ async function toPdf(spec, t) {
     doc.setFontSize(9.5)
     for (const [k, v] of spec.meta) {
       room(6)
-      doc.setFont('helvetica', 'bold')
+      doc.setFont(F.head, 'bold')
       set(t.hex.muted)
       doc.text(String(k), M, y)
-      doc.setFont('helvetica', 'normal')
+      doc.setFont(F.body, 'normal')
       set(t.hex.ink)
       doc.text(doc.splitTextToSize(String(v), maxW - 34)[0], M + 34, y)
       y += 5.5
@@ -69,13 +70,13 @@ async function toPdf(spec, t) {
 
   for (const sec of spec.sections) {
     room(22)
-    doc.setFont('helvetica', 'bold').setFontSize(14)
+    doc.setFont(F.head, 'bold').setFontSize(14)
     set(t.hex.primary)
     doc.text(sec.heading, M, y)
     fill(t.hex.accent)
     doc.rect(M, y + 2, 14, 1, 'F')
     y += 10
-    doc.setFont('helvetica', 'normal').setFontSize(10.5)
+    doc.setFont(F.body, 'normal').setFontSize(10.5)
     set(t.hex.ink)
     for (const p of sec.paragraphs ?? []) {
       const lines = doc.splitTextToSize(p, maxW)
@@ -110,7 +111,7 @@ async function toPdf(spec, t) {
           doc.setDrawColor(...rgb('E2E5EC'))
           doc.line(M, y - 4.5 + h, M + maxW, y - 4.5 + h)
         }
-        doc.setFont('helvetica', header ? 'bold' : 'normal')
+        doc.setFont(F.body, header ? 'bold' : 'normal')
         set(header ? 'FFFFFF' : t.hex.ink)
         let x = M
         lines.forEach((l, i) => {

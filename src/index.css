@@ -4546,3 +4546,23 @@ kbd {
 .tl-actions .btn { flex: 1; height: 32px; font-size: 12.5px; font-weight: 500; }
 .tl-actions .icon-btn.soft { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--soft); color: var(--muted); }
 .tl-actions .icon-btn.danger:not(:disabled):hover { color: #e5484d; }
+
+/* Cleaner tabs: pipeline, contacts, settings */
+.board { grid-template-columns: repeat(6, minmax(205px, 1fr)); gap: 12px; }
+.column { min-height: 360px; padding: 10px; background: color-mix(in srgb, var(--card) 70%, var(--soft)); }
+.column-body { gap: 10px; }
+.deal { display: flex; flex-direction: column; padding: 12px 12px 10px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20, 20, 30, 0.04); }
+.deal .id { position: static; order: -1; margin-bottom: 8px; letter-spacing: 0.02em; }
+.deal-top { align-items: flex-start; }
+.deal-top b { font-size: 13.5px; line-height: 1.25; }
+.deal-top small { display: block; margin-top: 2px; line-height: 1.35; }
+.deal-bottom { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+.table th { padding: 11px 12px; }
+.table td { padding: 11px 12px; }
+
+.settings-grid { gap: 16px; align-items: start; }
+.toggle-row { padding: 14px 4px; margin-top: 4px; border-top: 1px solid var(--line); }
+.toggle-row small { display: block; margin-top: 2px; line-height: 1.45; max-width: 52ch; }
+.data-actions { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.data-tile { min-height: 112px; }

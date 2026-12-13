@@ -4743,3 +4743,24 @@ body {
 .rep-stats dt,
 .rep-progress small { font-weight: 500; }
 .table th { color: #3d3d44; font-weight: 600; }
+
+/* ===== Overview readability ===== */
+.tag span,
+.mini-tag span { color: #3d3d44; }
+.tag.head span { color: #e8e8ee; }
+.tag.tone-ai span { color: #7a4d00; }
+.cabinet-tag span,
+.cabinet-tag small { color: #3d3d44; }
+.mp-head small,
+.mp-deal small,
+.mp-kpis li span,
+.mp-kpis li small,
+.member-pop .tip,
+.member-pop small,
+.floor-title p,
+.zoom-controls button { color: #2f2f35; }
+.mp-skills span { color: #2f2f35; }
+.floor-title p { font-weight: 500; }
+.floor-title h1 { color: #151515; }
+.controls-hint, .controls-hint span { font-weight: 500; }
+.nova-tag, .nova-tag * { color: inherit; }

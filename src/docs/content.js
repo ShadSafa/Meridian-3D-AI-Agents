@@ -88,8 +88,7 @@ function builders(deal, owner) {
           course ? courseSection(course) : { heading: 'Objectives', bullets: ['Build the skills your team needs to apply immediately at work', 'Use real examples and exercises from your own context', 'Leave participants with tools, templates and a clear action plan', 'Measure results with feedback and follow-up'] },
           { heading: 'Programme and format', table: { head: ['Item', 'Detail'], rows: [...details, ...(course?.days ? [['Duration', `${course.days} day${course.days === 1 ? '' : 's'}${course.hours ? ` · ${course.hours} hours` : ''}`]] : [])] } },
           // Trainer bios and the timeline come from the card (Details tab); they are left out when empty.
-          ...((deal.trainers ?? []).filter((t) => t.name?.trim()).length ? [{ heading: 'Trainer Bios', trainers: deal.trainers.filter((t) => t.name?.trim()) }] : []),
-          ...((deal.milestones ?? []).filter((m) => m.label?.trim()).length ? [{ heading: 'Timeline & Milestones', milestones: deal.milestones.filter((m) => m.label?.trim()) }] : []),
+          ...[trainerSection(deal), timelineSection(deal)].filter(Boolean),
           { heading: 'Investment', table: { head: ['Item', 'Amount'], rows: [[deal.title, deal.value], ...(deal.seatFee ? [['Fee per attendee', Number(deal.seatFee)]] : [])], money: [1] }, paragraphs: ['Fees are quoted before tax. Payment terms: as agreed on acceptance.'] },
           { heading: 'Next steps', bullets: ['Confirm the proposal and preferred dates', `Share the attendee list and any objectives you want emphasised`, `${brand} confirms the trainer, venue and materials`, 'Invitations go out and replies are tracked'] },
         ],
@@ -164,49 +163,104 @@ export async function buildSpec(kind, deal, owner) {
   return make()
 }
 
-// The rep revises a document after the boss's remarks. Returns { spec, handled }
-// where handled lists the indexes of the remarks that were applied. With the AI
-// online it rewrites the spec; offline it applies what it can (such as adding
-// the course outline from the company catalogue) and leaves the rest open.
+const trainerSection = (deal) => {
+  const list = (deal?.trainers ?? []).filter((t) => t.name?.trim())
+  return list.length ? { heading: 'Trainer Bios', trainers: list } : null
+}
+const timelineSection = (deal) => {
+  const list = (deal?.milestones ?? []).filter((m) => m.label?.trim())
+  return list.length ? { heading: 'Timeline & Milestones', milestones: list } : null
+}
+// Puts a section in place of one of the same kind, or before Investment / Next steps, or at the end.
+function putSection(spec, section, same) {
+  if (spec.sections.some(same)) return { ...spec, sections: spec.sections.map((x) => (same(x) ? section : x)) }
+  let at = spec.sections.findIndex((x) => /^investment$/i.test(x.heading))
+  if (at < 0) at = spec.sections.findIndex((x) => /^next steps$/i.test(x.heading))
+  const sections = [...spec.sections]
+  sections.splice(at < 0 ? sections.length : at, 0, section)
+  return { ...spec, sections }
+}
+
+// The rep revises a document after the boss's remarks. Returns { spec, handled, reason, detail }
+// where handled lists the indexes of the remarks that were applied. What the card already holds
+// (the course outline, trainers, timeline) is applied directly; the rest goes to the AI when it
+// is online, and stays open when it is not.
 export async function reviseSpec(spec, remarks, owner, deal) {
   const wantsOutline = (r) => /outline|syllabus|curriculum|agenda|objectives?|course (content|catalog)|catalog(ue)?/i.test(r)
+  const wantsTrainers = (r) => /trainers?|bios?\b|biograph|presenters?|facilitators?|speakers?/i.test(r)
+  const wantsTimeline = (r) => /timeline|milestones?|schedule|roadmap/i.test(r)
   const course = deal ? await courseFor(deal) : null
-  if (online()) {
-    try {
-      const plain = { ...spec }
-      delete plain.csv
-      const ref = course && remarks.some(wantsOutline) ? `\nCompany catalogue entry for this programme (use it for any outline or objectives; keep it as a section shaped {"heading":"Programme outline","course":{...}}):\n${JSON.stringify(courseSection(course).course).slice(0, 3500)}\n` : ''
-      const text = await llm(
-        `Here is a document as JSON:\n${JSON.stringify(plain).slice(0, 6000)}\n${ref}\nThe boss asks for these corrections:\n${remarks.map((r, i) => `${i + 1}. ${r}`).join('\n')}\n\nReturn ONLY the full corrected document as JSON in exactly the same shape. Keep everything the boss did not mention.`,
-        { temperature: 0.2, num_predict: 1800 },
-        undefined,
-        { context: false, priority: 2, model: owner?.model || undefined },
-      )
-      const json = JSON.parse(String(text).match(/\{[\s\S]*\}/)?.[0] ?? '')
-      if (json && typeof json.title === 'string' && Array.isArray(json.sections) && json.sections.length) return { spec: { ...spec, ...json, csv: spec.csv }, handled: remarks.map((_, i) => i) }
-    } catch {
-      // use the offline path below
-    }
-  }
   let next = spec
   const handled = []
-  let noCourse = false
+  const missing = []
+  const verb = /add|include|show|put|missing|lack|need|bio|where|forgot|without/i
   remarks.forEach((r, i) => {
-    if (wantsOutline(r) && course) {
-      const has = next.sections.some((x) => x.course)
-      const section = courseSection(course)
-      const sections = has
-        ? next.sections.map((x) => (x.course ? section : x))
-        : (() => {
-            // replace the generic objectives, or go in after the introduction
-            const at = next.sections.findIndex((x) => /^objectives$/i.test(x.heading))
-            if (at >= 0) return next.sections.map((x, j) => (j === at ? section : x))
-            return [...next.sections.slice(0, 1), section, ...next.sections.slice(1)]
-          })()
-      next = { ...next, sections }
-      handled.push(i)
-    } else if (wantsOutline(r)) noCourse = true
-    else if (/logo/i.test(r)) handled.push(i) // the logo is part of every document's design
+    let did = false
+    if (wantsOutline(r)) {
+      if (!course) missing.push('no-course')
+      else {
+        const section = courseSection(course)
+        if (next.sections.some((x) => x.course)) next = { ...next, sections: next.sections.map((x) => (x.course ? section : x)) }
+        else {
+          // replace the generic objectives, or go in after the introduction
+          const at = next.sections.findIndex((x) => /^objectives$/i.test(x.heading))
+          next = { ...next, sections: at >= 0 ? next.sections.map((x, j) => (j === at ? section : x)) : [...next.sections.slice(0, 1), section, ...next.sections.slice(1)] }
+        }
+        did = true
+      }
+    }
+    if (wantsTrainers(r) && verb.test(r)) {
+      const sec = trainerSection(deal)
+      if (!sec) missing.push('no-trainers')
+      else {
+        next = putSection(next, sec, (x) => x.trainers)
+        did = true
+      }
+    }
+    if (wantsTimeline(r) && verb.test(r)) {
+      const sec = timelineSection(deal)
+      if (!sec) missing.push('no-timeline')
+      else {
+        next = putSection(next, sec, (x) => x.milestones)
+        did = true
+      }
+    }
+    if (/logo/i.test(r)) did = true // the logo is part of every document's design
+    if (did) handled.push(i)
   })
-  return { spec: next, handled, reason: noCourse ? 'no-course' : online() ? 'ai-failed' : 'ai-offline' }
+  const rest = remarks.map((_, i) => i).filter((i) => !handled.includes(i))
+  if (!rest.length) return { spec: next, handled }
+  if (!online()) return { spec: next, handled, reason: missing[0] ?? 'ai-offline' }
+  let detail
+  try {
+    // A short version of the document: big parts the AI should not rewrite are replaced by placeholders.
+    const keep = {}
+    const plain = {
+      title: next.title,
+      subtitle: next.subtitle,
+      meta: next.meta,
+      sections: next.sections.map((x, n) => {
+        if (x.course || x.trainers || x.milestones) {
+          keep[`@${n}`] = x
+          return { heading: x.heading, keep: `@${n}` }
+        }
+        return x
+      }),
+    }
+    const text = await llm(
+      `Here is a document as JSON:\n${JSON.stringify(plain)}\n\nThe boss asks for these corrections:\n${rest.map((i, k) => `${k + 1}. ${remarks[i]}`).join('\n')}\n\nReturn ONLY the full corrected document as JSON in exactly the same shape. Keep everything the boss did not mention, and keep every section that has a "keep" value exactly as it is.`,
+      { temperature: 0.2, num_predict: 3500 },
+      undefined,
+      { context: false, priority: 2, model: owner?.model || undefined },
+    )
+    const json = JSON.parse(String(text).match(/\{[\s\S]*\}/)?.[0] ?? '')
+    if (json && typeof json.title === 'string' && Array.isArray(json.sections) && json.sections.length) {
+      const sections = json.sections.map((x) => (x.keep && keep[x.keep] ? keep[x.keep] : x))
+      return { spec: { ...next, ...json, sections, csv: spec.csv }, handled: remarks.map((_, i) => i) }
+    }
+    detail = 'The AI answered in a form I could not read.'
+  } catch (err) {
+    detail = err?.message ?? ''
+  }
+  return { spec: next, handled, reason: missing[0] ?? 'ai-failed', detail }
 }

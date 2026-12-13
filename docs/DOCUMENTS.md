@@ -85,3 +85,7 @@ On a card's **Details** tab, add the trainers (name, role, credentials, responsi
 ## The trainer library
 
 The **Team** tab has a **Trainers** list shared by every rep: name, role, credentials, industry context and an optional photo (shrunk to a small square). On a card's Details tab, **Add from the trainer library** copies a trainer into that card's Trainers list, where you add what they do on this programme. The photo then appears in the circle on the Trainer Bios slide. Removing a trainer from the library does not change cards that already have them.
+
+## What a rep can do from a remark
+
+Remarks about the **course outline or objectives**, the **trainer bios** or the **timeline** are applied straight from the card (course, Trainers and Timeline on the Details tab), with or without the AI. Remarks about the logo re-draw the document in the company design. Everything else goes to the AI model when it is connected. If the card has no trainers or timeline, the rep says so instead of guessing.

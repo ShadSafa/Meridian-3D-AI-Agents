@@ -5117,3 +5117,20 @@ body {
     flex-wrap: wrap;
   }
 }
+
+/* Skill editor dialog (opens over the Config popup too) */
+.sk-layer {
+  z-index: 120;
+}
+.modal.sk-modal {
+  width: min(820px, 100%);
+}
+.sk-modal .sk-editor {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.sk-modal .sk-text {
+  min-height: 300px;
+}

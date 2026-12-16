@@ -1,7 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { getBlob, putBlob } from '../docs/blobs'
 import { DOC_FORMATS, DOC_SKILLS, MAX_BYTES, SOURCES, builtinSkill, byteLength, makeSkill, parseSkill, serializeSkill, skillText } from '../skills'
 import { availableStarters } from '../starters'
+import { usePortalTarget } from '../lib/usePortalTarget'
 import { toast } from '../store'
 import Icon from './Icon'
 import Markdown from './Markdown'
@@ -20,6 +22,18 @@ export default function SkillManager({ skills = [], onChange, kind }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const input = useRef()
+  const portal = usePortalTarget()
+  // Escape closes only this dialog, not the Config popup behind it.
+  useEffect(() => {
+    if (!edit) return
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      e.stopImmediatePropagation()
+      setEdit(null)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [edit])
   const files = skills.filter((s) => !s.builtin)
   const starters = availableStarters(kind, skills)
 
@@ -239,62 +253,77 @@ export default function SkillManager({ skills = [], onChange, kind }) {
           ))}
         </ul>
 
-        {edit && (
-          <div className="sk-editor">
-            <div className="form-grid">
-              <label>
-                <span>Name</span>
-                <input value={edit.name} onChange={set('name')} placeholder="e.g. Proposals and pricing" />
-              </label>
-              <label>
-                <span>Tags (comma separated)</span>
-                <input value={edit.tags} onChange={set('tags')} placeholder="proposal, pricing, pptx" />
-              </label>
-              <label className="span-all">
-                <span>Short description</span>
-                <input value={edit.description} onChange={set('description')} placeholder="One line about what this skill is for" />
-              </label>
-              {company && (
-                <div className="field span-all">
-                  <span>When it applies</span>
-                  <div className="segmented small">
-                    <button type="button" className={edit.apply !== 'relevant' ? 'active' : ''} onClick={() => setEdit((d) => ({ ...d, apply: 'always' }))}>
-                      Always apply
-                    </button>
-                    <button type="button" className={edit.apply === 'relevant' ? 'active' : ''} onClick={() => setEdit((d) => ({ ...d, apply: 'relevant' }))}>
-                      Apply when relevant
-                    </button>
+        {edit &&
+          createPortal(
+            <div className="modal-layer sk-layer" onPointerDown={(e) => e.target === e.currentTarget && setEdit(null)}>
+              <div className="modal sk-modal" role="dialog" aria-label={edit.id ? 'Edit skill' : 'New skill'}>
+                <header>
+                  <div>
+                    <h3>{edit.id ? 'Edit skill' : 'New skill'}</h3>
+                    <p>{company ? 'Company skill' : 'Skill for this agent'}. Text you paste here, or a whole SKILL.md with its --- header, is saved as the skill.</p>
                   </div>
+                  <button type="button" className="icon-btn ghost" onClick={() => setEdit(null)} aria-label="Close">
+                    <Icon name="x" size={18} />
+                  </button>
+                </header>
+                <div className="sk-editor">
+            <div className="form-grid">
+                    <label>
+                      <span>Name</span>
+                      <input value={edit.name} onChange={set('name')} placeholder="e.g. Proposals and pricing" />
+                    </label>
+                    <label>
+                      <span>Tags (comma separated)</span>
+                      <input value={edit.tags} onChange={set('tags')} placeholder="proposal, pricing, pptx" />
+                    </label>
+                    <label className="span-all">
+                      <span>Short description</span>
+                      <input value={edit.description} onChange={set('description')} placeholder="One line about what this skill is for" />
+                    </label>
+                    {company && (
+                      <div className="field span-all">
+                        <span>When it applies</span>
+                        <div className="segmented small">
+                          <button type="button" className={edit.apply !== 'relevant' ? 'active' : ''} onClick={() => setEdit((d) => ({ ...d, apply: 'always' }))}>
+                            Always apply
+                          </button>
+                          <button type="button" className={edit.apply === 'relevant' ? 'active' : ''} onClick={() => setEdit((d) => ({ ...d, apply: 'relevant' }))}>
+                            Apply when relevant
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div className="sk-tabs">
+                    <div className="segmented small">
+                      <button type="button" className={view === 'write' ? 'active' : ''} onClick={() => setView('write')}>
+                        Write
+                      </button>
+                      <button type="button" className={view === 'preview' ? 'active' : ''} onClick={() => setView('preview')}>
+                        Preview
+                      </button>
+                    </div>
+                    <small>{size(byteLength(edit.body))} of {size(MAX_BYTES)}</small>
+                  </div>
+                  {view === 'write' ? (
+                    <textarea className="sk-text" rows={12} value={edit.body} onChange={set('body')} placeholder={'# What you do\n- Step one\n- Step two\n\nYou can also paste a whole SKILL.md, including its --- header.'} spellCheck="true" />
+                  ) : (
+                    <div className="sk-preview">{edit.body.trim() ? <Markdown text={/^\s*---/.test(edit.body) ? safeBody(edit.body) : edit.body} /> : <p className="hint">Nothing to preview yet.</p>}</div>
+                  )}
+      {error && <p className="sk-error">{error}</p>}
                 </div>
-              )}
-            </div>
-            <div className="sk-tabs">
-              <div className="segmented small">
-                <button type="button" className={view === 'write' ? 'active' : ''} onClick={() => setView('write')}>
-                  Write
-                </button>
-                <button type="button" className={view === 'preview' ? 'active' : ''} onClick={() => setView('preview')}>
-                  Preview
-                </button>
+                <footer>
+                  <button type="button" className="btn light" onClick={() => setEdit(null)}>
+                    Cancel
+                  </button>
+                  <button type="button" className="btn dark" disabled={busy} onClick={saveEdit}>
+                    <Icon name="check" size={16} /> {edit.id ? 'Save skill' : 'Add skill'}
+                  </button>
+                </footer>
               </div>
-              <small>{size(byteLength(edit.body))} of {size(MAX_BYTES)}</small>
-            </div>
-            {view === 'write' ? (
-              <textarea className="sk-text" rows={12} value={edit.body} onChange={set('body')} placeholder={'# What you do\n- Step one\n- Step two\n\nYou can also paste a whole SKILL.md, including its --- header.'} spellCheck="true" />
-            ) : (
-              <div className="sk-preview">{edit.body.trim() ? <Markdown text={/^\s*---/.test(edit.body) ? safeBody(edit.body) : edit.body} /> : <p className="hint">Nothing to preview yet.</p>}</div>
-            )}
-            {error && <p className="sk-error">{error}</p>}
-            <div className="sk-edit-actions">
-              <button type="button" className="btn light" onClick={() => setEdit(null)}>
-                Cancel
-              </button>
-              <button type="button" className="btn dark" disabled={busy} onClick={saveEdit}>
-                <Icon name="check" size={16} /> {edit.id ? 'Save skill' : 'Add skill'}
-              </button>
-            </div>
-          </div>
-        )}
+            </div>,
+            portal,
+          )}
       </div>
     </div>
   )

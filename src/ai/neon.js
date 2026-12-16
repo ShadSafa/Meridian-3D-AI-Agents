@@ -7,14 +7,15 @@ import { findMember, getState, pushChat, setHead, setState, updateMember } from 
 import { runAgentTask } from './agents'
 import { draftEmail } from './email'
 import { coach, online, persona, pipelineLine, readTime, sleep, teamSnapshot, tidy } from './nova'
-import { agentExtra, styleOf } from '../agentCfg'
+import { agentExtra } from '../agentCfg'
+import { agentStyle } from './skills'
 import { PACK, cap, fill, packVars } from '../pack'
 import { llmChat } from './provider'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
 // The head agent's name and role come from the office pack (and the Agent Config popup).
 const { item, items, worker } = PACK.terms
-const headSystem = () => `${persona()}\n${fill(PACK.headPrompt, packVars())}\n${styleOf(agentExtra('head'))}`
+const headSystem = (job = '') => `${persona()}\n${fill(PACK.headPrompt, packVars())}\n${agentStyle('head', job)}`
 
 const TOOLS = [
   ['coach_member', `Send ${PACK.coach.name} to coach one ${worker}.`, { name: `First name of the ${worker}` }],
@@ -158,7 +159,7 @@ export async function askNeon(text) {
     else {
       const s = getState()
       const msg = await llmChat({
-        messages: [{ role: 'system', content: `${headSystem()}\n\nLive data:\n${teamSnapshot(s)}` }, ...s.chat.slice(-8).map(({ role, content }) => ({ role, content }))],
+        messages: [{ role: 'system', content: `${headSystem(text)}\n\nLive data:\n${teamSnapshot(s)}` }, ...s.chat.slice(-8).map(({ role, content }) => ({ role, content }))],
         tools: TOOLS,
         options: { temperature: agentExtra('head').temperature ?? 0.5, num_predict: 220 },
         priority: 2,

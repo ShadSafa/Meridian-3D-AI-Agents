@@ -4899,3 +4899,221 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- SKILL.md skills (Config > Skills, Settings > Company skills) ---- */
+.skill-mgr {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.doc-abilities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.doc-ability {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+}
+.sk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.sk-head h4 {
+  margin: 0;
+}
+.sk-actions-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sk-starter {
+  height: 32px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  max-width: 170px;
+}
+.sk-empty {
+  margin: 12px 0;
+  font-size: 13px;
+  color: #3d3d44;
+}
+.sk-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.sk-main {
+  flex: 1;
+  min-width: 0;
+}
+.sk-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sk-title b {
+  font-size: 13.5px;
+}
+.sk-main p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #3d3d44;
+}
+.sk-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--soft-2, #ececf0);
+  color: #3d3d44;
+}
+.sk-badge.custom {
+  background: var(--accent-soft, #fde8df);
+  color: #8a3a15;
+}
+.sk-badge.starter {
+  background: #e6efff;
+  color: #244a99;
+}
+.sk-badge.converted {
+  background: #f1ecff;
+  color: #4b3a99;
+}
+.sk-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.sk-meta small {
+  font-size: 11.5px;
+  color: #55555c;
+}
+.sk-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 11.5px;
+  color: #3d3d44;
+}
+.sk-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.sk-item .segmented {
+  flex: none;
+}
+.sk-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.5);
+}
+.sk-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sk-tabs small {
+  font-size: 12px;
+  color: #55555c;
+}
+.sk-text {
+  width: 100%;
+  min-height: 240px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #26262b;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.sk-preview {
+  min-height: 240px;
+  max-height: 420px;
+  overflow: auto;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.sk-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b3261e;
+}
+.sk-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.md {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #26262b;
+}
+.md h2,
+.md h3,
+.md h4,
+.md h5 {
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+.md h2 {
+  font-size: 16px;
+}
+.md p {
+  margin: 6px 0;
+}
+.md ul,
+.md ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.md code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 12.5px;
+}
+@media (max-width: 700px) {
+  .sk-item {
+    flex-wrap: wrap;
+  }
+}

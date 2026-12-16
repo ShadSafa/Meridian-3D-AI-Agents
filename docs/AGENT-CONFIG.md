@@ -37,7 +37,7 @@ Team members: on the member record (same place as their look and numbers, so it 
 
 **KPIs** – the core figures (monthly target, sales, items won, calls) plus any number of role KPIs. Each KPI has a name, a unit (number, money, percent), a current value and a target. "Add <role> KPIs" suggests a set from the agent's role (Sales, Support, Recruiting, Real estate, Marketing, Operations). KPIs show with progress bars on the agent's card.
 
-**Skills** – the overall skill multiplier (win rate at the final stage) and a list of named skills, each rated Beginner to Expert. Skills are added to the agent's prompts, so they shape how it writes and talks.
+**Skills** – the overall skill multiplier (win rate at the final stage), the four document abilities (PDF, PowerPoint, Excel, Word: only agents with an ability can file that kind of document) and the agent's SKILL.md files. Skills go into the agent's prompts. The head agent and the coach have a Skills tab too. See [SKILLS.md](SKILLS.md).
 
 ## KPIs that drive the agent's work
 

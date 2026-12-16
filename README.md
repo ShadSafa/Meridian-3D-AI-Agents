@@ -102,6 +102,7 @@ src/store.js   Global store with localStorage persistence
 - Requires a WebGL-capable browser. Built with React 19, three.js, @react-three/fiber and @react-three/drei.
 
 - [`docs/AGENT-CONFIG.md`](docs/AGENT-CONFIG.md): the right-click **Config** popup for every agent.
+- [`docs/SKILLS.md`](docs/SKILLS.md): SKILL.md skills for each agent, company rules, starter skills for a pack.
 
 ## Starting a new client
 

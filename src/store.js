@@ -6,6 +6,7 @@ import { SEED_DEALS, syncDealCounter } from './data/crm'
 import { SEED_MEMBERS, withNewRoster } from './data/team'
 import { setMoneyFormat } from './lib/stats'
 import { session } from './session'
+import { seedSettings, seedSkills } from './starters'
 
 function load(key) {
   try {
@@ -18,7 +19,7 @@ function load(key) {
 // Shared data from the server when there is one (a brand-new server starts
 // from this browser's data, or the demo data), else browser storage.
 const saved = session.workspace ?? load(STORAGE_KEY) ?? {}
-const settings = withClientDesign(saved.settings)
+const settings = seedSettings(withClientDesign(saved.settings))
 setMoneyFormat(settings.currency, settings.locale)
 applyAgentOverrides(settings.agents)
 if (saved.deals) syncDealCounter(saved.deals)
@@ -28,7 +29,7 @@ if (saved.deals) syncDealCounter(saved.deals)
 let state = {
   settings,
   // Transient on-floor state never survives a reload.
-  members: (saved.members ? withNewRoster(saved.members) : SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false, lounge: false })),
+  members: (saved.members ? withNewRoster(saved.members).map(seedSkills) : SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false, lounge: false })),
   deals: saved.deals ?? SEED_DEALS,
   activity: [],
   toasts: [],
@@ -176,7 +177,7 @@ export const persistable = ({ members, deals, emails, settings }) => ({
 // people), keeping each member's on-floor state.
 export function applyWorkspace(data) {
   const prev = JSON.stringify(state.settings.agents ?? {})
-  const nextSettings = withClientDesign(data.settings)
+  const nextSettings = seedSettings(withClientDesign(data.settings))
   setMoneyFormat(nextSettings.currency, nextSettings.locale)
   applyAgentOverrides(nextSettings.agents)
   syncDealCounter(data.deals)
@@ -184,7 +185,7 @@ export function applyWorkspace(data) {
     settings: nextSettings,
     deals: data.deals,
     emails: (data.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
-    members: withNewRoster(data.members).map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, lounge: false, ...s.members.find((x) => x.id === m.id), ...m })),
+    members: withNewRoster(data.members).map(seedSkills).map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, lounge: false, ...s.members.find((x) => x.id === m.id), ...m })),
     agentsRev: JSON.stringify(nextSettings.agents ?? {}) === prev ? s.agentsRev : s.agentsRev + 1,
   }))
 }

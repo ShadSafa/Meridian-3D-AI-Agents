@@ -2,6 +2,7 @@ import { DEFAULT_SETTINGS } from './config'
 import { OPEN_STAGES, SEED_DEALS, STAGES, nextDealId, syncDealCounter } from './data/crm'
 import { makeMember } from './data/looks'
 import { SEED_MEMBERS } from './data/team'
+import { seedSkills } from './starters'
 import { getState, setState, toast, updateSettings } from './store'
 
 function download(name, text, type) {
@@ -37,7 +38,7 @@ function normaliseDeal(d, members) {
 // Accepts a file exported by exportWorkspace(), or any { members, deals } JSON.
 export function importWorkspace(json) {
   const data = typeof json === 'string' ? JSON.parse(json) : json
-  const members = (data.members ?? []).map(makeMember)
+  const members = (data.members ?? []).map(makeMember).map(seedSkills)
   if (!members.length) throw new Error('The file has no "members" array.')
   const deals = (data.deals ?? []).map((d) => normaliseDeal(d, members))
   syncDealCounter(deals)

@@ -3,7 +3,8 @@ import { fmtMetric, fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '.
 import { walking } from '../scene/nav'
 import { findMember, getState, pushActivity, setNova, updateMember } from '../store'
 import { PACK, fill, packVars } from '../pack'
-import { agentExtra, kpiBrief, styleOf } from '../agentCfg'
+import { agentExtra, kpiBrief } from '../agentCfg'
+import { agentStyle } from './skills'
 import { llmChat } from './provider'
 import { LOST, OPEN_STAGES, WON } from '../data/crm'
 
@@ -97,7 +98,7 @@ async function coachingTip(member) {
     try {
       const coachCfg = agentExtra('coach')
       const tip = await llm(
-        `You are ${PACK.coach.name}, the coach robot. ${styleOf(coachCfg)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
+        `You are ${PACK.coach.name}, the coach robot. ${agentStyle('coach', `coaching ${member.role} ${member.name}`)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
         { temperature: coachCfg.temperature ?? 0.9, num_predict: 70 },
         persona(),
         { model: coachCfg.model || undefined, meta: { agent: 'coach', who: PACK.coach.name, job: 'coach' } },

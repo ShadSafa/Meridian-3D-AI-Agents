@@ -1,6 +1,7 @@
 import { HEAD } from './data/team'
 import { fmtMoney } from './lib/stats'
 import { PACK } from './pack'
+import { starterSkills } from './starters'
 
 // Per-agent configuration that lives outside the office pack.
 //
@@ -29,8 +30,9 @@ export function applyAgentOverrides(agents = {}) {
   PACK.head.role = HEAD.role = h.role?.trim() || base.head.role
   PACK.head.look = HEAD.look = { ...base.head.look, ...h.look }
   PACK.coach.name = c.name?.trim() || base.coach.name
-  extra.head = { instructions: h.instructions ?? '', model: h.model ?? '', temperature: h.temperature }
-  extra.coach = { instructions: c.instructions ?? '', model: c.model ?? '', temperature: c.temperature }
+  // Skills: what was saved, or the pack's starter for the head and the coach.
+  extra.head = { instructions: h.instructions ?? '', model: h.model ?? '', temperature: h.temperature, skills: h.skills ?? starterSkills('head') }
+  extra.coach = { instructions: c.instructions ?? '', model: c.model ?? '', temperature: c.temperature, skills: c.skills ?? starterSkills('coach') }
 }
 
 export const agentExtra = (kind) => extra[kind] ?? {}
@@ -49,8 +51,6 @@ export const KPI_PRESETS = [
 ]
 export const presetFor = (role = '') => KPI_PRESETS.find(([re]) => re.test(role))
 
-export const SKILL_SUGGESTIONS = ['Negotiation', 'Cold outreach', 'Discovery calls', 'Objection handling', 'Closing', 'Follow-up discipline', 'Product knowledge', 'Writing', 'Data analysis', 'Customer empathy', 'Scheduling', 'PDF documents', 'PowerPoint decks', 'Excel sheets', 'Word documents']
-export const LEVELS = ['Beginner', 'Developing', 'Solid', 'Strong', 'Expert']
 
 let kpiSeq = 0
 export const newKpi = (k = {}) => ({ id: `k${Date.now().toString(36)}${kpiSeq++}`, label: '', unit: 'number', value: 0, target: 0, ...k })
@@ -95,10 +95,10 @@ export function fmtKpi(k, money = (v) => String(v)) {
   return k.unit === 'money' ? money(v) : k.unit === 'percent' ? `${v}%` : String(v)
 }
 
-// The line added to an agent's prompt from its tone, skills and custom instructions.
+// The line added to an agent's prompt from its tone and custom instructions.
+// Its skills are added separately (src/ai/skills.js).
 export function styleOf(who) {
   const parts = []
-  if (who.skills?.length) parts.push(`Your strengths: ${who.skills.map((s) => `${s.name} (${LEVELS[(s.level ?? 3) - 1] ?? 'Solid'})`).join(', ')}.`)
   if (who.tone) parts.push(`Your tone is ${who.tone}.`)
   if (who.instructions?.trim()) parts.push(who.instructions.trim())
   const kpis = kpiBrief(who)

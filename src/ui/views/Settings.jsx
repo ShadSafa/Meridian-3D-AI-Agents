@@ -7,6 +7,7 @@ import AccessCard from '../AccessCard'
 import AdapterCard from '../AdapterCard'
 import AiProviderForm from '../AiProviderForm'
 import AiUsageCard from '../AiUsageCard'
+import SkillManager from '../SkillManager'
 import { session } from '../../session'
 import { Choice, Swatches } from '../controls'
 import Icon from '../Icon'
@@ -146,6 +147,16 @@ export default function Settings() {
         </Card>
 
         <AiUsageCard />
+
+        <Card>
+          <div className="card-head">
+            <div>
+              <h3>Company skills</h3>
+              <p>Rules, regulations and know-how that every agent follows, {PACK.head.name} and {PACK.coach.name} included.</p>
+            </div>
+          </div>
+          <SkillManager kind="company" skills={settings.skills ?? []} onChange={(skills) => updateSettings({ skills })} />
+        </Card>
 
         <Card className="span-2">
           <div className="card-head">

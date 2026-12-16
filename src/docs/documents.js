@@ -1,6 +1,7 @@
 import { addHistory, moveDeal } from '../crm'
 import { sleep } from '../ai/nova'
 import { PACK } from '../pack'
+import { DOC_SKILLS, builtinSkill, hasBuiltin } from '../skills'
 import { findMember, getState, pushActivity, setState, toast, updateMember } from '../store'
 import { deleteBlob, downloadBlob, putBlob } from './blobs'
 import { EXT, FORMATS, KINDS, buildSpec, reviseSpec } from './content'
@@ -13,10 +14,11 @@ import { renderDocument } from './render'
 // | revising (the rep is on it) | approved. The bytes are stored by blobs.js.
 
 // ---- skills: a rep can make a format if they have its skill ----
-export const DOC_SKILLS = { pdf: 'PDF documents', pptx: 'PowerPoint decks', xlsx: 'Excel sheets', docx: 'Word documents' }
-export const hasDocSkill = (member, format) => Boolean(member?.skills?.some((s) => s.name === DOC_SKILLS[format]))
+// The four document abilities are built-in skills (see src/skills.js), switched on per agent in Config > Skills.
+export { DOC_SKILLS }
+export const hasDocSkill = hasBuiltin
 export const teachDocSkill = (memberId, format) =>
-  updateMember(memberId, (m) => (hasDocSkill(m, format) ? {} : { skills: [...(m.skills ?? []), { name: DOC_SKILLS[format], level: 3 }] }))
+  updateMember(memberId, (m) => (hasBuiltin(m, format) ? {} : { skills: [...(m.skills ?? []), builtinSkill(format)] }))
 
 const uid = () => `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
 const slug = (t) => String(t).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)

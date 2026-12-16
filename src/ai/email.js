@@ -4,7 +4,7 @@ import { fmtMetric } from '../lib/stats'
 import { findMember, getState, nextId, pushActivity, setState, updateMember } from '../store'
 import { attendeeSummary } from '../lib/attendees'
 import { online } from './nova'
-import { styleOf } from '../agentCfg'
+import { agentStyle } from './skills'
 import { llmChat } from './provider'
 import { bumpKpis } from '../kpis'
 
@@ -36,7 +36,7 @@ async function generate(deal, rep) {
         messages: [
           {
             role: 'system',
-            content: `You are ${rep?.name ?? `a ${PACK.terms.worker}`}, ${rep?.role ?? PACK.defaultRole} at ${getState().settings.brand}. You write short, warm, professional emails to ${PACK.terms.client}s. Output only the email: a 'Subject:' line, a blank line, then the body with greeting and sign-off. Under 140 words. No placeholders in square brackets. ${rep ? styleOf(rep) : ''}`,
+            content: `You are ${rep?.name ?? `a ${PACK.terms.worker}`}, ${rep?.role ?? PACK.defaultRole} at ${getState().settings.brand}. You write short, warm, professional emails to ${PACK.terms.client}s. Output only the email: a 'Subject:' line, a blank line, then the body with greeting and sign-off. Under 140 words. No placeholders in square brackets. ${rep ? agentStyle(rep, `email ${deal.stage} ${stageOf(deal.stage)?.email?.goal ?? ''} ${deal.title}`) : ''}`,
           },
           {
             role: 'user',

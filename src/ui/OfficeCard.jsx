@@ -1,4 +1,4 @@
-import { LEVELS, fmtKpi } from '../agentCfg'
+import { fmtKpi } from '../agentCfg'
 import { PACK } from '../pack'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
@@ -94,8 +94,8 @@ function MemberPopup() {
       {member.skills?.length > 0 && (
         <div className="mp-skills">
           {member.skills.map((s) => (
-            <span key={s.name} title={LEVELS[s.level - 1]}>
-              {s.name} {'●'.repeat(s.level)}
+            <span key={s.id ?? s.name} title={s.description || s.name}>
+              {s.name}
             </span>
           ))}
         </div>

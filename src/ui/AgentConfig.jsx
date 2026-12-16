@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { LEVELS, SKILL_SUGGESTIONS, TONES, newKpi, presetFor, sourcesFor } from '../agentCfg'
+import { TONES, newKpi, presetFor, sourcesFor } from '../agentCfg'
 import { ACCESSORIES, HAIR_COLORS, HAIR_STYLES, OUTFITS, SHIRT_COLORS, SKIN_TONES } from '../data/looks'
 import { PACK, cap } from '../pack'
 import { closeConfig, findMember, getState, saveAgentOverride, setState, toast, useStore } from '../store'
@@ -10,11 +10,13 @@ import CharacterPreview from './CharacterPreview'
 import { Choice, Swatches } from './controls'
 import Icon from './Icon'
 import { metric } from '../metrics'
+import { starterSkills } from '../starters'
+import SkillManager from './SkillManager'
 
 const TABS = {
   member: [['profile', 'Profile'], ['kpis', 'KPIs'], ['skills', 'Skills'], ['look', 'Look'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
-  head: [['profile', 'Profile'], ['look', 'Look'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
-  coach: [['profile', 'Profile'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
+  head: [['profile', 'Profile'], ['skills', 'Skills'], ['look', 'Look'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
+  coach: [['profile', 'Profile'], ['skills', 'Skills'], ['behaviour', 'Behaviour'], ['model', 'AI model']],
 }
 const POSES = [['wave', 'Wave'], ['talk', 'On call'], ['champion', 'Cheer'], ['walk', 'Walk'], ['smokeStand', 'Smoke']]
 
@@ -23,8 +25,8 @@ function initialDraft(config) {
   if (config.kind === 'member') return config.draft ?? { ...findMember(config.id) }
   const { agents } = getState().settings
   if (config.kind === 'head')
-    return { name: PACK.head.name, role: PACK.head.role, look: { ...PACK.head.look }, tone: '', instructions: '', model: '', temperature: 0.5, ...agents?.head }
-  return { name: PACK.coach.name, tone: '', instructions: '', model: '', temperature: 0.9, ...agents?.coach }
+    return { name: PACK.head.name, role: PACK.head.role, look: { ...PACK.head.look }, tone: '', instructions: '', model: '', temperature: 0.5, skills: starterSkills('head'), ...agents?.head }
+  return { name: PACK.coach.name, tone: '', instructions: '', model: '', temperature: 0.9, skills: starterSkills('coach'), ...agents?.coach }
 }
 
 function Range({ label, hint, value, min, max, step, onChange, format = (v) => v }) {
@@ -141,52 +143,14 @@ function KpiTab({ draft, set }) {
   )
 }
 
-// What the agent is good at. Strengths go into its prompts; the win-rate
-// multiplier decides how often it closes at the final stage.
-function SkillsTab({ draft, set }) {
-  const skills = draft.skills ?? []
-  const [name, setName] = useState('')
-  const add = (n) => {
-    const t = n.trim()
-    if (!t || skills.some((s) => s.name.toLowerCase() === t.toLowerCase())) return
-    set('skills')([...skills, { name: t, level: 3 }])
-    setName('')
-  }
-  const level = (n, l) => set('skills')(skills.map((s) => (s.name === n ? { ...s, level: l } : s)))
+// What the agent knows how to do: SKILL.md files that go into its prompts. For a
+// team member, the win-rate multiplier also lives here: it decides how often
+// the agent closes at the final stage.
+function SkillsTab({ draft, set, kind }) {
   return (
     <>
-      <Range label="Overall skill" hint={`How often this agent wins a ${PACK.terms.item} at the final stage.`} min={0.5} max={1.5} step={0.05} value={draft.skill} onChange={set('skill')} format={(v) => v.toFixed(2)} />
-      <div className="cfg-section">
-        <h4>Skills</h4>
-        {skills.length === 0 && <p className="hint">Add the skills this agent is strong at. They shape how it writes and talks.</p>}
-        {skills.map((s) => (
-          <div key={s.name} className="skill-row">
-            <b>{s.name}</b>
-            <div className="skill-dots" role="radiogroup" aria-label={`${s.name} level`}>
-              {LEVELS.map((l, i) => (
-                <button key={l} type="button" role="radio" aria-checked={s.level === i + 1} className={s.level >= i + 1 ? 'on' : ''} title={l} onClick={() => level(s.name, i + 1)} />
-              ))}
-            </div>
-            <small>{LEVELS[s.level - 1]}</small>
-            <button type="button" className="icon-btn ghost" onClick={() => set('skills')(skills.filter((x) => x.name !== s.name))} aria-label={`Remove ${s.name}`}>
-              <Icon name="x" size={16} />
-            </button>
-          </div>
-        ))}
-        <div className="cfg-actions">
-          <input className="text-input" placeholder="Add a skill…" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add(name)} />
-          <button type="button" className="btn light sm" onClick={() => add(name)}>
-            <Icon name="plus" size={14} /> Add
-          </button>
-        </div>
-        <div className="suggest">
-          {SKILL_SUGGESTIONS.filter((n) => !skills.some((s) => s.name === n)).map((n) => (
-            <button key={n} type="button" onClick={() => add(n)}>
-              + {n}
-            </button>
-          ))}
-        </div>
-      </div>
+      {kind === 'member' && <Range label="Overall skill" hint={`How often this agent wins a ${PACK.terms.item} at the final stage.`} min={0.5} max={1.5} step={0.05} value={draft.skill} onChange={set('skill')} format={(v) => v.toFixed(2)} />}
+      <SkillManager skills={draft.skills ?? []} onChange={set('skills')} kind={kind} />
     </>
   )
 }
@@ -292,7 +256,7 @@ function AgentConfigForm({ config }) {
           )}
 
           {tab === 'kpis' && isMember && <KpiTab draft={draft} set={set} />}
-          {tab === 'skills' && isMember && <SkillsTab draft={draft} set={set} />}
+          {tab === 'skills' && <SkillsTab draft={draft} set={set} kind={kind} />}
 
           {tab === 'look' && (
             <>

@@ -1,7 +1,8 @@
 import { FLOOR_SEATS } from '../config'
 import { moveDeal } from '../crm'
 import { LOST, OPEN_STAGES, WON, companyOf, stageOf } from '../data/crm'
-import { focusOf, styleOf } from '../agentCfg'
+import { focusOf } from '../agentCfg'
+import { agentStyle } from './skills'
 import { bumpKpis } from '../kpis'
 import { fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
@@ -66,7 +67,7 @@ export async function runAgentTask(repId, dealId) {
       text = await llm(
         fill(job.prompt, vars),
         { temperature: rep.temperature ?? 0.8, num_predict: 70 },
-        `${persona()}\nYou are ${rep.name}, ${rep.role}. ${styleOf(rep)} Reply with just the sentence, no quotes.`,
+        `${persona()}\nYou are ${rep.name}, ${rep.role}. ${agentStyle(rep, `${job.title} ${deal.stage} ${deal.title}`)}\n\nReply with just the sentence, no quotes.`,
         { context: false, priority: 0, model: rep.model || undefined, meta: { agent: 'rep', who: rep.name, job: 'deal' } },
       )
     } catch {

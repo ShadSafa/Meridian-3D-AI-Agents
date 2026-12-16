@@ -1,5 +1,6 @@
 import { PACK } from '../pack'
 import { pastMonths } from '../metrics'
+import { seedSkills } from '../starters'
 
 // Office floor plan, in world units. The camera looks at it from the +z side.
 export const LAYOUT = {
@@ -33,7 +34,7 @@ export const HEAD = {
   look: PACK.head.look,
 }
 
-export const SEED_MEMBERS = PACK.roster.map((m) => ({
+export const SEED_MEMBERS = PACK.roster.map((m) => seedSkills({
   ...m,
   task: m.accessory === 'headset' ? 'calling' : 'typing',
   celebrateUntil: 0,

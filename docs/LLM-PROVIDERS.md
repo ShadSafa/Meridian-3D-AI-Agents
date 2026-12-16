@@ -51,3 +51,12 @@ cp .env.example .env       # add LLM_API_KEY
 npm run server             # gateway on :3000
 npm run dev                # dashboard on :5173, /api proxied to the gateway
 ```
+
+## AI usage and budget
+
+The gateway counts the tokens of every call it makes (input and output, from the provider's reply) and keeps the totals in `DATA_DIR/usage.json`, so they survive restarts. Each call is tagged with the agent (rep, head, coach) and the job (deal work, email, coaching, chat, document).
+
+- **Prices:** `server/prices.json` holds one entry per model, in US dollars per million tokens. They are **estimates**: check them against your provider's price list and edit them. A model with no entry is counted in calls and tokens but not in cost.
+- **Budget:** Settings > AI usage and budget. Set a monthly amount and choose what happens at 100%: stop AI calls (everyone uses the built-in offline text until the month ends or the budget is raised) or keep going and warn. A warning appears at 80% either way.
+- **Who can change it:** an admin (`ADMIN_TOKEN` or a signed-in admin). On a single-user install with neither, anyone can.
+- **Set a hard limit with your provider too.** The app counts only the calls it makes itself. In the Anthropic Console, set a monthly spend limit on the workspace for the key you use here.

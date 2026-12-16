@@ -3,6 +3,7 @@
 // API. The browser never sees an API key.
 import fs from 'node:fs'
 import path from 'node:path'
+import { budgetStatus, cleanMeta, record, recordBlocked } from './usage.js'
 
 const DATA_DIR = process.env.DATA_DIR ?? path.resolve('data')
 const FILE = path.join(DATA_DIR, 'llm.json')
@@ -111,7 +112,9 @@ function toAnthropic({ messages = [], tools, options = {} }, model) {
 
 function fromAnthropic(data) {
   const blocks = data.content ?? []
+  const u = data.usage ?? {}
   return {
+    usage: { input: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), output: u.output_tokens ?? 0 },
     content: blocks.filter((b) => b.type === 'text').map((b) => b.text).join(''),
     tool_calls: blocks.filter((b) => b.type === 'tool_use').map((b) => ({ function: { name: b.name, arguments: b.input ?? {} } })),
   }
@@ -131,7 +134,7 @@ function toOpenAI({ messages = [], tools, options = {} }, model, baseUrl) {
 
 function fromOpenAI(data) {
   const msg = data.choices?.[0]?.message ?? {}
-  return { content: msg.content ?? '', tool_calls: msg.tool_calls ?? [] }
+  return { usage: { input: data.usage?.prompt_tokens ?? 0, output: data.usage?.completion_tokens ?? 0 }, content: msg.content ?? '', tool_calls: msg.tool_calls ?? [] }
 }
 
 async function post(url, headers, body) {
@@ -146,13 +149,12 @@ async function post(url, headers, body) {
   return { ok: res.ok, status: res.status, data, text }
 }
 
-export async function chat(request) {
-  const c = resolveConfig()
-  if (!c.configured) throw Object.assign(new Error('No LLM provider configured'), { status: 503 })
+// One call to the provider. Resolves to the reply plus the model used and its token counts.
+async function send(request, c) {
   let upstream
+  const model = pickModel(request.model, c.model)
   if (c.kind === 'anthropic') {
     const headers = { 'x-api-key': c.apiKey, 'anthropic-version': '2023-06-01' }
-    const model = pickModel(request.model, c.model)
     const body = toAnthropic(request, model)
     upstream = await post(`${c.baseUrl}/v1/messages`, headers, body)
     // Some models reject a temperature: retry once without it.
@@ -160,12 +162,31 @@ export async function chat(request) {
       delete body.temperature
       upstream = await post(`${c.baseUrl}/v1/messages`, headers, body)
     }
-    if (upstream.ok) return fromAnthropic(upstream.data)
+    if (upstream.ok) return { model, ...fromAnthropic(upstream.data) }
   } else {
     const headers = c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}
-    upstream = await post(`${c.baseUrl}/chat/completions`, headers, toOpenAI(request, pickModel(request.model, c.model), c.baseUrl))
-    if (upstream.ok) return fromOpenAI(upstream.data)
+    upstream = await post(`${c.baseUrl}/chat/completions`, headers, toOpenAI(request, model, c.baseUrl))
+    if (upstream.ok) return { model, ...fromOpenAI(upstream.data) }
   }
   const detail = upstream.data?.error?.message ?? upstream.data?.error ?? upstream.text.slice(0, 200)
-  throw Object.assign(new Error(`Provider error ${upstream.status}: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`), { status: 502 })
+  throw Object.assign(new Error(`Provider error ${upstream.status}: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`), { status: 502, model })
+}
+
+export async function chat(request) {
+  const c = resolveConfig()
+  if (!c.configured) throw Object.assign(new Error('No LLM provider configured'), { status: 503 })
+  // Refuse the call when the budget is set to stop at 100% and is used up.
+  if (budgetStatus().state === 'stopped') {
+    recordBlocked()
+    throw Object.assign(new Error('The monthly AI budget is used up, so the built-in assistant is answering. Raise the budget in Settings to continue.'), { status: 402, budget: true })
+  }
+  const meta = cleanMeta(request.meta)
+  try {
+    const { usage, model, ...reply } = await send(request, c)
+    record({ ...meta, model, input: usage?.input, output: usage?.output })
+    return reply
+  } catch (err) {
+    record({ ...meta, model: err.model ?? pickModel(request.model, c.model), failed: true, error: err.message })
+    throw err
+  }
 }

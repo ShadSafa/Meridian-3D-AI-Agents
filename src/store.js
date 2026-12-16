@@ -56,7 +56,7 @@ let state = {
   emails: (saved.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
   emailOpen: null,
   approvals: [],
-  ai: { status: 'checking', model: null, provider: null, models: [] },
+  ai: { status: 'checking', model: null, provider: null, models: [], budget: 'off' },
   chat: [
     {
       id: 0,

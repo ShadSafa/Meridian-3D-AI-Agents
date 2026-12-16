@@ -43,15 +43,16 @@ function pump() {
 // messages: [{ role: 'system' | 'user' | 'assistant', content }]
 // tools:    [{ type: 'function', function: { name, description, parameters } }]
 // model:    optional per-agent model (only honoured if the server allows it)
+// meta:     { agent: rep | hady | coach, who: name, job: deal | email | coach | chat | document }, for the usage count
 // options:  { temperature, num_predict }   (num_predict = max output tokens)
 // Resolves to { content, tool_calls: [{ function: { name, arguments } }] }.
-export function llmChat({ messages, tools, options, priority = 1, model }) {
+export function llmChat({ messages, tools, options, priority = 1, model, meta }) {
   return new Promise((resolve, reject) => {
     const run = async () => {
       const res = await apiFetch(`${BASE}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, tools, options, model }),
+        body: JSON.stringify({ messages, tools, options, model, meta }),
       })
       if (!res.ok) throw new Error(`Gateway responded ${res.status}`)
       return res.json()

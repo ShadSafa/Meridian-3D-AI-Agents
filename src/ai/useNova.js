@@ -1,21 +1,30 @@
 import { useEffect } from 'react'
-import { getState, setState } from '../store'
+import { getState, setState, toast } from '../store'
 import { agentTick } from './agents'
 import { isLeader } from '../sync'
 import { coachSomeone } from './nova'
 import { getStatus } from './provider'
 
+function budgetToast(state) {
+  if (state === 'warn') toast({ tone: 'info', title: 'AI budget at 80%', body: 'This month’s AI spend is close to the budget. See Settings > AI usage.' })
+  else if (state === 'stopped') toast({ tone: 'info', title: 'AI budget used up', body: 'AI calls are paused and the built-in assistant answers until you raise the budget.' })
+  else if (state === 'over') toast({ tone: 'info', title: 'AI budget passed', body: 'The monthly budget is used up. AI calls continue, as you chose.' })
+}
+
 // Asks the gateway whether an AI provider is configured. Without one, the
 // built-in rule-based assistant keeps everything working.
 async function probe() {
   const info = await getStatus().catch(() => null)
-  const status = info?.configured ? 'online' : 'offline'
+  // A spent budget set to stop switches the AI off: everyone falls back to the built-in text.
+  const budget = info?.budget ?? 'off'
+  const status = info?.configured && budget !== 'stopped' ? 'online' : 'offline'
   const model = info?.configured ? info.model : null
   const provider = info?.configured ? info.label : null
   const models = info?.models ?? []
   const { ai } = getState()
-  if (ai.status === status && ai.model === model && ai.provider === provider && ai.models.join() === models.join()) return
-  setState({ ai: { status, model, provider, models } })
+  if (ai.status === status && ai.model === model && ai.provider === provider && ai.models.join() === models.join() && ai.budget === budget) return
+  setState({ ai: { status, model, provider, models, budget } })
+  if (budget !== ai.budget && ai.status !== 'checking') budgetToast(budget)
 }
 
 function autopilot() {

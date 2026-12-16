@@ -47,7 +47,7 @@ function facts(deal, owner) {
 async function write(prompt, fallback, owner) {
   if (!online()) return fallback
   try {
-    const text = await llm(prompt, { temperature: owner?.temperature ?? 0.6, num_predict: 140 }, undefined, { context: false, priority: 2, model: owner?.model || undefined })
+    const text = await llm(prompt, { temperature: owner?.temperature ?? 0.6, num_predict: 140 }, undefined, { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document' } })
     const clean = String(text ?? '').replace(/\*+/g, '').trim()
     return clean.length > 40 ? clean : fallback
   } catch {
@@ -251,7 +251,7 @@ export async function reviseSpec(spec, remarks, owner, deal) {
       `Here is a document as JSON:\n${JSON.stringify(plain)}\n\nThe boss asks for these corrections:\n${rest.map((i, k) => `${k + 1}. ${remarks[i]}`).join('\n')}\n\nReturn ONLY the full corrected document as JSON in exactly the same shape. Keep everything the boss did not mention, and keep every section that has a "keep" value exactly as it is.`,
       { temperature: 0.2, num_predict: 3500 },
       undefined,
-      { context: false, priority: 2, model: owner?.model || undefined },
+      { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document' } },
     )
     const json = JSON.parse(String(text).match(/\{[\s\S]*\}/)?.[0] ?? '')
     if (json && typeof json.title === 'string' && Array.isArray(json.sections) && json.sections.length) {

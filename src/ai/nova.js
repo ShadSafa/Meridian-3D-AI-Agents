@@ -59,9 +59,10 @@ export function teamSnapshot(state = getState()) {
 
 // One-shot generation. Leave `context` on to include the live team numbers;
 // small focused jobs (a rep's email) skip it so they answer much faster.
-export async function llm(prompt, options, system = persona(), { context = true, priority = 1, model } = {}) {
+export async function llm(prompt, options, system = persona(), { context = true, priority = 1, model, meta } = {}) {
   const msg = await llmChat({
     model,
+    meta,
     messages: [
       { role: 'system', content: system },
       { role: 'user', content: context ? `${teamSnapshot()}\n\n${prompt}` : prompt },
@@ -99,7 +100,7 @@ async function coachingTip(member) {
         `You are ${PACK.coach.name}, the coach robot. ${styleOf(coachCfg)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
         { temperature: coachCfg.temperature ?? 0.9, num_predict: 70 },
         persona(),
-        { model: coachCfg.model || undefined },
+        { model: coachCfg.model || undefined, meta: { agent: 'coach', who: PACK.coach.name, job: 'coach' } },
       )
       if (tip) return tip
     } catch {

@@ -6,6 +6,7 @@ import { Card } from '../bits'
 import AccessCard from '../AccessCard'
 import AdapterCard from '../AdapterCard'
 import AiProviderForm from '../AiProviderForm'
+import AiUsageCard from '../AiUsageCard'
 import { session } from '../../session'
 import { Choice, Swatches } from '../controls'
 import Icon from '../Icon'
@@ -143,6 +144,8 @@ export default function Settings() {
             </span>
           </label>
         </Card>
+
+        <AiUsageCard />
 
         <Card className="span-2">
           <div className="card-head">

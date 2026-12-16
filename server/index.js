@@ -9,6 +9,7 @@ import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvent
 import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm.js'
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
 import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
+import { budgetStatus, flush as flushUsage, priceTable, setBudget, summary as usageSummary } from './usage.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
 const DIST = path.resolve(process.env.DIST_DIR ?? 'dist')
@@ -71,6 +72,9 @@ const isAdmin = (req) => {
   if (Boolean(ADMIN_TOKEN) && safeEqual(token, ADMIN_TOKEN)) return true
   return sessionUser(req)?.role === 'admin'
 }
+
+// With no admin set up (no ADMIN_TOKEN and no login) this is a single-user install: anyone may set the budget.
+const budgetEditable = (req) => isAdmin(req) || (!ADMIN_TOKEN && !authEnabled())
 
 const secure = (req) => req.headers['x-forwarded-proto'] === 'https'
 
@@ -216,7 +220,16 @@ async function api(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/llm/status') {
     const { keyHint, baseUrl, providers, label, ...pub } = publicStatus()
     // Visitors only learn whether AI is on. Admins see the full picture.
-    return send(res, 200, isAdmin(req) ? { ...pub, label, keyHint, baseUrl, providers, admin: true } : { ...pub, label, adminEnabled: Boolean(ADMIN_TOKEN) })
+    const budget = budgetStatus().state
+    return send(res, 200, isAdmin(req) ? { ...pub, label, keyHint, baseUrl, providers, budget, admin: true } : { ...pub, label, budget, adminEnabled: Boolean(ADMIN_TOKEN) })
+  }
+  // Spend so far (an estimate). Anyone signed in may look; changing the budget
+  // needs an admin once there is one (an ADMIN_TOKEN or a login).
+  if (req.method === 'GET' && url.pathname === '/api/usage') return send(res, 200, { ...usageSummary(), prices: priceTable(), canEdit: budgetEditable(req) })
+  if (req.method === 'PUT' && url.pathname === '/api/usage/budget') {
+    if (!budgetEditable(req)) return send(res, 403, { error: 'Only an admin can change the AI budget.' })
+    setBudget(await readJson(req))
+    return send(res, 200, usageSummary())
   }
   if (req.method === 'POST' && url.pathname === '/api/llm/chat') {
     const ip = req.socket.remoteAddress ?? 'unknown'
@@ -250,6 +263,13 @@ function serveStatic(req, res, url) {
   const immutable = file.includes(`${path.sep}assets${path.sep}`)
   res.writeHead(200, { 'content-type': MIME[ext] ?? 'application/octet-stream', 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-store' })
   fs.createReadStream(file).pipe(res)
+}
+
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    flushUsage()
+    process.exit(0)
+  })
 }
 
 http

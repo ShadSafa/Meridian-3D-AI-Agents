@@ -32,6 +32,7 @@ async function generate(deal, rep) {
         priority: 2,
         options: { temperature: rep?.temperature ?? 0.7, num_predict: 360 },
         model: rep?.model || undefined,
+        meta: { agent: 'rep', who: rep?.name, job: 'email' },
         messages: [
           {
             role: 'system',

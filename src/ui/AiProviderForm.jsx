@@ -20,7 +20,7 @@ async function call(method, path, token, body) {
 
 const refreshAi = async () => {
   const info = await getStatus().catch(() => null)
-  setState({ ai: { status: info?.configured ? 'online' : 'offline', model: info?.configured ? info.model : null, provider: info?.configured ? info.label : null } })
+  setState((s) => ({ ai: { ...s.ai, status: info?.configured && info.budget !== 'stopped' ? 'online' : 'offline', model: info?.configured ? info.model : null, provider: info?.configured ? info.label : null, budget: info?.budget ?? 'off' } }))
 }
 
 // Lets the client switch from the default Claude key to their own provider and

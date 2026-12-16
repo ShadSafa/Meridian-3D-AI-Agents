@@ -67,7 +67,7 @@ export async function runAgentTask(repId, dealId) {
         fill(job.prompt, vars),
         { temperature: rep.temperature ?? 0.8, num_predict: 70 },
         `${persona()}\nYou are ${rep.name}, ${rep.role}. ${styleOf(rep)} Reply with just the sentence, no quotes.`,
-        { context: false, priority: 0, model: rep.model || undefined },
+        { context: false, priority: 0, model: rep.model || undefined, meta: { agent: 'rep', who: rep.name, job: 'deal' } },
       )
     } catch {
       text = null

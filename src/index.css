@@ -5142,3 +5142,163 @@ body {
 .sk-modal .sk-text {
   min-height: 300px;
 }
+
+/* ---- Project tab: a card made from a brief ---- */
+.pj-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.pj-top small {
+  flex: 1;
+  color: #3d3d44;
+}
+.pj-status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--soft-2, #ececf0);
+}
+.pj-status.running {
+  background: #e6efff;
+  color: #244a99;
+}
+.pj-status.waiting,
+.pj-status.attention {
+  background: #fff1d6;
+  color: #8a5a00;
+}
+.pj-status.done {
+  background: #dff5e8;
+  color: #146c43;
+}
+.pj-tasks {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pj-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.pj-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #b4bac9;
+}
+.pj-task.working .pj-dot {
+  background: #2f6feb;
+  animation: pj-pulse 1.2s ease-in-out infinite;
+}
+@keyframes pj-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.pj-task.done .pj-dot {
+  background: #1fa971;
+}
+.pj-task.needs-input .pj-dot,
+.pj-task.failed .pj-dot {
+  background: #e5484d;
+}
+.pj-main {
+  flex: 1;
+  min-width: 0;
+}
+.pj-main small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #3d3d44;
+  margin-top: 2px;
+}
+.pj-main p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #3d3d44;
+}
+.pj-badge {
+  flex: none;
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+  color: #3d3d44;
+}
+.pj-task.needs-input .pj-badge {
+  background: #fde4e4;
+  color: #9a1c20;
+}
+.pj-fees,
+.pj-block {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.4);
+}
+.pj-fees h4,
+.pj-block h4 {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+}
+.pj-block p,
+.pj-fees .hint {
+  margin: 4px 0;
+  font-size: 13px;
+  color: #26262b;
+}
+.pj-problem {
+  color: #b3261e !important;
+  font-weight: 600;
+}
+.pj-fee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.pj-fee-grid label span,
+.pj-total span {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 3px;
+  color: #3d3d44;
+}
+.pj-total b {
+  font-size: 18px;
+}
+.pj-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pj-text {
+  white-space: pre-wrap;
+}
+.pj-sources {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+}
+details.pj-block summary {
+  cursor: pointer;
+}
+details.pj-block summary small {
+  color: #55555c;
+}

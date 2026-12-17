@@ -1,0 +1,392 @@
+// Proposal from a brief, run by the head agent.
+//
+// The head agent does none of the work itself. It reads the brief, opens a card
+// for it, breaks it into tasks, calls in the team member whose skills fit each
+// task, and checks what comes back before anything reaches the owner:
+//
+//   research    (analyst)    the client, on the web when the AI provider allows it
+//   topic-N     (designer)   catalogue first; a topic not in it is researched and suggested
+//   trainers    (lead)       from the trainer library
+//   pricing     (pricing)    waits for the fees if the brief has none
+//   deck        (the owner)  writes the document in the order the brief asked for
+//   review      (head)       checks the deck against the brief, then hands it to the owner
+//
+// Everything stays behind the approval gate: the deck is filed in the cabinet and
+// nothing is sent to the client. The state lives on the card (deal.project), so it
+// is saved and shared like the rest of the workspace.
+import { addDeal } from '../crm'
+import { createDocument } from '../docs/documents'
+import { allCourses } from '../library'
+import { DEFAULT_ATTENDEES, checkSpec, feeLines, fallbackTexts, matchTopic, parseBrief, placeholderDraft, planTasks, readDraft, readyTasks } from '../projects'
+import { PACK } from '../pack'
+import { findMember, getState, nextId, pushActivity, pushChat, setState, toast, updateMember } from '../store'
+import { delegate, say } from './neon'
+import { online, sleep } from './nova'
+import { llmChat } from './provider'
+import { agentStyle } from './skills'
+
+const MAX_PARALLEL = 3
+const running = new Set() // cards whose project is being driven by this browser
+const executing = new Set() // `${dealId}:${taskId}` that this browser is working on now
+const queuedTasks = new Set() // delegated, not yet started: not to be mistaken for stuck work
+
+// ---------------------------------------------------------------- state on the card
+
+const dealOf = (id) => getState().deals.find((d) => d.id === id)
+const patchDeal = (id, fn) => setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? fn(d) : d)) }))
+const patchProject = (id, fn) => patchDeal(id, (d) => (d.project ? { ...d, project: fn(d.project) } : d))
+const setTask = (id, taskId, patch) => patchProject(id, (p) => ({ ...p, tasks: p.tasks.map((t) => (t.id === taskId ? { ...t, ...patch } : t)) }))
+const setData = (id, patch) => patchProject(id, (p) => ({ ...p, data: { ...p.data, ...patch } }))
+const setStatus = (id, status) => patchProject(id, (p) => ({ ...p, status }))
+const note = (id, text) => patchProject(id, (p) => ({ ...p, log: [...p.log, { at: Date.now(), text }].slice(-60) }))
+const taskOf = (id, taskId) => dealOf(id)?.project?.tasks.find((t) => t.id === taskId)
+const who = (id) => (id === 'head' ? PACK.head.name : (findMember(id)?.name ?? 'Someone'))
+const tell = (content) => pushChat({ role: 'assistant', content })
+
+const lean = (rep, job) => `You are ${rep.name}, ${rep.role} at ${getState().settings.brand}. ${agentStyle(rep, job)}`
+
+// One AI call for a team member. Returns { text, sources, searched } or null when there is no AI.
+async function ask(rep, job, prompt, { tokens = 500, temperature = 0.4, web = 0 } = {}) {
+  if (!online()) return null
+  try {
+    const msg = await llmChat({
+      messages: [{ role: 'system', content: lean(rep, job) }, { role: 'user', content: prompt }],
+      options: { temperature, num_predict: tokens, ...(web ? { webSearch: web } : {}) },
+      priority: 0,
+      model: rep.model || undefined,
+      meta: { agent: 'rep', who: rep.name, job: 'deal' },
+    })
+    const text = String(msg.content ?? '').replace(/\*\*/g, '').trim()
+    return text ? { text, sources: msg.sources ?? [], searched: Boolean(msg.searched) } : null
+  } catch {
+    return null
+  }
+}
+
+const busy = (rep, label, dealId) => updateMember(rep.id, { working: { label, dealId } })
+const free = (rep) => updateMember(rep.id, { working: null })
+
+// ---------------------------------------------------------------- the tasks
+
+async function doResearch(dealId, rep) {
+  const { brief } = dealOf(dealId).project
+  busy(rep, `Researching ${brief.client}…`, dealId)
+  const got = await ask(
+    rep,
+    `research ${brief.client} client needs analysis`,
+    `Research ${brief.client} for a training proposal on: ${brief.topics.join('; ')}.\nIn at most 180 words, as short bullet points: what the company does, its size and regions, its main brands or sectors, and anything that shows what training its people (especially supervisors and operations, supply chain or retail teams) may need. Use only facts you found. If you are not sure of a fact, leave it out. Never invent numbers. End with one line starting "Why it matters:" that says what this means for the proposal.`,
+    { tokens: 900, temperature: 0.2, web: 3 },
+  )
+  if (!got) {
+    setData(dealId, { research: { mode: 'none', summary: '', sources: [], at: Date.now() } })
+    return 'The AI is not available, so there is no research.'
+  }
+  const mode = got.searched ? 'web' : 'model'
+  setData(dealId, { research: { mode, summary: got.text, sources: got.sources, at: Date.now() } })
+  return mode === 'web' ? `Researched online (${got.sources.length} sources).` : 'Online search was not available, so this is from general knowledge and not verified.'
+}
+
+async function doTopic(dealId, rep, taskId) {
+  const p = dealOf(dealId).project
+  const i = Number(taskId.split('-')[1])
+  const topic = p.brief.topics[i]
+  busy(rep, `Writing “${topic}”…`, dealId)
+  const found = matchTopic(await allCourses(), topic)
+  let entry
+  if (found.course) {
+    const c = found.course
+    entry = { title: topic, source: 'catalogue', courseId: c.id, courseTitle: c.title, introduction: c.introduction ?? '', outline: c.outlines ?? [], objectives: c.objectives ?? [], days: c.days ?? 0, related: [] }
+  } else {
+    // Not in the catalogue: research and suggest.
+    const related = found.related.length ? `Related courses we already teach: ${found.related.map((r) => `${r.title}${r.days ? ` (${r.days} days)` : ''}`).join('; ')}.` : ''
+    const got = await ask(
+      rep,
+      `curriculum content outline objectives course ${topic}`,
+      `We have no catalogue course called "${topic}". Suggest one for ${p.brief.client}. ${related}\nWhat we know about the client:\n${p.data.research?.summary || 'nothing yet'}\n\nReply with ONLY JSON: {"introduction": "2-3 sentences", "outline": ["6 to 8 short topics"], "objectives": ["4 to 6 outcomes starting with a verb"], "days": 2}`,
+      { tokens: 800, temperature: 0.5 },
+    )
+    const draft = got ? readDraft(got.text) : null
+    entry = { title: topic, source: draft ? 'drafted' : 'placeholder', courseTitle: '', ...(draft ?? placeholderDraft(topic)), related: found.related }
+  }
+  // Tailor it to the client with one sentence, using only what the research found.
+  if (p.data.research?.summary) {
+    const t = await ask(rep, `proposal introduction ${topic}`, `In ONE sentence (at most 30 words) say why "${topic}" matters for ${p.brief.client}. Use only these facts and do not add any:\n${p.data.research.summary}`, { tokens: 120, temperature: 0.3 })
+    if (t?.text) entry.tailored = t.text.replace(/^["“]|["”]$/g, '')
+  }
+  patchProject(dealId, (pr) => {
+    const topics = [...(pr.data.topics ?? [])]
+    topics[i] = entry
+    return { ...pr, data: { ...pr.data, topics } }
+  })
+  await sleep(600)
+  return found.course ? `Found in the catalogue: “${found.course.title}”.` : entry.source === 'drafted' ? `Not in the catalogue. Drafted a suggestion${found.related.length ? ` (closest: ${found.related[0].title})` : ''}.` : 'Not in the catalogue and no AI, so this is a placeholder.'
+}
+
+async function doTrainers(dealId, rep) {
+  const p = dealOf(dealId).project
+  busy(rep, 'Choosing the trainers…', dealId)
+  const library = getState().settings.trainerLibrary ?? []
+  const words = (t) => new Set(String(t).toLowerCase().match(/[a-z]{4,}/g) ?? [])
+  const fit = (tr, topic) => [...words(topic)].filter((w) => words(`${tr.role} ${tr.credentials} ${tr.context}`).has(w)).length
+  const used = new Set()
+  const picks = []
+  let matched = false
+  p.brief.topics.forEach((topic, i) => {
+    const ranked = library.filter((t) => !used.has(t.id)).sort((a, b) => fit(b, topic) - fit(a, topic))
+    const tr = ranked[0]
+    if (!tr) return
+    if (fit(tr, topic) > 0) matched = true
+    used.add(tr.id)
+    picks.push({ libId: tr.id, name: tr.name, role: tr.role, credentials: tr.credentials, context: tr.context, photo: tr.photo, responsibilities: `Topic ${i + 1}: ${topic}` })
+  })
+  patchDeal(dealId, (d) => ({ ...d, trainers: picks }))
+  setData(dealId, { trainers: picks.map((t) => t.name), trainerNote: !picks.length ? 'The trainer library is empty.' : matched ? '' : 'The library has no details to match trainers to topics, so these are proposed in library order. Please confirm them.' })
+  await sleep(900)
+  return picks.length ? `${picks.map((t) => t.name).join(', ')}${matched ? '.' : ': proposed from the library, please confirm.'}` : 'No trainers in the library.'
+}
+
+// Fees come from the brief or from the owner. Without them this task waits for the owner.
+async function doPricing(dealId, rep) {
+  const p = dealOf(dealId).project
+  const f = p.brief.fees
+  const amounts = p.brief.topics.map((_, i) => f.perTopic[i] || f.each || 0)
+  if (amounts.every((a) => a > 0)) {
+    busy(rep, 'Preparing the fee table…', dealId)
+    await sleep(1500)
+    applyFees(dealId, amounts, p.brief.attendees || DEFAULT_ATTENDEES)
+    return 'Fees taken from the brief.'
+  }
+  setTask(dealId, 'pricing', { status: 'needs-input', note: 'Waiting for you: enter the fee for each training.' })
+  return null
+}
+
+function applyFees(dealId, amounts, attendees) {
+  const fees = feeLines(dealOf(dealId).project.brief.topics, amounts, attendees)
+  setData(dealId, { fees })
+  patchDeal(dealId, (d) => ({ ...d, value: fees.total }))
+}
+
+// The owner enters the fees in the Project tab.
+export function submitFees(dealId, amounts, attendees) {
+  const p = dealOf(dealId)?.project
+  if (!p) return
+  applyFees(dealId, amounts, attendees)
+  setStatus(dealId, 'running')
+  setTask(dealId, 'pricing', { status: 'done', note: 'Fees entered.', doneAt: Date.now() })
+  note(dealId, 'You entered the fees.')
+  runProject(dealId)
+}
+
+export function skipFees(dealId) {
+  const p = dealOf(dealId)?.project
+  if (!p) return
+  applyFees(dealId, [], p.brief.attendees || DEFAULT_ATTENDEES)
+  setStatus(dealId, 'running')
+  setTask(dealId, 'pricing', { status: 'done', note: 'Continuing without fees: they show as “To be confirmed”.', doneAt: Date.now() })
+  runProject(dealId)
+}
+
+async function doDeck(dealId, rep) {
+  const p = dealOf(dealId).project
+  busy(rep, 'Writing the proposal…', dealId)
+  const base = fallbackTexts(p)
+  const got = await ask(
+    rep,
+    'proposal executive summary methodology interactive practical',
+    `Write parts of a training proposal for ${p.brief.client}. Topics: ${p.brief.topics.join('; ')}. Attendees per training: ${p.data.fees?.attendees ?? DEFAULT_ATTENDEES}.\nWhat we know about the client:\n${p.data.research?.summary || 'nothing'}\n${p.brief.methodologyNote ? `Methodology must ${p.brief.methodologyNote}.` : ''}\n\nReply with ONLY JSON: {"executive": "a client-facing executive summary, 70 to 100 words", "methodology": "2 sentences on how we teach", "methodologyBullets": ["4 short points"], "summary": "a closing summary of 40 to 60 words"}. Professional, no hype, no facts that are not above. Never mention a fee.`,
+    { tokens: 800, temperature: 0.5 },
+  )
+  let texts
+  try {
+    const j = JSON.parse(got?.text.match(/\{[\s\S]*\}/)?.[0] ?? '')
+    const s = (v) => (typeof v === 'string' && v.trim().length > 30 ? v.replace(/\s+/g, ' ').trim().slice(0, 900) : '')
+    texts = { executive: s(j.executive), methodology: s(j.methodology), summary: s(j.summary), methodologyBullets: Array.isArray(j.methodologyBullets) ? j.methodologyBullets.map((x) => String(x).slice(0, 140)).filter(Boolean).slice(0, 5) : [] }
+    for (const k of Object.keys(texts)) if (!texts[k] || !texts[k].length) delete texts[k]
+  } catch {
+    texts = {}
+  }
+  setData(dealId, { texts: { ...base, ...texts } })
+  const file = await createDocument(dealId, { kind: 'briefProposal', format: p.brief.format, by: rep.id, gate: true })
+  if (!file) throw new Error('The document could not be made.')
+  setData(dealId, { fileId: file.id })
+  return `Filed “${file.title}” in the cabinet.`
+}
+
+// The head agent's own task: check the deck against the brief, then hand it to the owner.
+async function doReview(dealId) {
+  const deal = dealOf(dealId)
+  const p = deal.project
+  const file = (deal.files ?? []).find((f) => f.id === p.data.fileId)
+  if (!file) throw new Error('The deck is not in the cabinet.')
+  const owner = findMember(p.ownerId)
+  const result = checkSpec(file.spec, p)
+  setData(dealId, { review: { ...result, at: Date.now() } })
+  if (result.problems.length) {
+    tell(`I checked ${deal.id} against your brief and found ${result.problems.length === 1 ? 'a problem' : 'problems'}:\n${result.problems.map((x) => `• ${x}`).join('\n')}\nI have not passed it to you yet.`)
+    setStatus(dealId, 'attention')
+    return `Found ${result.problems.length} problem${result.problems.length === 1 ? '' : 's'}.`
+  }
+  setState((s) => ({ approvals: [{ id: nextId(), at: Date.now(), repId: p.ownerId, dealId, company: deal.company, title: 'Proposal ready', text: `Filed “${file.title}” in the cabinet for your review.`, fileId: file.id, from: deal.stage, to: null }, ...s.approvals].slice(0, 20) }))
+  setStatus(dealId, 'done')
+  toast({ tone: 'info', title: `${owner?.name ?? 'The owner'}'s proposal needs your approval`, body: `${deal.company}: review “${file.title}” in the cabinet.` })
+  tell(`${deal.company}'s proposal is ready. I checked every section against your brief and it follows your sequence. ${owner?.name ?? 'The owner'} filed it in the cabinet for your approval.${result.notes.length ? `\nPlease look at:\n${result.notes.map((x) => `• ${x}`).join('\n')}` : ''}`)
+  return 'The deck follows the brief. Handed to the owner for approval.'
+}
+
+// What Hady looks at when a member hands work in. A problem sends it back, once.
+function verify(dealId, taskId) {
+  const p = dealOf(dealId).project
+  if (taskId.startsWith('topic-')) {
+    const t = p.data.topics?.[Number(taskId.split('-')[1])]
+    if (!t || t.outline.length < 3 || t.objectives.length < 3 || !t.introduction) return 'the outline, objectives and introduction are not all there'
+  }
+  if (taskId === 'research' && p.data.research?.mode === 'web' && !p.data.research.summary) return 'the research came back empty'
+  return ''
+}
+
+const RUN = { research: doResearch, trainers: doTrainers, pricing: doPricing, deck: doDeck }
+
+async function execute(dealId, task) {
+  const key = `${dealId}:${task.id}`
+  queuedTasks.delete(key)
+  executing.add(key)
+  const rep = task.assigneeId === 'head' ? null : findMember(task.assigneeId)
+  try {
+    const out = task.id === 'review' ? await doReview(dealId) : await (task.id.startsWith('topic-') ? doTopic(dealId, rep, task.id) : RUN[task.id](dealId, rep))
+    if (out === null) return // the task is waiting for the owner
+    const problem = task.id === 'review' ? '' : verify(dealId, task.id)
+    const t = taskOf(dealId, task.id)
+    if (problem && (t.tries ?? 0) < 1) {
+      say(`${rep?.name ?? 'Team'}, ${problem}. Please do it again.`)
+      setTask(dealId, task.id, { status: 'todo', tries: (t.tries ?? 0) + 1, note: `Sent back: ${problem}.` })
+      return
+    }
+    setTask(dealId, task.id, { status: 'done', note: out, doneAt: Date.now() })
+    if (rep) pushActivity({ type: 'email', dealId, memberId: rep.id, color: rep.color, text: `${rep.name} finished “${task.title}” for ${dealOf(dealId)?.company}`, detail: out })
+    note(dealId, `${who(task.assigneeId)} finished: ${task.title}.`)
+  } catch (err) {
+    const t = taskOf(dealId, task.id)
+    if ((t?.tries ?? 0) < 1) setTask(dealId, task.id, { status: 'todo', tries: (t?.tries ?? 0) + 1, note: `Trying again after: ${err?.message ?? 'an error'}` })
+    else {
+      setTask(dealId, task.id, { status: 'failed', note: err?.message ?? 'Something went wrong.' })
+      setStatus(dealId, 'attention')
+      tell(`${who(task.assigneeId)} could not finish “${task.title}”: ${err?.message ?? 'something went wrong'}. You can retry it in the card's Project tab.`)
+    }
+  } finally {
+    if (rep) free(rep)
+    executing.delete(key)
+    runProject(dealId)
+  }
+}
+
+// Hady calls the person in and gives them the task, one at a time so the office stays readable.
+let queue = Promise.resolve()
+function brief(dealId, task) {
+  const deal = dealOf(dealId)
+  const rep = findMember(task.assigneeId)
+  const line = { research: `${rep?.name}, research ${deal.project.brief.client} for me.`, trainers: `${rep?.name}, pick the trainers for ${deal.company}.`, pricing: `${rep?.name}, prepare the fees for ${deal.company}.`, deck: `${rep?.name}, you own the ${deal.company} proposal. Build it from what the team hands in.` }
+  const text = line[task.id] ?? `${rep?.name}, ${task.title.toLowerCase()} for ${deal.company}.`
+  queue = queue
+    .then(async () => {
+      let started = false
+      const work = () => {
+        started = true
+        void execute(dealId, task)
+      }
+      await delegate(rep.id, text, work)
+      if (!started) work() // the person was busy walking, so the visit was skipped: start anyway
+    })
+    .catch(() => {})
+}
+
+// ---------------------------------------------------------------- the loop
+
+// Starts what can start, up to MAX_PARALLEL at once and one task per person.
+export async function runProject(dealId) {
+  if (running.has(dealId)) return
+  running.add(dealId)
+  try {
+    // A reload leaves tasks marked as working that nobody is doing any more.
+    for (const t of dealOf(dealId)?.project?.tasks ?? []) if (t.status === 'working' && !executing.has(`${dealId}:${t.id}`) && !queuedTasks.has(`${dealId}:${t.id}`)) setTask(dealId, t.id, { status: 'todo' })
+    for (;;) {
+      const p = dealOf(dealId)?.project
+      if (!p || ['done', 'attention', 'stopped'].includes(p.status)) break
+      const active = p.tasks.filter((t) => t.status === 'working')
+      const people = new Set(active.map((t) => t.assigneeId))
+      let started = 0
+      for (const t of readyTasks(p.tasks)) {
+        if (active.length + started >= MAX_PARALLEL) break
+        if (people.has(t.assigneeId)) continue
+        if (t.assigneeId === 'head') {
+          setTask(dealId, t.id, { status: 'working', startedAt: Date.now() })
+          void execute(dealId, t)
+        } else {
+          setTask(dealId, t.id, { status: 'working', startedAt: Date.now() })
+          queuedTasks.add(`${dealId}:${t.id}`)
+          brief(dealId, t)
+        }
+        people.add(t.assigneeId)
+        started++
+      }
+      const after = dealOf(dealId)?.project
+      if (!after) break
+      const open = after.tasks.some((t) => t.status === 'todo' || t.status === 'working')
+      const waiting = after.tasks.some((t) => t.status === 'needs-input')
+      if (!open) {
+        if (waiting) setStatus(dealId, 'waiting')
+        break
+      }
+      await sleep(700)
+    }
+  } finally {
+    running.delete(dealId)
+  }
+}
+// Called on a timer: carry on with projects that were left running (a reload, or the owner entered fees).
+export function resumeProjects() {
+  for (const d of getState().deals) if (d.project && ['running', 'waiting'].includes(d.project.status) && !running.has(d.id)) runProject(d.id)
+}
+
+export function retryTask(dealId, taskId) {
+  setTask(dealId, taskId, { status: 'todo', tries: 0, note: 'Trying again.' })
+  setStatus(dealId, 'running')
+  runProject(dealId)
+}
+
+// ---------------------------------------------------------------- starting
+
+// Hady's answer to a brief. Opens the card, plans the tasks, and gets the team going. Returns what he says.
+export function startBriefProject(text) {
+  const parsed = parseBrief(text)
+  if (!parsed.client || !parsed.topics.length) {
+    return `I need two things from the brief to plan it: who the proposal is for and the training topics. ${!parsed.client ? 'I could not find the client. ' : ''}${!parsed.topics.length ? 'I could not find the topics: list them under "Required training topics:". ' : ''}Send it again with those and I will hand it out.`
+  }
+  const members = getState().members.filter((m) => m.active !== false)
+  if (!members.length) return 'There is nobody on the team to give the work to.'
+  const plan = planTasks(parsed, members)
+  const owner = findMember(plan.ownerId)
+  const f = parsed.fees
+  const known = parsed.topics.every((_, i) => f.perTopic[i] || f.each)
+  const project = {
+    id: `P${nextId()}`,
+    status: 'running',
+    brief: { ...parsed, attendees: parsed.attendees || DEFAULT_ATTENDEES, text: text.slice(0, 6000) },
+    ownerId: plan.ownerId,
+    tasks: plan.tasks,
+    data: { topics: [], research: null },
+    log: [{ at: Date.now(), text: `${PACK.head.name} planned ${plan.tasks.length} tasks.` }],
+    createdAt: Date.now(),
+  }
+  const deal = addDeal({ title: `${parsed.client}: ${parsed.topics.length} training${parsed.topics.length === 1 ? '' : 's'}`, company: parsed.client, value: 0, ownerId: plan.ownerId, project }, PACK.head.name)
+  runProject(deal.id)
+  const by = (id) => who(plan.tasks.find((t) => t.id === id)?.assigneeId)
+  const lines = [
+    `• ${by('research')}: research ${parsed.client}${online() ? '' : ' (the AI is offline, so this will be skipped)'}`,
+    `• ${by('topic-0')}: the content of ${parsed.topics.length} topic${parsed.topics.length === 1 ? '' : 's'}, catalogue first, and suggest what is not in it`,
+    `• ${by('trainers')}: choose the trainers`,
+    `• ${by('pricing')}: the fees${known ? '' : ' (waiting for you)'}`,
+    `• ${owner.name}: build the ${parsed.format.toUpperCase()} proposal`,
+    `• Me: check it against your brief before it reaches you`,
+  ]
+  return `Understood. I opened ${deal.id} for ${parsed.client}, owned by ${owner.name}, and split the brief into ${plan.tasks.length} tasks. I will not do any of it myself:\n${lines.join('\n')}${known ? '' : `\n\nI need the fee for each training (${parsed.attendees || DEFAULT_ATTENDEES} attendees each). Enter them in the card's Project tab and I will carry on.`}`
+}

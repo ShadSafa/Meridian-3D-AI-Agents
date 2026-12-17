@@ -5,6 +5,7 @@ import { fmtMetric, ranked } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, pushChat, setHead, setState, updateMember } from '../store'
 import { runAgentTask } from './agents'
+import { startBriefProject } from './projects'
 import { draftEmail } from './email'
 import { coach, online, persona, pipelineLine, readTime, sleep, teamSnapshot, tidy } from './nova'
 import { agentExtra } from '../agentCfg'
@@ -23,6 +24,7 @@ const TOOLS = [
   ['assign_lead', `Create a new ${item} and assign it to a ${worker}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company`, value: `${cap(item)} value as a number` }],
   ['move_deal', `Move a ${item} to another pipeline stage.`, { deal_id: `${cap(item)} id like ${PACK.terms.idPrefix}1042`, stage: STAGES.join(' | ') }],
   ['show_panel', 'Open a dashboard panel over the office so the user can see it.', { panel: PANELS.map((p) => p.id).join(' | ') }],
+  ['run_brief', 'The user gave you a brief for a deliverable such as a proposal deck with several parts. You plan it and hand the tasks to your team: you never do the work yourself. Pass the whole brief exactly as the user wrote it.', { brief: 'The full brief, word for word' }],
   ['write_email', `Have a ${worker} write a full email to a ${PACK.terms.client} about one of their ${items}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company (optional)` }],
 ].map(([name, description, props]) => ({
   type: 'function',
@@ -37,7 +39,7 @@ const TOOLS = [
   },
 }))
 
-async function say(text, ms = readTime(text)) {
+export async function say(text, ms = readTime(text)) {
   setHead({ bubble: text })
   await sleep(ms)
   if (getState().head.bubble === text) setHead({ bubble: null })
@@ -105,6 +107,10 @@ function runTool(name, args) {
       draftEmail(deal.id)
       return `${rep.name} is writing an email to ${deal.company}.`
     }
+    case 'run_brief': {
+      const last = [...getState().chat].reverse().find((m) => m.role === 'user')?.content ?? ''
+      return startBriefProject(String(args.brief ?? '').length > 60 ? String(args.brief) : last)
+    }
     case 'show_panel': {
       const panel = PANELS.find((p) => p.id === String(args.panel).toLowerCase())
       if (!panel) return null
@@ -143,6 +149,9 @@ function offline(text) {
   return `${list[0].name} leads with ${fmtMetric(list[0].sales)}. ${pipelineLine(getState().deals)} (The AI service is offline, so I'm using my built-in brain.)`
 }
 
+// A long message asking for a deliverable (a proposal, a deck) and spelling out topics, a sequence or requirements.
+export const looksLikeBrief = (t) => t.length > 160 && /\b(proposal|deck|pptx|presentation|document)\b/i.test(t) && /\b(topics?|sequence|requirements?|outline|sections?)\b/i.test(t)
+
 export async function askNeon(text) {
   if (getState().chatBusy || !text.trim()) return
   pushChat({ role: 'user', content: text.trim() })
@@ -155,7 +164,11 @@ export async function askNeon(text) {
   let reply
   let isOffline = !online()
   try {
-    if (isOffline) reply = offline(text)
+    if (looksLikeBrief(text)) {
+      // A brief is planned and handed out, whether or not the AI is on: parsing it needs no model.
+      reply = startBriefProject(text)
+      isOffline = false
+    } else if (isOffline) reply = offline(text)
     else {
       const s = getState()
       const msg = await llmChat({

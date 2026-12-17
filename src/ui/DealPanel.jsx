@@ -13,6 +13,7 @@ import { closeDeal, setState, setTab, useStore } from '../store'
 import { Avatar, CompanyLogo, StagePill } from './bits'
 import AttendeesTab from './AttendeesTab'
 import { DocumentsTab } from './DocFiles'
+import ProjectTab from './ProjectTab'
 import Icon from './Icon'
 import { attendeeStats } from '../lib/attendees'
 import { metric } from '../metrics'
@@ -474,7 +475,7 @@ function Panel({ id }) {
         </header>
 
         <div className="segmented small cfg-tabs" role="tablist">
-          {PANEL_TABS.map(([key, label]) => (
+          {(deal.project ? [PANEL_TABS[0], ['project', 'Project'], ...PANEL_TABS.slice(1)] : PANEL_TABS).map(([key, label]) => (
             <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>
               {label}
               {counts[key] > 0 && <span>{counts[key]}</span>}
@@ -482,6 +483,7 @@ function Panel({ id }) {
           ))}
         </div>
 
+        {tab === 'project' && deal.project && <ProjectTab deal={deal} />}
         {tab === 'overview' && <Overview deal={deal} owner={owner} now={now} emails={counts.emails} ask={setConfirm} />}
         {tab === 'details' && <Details key={`${deal.id}:${deal.updatedAt}`} deal={deal} members={members} owner={owner} ask={setConfirm} />}
         {tab === 'activity' && <Activity deal={deal} emails={emails} now={now} />}

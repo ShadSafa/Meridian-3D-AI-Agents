@@ -1,11 +1,30 @@
 {
-  "note": "Estimated price in US dollars per 1,000,000 tokens, one entry per model. These are estimates: check them against your provider's price list and edit as needed. A model name matches the longest entry it starts with, and a provider prefix such as anthropic/ is ignored. Models with no entry are counted as calls and tokens, but with no cost.",
+  "note": "Estimated price in US dollars per 1,000,000 tokens, one entry per model. These are estimates: check them against your provider's price list and edit as needed. A model name matches the longest entry it starts with, and a provider prefix such as anthropic/ is ignored. Models with no entry are counted as calls and tokens, but with no cost. webSearchPerCall is the estimated price of one web search, used when an agent researches online.",
   "models": {
-    "claude-haiku-5-5": { "in": 1, "out": 5 },
-    "claude-sonnet-5-5": { "in": 3, "out": 15 },
-    "claude-opus-5-5": { "in": 5, "out": 25 },
-    "gpt-4o-mini": { "in": 0.15, "out": 0.6 },
-    "gpt-4o": { "in": 2.5, "out": 10 },
-    "qwen2.5": { "in": 0, "out": 0 }
-  }
+    "claude-haiku-5-5": {
+      "in": 1,
+      "out": 5
+    },
+    "claude-sonnet-5-5": {
+      "in": 3,
+      "out": 15
+    },
+    "claude-opus-5-5": {
+      "in": 5,
+      "out": 25
+    },
+    "gpt-4o-mini": {
+      "in": 0.15,
+      "out": 0.6
+    },
+    "gpt-4o": {
+      "in": 2.5,
+      "out": 10
+    },
+    "qwen2.5": {
+      "in": 0,
+      "out": 0
+    }
+  },
+  "webSearchPerCall": 0.01
 }

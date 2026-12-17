@@ -138,7 +138,7 @@ export function NewDocument({ deal }) {
   return (
     <div className="df-new">
       <select className="select" value={kind} onChange={(e) => pick(e.target.value)} aria-label="Document type">
-        {Object.entries(KINDS).map(([k, v]) => (
+        {Object.entries(KINDS).filter(([, v]) => !v.hidden).map(([k, v]) => (
           <option key={k} value={k}>
             {v.label}
           </option>

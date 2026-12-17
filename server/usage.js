@@ -10,17 +10,20 @@ const FILE = 'usage.json'
 export const AGENTS = ['rep', 'hady', 'coach', 'other']
 export const JOBS = ['deal', 'email', 'coach', 'chat', 'document', 'other']
 
-function loadPrices() {
+function loadFile() {
   try {
-    return JSON.parse(fs.readFileSync(new URL('./prices.json', import.meta.url), 'utf8')).models ?? {}
+    return JSON.parse(fs.readFileSync(new URL('./prices.json', import.meta.url), 'utf8'))
   } catch {
     return {}
   }
 }
-let prices = loadPrices()
+let prices = loadFile().models ?? {}
+// Dollars for one web search (the provider charges per search on top of the tokens).
+let perSearch = Number(loadFile().webSearchPerCall) || 0
 export const priceTable = () => prices
-export const setPrices = (table) => {
+export const setPrices = (table, search = perSearch) => {
   prices = table
+  perSearch = search
 }
 
 // The price entry for a model: the longest key the name starts with, ignoring a "provider/" prefix.
@@ -110,7 +113,7 @@ export function compact(buckets, now = Date.now(), keepDays = 120) {
     const into = out[key]
     if (!into) out[key] = { ...row }
     else {
-      for (const f of ['calls', 'input', 'output', 'failed', 'cost', 'unpriced']) into[f] = (into[f] ?? 0) + (row[f] ?? 0)
+      for (const f of ['calls', 'input', 'output', 'failed', 'cost', 'unpriced', 'searches']) into[f] = (into[f] ?? 0) + (row[f] ?? 0)
     }
   }
   return out
@@ -128,7 +131,7 @@ export function cleanMeta(meta = {}) {
 }
 
 // Adds one call. `failed` calls count as calls but have no tokens.
-export function record({ model, agent = 'other', who = '', job = 'other', input = 0, output = 0, failed = false, error = '' }, now = Date.now()) {
+export function record({ model, agent = 'other', who = '', job = 'other', input = 0, output = 0, searches = 0, failed = false, error = '' }, now = Date.now()) {
   const d = load()
   const day = dayKey(now)
   const key = [day, model, agent, who, job].join('|')
@@ -141,8 +144,9 @@ export function record({ model, agent = 'other', who = '', job = 'other', input 
     b.input += Number(input) || 0
     b.output += Number(output) || 0
     const cost = costOf(model, input, output)
+    b.searches = (b.searches ?? 0) + (Number(searches) || 0)
     if (cost == null) b.unpriced++
-    else b.cost += cost
+    else b.cost += cost + (Number(searches) || 0) * perSearch
   }
   save()
 }
@@ -152,7 +156,7 @@ export function recordBlocked() {
   save()
 }
 
-const sum = (rows) => rows.reduce((t, b) => ({ calls: t.calls + b.calls, input: t.input + b.input, output: t.output + b.output, failed: t.failed + b.failed, cost: t.cost + b.cost, unpriced: t.unpriced + b.unpriced }), { calls: 0, input: 0, output: 0, failed: 0, cost: 0, unpriced: 0 })
+const sum = (rows) => rows.reduce((t, b) => ({ calls: t.calls + b.calls, input: t.input + b.input, output: t.output + b.output, failed: t.failed + b.failed, cost: t.cost + b.cost, unpriced: t.unpriced + b.unpriced, searches: t.searches + (b.searches ?? 0) }), { calls: 0, input: 0, output: 0, failed: 0, cost: 0, unpriced: 0, searches: 0 })
 
 export const monthSpend = (now = Date.now()) => sum(Object.values(load().buckets).filter((b) => b.day.startsWith(monthKey(now)))).cost
 

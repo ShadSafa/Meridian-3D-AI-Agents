@@ -84,7 +84,7 @@ export function clearSaved() {
 
 // ---- translation ----
 
-const clampTokens = (n) => Math.min(1024, Math.max(16, Number(n) || 512))
+const clampTokens = (n) => Math.min(4096, Math.max(16, Number(n) || 512))
 
 function toAnthropic({ messages = [], tools, options = {} }, model) {
   const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n')
@@ -107,14 +107,33 @@ function toAnthropic({ messages = [], tools, options = {} }, model) {
     body.tools = tools.map((t) => ({ name: t.function.name, description: t.function.description, input_schema: t.function.parameters }))
     body.tool_choice = { type: 'auto' }
   }
+  // Research: let the model search the web (a Claude server tool). Only for requests that ask for it.
+  if (options.webSearch && !tools?.length) body.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: Math.min(5, Math.max(1, Number(options.webSearch) || 3)) }]
   return body
+}
+
+// The pages a web search found, once each.
+function sourcesOf(blocks) {
+  const seen = new Set()
+  const out = []
+  for (const b of blocks) {
+    if (b.type !== 'web_search_tool_result' || !Array.isArray(b.content)) continue
+    for (const r of b.content) {
+      if (r?.type === 'web_search_result' && r.url && !seen.has(r.url)) {
+        seen.add(r.url)
+        out.push({ title: String(r.title ?? r.url).slice(0, 160), url: String(r.url) })
+      }
+    }
+  }
+  return out.slice(0, 10)
 }
 
 function fromAnthropic(data) {
   const blocks = data.content ?? []
   const u = data.usage ?? {}
   return {
-    usage: { input: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), output: u.output_tokens ?? 0 },
+    usage: { input: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), output: u.output_tokens ?? 0, searches: u.server_tool_use?.web_search_requests ?? 0 },
+    sources: sourcesOf(blocks),
     content: blocks.filter((b) => b.type === 'text').map((b) => b.text).join(''),
     tool_calls: blocks.filter((b) => b.type === 'tool_use').map((b) => ({ function: { name: b.name, arguments: b.input ?? {} } })),
   }
@@ -162,7 +181,22 @@ async function send(request, c) {
       delete body.temperature
       upstream = await post(`${c.baseUrl}/v1/messages`, headers, body)
     }
-    if (upstream.ok) return { model, ...fromAnthropic(upstream.data) }
+    // Web search not allowed for this key or model: answer without it, and say so.
+    if (!upstream.ok && body.tools?.[0]?.type === 'web_search_20250305') {
+      delete body.tools
+      upstream = await post(`${c.baseUrl}/v1/messages`, headers, body)
+      if (upstream.ok) return { model, ...fromAnthropic(upstream.data), searched: false }
+    }
+    // A long search turn can pause; carry on up to three times, adding what has been said so far.
+    let total = upstream.ok ? fromAnthropic(upstream.data) : null
+    for (let i = 0; i < 3 && upstream.ok && upstream.data?.stop_reason === 'pause_turn'; i++) {
+      body.messages = [...body.messages, { role: 'assistant', content: upstream.data.content }]
+      upstream = await post(`${c.baseUrl}/v1/messages`, headers, body)
+      if (!upstream.ok) break
+      const more = fromAnthropic(upstream.data)
+      total = { ...more, content: `${total.content}${more.content}`, sources: [...total.sources, ...more.sources], usage: { input: total.usage.input + more.usage.input, output: total.usage.output + more.usage.output, searches: total.usage.searches + more.usage.searches } }
+    }
+    if (upstream.ok) return { model, ...total, searched: Boolean(body.tools) }
   } else {
     const headers = c.apiKey ? { authorization: `Bearer ${c.apiKey}` } : {}
     upstream = await post(`${c.baseUrl}/chat/completions`, headers, toOpenAI(request, model, c.baseUrl))
@@ -183,7 +217,7 @@ export async function chat(request) {
   const meta = cleanMeta(request.meta)
   try {
     const { usage, model, ...reply } = await send(request, c)
-    record({ ...meta, model, input: usage?.input, output: usage?.output })
+    record({ ...meta, model, input: usage?.input, output: usage?.output, searches: usage?.searches })
     return reply
   } catch (err) {
     record({ ...meta, model: err.model ?? pickModel(request.model, c.model), failed: true, error: err.message })

@@ -4,6 +4,7 @@ import { companyOf, emailOf, stageOf } from '../data/crm'
 import { attendeeStats, attendeesCsv, dueOf, paidOf, payState, RSVP_LABEL } from '../lib/attendees'
 import { fmtMetric } from '../lib/stats'
 import { PACK } from '../pack'
+import { briefSpec } from '../projects'
 import { courseFor, courseSection } from '../library'
 import { getState } from '../store'
 
@@ -27,6 +28,8 @@ export const KINDS = {
   attendees: { label: 'Attendee list', formats: ['xlsx', 'pdf'] },
   statement: { label: 'Fee statement', formats: ['pdf', 'xlsx'] },
   summary: { label: 'Status report', formats: ['docx', 'pdf'] },
+  // Made by the head agent's team from a brief (see src/ai/projects.js); not offered in the new-document menu.
+  briefProposal: { label: 'Proposal from brief', formats: ['pptx', 'docx', 'pdf'], hidden: true },
 }
 
 const day = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'To be confirmed')
@@ -71,6 +74,10 @@ function builders(deal, owner) {
     ['Seats', s.seats ? String(s.seats) : 'To be agreed'],
   ]
   return {
+    async briefProposal() {
+      if (!deal.project) throw new Error('This card has no brief to build a proposal from.')
+      return briefSpec(deal, { brand, owner: f.owner, ownerRole: f.ownerRole, date: stamp() })
+    },
     async proposal() {
       const course = await courseFor(deal)
       const intro = await write(

@@ -77,6 +77,9 @@ const isAdmin = (req) => {
 const budgetEditable = (req) => isAdmin(req) || (!ADMIN_TOKEN && !authEnabled())
 
 const secure = (req) => req.headers['x-forwarded-proto'] === 'https'
+// Behind a reverse proxy (Traefik, nginx) every request arrives from the proxy, so the visitor's address is in
+// X-Forwarded-For. Only trusted when TRUST_PROXY=1, because anyone can send that header to a server that faces the internet.
+const clientIp = (req) => (process.env.TRUST_PROXY === '1' ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() : '') || (req.socket.remoteAddress ?? 'unknown')
 
 // Failed sign-ins per address and name: 8 in 10 minutes, then wait.
 const fails = new Map()
@@ -121,7 +124,7 @@ async function api(req, res, url) {
   const user = sessionUser(req)
   if (req.method === 'GET' && url.pathname === '/api/session') return send(res, 200, { auth: authEnabled(), user, storage: 'server' })
   if (req.method === 'POST' && url.pathname === '/api/login') {
-    const ip = req.socket.remoteAddress ?? 'unknown'
+    const ip = clientIp(req)
     const body = await readJson(req)
     const key = `${ip}|${String(body.username ?? '').toLowerCase()}`
     if (!loginAllowed(key)) return send(res, 429, { error: 'Too many attempts. Try again in a few minutes.' })
@@ -232,7 +235,7 @@ async function api(req, res, url) {
     return send(res, 200, usageSummary())
   }
   if (req.method === 'POST' && url.pathname === '/api/llm/chat') {
-    const ip = req.socket.remoteAddress ?? 'unknown'
+    const ip = clientIp(req)
     if (!allowChat(ip)) return send(res, 429, { error: 'Too many AI requests. Try again shortly.' })
     return send(res, 200, await chat(await readJson(req)))
   }

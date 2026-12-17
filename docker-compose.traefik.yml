@@ -1,0 +1,29 @@
+# For a VPS that already runs Traefik (Docker provider, entrypoints web/websecure, certresolver "letsencrypt").
+# No port is published: Traefik reaches the container directly and adds HTTPS.
+# Put the folder at /docker/meridian-hq-<client>/ and set DOMAIN and CLIENT_SLUG in .env, then:
+#   docker compose -f docker-compose.traefik.yml up -d --build
+# DOMAIN is read from .env by compose; the app's own settings come from the same file.
+# The router name "meridian-hq" must be unique in Traefik: for a second client on the same VPS, rename it in this file.
+services:
+  dashboard:
+    build: .
+    container_name: meridian-hq-${CLIENT_SLUG:-demo}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "3000" # the port inside the container (overrides any PORT in .env, which is for the plain compose file)
+      TRUST_PROXY: "1"
+    volumes:
+      - ./public/client.config.json:/app/dist/client.config.json:ro
+      - ./data:/data
+    labels:
+      traefik.enable: "true"
+      traefik.http.middlewares.meridian-hq-redirect.redirectscheme.scheme: https
+      traefik.http.middlewares.meridian-hq-redirect.redirectscheme.permanent: "true"
+      traefik.http.routers.meridian-hq-http.entrypoints: web
+      traefik.http.routers.meridian-hq-http.rule: Host(`${DOMAIN:?set DOMAIN in .env}`)
+      traefik.http.routers.meridian-hq-http.middlewares: meridian-hq-redirect
+      traefik.http.routers.meridian-hq.entrypoints: websecure
+      traefik.http.routers.meridian-hq.rule: Host(`${DOMAIN:?set DOMAIN in .env}`)
+      traefik.http.routers.meridian-hq.tls.certresolver: letsencrypt
+      traefik.http.services.meridian-hq.loadbalancer.server.port: "3000"

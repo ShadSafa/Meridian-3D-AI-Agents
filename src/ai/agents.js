@@ -4,6 +4,7 @@ import { LOST, OPEN_STAGES, WON, companyOf, stageOf } from '../data/crm'
 import { focusOf } from '../agentCfg'
 import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
+import { resumeJobs } from './jobs'
 import { bumpKpis } from '../kpis'
 import { reviewLine } from '../coach'
 import { fill } from '../pack'
@@ -34,7 +35,7 @@ const dealVars = (d, extra = {}) => ({
 
 function pickDeal(rep, deals) {
   // A card the head agent is running as a project is worked through its tasks, not picked up at random.
-  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && OPEN_STAGES.includes(d.stage) && !heldFiles(d).length)
+  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && OPEN_STAGES.includes(d.stage) && !heldFiles(d).length)
   // The KPI the agent is furthest behind on decides which deal it picks up first.
   const byStage = (a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || a.updatedAt - b.updatedAt
   const focus = focusOf(rep)
@@ -146,6 +147,7 @@ const MAX_WORKING = 2
 // reps working at once so the local model always has the next job ready.
 export function agentTick() {
   resumeProjects()
+  resumeJobs()
   const s = getState()
   if (s.settings.agentMode === 'off') return
   if (s.members.filter((m) => m.working).length >= MAX_WORKING) return

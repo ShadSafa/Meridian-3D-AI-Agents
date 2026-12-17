@@ -62,3 +62,6 @@ const FORMAT_WORDS = [['pptx', /\b(pptx|powerpoint|deck|slides?)\b/i], ['xlsx', 
 export const formatFromText = (t) => FORMAT_WORDS.find(([, re]) => re.test(t))?.[0]
 const KIND_WORDS = [['attendees', /attendee|participant list/i], ['invitation', /invitation|invite/i], ['statement', /statement|invoice|fee/i], ['summary', /status report|summary|report/i], ['proposal', /proposal|quote|offer/i]]
 export const kindFromText = (t) => KIND_WORDS.find(([, re]) => re.test(t))?.[0]
+
+// Every document kind named in a request, in the order they appear ("an invitation, the attendee list and a fee statement").
+export const kindsFromText = (t) => KIND_WORDS.map(([k, re]) => [k, t.search(re)]).filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1]).map(([k]) => k)

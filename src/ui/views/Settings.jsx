@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { PACK, cap } from '../../pack'
+import { limitOf } from '../../jobs'
 import { setState, toast, updateSettings, useStore } from '../../store'
 import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty } from '../../workspace'
 import { Card } from '../bits'
@@ -140,6 +141,13 @@ export default function Settings() {
               <input type="checkbox" checked={handoffs} onChange={(e) => updateSettings({ skillHandoffs: e.target.checked })} />
               <span />
             </span>
+          </label>
+          <label className="toggle-row">
+            <span>
+              <b>Tasks at once</b>
+              <small>The most tasks {PACK.head.name}'s team runs side by side on a project or a job that needs several skills (1 to 8). Each AI call still queues, so more than 3 mostly adds waiting time.</small>
+            </span>
+            <input type="number" min={1} max={8} className="input narrow" value={limitOf(settings)} onChange={(e) => updateSettings({ parallelLimit: Math.max(1, Math.min(8, Number(e.target.value) || 4)) })} />
           </label>
           <div className="toggle-row">
             <span>

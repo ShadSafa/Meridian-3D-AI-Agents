@@ -12,7 +12,14 @@ Hady uses the AI to understand these. With the AI offline he still understands t
 | "Make a PDF status report for Gold Coast" | Has the owner write it. If the owner cannot file that type, a colleague who can does it, and he says so. If nobody can, he says which skill to add. |
 | "What are the skill gaps?" | Reports missing document types, open cards no one's skills match, and skills only one rep has. |
 
-A project brief ("proposal for ...") is handled as before. Hady running one job across several skills at once is not part of this step.
+| "Prepare the invitation, the attendee list and a fee statement for Gold Coast" | Splits it by skill into one part per document and hands each to someone who can file it, as different people where possible. They work side by side up to the parallel limit, and he merges the result into one approval item that names who made what (see below). |
+
+A project brief ("proposal for ...") is handled as before.
 
 ## Skills coverage (Team tab)
 Shows each document type and who can file it, each skill and who has it, and open cards that no one's skills match. A skill held by one person is marked "only one", unless every skill is (one role each), in which case the line above the table says there is no back-up.
+
+## Jobs that need several skills
+Ask for two or more different documents for one card and Hady plans a job on it (the card's Documents tab shows each part, its maker and its progress). Each part goes to someone with the matching document ability, preferring people who have no other part yet, so the parts run side by side. A part nobody can make is marked so and Hady tells you. When every part has finished, one item arrives in your approvals: "3 of 3 documents ready: Invitation (PDF, Karim); ...", plus anything the coach flagged. Approving it approves all the documents together. Nothing is sent to the client.
+
+**Settings > Tasks at once** sets how many tasks run side by side (default 4, 1 to 8), for jobs and for projects. Each AI call still goes through a queue of three, so settings above 3 mostly add waiting time. One person never works on two parts at once.

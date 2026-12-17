@@ -1,7 +1,8 @@
 import { addDeal, moveDeal, updateDeal } from '../crm'
 import { KINDS, FORMATS } from '../docs/content'
 import { createDocument } from '../docs/documents'
-import { bestColleague, coverage, documentHelper, formatFromText, gapReport, kindFromText } from '../handoff'
+import { bestColleague, coverage, documentHelper, formatFromText, gapReport, kindFromText, kindsFromText } from '../handoff'
+import { startJob } from './jobs'
 import { metric } from '../metrics'
 import { DEAL_TITLES, OPEN_STAGES, STAGES } from '../data/crm'
 import { fmtMetric, ranked } from '../lib/stats'
@@ -30,6 +31,7 @@ const TOOLS = [
   ['run_brief', 'The user gave you a brief for a deliverable such as a proposal deck with several parts. You plan it and hand the tasks to your team: you never do the work yourself. Pass the whole brief exactly as the user wrote it.', { brief: 'The full brief, word for word' }],
   ['reassign_deal', `Give a ${item} to another ${worker}. Leave the name out to pick the ${worker} whose skills fit best.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, name: `First name of the new owner (optional)` }],
   ['request_document', `Have a ${worker} write a document (proposal, invitation, attendee list, fee statement, status report) for a ${item}. If the ${worker} cannot file that file type, a colleague who can does it.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, kind: Object.keys(KINDS).filter((k) => !KINDS[k].hidden).join(' | '), format: 'pdf | pptx | xlsx | docx (optional)' }],
+  ['run_job', `The user wants two or more different documents for one ${item} (for example an invitation, an attendee list and a fee statement). You split it by skill and hand each part to the ${worker} who can do it; they work side by side and you merge the result for approval. Never do it yourself.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, request: 'The documents wanted, in the user\'s words' }],
   ['skill_gaps', `Report where the team's skills are thin: missing document types, ${items} nobody's skills match, skills only one ${worker} has.`, {}],
   ['write_email', `Have a ${worker} write a full email to a ${PACK.terms.client} about one of their ${items}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company (optional)` }],
 ].map(([name, description, props]) => ({
@@ -141,6 +143,11 @@ function runTool(name, args) {
       delegate(maker.id, `${maker.name}, please write the ${KINDS[kind].label.toLowerCase()} for ${deal.company} as a ${FORMATS[format]}.`, () => createDocument(deal.id, { kind, format, by: maker.id }))
       return maker.id === owner?.id ? `${maker.name} is writing the ${KINDS[kind].label.toLowerCase()} for ${deal.company}.` : `${owner?.name ?? 'The owner'} cannot file ${format.toUpperCase()}, so ${maker.name} is writing the ${KINDS[kind].label.toLowerCase()} for ${deal.company}.`
     }
+    case 'run_job': {
+      const q = String(args.company ?? '').toLowerCase()
+      const deal = q && getState().deals.find((d) => d.id.toLowerCase() === q || d.company.toLowerCase().includes(q))
+      return deal ? startJob(deal, String(args.request ?? '')) : null
+    }
     case 'skill_gaps': {
       const s = getState()
       return gapReport(coverage({ members: s.members, deals: s.deals.filter((d) => OPEN_STAGES.includes(d.stage)), jobText: dealJob }))
@@ -175,6 +182,7 @@ function offline(text) {
   const stage = STAGES.find((st) => q.includes(st.toLowerCase()))
   if (/(skill gaps?|missing skills?|who (has|can|knows)|skills? coverage|team skills)/.test(q)) return runTool('skill_gaps', {})
   if ((deal || company) && /(reassign|hand (it )?over|give .* to|move .* to)/.test(q) && !stage) return runTool('reassign_deal', { company: deal?.id ?? company, name: rep?.name })
+  if ((deal || company) && /(make|create|write|prepare|generate|need|draft)/.test(q) && kindsFromText(q).length > 1) return runTool('run_job', { company: deal?.id ?? company, request: text })
   if ((deal || company) && /(make|create|write|prepare|generate|need|draft)/.test(q) && (kindFromText(q) || formatFromText(q))) {
     const format = formatFromText(q)
     const kind = kindFromText(q) ?? (format === 'xlsx' ? 'attendees' : format === 'pptx' ? 'proposal' : 'summary')

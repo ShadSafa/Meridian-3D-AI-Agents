@@ -17,7 +17,7 @@ Nothing is sent to a client. The card's **Project** tab shows each task, who has
 
 ## Notes
 
-- Up to three tasks run at once, one per person.
+- Up to the parallel limit (Settings, default 4) run at once, one per person.
 - The state is saved on the card (`deal.project`), so it survives a reload and is shared like the rest of the workspace. A project left running is picked up again by the browser that runs the agents.
 - Web search is billed by the provider per search. Searches are counted in Settings > AI usage and budget (`webSearchPerCall` in `server/prices.json`, an estimate). If your Anthropic organisation has not enabled web search, research falls back to general knowledge.
 - The logic is in `src/projects.js` (pure, tested) and `src/ai/projects.js` (the run).

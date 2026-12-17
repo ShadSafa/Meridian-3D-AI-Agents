@@ -34,6 +34,8 @@ export const DEFAULT_SETTINGS = {
   coachChecks: true,
   // A rep who cannot file a stage document hands it to a colleague who can, instead of skipping it.
   skillHandoffs: true,
+  // The most tasks the head agent's team runs side by side on a project or a multi-skill job (1 to 8).
+  parallelLimit: 4,
   // Head / coach overrides from the Agent Config popup.
   agents: {},
 }

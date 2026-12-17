@@ -175,10 +175,38 @@ export function NewDocument({ deal }) {
   )
 }
 
+const PART_LABEL = { todo: 'Waiting', working: 'Making it', done: 'Done', failed: 'Failed', blocked: 'Nobody can make it' }
+
+// A multi-skill job: who has which document, and how far it is.
+function JobStatus({ job }) {
+  const members = useStore((s) => s.members)
+  if (!job) return null
+  const done = job.parts.filter((p) => p.status === 'done').length
+  return (
+    <div className="job-status">
+      <b>
+        {PACK.head.name}'s job: {done} of {job.parts.length} documents {job.status === 'running' ? 'made so far' : job.status === 'done' ? 'ready, waiting for your approval' : 'could not be made'}
+      </b>
+      <ul>
+        {job.parts.map((p) => (
+          <li key={p.id} className={p.status}>
+            <span>
+              {p.label} ({p.format.toUpperCase()})
+            </span>
+            <span>{members.find((m) => m.id === p.assigneeId)?.name ?? 'Nobody'}</span>
+            <small>{p.note || PART_LABEL[p.status]}</small>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function DocumentsTab({ deal }) {
   const files = deal.files ?? []
   return (
     <div className="dp-pane">
+      <JobStatus job={deal.job} />
       <NewDocument deal={deal} />
       {files.length === 0 ? (
         <p className="dp-empty">No documents for this {`card`} yet. They are filed in the cabinet in the office.</p>

@@ -17,6 +17,7 @@
 import { addDeal } from '../crm'
 import { createDocument } from '../docs/documents'
 import { allCourses } from '../library'
+import { limitOf } from '../jobs'
 import { DEFAULT_ATTENDEES, checkSpec, feeLines, fallbackTexts, matchTopic, parseBrief, pickTrainers, placeholderDraft, planTasks, readDraft, readyTasks } from '../projects'
 import { PACK } from '../pack'
 import { findMember, getState, nextId, pushActivity, pushChat, setState, toast, updateMember } from '../store'
@@ -25,7 +26,6 @@ import { online, sleep } from './nova'
 import { llmChat } from './provider'
 import { agentStyle } from './skills'
 
-const MAX_PARALLEL = 3
 const running = new Set() // cards whose project is being driven by this browser
 const executing = new Set() // `${dealId}:${taskId}` that this browser is working on now
 const queuedTasks = new Set() // delegated, not yet started: not to be mistaken for stuck work
@@ -291,7 +291,7 @@ function brief(dealId, task) {
 
 // ---------------------------------------------------------------- the loop
 
-// Starts what can start, up to MAX_PARALLEL at once and one task per person.
+// Starts what can start, up to the parallel limit (Settings) at once and one task per person.
 export async function runProject(dealId) {
   if (running.has(dealId)) return
   running.add(dealId)
@@ -305,7 +305,7 @@ export async function runProject(dealId) {
       const people = new Set(active.map((t) => t.assigneeId))
       let started = 0
       for (const t of readyTasks(p.tasks)) {
-        if (active.length + started >= MAX_PARALLEL) break
+        if (active.length + started >= limitOf(getState().settings)) break
         if (people.has(t.assigneeId)) continue
         if (t.assigneeId === 'head') {
           setTask(dealId, t.id, { status: 'working', startedAt: Date.now() })

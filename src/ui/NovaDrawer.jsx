@@ -16,6 +16,7 @@ export default function NovaDrawer() {
   const members = useStore((s) => s.members)
   const [text, setText] = useState('')
   const list = useRef()
+  const box = useRef()
   const portal = usePortalTarget()
 
   const weakest = useMemo(() => [...members].sort((a, b) => a.sales / a.target - b.sales / b.target)[0], [members])
@@ -94,7 +95,20 @@ export default function NovaDrawer() {
             send(text)
           }}
         >
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Command ${PACK.head.name}…`} />
+          <textarea
+            ref={box}
+            rows={3}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter sends; Shift+Enter starts a new line.
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                if (!busy && text.trim()) send(text)
+              }
+            }}
+            placeholder={`Command ${PACK.head.name}…  (Enter to send, Shift+Enter for a new line)`}
+          />
           <button type="submit" disabled={busy || !text.trim()} aria-label="Send">
             <Icon name="send" size={16} />
           </button>

@@ -2611,10 +2611,11 @@ dd {
 
 .composer {
   display: flex;
+  align-items: flex-end;
   gap: 8px;
   margin: 0 16px;
-  padding: 6px 6px 6px 16px;
-  border-radius: 999px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 20px;
   border: 1px solid var(--line);
 }
 
@@ -2622,13 +2623,20 @@ dd {
   border-color: var(--accent);
 }
 
-.composer input {
+.composer textarea {
   flex: 1;
   min-width: 0;
+  min-height: 66px;
+  max-height: 260px;
+  padding: 4px 0;
   border: 0;
   outline: 0;
   background: transparent;
+  font: inherit;
   font-size: 14px;
+  line-height: 1.45;
+  resize: vertical;
+  field-sizing: content;
 }
 
 .composer button {

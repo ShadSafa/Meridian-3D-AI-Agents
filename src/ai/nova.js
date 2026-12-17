@@ -4,9 +4,9 @@ import { walking } from '../scene/nav'
 import { findMember, getState, pushActivity, setNova, updateMember } from '../store'
 import { PACK, fill, packVars } from '../pack'
 import { agentExtra, kpiBrief } from '../agentCfg'
-import { agentStyle } from './skills'
+import { agentStyle, dealJob } from './skills'
 import { llmChat } from './provider'
-import { LOST, OPEN_STAGES, WON, stageOf } from '../data/crm'
+import { LOST, OPEN_STAGES, WON } from '../data/crm'
 import { addLog, findGaps, pairingLine } from '../coach'
 
 // The shared persona prompt, from the office pack.
@@ -102,7 +102,7 @@ function gapsFor(member) {
     member,
     members: s.members,
     deals: s.deals.filter((d) => d.ownerId === member.id && OPEN_STAGES.includes(d.stage)),
-    jobText: (d) => `${stageOf(d.stage)?.job?.title ?? ''} ${d.stage} ${d.title}`,
+    jobText: dealJob,
     wantedDocs: (d) => PACK.docs?.auto?.[d.stage] ?? [],
   })
 }

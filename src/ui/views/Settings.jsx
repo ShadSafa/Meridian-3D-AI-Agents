@@ -28,6 +28,7 @@ export default function Settings() {
   const deals = useStore((s) => s.deals)
   const ai = useStore((s) => s.ai)
   const autoCoach = useStore((s) => s.autoCoach)
+  const handoffs = useStore((s) => s.settings.skillHandoffs) !== false
   const coachChecks = useStore((s) => s.settings.coachChecks) !== false
   const jsonInput = useRef()
   const csvInput = useRef()
@@ -127,6 +128,16 @@ export default function Settings() {
             </span>
             <span className="switch">
               <input type="checkbox" checked={coachChecks} onChange={(e) => updateSettings({ coachChecks: e.target.checked })} />
+              <span />
+            </span>
+          </label>
+          <label className="toggle-row">
+            <span>
+              <b>Hand work to a colleague with the skill</b>
+              <small>When a {PACK.terms.worker} cannot file a document a stage calls for (PDF, PowerPoint, Excel, Word), a free colleague who can does it for them. Off: the document is skipped.</small>
+            </span>
+            <span className="switch">
+              <input type="checkbox" checked={handoffs} onChange={(e) => updateSettings({ skillHandoffs: e.target.checked })} />
               <span />
             </span>
           </label>

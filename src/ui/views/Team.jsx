@@ -10,6 +10,7 @@ import { makeMember } from '../../data/looks'
 import { FLOOR_SEATS } from '../../config'
 import { Avatar, Card } from '../bits'
 import TrainerLibrary from '../TrainerLibrary'
+import SkillCoverage from '../SkillCoverage'
 import Icon from '../Icon'
 import RankBy from '../RankBy'
 import { metric } from '../../metrics'
@@ -197,6 +198,7 @@ export default function Team() {
       </div>
 
       <Card className="trainers-section">
+        <SkillCoverage />
         <TrainerLibrary />
       </Card>
     </div>

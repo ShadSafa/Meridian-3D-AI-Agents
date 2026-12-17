@@ -32,6 +32,8 @@ export const DEFAULT_SETTINGS = {
   agentMode: 'auto',
   // The coach checks documents against the company rules and pairs people with a skills gap with a colleague. Per-client off switch.
   coachChecks: true,
+  // A rep who cannot file a stage document hands it to a colleague who can, instead of skipping it.
+  skillHandoffs: true,
   // Head / coach overrides from the Agent Config popup.
   agents: {},
 }

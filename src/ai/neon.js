@@ -1,4 +1,7 @@
-import { addDeal, moveDeal } from '../crm'
+import { addDeal, moveDeal, updateDeal } from '../crm'
+import { KINDS, FORMATS } from '../docs/content'
+import { createDocument } from '../docs/documents'
+import { bestColleague, coverage, documentHelper, formatFromText, gapReport, kindFromText } from '../handoff'
 import { metric } from '../metrics'
 import { DEAL_TITLES, OPEN_STAGES, STAGES } from '../data/crm'
 import { fmtMetric, ranked } from '../lib/stats'
@@ -9,7 +12,7 @@ import { startBriefProject } from './projects'
 import { draftEmail } from './email'
 import { coach, online, persona, pipelineLine, readTime, sleep, teamSnapshot, tidy } from './nova'
 import { agentExtra } from '../agentCfg'
-import { agentStyle } from './skills'
+import { agentStyle, dealJob } from './skills'
 import { PACK, cap, fill, packVars } from '../pack'
 import { llmChat } from './provider'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
@@ -25,6 +28,9 @@ const TOOLS = [
   ['move_deal', `Move a ${item} to another pipeline stage.`, { deal_id: `${cap(item)} id like ${PACK.terms.idPrefix}1042`, stage: STAGES.join(' | ') }],
   ['show_panel', 'Open a dashboard panel over the office so the user can see it.', { panel: PANELS.map((p) => p.id).join(' | ') }],
   ['run_brief', 'The user gave you a brief for a deliverable such as a proposal deck with several parts. You plan it and hand the tasks to your team: you never do the work yourself. Pass the whole brief exactly as the user wrote it.', { brief: 'The full brief, word for word' }],
+  ['reassign_deal', `Give a ${item} to another ${worker}. Leave the name out to pick the ${worker} whose skills fit best.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, name: `First name of the new owner (optional)` }],
+  ['request_document', `Have a ${worker} write a document (proposal, invitation, attendee list, fee statement, status report) for a ${item}. If the ${worker} cannot file that file type, a colleague who can does it.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, kind: Object.keys(KINDS).filter((k) => !KINDS[k].hidden).join(' | '), format: 'pdf | pptx | xlsx | docx (optional)' }],
+  ['skill_gaps', `Report where the team's skills are thin: missing document types, ${items} nobody's skills match, skills only one ${worker} has.`, {}],
   ['write_email', `Have a ${worker} write a full email to a ${PACK.terms.client} about one of their ${items}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company (optional)` }],
 ].map(([name, description, props]) => ({
   type: 'function',
@@ -107,6 +113,38 @@ function runTool(name, args) {
       draftEmail(deal.id)
       return `${rep.name} is writing an email to ${deal.company}.`
     }
+    case 'reassign_deal': {
+      const q = String(args.company ?? args.deal_id ?? '').toLowerCase()
+      const deal = q && getState().deals.find((d) => d.id.toLowerCase() === q || d.company.toLowerCase().includes(q))
+      if (!deal) return null
+      const s = getState()
+      const target = rep ?? bestColleague({ members: s.members, job: dealJob(deal), exclude: [deal.ownerId], load: (m) => s.deals.filter((d) => d.ownerId === m.id && OPEN_STAGES.includes(d.stage)).length })
+      if (!target) return `There is nobody else to give ${deal.company} to.`
+      if (target.id === deal.ownerId) return `${target.name} already has ${deal.company}.`
+      const from = findMember(deal.ownerId)?.name ?? 'the previous owner'
+      updateDeal(deal.id, { ownerId: target.id }, PACK.head.name)
+      delegate(target.id, `${target.name}, ${deal.company} is yours now (it was ${from}'s). Pick it up.`)
+      return `${deal.company} moved from ${from} to ${target.name}${rep ? '' : ', the best fit for it'}.`
+    }
+    case 'request_document': {
+      const q = String(args.company ?? '').toLowerCase()
+      const s = getState()
+      const deal = q && s.deals.find((d) => d.id.toLowerCase() === q || d.company.toLowerCase().includes(q))
+      const kind = Object.keys(KINDS).find((k) => k === String(args.kind).toLowerCase() && !KINDS[k].hidden)
+      if (!deal || !kind) return null
+      const owner = findMember(deal.ownerId)
+      const wanted = String(args.format ?? '').toLowerCase()
+      const formats = KINDS[kind].formats.filter((f) => !wanted || f === wanted)
+      const pick = formats.map((format) => ({ format, maker: documentHelper(s.members, owner, format) })).find((x) => x.maker)
+      if (!pick) return `Nobody on the team can file ${formats.map((f) => f.toUpperCase()).join(' or ')} documents yet. Add the document skill to someone in Configure > Skills.`
+      const { format, maker } = pick
+      delegate(maker.id, `${maker.name}, please write the ${KINDS[kind].label.toLowerCase()} for ${deal.company} as a ${FORMATS[format]}.`, () => createDocument(deal.id, { kind, format, by: maker.id }))
+      return maker.id === owner?.id ? `${maker.name} is writing the ${KINDS[kind].label.toLowerCase()} for ${deal.company}.` : `${owner?.name ?? 'The owner'} cannot file ${format.toUpperCase()}, so ${maker.name} is writing the ${KINDS[kind].label.toLowerCase()} for ${deal.company}.`
+    }
+    case 'skill_gaps': {
+      const s = getState()
+      return gapReport(coverage({ members: s.members, deals: s.deals.filter((d) => OPEN_STAGES.includes(d.stage)), jobText: dealJob }))
+    }
     case 'run_brief': {
       const last = [...getState().chat].reverse().find((m) => m.role === 'user')?.content ?? ''
       return startBriefProject(String(args.brief ?? '').length > 60 ? String(args.brief) : last)
@@ -135,6 +173,13 @@ function offline(text) {
   const company = getState().deals.find((d) => q.includes(d.company.toLowerCase()))?.company
   const deal = getState().deals.find((d) => q.includes(d.id.toLowerCase()))
   const stage = STAGES.find((st) => q.includes(st.toLowerCase()))
+  if (/(skill gaps?|missing skills?|who (has|can|knows)|skills? coverage|team skills)/.test(q)) return runTool('skill_gaps', {})
+  if ((deal || company) && /(reassign|hand (it )?over|give .* to|move .* to)/.test(q) && !stage) return runTool('reassign_deal', { company: deal?.id ?? company, name: rep?.name })
+  if ((deal || company) && /(make|create|write|prepare|generate|need|draft)/.test(q) && (kindFromText(q) || formatFromText(q))) {
+    const format = formatFromText(q)
+    const kind = kindFromText(q) ?? (format === 'xlsx' ? 'attendees' : format === 'pptx' ? 'proposal' : 'summary')
+    return runTool('request_document', { company: deal?.id ?? company, kind, format })
+  }
   if (/(show|open|display|see|dikha|dekh|khol)/.test(q)) {
     const hit = PANEL_WORDS.find(([, re]) => re.test(q))
     if (hit) return runTool('show_panel', { panel: hit[0] })

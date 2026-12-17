@@ -3,6 +3,7 @@
 // is and what the company's skills are.
 import { agentExtra, styleOf } from '../agentCfg'
 import { buildBrief } from '../skills'
+import { stageOf } from '../data/crm'
 import { getState } from '../store'
 
 // who: a team member, or 'head' / 'coach'. job: a few words about what is being done now
@@ -17,3 +18,6 @@ export function agentStyle(who, job = '') {
   const cfg = typeof who === 'string' ? agentExtra(who) : who
   return [styleOf(cfg), skillBrief(who, job)].filter(Boolean).join('\n\n')
 }
+
+// Words describing the work on a card now (its stage job, stage and title): what skills are matched against.
+export const dealJob = (d) => `${stageOf(d.stage)?.job?.title ?? ''} ${d.stage} ${d.title}`

@@ -2,6 +2,7 @@ import { addHistory, moveDeal } from '../crm'
 import { sleep } from '../ai/nova'
 import { reviewFile } from '../ai/coachReview'
 import { PACK } from '../pack'
+import { bestColleague } from '../handoff'
 import { DOC_SKILLS, builtinSkill, hasBuiltin } from '../skills'
 import { findMember, getState, pushActivity, setState, toast, updateMember } from '../store'
 import { deleteBlob, downloadBlob, putBlob } from './blobs'
@@ -102,10 +103,19 @@ export async function autoDocuments(rep, deal) {
   const wanted = PACK.docs?.auto?.[deal.stage] ?? []
   for (const { kind, format } of wanted) {
     const fresh = getState().deals.find((d) => d.id === deal.id)
-    if (!fresh || !hasDocSkill(rep, format)) continue
+    if (!fresh) continue
     if ((fresh.files ?? []).some((f) => f.kind === kind && f.stage === deal.stage)) continue
     if (kind === 'attendees' && !(fresh.attendees?.length > 0)) continue
-    await createDocument(deal.id, { kind, format, by: rep.id, stage: deal.stage, gate: true })
+    let maker = rep
+    if (!hasDocSkill(rep, format)) {
+      // The owner cannot file this type: a free colleague who can does it for them (the card stays with the owner).
+      const helper = getState().settings.skillHandoffs === false ? null : bestColleague({ members: getState().members.filter((m) => !m.working && !m.visiting), format, exclude: [rep.id] })
+      if (!helper) continue
+      maker = helper
+      setState((s) => ({ deals: s.deals.map((d) => (d.id === deal.id ? addHistory(d, { kind: 'edit', text: `${rep.name} handed the ${format.toUpperCase()} to ${helper.name}, who can file it`, by: rep.name }) : d)) }))
+      pushActivity({ type: 'email', dealId: deal.id, memberId: rep.id, color: rep.color, text: `${rep.name} handed a ${format.toUpperCase()} document for ${deal.company} to ${helper.name}` })
+    }
+    await createDocument(deal.id, { kind, format, by: maker.id, stage: deal.stage, gate: true })
   }
 }
 

@@ -239,6 +239,34 @@ export function feeLines(topics, amounts = [], attendees = DEFAULT_ATTENDEES) {
 // ---------------------------------------------------------------- the deck
 
 export const topicHeading = (i, title, part) => `Topic ${i + 1}: ${title} – ${part[0].toUpperCase()}${part.slice(1)}`
+// How well a trainer fits a topic: expertise tags count most, then words in the bio, role and background.
+const wordSet = (t) => new Set((String(t).toLowerCase().match(/[a-z]{4,}/g) ?? []).map((w) => w.slice(0, 6)))
+export function trainerFit(trainer, topic) {
+  const want = wordSet(topic)
+  if (!want.size) return 0
+  const tags = (Array.isArray(trainer.expertise) ? trainer.expertise : String(trainer.expertise ?? '').split(',')).join(' ')
+  const tagWords = wordSet(tags)
+  const textWords = wordSet(`${trainer.bio ?? ''} ${trainer.role ?? ''} ${trainer.credentials ?? ''} ${trainer.context ?? ''}`)
+  let score = 0
+  for (const w of want) score += (tagWords.has(w) ? 2 : 0) + (textWords.has(w) ? 1 : 0)
+  return score
+}
+
+// One trainer per topic, best fit first, nobody used twice while there are others. matched is false when nothing fits.
+export function pickTrainers(library, topics) {
+  const used = new Set()
+  let matched = false
+  const picks = []
+  topics.forEach((topic, i) => {
+    const ranked = library.filter((t) => !used.has(t.id)).map((t) => ({ t, s: trainerFit(t, topic) })).sort((a, b) => b.s - a.s)
+    if (!ranked.length) return
+    if (ranked[0].s > 0) matched = true
+    used.add(ranked[0].t.id)
+    picks.push({ trainer: ranked[0].t, topic, index: i, fit: ranked[0].s })
+  })
+  return { picks, matched }
+}
+
 const SECTION_TITLES = { executive: 'Executive Summary', methodology: 'Methodology', trainers: 'Trainers Profiles', fees: 'Investment Fees', summary: 'Summary' }
 
 export function fallbackTexts(project) {

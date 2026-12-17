@@ -27,7 +27,9 @@ function shrink(file, size = 240) {
   })
 }
 
-const EMPTY = { name: '', role: '', credentials: '', context: '', photo: '' }
+const EMPTY = { name: '', role: '', credentials: '', context: '', bio: '', expertise: [], photo: '' }
+const tagsOf = (v) => (Array.isArray(v) ? v : String(v ?? '').split(','))
+const cleanTags = (v) => [...new Set(tagsOf(v).map((x) => x.trim()).filter(Boolean))]
 
 function TrainerForm({ initial, onDone }) {
   const [f, setF] = useState({ ...EMPTY, ...initial })
@@ -41,7 +43,7 @@ function TrainerForm({ initial, onDone }) {
   const submit = (e) => {
     e.preventDefault()
     const list = trainersOf(getState())
-    const t = { ...f, name: f.name.trim(), id: f.id ?? `T${Date.now().toString(36)}` }
+    const t = { ...f, name: f.name.trim(), expertise: cleanTags(f.expertise), id: f.id ?? `T${Date.now().toString(36)}` }
     save(initial?.id ? list.map((x) => (x.id === t.id ? t : x)) : [...list, t])
     onDone()
   }
@@ -63,6 +65,14 @@ function TrainerForm({ initial, onDone }) {
         <label className="span-2">
           <span>Industry context</span>
           <input value={f.context} onChange={set('context')} placeholder="e.g. 12+ years in GCC service operations" />
+        </label>
+        <label className="span-2">
+          <span>Expertise (topics they can teach, separated by commas)</span>
+          <input value={tagsOf(f.expertise).join(', ')} onChange={(e) => setF((x) => ({ ...x, expertise: e.target.value.split(',').map((w) => w.replace(/^\s+/, '')) }))} placeholder="e.g. supply chain, logistics, negotiation, leadership" />
+        </label>
+        <label className="span-2">
+          <span>Short bio</span>
+          <textarea rows={4} value={f.bio ?? ''} onChange={set('bio')} placeholder="Experience, sectors, certifications. The coach and Hady use this to pick trainers for a topic." />
         </label>
         <label className="span-2 trainer-photo">
           <span>Photo (optional)</span>
@@ -111,6 +121,16 @@ export default function TrainerLibrary() {
             <b>{t.name}</b>
             <small>{t.role || 'Trainer'}</small>
             {t.credentials && <em>{t.credentials}</em>}
+            {cleanTags(t.expertise).length > 0 ? (
+              <span className="tl-tags">
+                {cleanTags(t.expertise).slice(0, 5).map((x) => (
+                  <i key={x}>{x}</i>
+                ))}
+                {cleanTags(t.expertise).length > 5 && <i>+{cleanTags(t.expertise).length - 5}</i>}
+              </span>
+            ) : (
+              <small className="tl-none">No expertise added yet</small>
+            )}
             <div className="tl-actions">
               <button type="button" className="btn light" onClick={() => setEditing(t)}>
                 Edit

@@ -53,6 +53,13 @@ export const withClientDesign = (settings) => {
   const saved = settings?.trainerLibrary ?? []
   const removed = settings?.trainersRemoved ?? []
   const seeds = (DEFAULT_SETTINGS.trainerLibrary ?? []).filter((t) => !saved.some((x) => x.id === t.id) && !removed.includes(t.id))
-  out.trainerLibrary = [...saved, ...seeds]
+  // A trainer saved before expertise existed gets the seeded bio and expertise, if they have none of their own.
+  const fresh = (DEFAULT_SETTINGS.trainerLibrary ?? []).reduce((m, t) => m.set(t.id, t), new Map())
+  const filled = saved.map((t) => {
+    const seed = fresh.get(t.id)
+    if (!seed) return t
+    return { ...t, bio: t.bio ?? seed.bio ?? '', expertise: t.expertise ?? seed.expertise ?? [] }
+  })
+  out.trainerLibrary = [...filled, ...seeds]
   return out
 }

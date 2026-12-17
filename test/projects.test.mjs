@@ -175,3 +175,16 @@ test('the head agent checks the deck against the brief', () => {
   const tbc = project({ fees: feeLines(p.brief.topics, [], 20) })
   assert.ok(checkSpec(briefSpec({ id: 'x', project: tbc }), tbc).notes.some((n) => /To be confirmed/.test(n)))
 })
+
+test('trainers are matched to topics by their expertise', async () => {
+  const { pickTrainers } = await import('../src/projects.js')
+  const lib = [
+    { id: 'a', name: 'A', role: 'Consultant | Trainer', expertise: ['leadership', 'coaching'] },
+    { id: 'b', name: 'B', role: 'Consultant | Trainer', expertise: ['supply chain', 'logistics'], bio: 'Procurement and Lean.' },
+    { id: 'c', name: 'C', role: 'Consultant | Trainer', expertise: [], bio: 'Time management and stress.' },
+  ]
+  const { picks, matched } = pickTrainers(lib, ['Introduction to Supply Chain', 'Leadership for Supervisors', 'Time and Stress Management'])
+  assert.ok(matched)
+  assert.deepEqual(picks.map((p) => p.trainer.id), ['b', 'a', 'c'])
+  assert.equal(pickTrainers([{ id: 'x', name: 'X', role: 'Trainer', expertise: [] }], ['Supply chain']).matched, false)
+})

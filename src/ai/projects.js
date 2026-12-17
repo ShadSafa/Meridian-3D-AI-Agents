@@ -17,7 +17,7 @@
 import { addDeal } from '../crm'
 import { createDocument } from '../docs/documents'
 import { allCourses } from '../library'
-import { DEFAULT_ATTENDEES, checkSpec, feeLines, fallbackTexts, matchTopic, parseBrief, placeholderDraft, planTasks, readDraft, readyTasks } from '../projects'
+import { DEFAULT_ATTENDEES, checkSpec, feeLines, fallbackTexts, matchTopic, parseBrief, pickTrainers, placeholderDraft, planTasks, readDraft, readyTasks } from '../projects'
 import { PACK } from '../pack'
 import { findMember, getState, nextId, pushActivity, pushChat, setState, toast, updateMember } from '../store'
 import { delegate, say } from './neon'
@@ -126,21 +126,11 @@ async function doTrainers(dealId, rep) {
   const p = dealOf(dealId).project
   busy(rep, 'Choosing the trainers…', dealId)
   const library = getState().settings.trainerLibrary ?? []
-  const words = (t) => new Set(String(t).toLowerCase().match(/[a-z]{4,}/g) ?? [])
-  const fit = (tr, topic) => [...words(topic)].filter((w) => words(`${tr.role} ${tr.credentials} ${tr.context}`).has(w)).length
-  const used = new Set()
-  const picks = []
-  let matched = false
-  p.brief.topics.forEach((topic, i) => {
-    const ranked = library.filter((t) => !used.has(t.id)).sort((a, b) => fit(b, topic) - fit(a, topic))
-    const tr = ranked[0]
-    if (!tr) return
-    if (fit(tr, topic) > 0) matched = true
-    used.add(tr.id)
-    picks.push({ libId: tr.id, name: tr.name, role: tr.role, credentials: tr.credentials, context: tr.context, photo: tr.photo, responsibilities: `Topic ${i + 1}: ${topic}` })
-  })
+  const found = pickTrainers(library, p.brief.topics)
+  const matched = found.matched
+  const picks = found.picks.map(({ trainer: tr, topic, index }) => ({ libId: tr.id, name: tr.name, role: tr.role, credentials: tr.credentials, context: tr.context, photo: tr.photo, responsibilities: `Topic ${index + 1}: ${topic}` }))
   patchDeal(dealId, (d) => ({ ...d, trainers: picks }))
-  setData(dealId, { trainers: picks.map((t) => t.name), trainerNote: !picks.length ? 'The trainer library is empty.' : matched ? '' : 'The library has no details to match trainers to topics, so these are proposed in library order. Please confirm them.' })
+  setData(dealId, { trainers: picks.map((t) => t.name), trainerNote: !picks.length ? 'The trainer library is empty.' : matched ? '' : 'No trainer in the library lists expertise for these topics, so they are proposed in library order. Add expertise in the trainer library, or confirm them.' })
   await sleep(900)
   return picks.length ? `${picks.map((t) => t.name).join(', ')}${matched ? '.' : ': proposed from the library, please confirm.'}` : 'No trainers in the library.'
 }

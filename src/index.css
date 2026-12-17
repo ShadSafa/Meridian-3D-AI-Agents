@@ -5302,3 +5302,8 @@ details.pj-block summary {
 details.pj-block summary small {
   color: #55555c;
 }
+
+.tl-tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 4px; }
+.tl-tags i { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(0, 0, 0, 0.08); }
+.tl-none { opacity: 0.55; font-size: 11px; }
+.trainer-lib textarea { width: 100%; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, 0.12); resize: vertical; }

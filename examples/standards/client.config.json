@@ -105,7 +105,9 @@
       "role": "Business Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/feras-banna.jpg"
+      "photo": "/trainers/feras-banna.jpg",
+      "bio": "",
+      "expertise": []
     },
     {
       "id": "T-rania-chehayeb",
@@ -113,7 +115,21 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/rania-chehayeb.jpg"
+      "photo": "/trainers/rania-chehayeb.jpg",
+      "bio": "Leadership, strategy, HR, CSR and soft skills lead trainer at PwC Academy. Former management consultant across the Middle East. Lead Leadership Assessor at PwC Advisory, over 300 leaders assessed.",
+      "expertise": [
+        "leadership development",
+        "performance management",
+        "strategic planning",
+        "communication",
+        "change management",
+        "innovation",
+        "conflict resolution",
+        "decision-making",
+        "HR",
+        "CSR",
+        "soft skills"
+      ]
     },
     {
       "id": "T-nadine-abdel-khalek",
@@ -121,7 +137,20 @@
       "role": "Business Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/nadine-abdel-khalek.jpg"
+      "photo": "/trainers/nadine-abdel-khalek.jpg",
+      "bio": "Certified Life & Career Coach with an MBA. Business development consultant in internal policies, procedures, ISO accreditation and organisational identity. Advanced coaching in leadership, critical thinking and interpersonal skills.",
+      "expertise": [
+        "coaching",
+        "leadership",
+        "critical thinking",
+        "interpersonal skills",
+        "personal development",
+        "strategic planning",
+        "ISO accreditation",
+        "policies and procedures",
+        "branding",
+        "start-up support"
+      ]
     },
     {
       "id": "T-adib-dorra",
@@ -129,7 +158,19 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/adib-dorra.jpg"
+      "photo": "/trainers/adib-dorra.jpg",
+      "bio": "Over 11 years in training, customer experience and strategic workforce planning. Integrates training with HR strategy. Strong in employee engagement and talent management.",
+      "expertise": [
+        "customer experience",
+        "soft skills",
+        "leadership",
+        "HR",
+        "presentation skills",
+        "talent management",
+        "employee engagement",
+        "workforce planning",
+        "training design"
+      ]
     },
     {
       "id": "T-bassam-karam",
@@ -137,7 +178,18 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/bassam-karam.jpg"
+      "photo": "/trainers/bassam-karam.jpg",
+      "bio": "14 years in training, project management and business. Mechanical engineer with managerial expertise. Business development strategy, international trade finance and financial regulations.",
+      "expertise": [
+        "project management",
+        "soft skills",
+        "marketing",
+        "digital marketing",
+        "business development",
+        "international trade finance",
+        "financial regulations",
+        "organisational growth"
+      ]
     },
     {
       "id": "T-ibrahim-khalil",
@@ -145,7 +197,20 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/ibrahim-khalil.jpg"
+      "photo": "/trainers/ibrahim-khalil.jpg",
+      "bio": "Designs business solutions that raise team efficiency. Operational excellence and process improvement. Trains in public speaking, presentation skills, business etiquette and customer experience.",
+      "expertise": [
+        "public speaking",
+        "presentation skills",
+        "business etiquette",
+        "customer experience",
+        "soft skills",
+        "management",
+        "finance",
+        "communication",
+        "operational excellence",
+        "process improvement"
+      ]
     },
     {
       "id": "T-ahmed-amr-rashad",
@@ -153,7 +218,22 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/ahmed-amr-rashad.jpg"
+      "photo": "/trainers/ahmed-amr-rashad.jpg",
+      "bio": "Over 35 years of international experience in supply chain, marketing and business leadership. Senior roles in manufacturing and telecom. Consultant for MARS, McDonald's (GSF) and Electrolux.",
+      "expertise": [
+        "supply chain",
+        "logistics",
+        "procurement",
+        "TQM",
+        "lean",
+        "six sigma",
+        "marketing",
+        "CRM",
+        "sales",
+        "negotiation",
+        "operational excellence",
+        "business leadership"
+      ]
     },
     {
       "id": "T-mohamed-el-tohamy",
@@ -161,7 +241,20 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/mohamed-el-tohamy.jpg"
+      "photo": "/trainers/mohamed-el-tohamy.jpg",
+      "bio": "Over 20 years in financial management, investment analysis and strategic planning. Leadership roles at Telecom Egypt. Corporate finance, governance and feasibility studies.",
+      "expertise": [
+        "finance",
+        "accounting",
+        "financial management",
+        "corporate finance",
+        "governance",
+        "performance management",
+        "planning",
+        "investment analysis",
+        "feasibility studies",
+        "financial analysis"
+      ]
     },
     {
       "id": "T-dana-amhaz",
@@ -169,7 +262,21 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/dana-amhaz.jpg"
+      "photo": "/trainers/dana-amhaz.jpg",
+      "bio": "Over 12 years in banking (project implementation, product quality, customer-centric operations). Trainer and coach. More than 20 years teaching marketing, management and consumer behaviour. Crisis management.",
+      "expertise": [
+        "marketing",
+        "management",
+        "consumer behaviour",
+        "coaching",
+        "crisis management",
+        "public speaking",
+        "leadership",
+        "communication",
+        "interpersonal skills",
+        "banking",
+        "customer service"
+      ]
     },
     {
       "id": "T-dina-chami",
@@ -177,7 +284,18 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/dina-chami.jpg"
+      "photo": "/trainers/dina-chami.jpg",
+      "bio": "15 years as a senior management consultant and business trainer across the MENA region. Business transformation, organisational development, human capital strategy and change management.",
+      "expertise": [
+        "business transformation",
+        "organisational development",
+        "human capital strategy",
+        "change management",
+        "training design",
+        "project management",
+        "client relationship management",
+        "consulting"
+      ]
     },
     {
       "id": "T-fadi-charafeldine",
@@ -185,7 +303,21 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/fadi-charafeldine.jpg"
+      "photo": "/trainers/fadi-charafeldine.jpg",
+      "bio": "Over 21 years as a finance executive in global hospitality groups. Financial restructuring, governance and large-scale transformations. People development, coaching, mentoring and talent management.",
+      "expertise": [
+        "finance",
+        "financial restructuring",
+        "governance",
+        "profitability",
+        "coaching",
+        "mentoring",
+        "talent management",
+        "team building",
+        "negotiation",
+        "strategic thinking",
+        "communication"
+      ]
     },
     {
       "id": "T-olfat-beaini",
@@ -193,7 +325,18 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/olfat-beaini.jpg"
+      "photo": "/trainers/olfat-beaini.jpg",
+      "bio": "Over 12 years in international talent acquisition. Full-cycle recruitment (technical, GTM, CSM, InfoSec). Recruitment strategy, hiring roadmaps and employer branding. ATS platforms Taleo and Greenhouse.",
+      "expertise": [
+        "recruitment",
+        "talent acquisition",
+        "hiring",
+        "employer branding",
+        "sourcing",
+        "HR",
+        "negotiation",
+        "stakeholder management"
+      ]
     },
     {
       "id": "T-rania-el-husseini",
@@ -201,7 +344,20 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/rania-el-husseini.jpg"
+      "photo": "/trainers/rania-el-husseini.jpg",
+      "bio": "Food industry professional in quality, production and product development. Production, supply chain, procurement and operations management. Continuous improvement.",
+      "expertise": [
+        "supply chain",
+        "procurement",
+        "production",
+        "quality",
+        "operations",
+        "product development",
+        "continuous improvement",
+        "leadership",
+        "strategic planning",
+        "teamwork"
+      ]
     },
     {
       "id": "T-sally-hammoud",
@@ -209,7 +365,18 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/sally-hammoud.jpg"
+      "photo": "/trainers/sally-hammoud.jpg",
+      "bio": "Academic and consultant across education, NGOs, SMEs and start-ups. Learning and development specialist designing capacity-building programmes. Project management, leadership, change management and innovation.",
+      "expertise": [
+        "learning and development",
+        "capacity building",
+        "project management",
+        "leadership",
+        "change management",
+        "innovation",
+        "organisational communication",
+        "people management"
+      ]
     },
     {
       "id": "T-hussein-el-husseini",
@@ -217,7 +384,20 @@
       "role": "Consultant | Trainer",
       "credentials": "",
       "context": "",
-      "photo": "/trainers/hussein-el-husseini.jpg"
+      "photo": "/trainers/hussein-el-husseini.jpg",
+      "bio": "Over 15 years in financial management, auditing, project leadership and consulting across the Gulf and MENA. Google Project Management certified, IIA member. Risk management, internal controls, compliance.",
+      "expertise": [
+        "risk management",
+        "internal controls",
+        "compliance",
+        "audit",
+        "financial management",
+        "project management",
+        "operational excellence",
+        "strategic planning",
+        "leadership development",
+        "stakeholder management"
+      ]
     }
   ]
 }

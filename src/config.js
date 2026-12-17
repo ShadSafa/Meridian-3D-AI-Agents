@@ -30,6 +30,8 @@ export const DEFAULT_SETTINGS = {
   // What the AI rep agents may do: 'auto' applies their work to the CRM,
   // 'approve' queues it for you to approve, 'off' disables them.
   agentMode: 'auto',
+  // The coach checks documents against the company rules and pairs people with a skills gap with a colleague. Per-client off switch.
+  coachChecks: true,
   // Head / coach overrides from the Agent Config popup.
   agents: {},
 }

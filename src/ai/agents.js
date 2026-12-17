@@ -5,6 +5,7 @@ import { focusOf } from '../agentCfg'
 import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
 import { bumpKpis } from '../kpis'
+import { reviewLine } from '../coach'
 import { fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
 import { walking } from '../scene/nav'
@@ -105,7 +106,7 @@ export async function runAgentTask(repId, dealId) {
   if (to && held.length) {
     // Whatever the autonomy setting: the rep presents the document in the cabinet and waits.
     const f = held[held.length - 1]
-    setState((s) => ({ approvals: [{ ...entry, fileId: f.id, text: `Filed “${f.title}” in the cabinet for your review.` }, ...s.approvals].slice(0, 20) }))
+    setState((s) => ({ approvals: [{ ...entry, fileId: f.id, text: `Filed “${f.title}” in the cabinet for your review.${f.coachReview ? ` ${reviewLine(f.coachReview)}` : ''}` }, ...s.approvals].slice(0, 20) }))
     toast({ tone: 'info', title: `${rep.name} needs your approval`, body: `${deal.company}: review “${f.title}” in the cabinet.` })
   } else if (to) {
     const mode = rep.autonomy && rep.autonomy !== 'inherit' ? rep.autonomy : getState().settings.agentMode

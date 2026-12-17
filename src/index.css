@@ -5307,3 +5307,13 @@ details.pj-block summary small {
 .tl-tags i { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.55); border: 1px solid rgba(0, 0, 0, 0.08); }
 .tl-none { opacity: 0.55; font-size: 11px; }
 .trainer-lib textarea { width: 100%; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, 0.12); resize: vertical; }
+
+.df-coach { padding: 8px 12px; border-radius: 12px; background: var(--card); border-left: 3px solid var(--green, #3aa76d); font-size: 13px; }
+.df-coach.warn { border-left-color: var(--amber); }
+.df-coach ul { margin: 4px 0 0; padding-left: 18px; }
+.coach-log { margin-top: 8px; font-size: 12px; }
+.coach-log summary { cursor: pointer; opacity: 0.75; }
+.coach-log ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.coach-log li { padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.5); }
+.coach-log li small { display: block; opacity: 0.6; }
+.coach-log li.pairing { border-left: 3px solid var(--accent); }

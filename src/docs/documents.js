@@ -1,5 +1,6 @@
 import { addHistory, moveDeal } from '../crm'
 import { sleep } from '../ai/nova'
+import { reviewFile } from '../ai/coachReview'
 import { PACK } from '../pack'
 import { DOC_SKILLS, builtinSkill, hasBuiltin } from '../skills'
 import { findMember, getState, pushActivity, setState, toast, updateMember } from '../store'
@@ -81,6 +82,7 @@ export async function createDocument(dealId, { kind, format, by, stage, gate = f
     setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? addHistory({ ...d, files: [...(d.files ?? []), file] }, { kind: 'edit', text: `${rep.name} filed ${label} in the cabinet`, by: rep.name }) : d)), cabinetPulse: now }))
     pushActivity({ type: 'email', dealId, memberId: rep.id, color: rep.color, text: `${rep.name} filed a ${label.toLowerCase()} for ${deal.company}`, detail: spec.title })
     toast({ tone: 'info', title: `${rep.name} filed a document`, body: `${deal.company} · ${label}` })
+    if (gate) await reviewFile(dealId, id)
     return file
   } catch (err) {
     toast({ tone: 'info', title: 'Could not make the document', body: err?.message ?? 'Something went wrong.' })

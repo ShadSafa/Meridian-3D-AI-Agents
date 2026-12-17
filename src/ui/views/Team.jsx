@@ -1,5 +1,6 @@
 import { PACK, cap } from '../../pack'
 import { coach } from '../../ai/nova'
+import { timeAgo } from '../../lib/stats'
 import { OPEN_STAGES } from '../../data/crm'
 import { fmtKpi } from '../../agentCfg'
 import { fmtMetric, fmtMoney, kpiCatalog, kpiOf, pctOf, rankedBy, statusOf, teamTotals } from '../../lib/stats'
@@ -150,6 +151,22 @@ export default function Team() {
                       </li>
                     ))}
                 </ul>
+              )}
+              {m.coachLog?.length > 0 && (
+                <details className="coach-log">
+                  <summary>
+                    {PACK.coach.name}'s log ({m.coachLog.length})
+                  </summary>
+                  <ul>
+                    {m.coachLog.map((e, i) => (
+                      <li key={`${e.at}-${i}`} className={e.kind}>
+                        {e.kind === 'pairing' ? 'Pair up: ' : ''}
+                        {e.text}
+                        <small>{timeAgo(e.at, now)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
               <div className="rep-actions">
                 <button className="btn dark" onClick={() => coach(m.id)} disabled={coaching}>

@@ -6,7 +6,8 @@ import { PACK, fill, packVars } from '../pack'
 import { agentExtra, kpiBrief } from '../agentCfg'
 import { agentStyle } from './skills'
 import { llmChat } from './provider'
-import { LOST, OPEN_STAGES, WON } from '../data/crm'
+import { LOST, OPEN_STAGES, WON, stageOf } from '../data/crm'
+import { addLog, findGaps, pairingLine } from '../coach'
 
 // The shared persona prompt, from the office pack.
 export const persona = () => fill(PACK.persona, packVars({ brand: getState().settings.brand }))
@@ -93,13 +94,26 @@ function fallbackTip(m) {
   return fill(PACK.coachTips?.[key] ?? TIPS[key], { name: m.name, pct, gap, items: PACK.terms.items })
 }
 
-async function coachingTip(member) {
+// Where this person's open cards need a skill they lack and a colleague has.
+function gapsFor(member) {
+  const s = getState()
+  if (s.settings.coachChecks === false) return []
+  return findGaps({
+    member,
+    members: s.members,
+    deals: s.deals.filter((d) => d.ownerId === member.id && OPEN_STAGES.includes(d.stage)),
+    jobText: (d) => `${stageOf(d.stage)?.job?.title ?? ''} ${d.stage} ${d.title}`,
+    wantedDocs: (d) => PACK.docs?.auto?.[d.stage] ?? [],
+  })
+}
+
+async function coachingTip(member, gap) {
   if (online()) {
     try {
       const coachCfg = agentExtra('coach')
       const tip = await llm(
-        `You are ${PACK.coach.name}, the coach robot. ${agentStyle('coach', `coaching ${member.role} ${member.name}`)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} Say ONE short, specific, motivating coaching tip directly to ${member.name} (max 22 words, English). No preamble, no quotes.`,
-        { temperature: coachCfg.temperature ?? 0.9, num_predict: 70 },
+        `You are ${PACK.coach.name}, the coach robot. ${agentStyle('coach', `coaching ${member.role} ${member.name}`)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} ${member.skills?.some((x) => !x.builtin) ? `${member.name}'s skills: ${member.skills.filter((x) => !x.builtin).map((x) => x.name).join(', ')}. ` : ''}${gap ? `Skills gap: ${pairingLine(gap)} Mention that. ` : ''}Say ONE short, specific, motivating coaching tip directly to ${member.name} (max ${gap ? 34 : 22} words, English). No preamble, no quotes.`,
+        { temperature: coachCfg.temperature ?? 0.9, num_predict: gap ? 100 : 70 },
         persona(),
         { model: coachCfg.model || undefined, meta: { agent: 'coach', who: PACK.coach.name, job: 'coach' } },
       )
@@ -108,7 +122,7 @@ async function coachingTip(member) {
       // Gateway hiccup: fall back to the built-in coach below.
     }
   }
-  return fallbackTip(member)
+  return `${fallbackTip(member)}${gap ? ` ${pairingLine(gap)}` : ''}`
 }
 
 // Every Nova flight bumps the session, so a stale coaching run never
@@ -121,10 +135,14 @@ export async function coach(memberId) {
   if (!member) return
   const mine = ++session
   setNova({ mode: 'guiding', targetId: memberId, bubble: null })
-  const [tip] = await Promise.all([coachingTip(member), sleep(2000)])
+  const gap = gapsFor(member)[0]
+  const [tip] = await Promise.all([coachingTip(member, gap), sleep(2000)])
   if (mine !== session) return
   setNova({ bubble: tip })
-  updateMember(memberId, { guidedUntil: Date.now() + 45000, lastTip: tip })
+  const at = Date.now()
+  let coachLog = addLog(findMember(memberId)?.coachLog, { at, kind: 'tip', text: tip })
+  if (gap) coachLog = addLog(coachLog, { at, kind: 'pairing', text: pairingLine(gap), mentorId: gap.mentorId, skill: gap.skill })
+  updateMember(memberId, { guidedUntil: at + 45000, lastTip: tip, coachLog })
   pushActivity({ type: 'coach', memberId, color: member.color, text: `${PACK.coach.name} coached ${member.name}`, detail: tip })
   await sleep(readTime(tip) + 1500)
   if (mine !== session) return

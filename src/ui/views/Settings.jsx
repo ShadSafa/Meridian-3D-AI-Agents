@@ -28,6 +28,7 @@ export default function Settings() {
   const deals = useStore((s) => s.deals)
   const ai = useStore((s) => s.ai)
   const autoCoach = useStore((s) => s.autoCoach)
+  const coachChecks = useStore((s) => s.settings.coachChecks) !== false
   const jsonInput = useRef()
   const csvInput = useRef()
 
@@ -116,6 +117,16 @@ export default function Settings() {
             </span>
             <span className="switch">
               <input type="checkbox" checked={autoCoach} onChange={(e) => setState({ autoCoach: e.target.checked })} />
+              <span />
+            </span>
+          </label>
+          <label className="toggle-row">
+            <span>
+              <b>{PACK.coach.name} checks work and pairs people up</b>
+              <small>{PACK.coach.name} checks each document against the company rules before it reaches your approvals, and suggests a colleague when someone lacks a skill a card needs. Turn off to save AI use.</small>
+            </span>
+            <span className="switch">
+              <input type="checkbox" checked={coachChecks} onChange={(e) => updateSettings({ coachChecks: e.target.checked })} />
               <span />
             </span>
           </label>

@@ -4,6 +4,7 @@ import { FORMATS, KINDS } from '../docs/content'
 import { timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { openDeal, setState, setTab, useStore } from '../store'
+import { PACK } from '../pack'
 import Icon from './Icon'
 
 const STATUS = { ready: ['Ready for your review', 'amber'], changes: ['Sent back', 'violet'], revising: ['Rep is revising…', 'violet'], approved: ['Approved', 'green'] }
@@ -49,6 +50,20 @@ export function FileRow({ deal, file, showCard }) {
       </div>
       {open && (
         <div className="df-review">
+          {file.coachReview && (
+            <div className={`df-coach ${file.coachReview.ok ? 'ok' : 'warn'}`}>
+              <b>{PACK.coach.name}'s check</b>
+              {file.coachReview.ok ? (
+                file.coachReview.mode === 'rules' ? ' matches the company rules.' : ' found no problems, but the AI was not available to check the company rules.'
+              ) : (
+                <ul>
+                  {file.coachReview.issues.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           <p className="hint">Download it, read it, then write what needs fixing or adding. {rep?.name ?? 'The rep'} will make a new version.</p>
           {aiOffline && (
             <p className="hint ai-hint">

@@ -46,7 +46,7 @@ function RevenueCard() {
         <small>.00</small>
       </div>
       <div className="rc-delta">
-        <Delta value={((t.sales - prev) / prev) * 100} />
+        <Delta value={prev > 0 ? ((t.sales - prev) / prev) * 100 : 0} />
         <span>than last month</span>
       </div>
       <div className="rc-actions">

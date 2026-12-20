@@ -169,7 +169,7 @@ export default function AccessCard() {
     location.reload()
   }
   return (
-    <Card className="span-2">
+    <Card>
       <div className="card-head">
         <div>
           <h3>Users & access</h3>

@@ -100,6 +100,52 @@ export default function Settings() {
         </Card>
           <HubspotCard />
           <AiUsageCard />
+          <Card>
+            <div className="card-head">
+              <div>
+                <h3>Data</h3>
+                <p>
+                  {deals.length} {PACK.terms.items} {session.server ? 'stored on the server and shared with your team' : 'stored in this browser'}. Import your own CRM export, or connect your backend with the JavaScript API.
+                </p>
+              </div>
+            </div>
+            <div className="data-actions">
+              <button className="data-tile" onClick={() => csvInput.current.click()}>
+                <Icon name="download" size={20} />
+                <b>Import {PACK.terms.items} (CSV)</b>
+                <small>Columns: title, company, value, stage, owner, created</small>
+              </button>
+              <button className="data-tile" onClick={() => jsonInput.current.click()}>
+                <Icon name="layers" size={20} />
+                <b>Import workspace (JSON)</b>
+                <small>A file exported from {settings.brand}</small>
+              </button>
+              <button className="data-tile" onClick={exportWorkspace}>
+                <Icon name="download" size={20} />
+                <b>Export workspace</b>
+                <small>Back up team, {PACK.terms.items} and settings</small>
+              </button>
+              <button className="data-tile" onClick={startEmpty}>
+                <Icon name="plus" size={20} />
+                <b>Start empty</b>
+                <small>Clear demo data and add your own team</small>
+              </button>
+              <button className="data-tile" onClick={resetDemo}>
+                <Icon name="reset" size={20} />
+                <b>Restore demo</b>
+                <small>Bring back the sample team and {PACK.terms.items}</small>
+              </button>
+            </div>
+            <input ref={csvInput} type="file" accept=".csv,text/csv" hidden onChange={(e) => (readFile(e.target.files[0], importDealsCsv), (e.target.value = ''))} />
+            <input ref={jsonInput} type="file" accept=".json,application/json" hidden onChange={(e) => (readFile(e.target.files[0], importWorkspace), (e.target.value = ''))} />
+            <pre className="code">{`// Push live events from your backend (WebSocket, polling, webhooks…)
+  MeridianHQ.addDeal({ title: 'CRM Migration', company: 'Acme', value: 4200, owner: 'Emma' })
+  MeridianHQ.moveDeal('DL-1042', 'Won')        // the owner celebrates on the 3D floor
+  MeridianHQ.setRepTask('emma', 'calling')   // 'calling' | 'typing'
+  MeridianHQ.command('Emma, follow up Nimbus Labs')   // natural-language order to the head agent
+  MeridianHQ.work('sophie')                      // Sophie's AI agent works the next deal
+  MeridianHQ.importWorkspace({ members, deals })`}</pre>
+          </Card>
         </div>
 
         <div className="col-stack">
@@ -191,57 +237,11 @@ export default function Settings() {
           </div>
           <SkillManager kind="company" skills={settings.skills ?? []} onChange={(skills) => updateSettings({ skills })} />
         </Card>
+          <AccessCard />
+          <AdapterCard />
         </div>
 
-        <Card className="span-2">
-          <div className="card-head">
-            <div>
-              <h3>Data</h3>
-              <p>
-                {deals.length} {PACK.terms.items} {session.server ? 'stored on the server and shared with your team' : 'stored in this browser'}. Import your own CRM export, or connect your backend with the JavaScript API.
-              </p>
-            </div>
-          </div>
-          <div className="data-actions">
-            <button className="data-tile" onClick={() => csvInput.current.click()}>
-              <Icon name="download" size={20} />
-              <b>Import {PACK.terms.items} (CSV)</b>
-              <small>Columns: title, company, value, stage, owner, created</small>
-            </button>
-            <button className="data-tile" onClick={() => jsonInput.current.click()}>
-              <Icon name="layers" size={20} />
-              <b>Import workspace (JSON)</b>
-              <small>A file exported from {settings.brand}</small>
-            </button>
-            <button className="data-tile" onClick={exportWorkspace}>
-              <Icon name="download" size={20} />
-              <b>Export workspace</b>
-              <small>Back up team, {PACK.terms.items} and settings</small>
-            </button>
-            <button className="data-tile" onClick={startEmpty}>
-              <Icon name="plus" size={20} />
-              <b>Start empty</b>
-              <small>Clear demo data and add your own team</small>
-            </button>
-            <button className="data-tile" onClick={resetDemo}>
-              <Icon name="reset" size={20} />
-              <b>Restore demo</b>
-              <small>Bring back the sample team and {PACK.terms.items}</small>
-            </button>
-          </div>
-          <input ref={csvInput} type="file" accept=".csv,text/csv" hidden onChange={(e) => (readFile(e.target.files[0], importDealsCsv), (e.target.value = ''))} />
-          <input ref={jsonInput} type="file" accept=".json,application/json" hidden onChange={(e) => (readFile(e.target.files[0], importWorkspace), (e.target.value = ''))} />
-          <pre className="code">{`// Push live events from your backend (WebSocket, polling, webhooks…)
-MeridianHQ.addDeal({ title: 'CRM Migration', company: 'Acme', value: 4200, owner: 'Emma' })
-MeridianHQ.moveDeal('DL-1042', 'Won')        // the owner celebrates on the 3D floor
-MeridianHQ.setRepTask('emma', 'calling')   // 'calling' | 'typing'
-MeridianHQ.command('Emma, follow up Nimbus Labs')   // natural-language order to the head agent
-MeridianHQ.work('sophie')                      // Sophie's AI agent works the next deal
-MeridianHQ.importWorkspace({ members, deals })`}</pre>
-        </Card>
 
-        <AdapterCard />
-        <AccessCard />
       </div>
 
     </div>

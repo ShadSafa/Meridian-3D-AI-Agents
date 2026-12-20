@@ -112,3 +112,23 @@ export function reviewLine(r) {
 
 // A coaching log keeps the newest entries.
 export const addLog = (log = [], entry, max = 12) => [entry, ...log].slice(0, max)
+
+// ---- spending tokens only when there is business ----
+
+export const COACH_GAP_MS = 60 * 60 * 1000 // the coach visits the same person at most once an hour on his own
+export const WORK_GAP_MS = 60 * 60 * 1000 // a card is not given to the AI again within an hour of its last turn
+
+// Who the coach may visit unasked: people with at least one open card, not visited in the last hour.
+// With no open cards at all, nobody: there is nothing to coach about.
+export function coachCandidates({ members, deals, openStages, now }) {
+  const busy = new Set(deals.filter((d) => openStages.includes(d.stage) && d.ownerId).map((d) => d.ownerId))
+  return members.filter((m) => m.active !== false && busy.has(m.id) && (m.guidedUntil ?? 0) < now - COACH_GAP_MS)
+}
+
+// Whether a rep's AI turn on this card is worth its tokens now. Not when the card is closed, when it is
+// waiting for your approval (that turn is already done), or when the AI worked on it in the last hour.
+export function isWorkable(deal, { openStages, approvals = [], now }) {
+  if (!openStages.includes(deal.stage)) return false
+  if (approvals.some((a) => a.dealId === deal.id)) return false
+  return !(deal.history ?? []).some((h) => h.kind === 'agent' && now - h.at < WORK_GAP_MS)
+}

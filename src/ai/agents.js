@@ -6,7 +6,7 @@ import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
 import { resumeJobs } from './jobs'
 import { bumpKpis } from '../kpis'
-import { reviewLine } from '../coach'
+import { isWorkable, reviewLine } from '../coach'
 import { fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
 import { walking } from '../scene/nav'
@@ -35,7 +35,10 @@ const dealVars = (d, extra = {}) => ({
 
 function pickDeal(rep, deals) {
   // A card the head agent is running as a project is worked through its tasks, not picked up at random.
-  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && OPEN_STAGES.includes(d.stage) && !heldFiles(d).length)
+  const { approvals } = getState()
+  const now = Date.now()
+  // Only cards worth a turn: nothing already waiting for your approval, nothing the AI worked on in the last hour.
+  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: OPEN_STAGES, approvals, now }))
   // The KPI the agent is furthest behind on decides which deal it picks up first.
   const byStage = (a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || a.updatedAt - b.updatedAt
   const focus = focusOf(rep)
@@ -151,10 +154,11 @@ export function agentTick() {
   const s = getState()
   if (s.settings.agentMode === 'off') return
   if (s.members.filter((m) => m.working).length >= MAX_WORKING) return
+  const now = Date.now()
   const idle = s.members
     .slice(0, FLOOR_SEATS)
     .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !m.filing && !walking.has(m.id))
-    .filter((m) => s.deals.some((d) => d.ownerId === m.id && OPEN_STAGES.includes(d.stage)))
+    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: OPEN_STAGES, approvals: s.approvals, now })))
   if (!idle.length) return
   runAgentTask(idle[Math.floor(Math.random() * idle.length)].id)
 }

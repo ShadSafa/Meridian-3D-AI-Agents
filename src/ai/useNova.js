@@ -37,8 +37,8 @@ export function useNova() {
   useEffect(() => {
     probe()
     const probeId = setInterval(probe, 30000)
-    const firstRun = setTimeout(autopilot, 6000)
-    const loopId = setInterval(autopilot, 18000)
+    const firstRun = setTimeout(autopilot, 60_000)
+    const loopId = setInterval(autopilot, 5 * 60_000) // once in a while, and only when there is business
     const agentsId = setInterval(() => isLeader() && agentTick(), 3000)
     return () => {
       clearInterval(probeId)

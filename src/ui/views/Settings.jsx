@@ -167,7 +167,7 @@ export default function Settings() {
           <label className="toggle-row">
             <span>
               <b>Auto-coach</b>
-              <small>{PACK.coach.name} flies to the {PACK.terms.workers} furthest from target and coaches them.</small>
+              <small>{PACK.coach.name} visits a {PACK.terms.worker} who has open {PACK.terms.items}, at most once an hour, with a free built-in tip. Nothing when there are no open {PACK.terms.items}. Click Coach on someone for an AI-written tip.</small>
             </span>
             <span className="switch">
               <input type="checkbox" checked={autoCoach} onChange={(e) => setState({ autoCoach: e.target.checked })} />

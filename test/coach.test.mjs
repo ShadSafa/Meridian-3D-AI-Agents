@@ -55,3 +55,26 @@ test('the coaching log keeps the newest entries', () => {
   assert.equal(log.length, 12)
   assert.equal(log[0].text, 't14')
 })
+
+import { coachCandidates, isWorkable, COACH_GAP_MS, WORK_GAP_MS } from '../src/coach.js'
+
+const OPEN = ['New', 'Proposal']
+test('the coach only visits people who have business, and not twice within an hour', () => {
+  const now = 10_000_000
+  const members = [{ id: 'a', guidedUntil: 0 }, { id: 'b', guidedUntil: 0 }, { id: 'c', guidedUntil: now - 1000 }, { id: 'd', guidedUntil: 0, active: false }]
+  const deals = [{ id: '1', stage: 'New', ownerId: 'a' }, { id: '2', stage: 'Won', ownerId: 'b' }, { id: '3', stage: 'Proposal', ownerId: 'c' }, { id: '4', stage: 'New', ownerId: 'd' }]
+  assert.deepEqual(coachCandidates({ members, deals, openStages: OPEN, now }).map((m) => m.id), ['a'])
+  assert.deepEqual(coachCandidates({ members, deals: [], openStages: OPEN, now }), []) // no business, no coaching
+  assert.equal(coachCandidates({ members: [{ id: 'c', guidedUntil: now - COACH_GAP_MS - 1 }], deals, openStages: OPEN, now }).length, 1)
+})
+
+test('a card is given to the AI only when it is open, not awaiting approval, and not worked on within the hour', () => {
+  const now = 10_000_000
+  const ctx = { openStages: OPEN, approvals: [], now }
+  assert.equal(isWorkable({ id: '1', stage: 'New' }, ctx), true)
+  assert.equal(isWorkable({ id: '1', stage: 'Won' }, ctx), false)
+  assert.equal(isWorkable({ id: '1', stage: 'New' }, { ...ctx, approvals: [{ dealId: '1' }] }), false)
+  assert.equal(isWorkable({ id: '1', stage: 'New', history: [{ kind: 'agent', at: now - 1000 }] }, ctx), false)
+  assert.equal(isWorkable({ id: '1', stage: 'New', history: [{ kind: 'agent', at: now - WORK_GAP_MS - 1 }] }, ctx), true)
+  assert.equal(isWorkable({ id: '1', stage: 'New', history: [{ kind: 'edit', at: now - 1000 }] }, ctx), true)
+})

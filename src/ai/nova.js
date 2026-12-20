@@ -7,7 +7,7 @@ import { agentExtra, kpiBrief } from '../agentCfg'
 import { agentStyle, dealJob } from './skills'
 import { llmChat } from './provider'
 import { LOST, OPEN_STAGES, WON } from '../data/crm'
-import { addLog, findGaps, pairingLine } from '../coach'
+import { addLog, coachCandidates, findGaps, pairingLine } from '../coach'
 
 // The shared persona prompt, from the office pack.
 export const persona = () => fill(PACK.persona, packVars({ brand: getState().settings.brand }))
@@ -107,8 +107,9 @@ function gapsFor(member) {
   })
 }
 
-async function coachingTip(member, gap) {
-  if (online()) {
+// `useAi` is false for the coach's own rounds: the built-in tip costs nothing. Only a coaching someone asked for uses the AI.
+async function coachingTip(member, gap, useAi) {
+  if (useAi && online()) {
     try {
       const coachCfg = agentExtra('coach')
       const tip = await llm(
@@ -130,13 +131,13 @@ async function coachingTip(member, gap) {
 let session = 0
 export const cancelCoaching = () => session++
 
-export async function coach(memberId) {
+export async function coach(memberId, { auto = false } = {}) {
   const member = findMember(memberId)
   if (!member) return
   const mine = ++session
   setNova({ mode: 'guiding', targetId: memberId, bubble: null })
   const gap = gapsFor(member)[0]
-  const [tip] = await Promise.all([coachingTip(member, gap), sleep(2000)])
+  const [tip] = await Promise.all([coachingTip(member, gap, !auto), sleep(2000)])
   if (mine !== session) return
   setNova({ bubble: tip })
   const at = Date.now()
@@ -149,12 +150,11 @@ export async function coach(memberId) {
   setNova({ mode: 'patrol', targetId: null, bubble: null })
 }
 
-// Picks one of the three people furthest from target who weren't coached recently.
+// The coach's own rounds. Only when there is business: someone with an open card, not visited in the last hour.
+// The tip is the free built-in one; asking for coaching by hand (or through Hady) still uses the AI.
 export function coachSomeone() {
-  const now = Date.now()
-  const pool = [...getState().members]
-    .filter((m) => m.guidedUntil < now - 15000)
+  const pool = coachCandidates({ members: getState().members, deals: getState().deals, openStages: OPEN_STAGES, now: Date.now() })
     .sort((a, b) => a.sales / a.target - b.sales / b.target)
     .slice(0, 3)
-  if (pool.length) coach(pool[Math.floor(Math.random() * pool.length)].id)
+  if (pool.length) coach(pool[Math.floor(Math.random() * pool.length)].id, { auto: true })
 }

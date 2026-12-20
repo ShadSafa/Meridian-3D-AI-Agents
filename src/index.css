@@ -5341,3 +5341,5 @@ input.narrow { width: 64px; }
 .hs-map span { font-size: 12px; opacity: 0.7; }
 .hs-list { margin: 0; padding-left: 18px; }
 .hs-error { color: #d04a3a; }
+
+.col-stack { display: flex; flex-direction: column; gap: 16px; }

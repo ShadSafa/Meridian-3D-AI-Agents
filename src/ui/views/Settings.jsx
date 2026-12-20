@@ -53,6 +53,7 @@ export default function Settings() {
       </div>
 
       <div className="settings-grid">
+        <div className="col-stack">
         <Card>
           <div className="card-head">
             <div>
@@ -97,7 +98,11 @@ export default function Settings() {
             </div>
           </div>
         </Card>
+          <HubspotCard />
+          <AiUsageCard />
+        </div>
 
+        <div className="col-stack">
         <Card>
           <div className="card-head">
             <div>
@@ -177,8 +182,6 @@ export default function Settings() {
           </label>
         </Card>
 
-        <AiUsageCard />
-
         <Card>
           <div className="card-head">
             <div>
@@ -188,6 +191,7 @@ export default function Settings() {
           </div>
           <SkillManager kind="company" skills={settings.skills ?? []} onChange={(skills) => updateSettings({ skills })} />
         </Card>
+        </div>
 
         <Card className="span-2">
           <div className="card-head">
@@ -236,7 +240,6 @@ MeridianHQ.work('sophie')                      // Sophie's AI agent works the ne
 MeridianHQ.importWorkspace({ members, deals })`}</pre>
         </Card>
 
-        <HubspotCard />
         <AdapterCard />
         <AccessCard />
       </div>

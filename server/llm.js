@@ -206,6 +206,12 @@ async function send(request, c) {
   throw Object.assign(new Error(`Provider error ${upstream.status}: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`), { status: 502, model })
 }
 
+// One line per AI call in the server log (who and what, never the text), so you can watch where the spending comes from:
+//   docker logs -f meridian-hq-standards | grep '\[ai\]'
+function logCall(meta, usage, failed = false) {
+  console.log(`[ai] ${new Date().toISOString()} ${meta.agent ?? 'other'}/${meta.job ?? 'other'} ${meta.who ?? ''} in=${usage?.input ?? 0} out=${usage?.output ?? 0}${failed ? ' FAILED' : ''}`)
+}
+
 export async function chat(request) {
   const c = resolveConfig()
   if (!c.configured) throw Object.assign(new Error('No LLM provider configured'), { status: 503 })
@@ -218,9 +224,11 @@ export async function chat(request) {
   try {
     const { usage, model, ...reply } = await send(request, c)
     record({ ...meta, model, input: usage?.input, output: usage?.output, searches: usage?.searches })
+    logCall(meta, usage)
     return reply
   } catch (err) {
     record({ ...meta, model: err.model ?? pickModel(request.model, c.model), failed: true, error: err.message })
+    logCall(meta, null, true)
     throw err
   }
 }

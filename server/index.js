@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import { authEnabled, clearCookie, createUser, deleteUser, listUsers, sessionCookie, sessionUser, updateUser, verifyLogin, verifyOwn } from './auth.js'
+import { fetchDeals, hubspotCheck, hubspotInfo } from './hubspot.js'
 import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvents, sendCommand, webhookAllowed } from './adapter.js'
 import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm.js'
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
@@ -210,6 +211,16 @@ async function api(req, res, url) {
     req.on('close', () => streams.delete(res))
     return
   }
+  // ---- HubSpot (read only, see server/hubspot.js) ----
+  if (req.method === 'GET' && url.pathname === '/api/hubspot/status') {
+    if (!hubspotInfo().configured) return send(res, 200, { configured: false })
+    try {
+      return send(res, 200, { configured: true, ...(await hubspotCheck()) })
+    } catch (err) {
+      return send(res, 200, { configured: true, ok: false, error: err.message })
+    }
+  }
+  if (req.method === 'GET' && url.pathname === '/api/hubspot/deals') return send(res, 200, await fetchDeals())
   // ---- the connected system (see server/adapter.js) ----
   if (req.method === 'GET' && url.pathname === '/api/adapter') return send(res, 200, adapterInfo())
   if (req.method === 'GET' && url.pathname === '/api/adapter/snapshot') return send(res, 200, await fetchSnapshot())

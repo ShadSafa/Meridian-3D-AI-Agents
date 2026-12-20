@@ -5334,3 +5334,10 @@ details.pj-block summary small {
 .job-status li.working small { color: var(--accent); }
 .job-status li.failed small, .job-status li.blocked small { color: #d04a3a; }
 input.narrow { width: 64px; }
+
+.hs-plan { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.hs-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.hs-map label { display: flex; flex-direction: column; gap: 3px; }
+.hs-map span { font-size: 12px; opacity: 0.7; }
+.hs-list { margin: 0; padding-left: 18px; }
+.hs-error { color: #d04a3a; }

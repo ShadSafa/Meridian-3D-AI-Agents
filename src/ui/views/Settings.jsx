@@ -6,6 +6,7 @@ import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty
 import { Card } from '../bits'
 import AccessCard from '../AccessCard'
 import AdapterCard from '../AdapterCard'
+import HubspotCard from '../HubspotCard'
 import AiProviderForm from '../AiProviderForm'
 import AiUsageCard from '../AiUsageCard'
 import SkillManager from '../SkillManager'
@@ -235,6 +236,7 @@ MeridianHQ.work('sophie')                      // Sophie's AI agent works the ne
 MeridianHQ.importWorkspace({ members, deals })`}</pre>
         </Card>
 
+        <HubspotCard />
         <AdapterCard />
         <AccessCard />
       </div>

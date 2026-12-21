@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { runAgentTask } from '../ai/agents'
 import { coach } from '../ai/nova'
 import { draftEmail } from '../ai/email'
-import { OPEN_STAGES } from '../data/crm'
+import { isOpen } from '../data/crm'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK } from '../pack'
 import { closeAgentMenu, findMember, openConfig, openDeal, selectMember, setState, useStore } from '../store'
@@ -33,7 +33,7 @@ export default function AgentMenu() {
   const rep = menu.kind === 'member' ? findMember(menu.id) : null
   const name = menu.kind === 'member' ? rep?.name : menu.kind === 'head' ? PACK.head.name : PACK.coach.name
   if (menu.kind === 'member' && !rep) return null
-  const top = rep && deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage)).sort((a, b) => b.value - a.value)[0]
+  const top = rep && deals.filter((d) => d.ownerId === rep.id && isOpen(d.stage)).sort((a, b) => b.value - a.value)[0]
 
   const run = (fn) => () => {
     closeAgentMenu()

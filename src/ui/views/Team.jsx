@@ -1,7 +1,7 @@
 import { PACK, cap } from '../../pack'
 import { coach } from '../../ai/nova'
 import { timeAgo } from '../../lib/stats'
-import { OPEN_STAGES } from '../../data/crm'
+import { isOpen } from '../../data/crm'
 import { fmtKpi } from '../../agentCfg'
 import { fmtMetric, fmtMoney, kpiCatalog, kpiOf, pctOf, rankedBy, statusOf, teamTotals } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
@@ -94,7 +94,7 @@ export default function Team() {
           const rk = rankKpi ? kpiOf(m, rankBy) : null
           const pct = pctOf(m.sales, m.target)
           const status = statusOf(m, { nova }, now)
-          const open = deals.filter((d) => d.ownerId === m.id && OPEN_STAGES.includes(d.stage))
+          const open = deals.filter((d) => d.ownerId === m.id && isOpen(d.stage))
           const coaching = nova.mode === 'guiding' && nova.targetId === m.id
           return (
             <Card key={m.id} className="rep">

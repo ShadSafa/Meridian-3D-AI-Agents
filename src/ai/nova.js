@@ -6,7 +6,7 @@ import { PACK, fill, packVars } from '../pack'
 import { agentExtra, kpiBrief } from '../agentCfg'
 import { agentStyle, dealJob } from './skills'
 import { llmChat } from './provider'
-import { LOST, OPEN_STAGES, WON } from '../data/crm'
+import { ALL_OPEN, LOST, OPEN_STAGES, WON, isOpen } from '../data/crm'
 import { addLog, coachCandidates, findGaps, pairingLine } from '../coach'
 
 // The shared persona prompt, from the office pack.
@@ -33,7 +33,7 @@ export function pipelineLine(deals) {
   const p = pipelineStats(deals)
   const stages = OPEN_STAGES.map((st) => `${st} ${p.get(st).count} (${fmtMetric(p.get(st).value)})`)
   const biggest = deals
-    .filter((d) => OPEN_STAGES.includes(d.stage))
+    .filter((d) => isOpen(d.stage))
     .sort((a, b) => b.value - a.value)
     .slice(0, 3)
     .map((d) => `${d.id} ${d.company} ${fmtMetric(d.value)} at ${d.stage}`)
@@ -101,7 +101,7 @@ function gapsFor(member) {
   return findGaps({
     member,
     members: s.members,
-    deals: s.deals.filter((d) => d.ownerId === member.id && OPEN_STAGES.includes(d.stage)),
+    deals: s.deals.filter((d) => d.ownerId === member.id && isOpen(d.stage)),
     jobText: dealJob,
     wantedDocs: (d) => PACK.docs?.auto?.[d.stage] ?? [],
   })
@@ -153,7 +153,7 @@ export async function coach(memberId, { auto = false } = {}) {
 // The coach's own rounds. Only when there is business: someone with an open card, not visited in the last hour.
 // The tip is the free built-in one; asking for coaching by hand (or through Hady) still uses the AI.
 export function coachSomeone() {
-  const pool = coachCandidates({ members: getState().members, deals: getState().deals, openStages: OPEN_STAGES, now: Date.now() })
+  const pool = coachCandidates({ members: getState().members, deals: getState().deals, openStages: ALL_OPEN, now: Date.now() })
     .sort((a, b) => a.sales / a.target - b.sales / b.target)
     .slice(0, 3)
   if (pool.length) coach(pool[Math.floor(Math.random() * pool.length)].id, { auto: true })

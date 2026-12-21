@@ -3,14 +3,49 @@ import { seeded } from '../lib/stats'
 import { SEED_MEMBERS } from './team'
 import { randomValue } from '../metrics'
 
-const stages = PACK.stages
-export const STAGES = stages.map((s) => s.id)
-export const OPEN_STAGES = stages.filter((s) => s.kind === 'open').map((s) => s.id)
-// The stage that credits the owner, and the stage for deals that fell through.
-export const WON = stages.find((s) => s.kind === 'won').id
-export const LOST = stages.find((s) => s.kind === 'lost').id
+// ---- pipelines ----
+// A pack has one main pipeline (its top-level "stages") and may add more ("pipelines"), each with its own
+// stages, team and head. Stage ids are unique across all pipelines, so a stage id tells which pipeline a card is in.
+const mainPipeline = { id: 'main', name: 'Pipeline', lead: '', team: [], about: '', ...PACK.pipeline, stages: PACK.stages }
+export const PIPELINES = [mainPipeline, ...(PACK.pipelines ?? []).filter((p) => p.stages?.some((s) => s.kind === 'open'))].map((p) => ({
+  ...p,
+  open: p.stages.filter((s) => s.kind === 'open').map((s) => s.id),
+  won: p.stages.find((s) => s.kind === 'won')?.id,
+  lost: p.stages.find((s) => s.kind === 'lost')?.id,
+  ids: p.stages.map((s) => s.id),
+}))
+const stages = PIPELINES.flatMap((p) => p.stages)
+const mainP = PIPELINES[0]
+export const pipelineById = (id) => PIPELINES.find((p) => p.id === id) ?? mainP
+export const pipelineOfStage = (stage) => PIPELINES.find((p) => p.ids.includes(stage)) ?? mainP
+export const pipelineOf = (deal) => pipelineOfStage(deal?.stage)
+
+// STAGES, OPEN_STAGES, WON and LOST are the main pipeline's (what the dashboard totals and the demo use);
+// ALL_OPEN, isOpen, nextStage and the helpers below cover every pipeline.
+export const STAGES = mainP.ids
+export const OPEN_STAGES = mainP.open
+// The stage that credits the owner, and the stage for deals that fell through (main pipeline).
+export const WON = mainP.won
+export const LOST = mainP.lost
 export const CLOSED = [WON, LOST]
-export const isOpen = (stage) => OPEN_STAGES.includes(stage)
+export const ALL_STAGES = stages.map((s) => s.id)
+export const ALL_OPEN = PIPELINES.flatMap((p) => p.open)
+export const ALL_CLOSED = PIPELINES.flatMap((p) => [p.won, p.lost].filter(Boolean))
+export const isOpen = (stage) => ALL_OPEN.includes(stage)
+export const isClosedStage = (stage) => ALL_CLOSED.includes(stage)
+export const isWonStage = (stage) => PIPELINES.some((p) => p.won === stage)
+export const isLostStage = (stage) => PIPELINES.some((p) => p.lost === stage)
+// The next open stage of a card's own pipeline, or its won stage after the last one.
+export const nextStage = (stage) => {
+  const p = pipelineOfStage(stage)
+  const i = p.open.indexOf(stage)
+  return i === -1 ? null : (p.open[i + 1] ?? p.won)
+}
+export const prevStage = (stage) => {
+  const p = pipelineOfStage(stage)
+  const i = p.open.indexOf(stage)
+  return i > 0 ? p.open[i - 1] : null
+}
 export const STAGE_TONE = Object.fromEntries(stages.map((s) => [s.id, s.tone]))
 export const STAGE_LABEL = Object.fromEntries(stages.map((s) => [s.id, s.label]))
 export const stageOf = (id) => stages.find((s) => s.id === id)
@@ -32,7 +67,7 @@ export const emailOf = (company) => {
 }
 
 const DAY = 864e5
-const STAGE_WEIGHTS = stages.map((s) => [s.id, s.weight ?? 1])
+const STAGE_WEIGHTS = mainP.stages.map((s) => [s.id, s.weight ?? 1])
 
 function pickStage(r) {
   const total = STAGE_WEIGHTS.reduce((s, [, w]) => s + w, 0)

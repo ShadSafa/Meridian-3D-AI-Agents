@@ -1,8 +1,8 @@
 import { createPortal } from 'react-dom'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { useState } from 'react'
-import { addDeal } from '../crm'
-import { COMPANIES, DEAL_TITLES, OPEN_STAGES } from '../data/crm'
+import { addDeal, leastBusy, teamOf } from '../crm'
+import { COMPANIES, DEAL_TITLES, OPEN_STAGES, PIPELINES, pipelineOfStage } from '../data/crm'
 import { PACK, cap } from '../pack'
 import { closeModal, useStore } from '../store'
 import Icon from './Icon'
@@ -13,7 +13,14 @@ function DealForm({ stage, onDone }) {
   const members = useStore((s) => s.members)
   const deals = useStore((s) => s.deals)
   const companies = [...new Set([...COMPANIES.map((c) => c.name), ...deals.map((d) => d.company)])]
-  const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', ownerId: members[0]?.id ?? '', stage })
+  const startTeam = teamOf(pipelineOfStage(stage).id)
+  const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', ownerId: (startTeam.length ? leastBusy(startTeam) : members[0])?.id ?? '', stage })
+  const line = pipelineOfStage(form.stage)
+  const pickPipeline = (e) => {
+    const next = PIPELINES.find((p) => p.id === e.target.value) ?? PIPELINES[0]
+    const team = teamOf(next.id)
+    setForm((f) => ({ ...f, stage: next.open[0], ownerId: team.length ? leastBusy(team).id : f.ownerId }))
+  }
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
   const valid = form.title.trim() && form.company.trim() && Number(form.value) > 0 && form.ownerId
 
@@ -70,10 +77,22 @@ function DealForm({ stage, onDone }) {
             ))}
           </select>
         </label>
+        {PIPELINES.length > 1 && (
+          <label>
+            <span>Pipeline</span>
+            <select value={line.id} onChange={pickPipeline}>
+              {PIPELINES.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           <span>Stage</span>
           <select value={form.stage} onChange={set('stage')}>
-            {OPEN_STAGES.map((s) => (
+            {line.open.map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>

@@ -23,3 +23,30 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     assert.ok(pack.companies.length >= 5 && pack.titles.length >= 5)
   })
 }
+
+// Packs with several pipelines: stage ids are unique across all of them, every pipeline can be finished,
+// and the people and stages it names exist.
+for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+  const pack = JSON.parse(readFileSync(new URL(file, dir), 'utf8'))
+  if (!pack.pipelines) continue
+  test(`pack ${file}: pipelines`, () => {
+    const names = new Set(pack.roster.map((r) => r.name))
+    const all = [...pack.stages, ...pack.pipelines.flatMap((p) => p.stages)]
+    assert.equal(new Set(all.map((s) => s.id)).size, all.length, 'stage ids must be unique across pipelines')
+    assert.equal(new Set(pack.pipelines.map((p) => p.id)).size, pack.pipelines.length)
+    for (const p of [{ ...pack.pipeline, stages: pack.stages }, ...pack.pipelines]) {
+      assert.ok(p.stages.filter((s) => s.kind === 'open').length >= 2, `${p.id} needs open stages`)
+      assert.equal(p.stages.filter((s) => s.kind === 'won').length, 1, `${p.id} needs one won stage`)
+      assert.equal(p.stages.filter((s) => s.kind === 'lost').length, 1, `${p.id} needs one lost stage`)
+      for (const s of p.stages.filter((x) => x.kind === 'open')) assert.ok(s.job?.prompt && s.job?.fallback, `${s.id} needs a job`)
+      for (const n of p.team ?? []) assert.ok(names.has(n), `${p.id}: ${n} is not on the roster`)
+    }
+    for (const s of all) {
+      for (const n of s.by ?? []) assert.ok(names.has(n), `${s.id} by ${n}`)
+      if (s.opens) {
+        assert.ok(all.some((x) => x.id === s.opens.stage), `${s.id} opens a missing stage ${s.opens.stage}`)
+        for (const n of s.opens.by ?? []) assert.ok(names.has(n), `${s.id} opens for ${n}`)
+      }
+    }
+  })
+}

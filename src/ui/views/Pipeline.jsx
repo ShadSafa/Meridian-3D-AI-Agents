@@ -1,6 +1,6 @@
 import { PACK } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
-import { CLOSED as DONE, OPEN_STAGES, STAGES, STAGE_TONE, WON } from '../../data/crm'
+import { PIPELINES, STAGE_TONE, WON, isClosedStage, isOpen } from '../../data/crm'
 import { draftEmail } from '../../ai/email'
 import { exportDealsCsv, moveDeal } from '../../crm'
 import { realizedOf } from '../../lib/attendees'
@@ -10,10 +10,8 @@ import { openDeal, openModal, setState, useStore } from '../../store'
 import { Avatar, CompanyLogo } from '../bits'
 import Icon from '../Icon'
 
-const CLOSED = new Set(DONE)
-
 function DealCard({ deal, owner, now, focused, drafts }) {
-  const closed = CLOSED.has(deal.stage)
+  const closed = isClosedStage(deal.stage)
   return (
     <article
       className={`deal${focused ? ' focused' : ''}${closed ? ' closed' : ''}`}
@@ -63,6 +61,10 @@ export default function Pipeline() {
   const focusDeal = useStore((s) => s.focusDeal)
   const [over, setOver] = useState(null)
   const [owner, setOwner] = useState('all')
+  const [pid, setPid] = useState(PIPELINES[0].id)
+  const line = PIPELINES.find((p) => p.id === pid) ?? PIPELINES[0]
+  const lineDeals = useMemo(() => deals.filter((d) => line.ids.includes(d.stage)), [deals, line])
+  const isMain = line.id === PIPELINES[0].id
   const now = useNow(10000)
   const stats = pipelineStats(deals)
 
@@ -74,20 +76,35 @@ export default function Pipeline() {
   }, [focusDeal])
 
   const columns = useMemo(() => {
-    const mine = owner === 'all' ? deals : deals.filter((d) => d.ownerId === owner)
-    return STAGES.map((stage) => {
+    const mine = owner === 'all' ? lineDeals : lineDeals.filter((d) => d.ownerId === owner)
+    return line.ids.map((stage) => {
       const list = mine.filter((d) => d.stage === stage).sort((a, b) => b.updatedAt - a.updatedAt)
-      return { stage, list: CLOSED.has(stage) ? list.slice(0, 8) : list, count: list.length, value: list.reduce((s, d) => s + (stage === WON ? realizedOf(d, WON, Boolean(PACK.attendees)) : d.value), 0) }
+      return { stage, list: isClosedStage(stage) ? list.slice(0, 8) : list, count: list.length, value: list.reduce((s, d) => s + (stage === WON ? realizedOf(d, WON, Boolean(PACK.attendees)) : d.value), 0) }
     })
-  }, [deals, owner])
+  }, [lineDeals, owner, line])
 
   return (
     <div className="view">
       <div className="view-head">
         <div>
-          <h1>Pipeline</h1>
+          <h1>{PIPELINES.length > 1 ? line.name : 'Pipeline'}</h1>
           <p>
-            {stats.open.count} open {PACK.terms.items} worth {fmtMetric(stats.open.value)} · drag a card to move it. Dropping on <b>{WON}</b> credits the {PACK.terms.worker} and they celebrate on the floor.
+            {isMain ? (
+              <>
+                {stats.open.count} open {PACK.terms.items} worth {fmtMetric(stats.open.value)} · drag a card to move it. Dropping on <b>{WON}</b> credits the {PACK.terms.worker} and they celebrate on the floor.
+              </>
+            ) : (
+              <>
+                {lineDeals.filter((d) => isOpen(d.stage)).length} open · drag a card to move it. {line.about}
+              </>
+            )}
+            {line.lead && PIPELINES.length > 1 && (
+              <>
+                {' '}
+                Led by <b>{line.lead}</b>
+                {line.team?.length ? ` · ${line.team.join(', ')}` : ''}.
+              </>
+            )}
           </p>
         </div>
         <div className="hello-actions">
@@ -103,14 +120,28 @@ export default function Pipeline() {
             <Icon name="download" size={16} />
             Export CSV
           </button>
-          <button className="btn dark" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
+          <button className="btn dark" onClick={() => openModal({ stage: line.open[0] })}>
             <Icon name="plus" size={16} />
             New {PACK.terms.item}
           </button>
         </div>
       </div>
 
-      <div className="board" style={{ '--cols': STAGES.length }}>
+      {PIPELINES.length > 1 && (
+        <div className="pipe-tabs" role="tablist" aria-label="Pipelines">
+          {PIPELINES.map((p) => {
+            const open = deals.filter((d) => p.open.includes(d.stage)).length
+            return (
+              <button key={p.id} role="tab" aria-selected={p.id === line.id} className={`pipe-tab${p.id === line.id ? ' on' : ''}`} onClick={() => setPid(p.id)}>
+                {p.name}
+                <span>{open}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="board" style={{ '--cols': line.ids.length }}>
         {columns.map((col) => (
           <section
             key={col.stage}

@@ -1,6 +1,6 @@
 import { PACK, cap } from '../../pack'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { CLOSED, LOST, OPEN_STAGES, WON } from '../../data/crm'
+import { LOST, OPEN_STAGES, WON, isClosedStage } from '../../data/crm'
 import { approve } from '../../ai/agents'
 import { draftEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
@@ -377,7 +377,7 @@ const FILTERS = [
 function RowMenu({ deal, onClose }) {
   const ref = useRef()
   useClickOutside(ref, onClose)
-  const open = !CLOSED.includes(deal.stage)
+  const open = !isClosedStage(deal.stage)
   const act = (fn) => () => {
     fn()
     onClose()
@@ -409,7 +409,7 @@ function DealsTable() {
   const rows = useMemo(() => {
     const query = q.trim().toLowerCase()
     return [...deals]
-      .filter((d) => (filter === 'all' ? true : filter === 'open' ? !CLOSED.includes(d.stage) : d.stage === filter))
+      .filter((d) => (filter === 'all' ? true : filter === 'open' ? !isClosedStage(d.stage) : d.stage === filter))
       .filter((d) => !query || [d.id, d.title, d.company, members.find((m) => m.id === d.ownerId)?.name ?? ''].some((v) => v.toLowerCase().includes(query)))
       .sort((a, b) => b.updatedAt - a.updatedAt)
   }, [deals, members, q, filter])

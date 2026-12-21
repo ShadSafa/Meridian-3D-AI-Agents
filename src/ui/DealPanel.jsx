@@ -4,7 +4,7 @@ import { draftEmail } from '../ai/email'
 import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
-import { CLOSED, LOST, OPEN_STAGES, WON, companyOf, emailOf } from '../data/crm'
+import { WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
@@ -27,7 +27,6 @@ const TABS = [
 ]
 // Training and event offices (pack flag "attendees") also track who is coming and who has paid.
 const PANEL_TABS = PACK.attendees ? [TABS[0], ['attendees', 'Attendees'], ['documents', 'Documents'], ...TABS.slice(1)] : [TABS[0], ['documents', 'Documents'], ...TABS.slice(1)]
-const STEPS = [...OPEN_STAGES, WON]
 const DAY = 864e5
 
 // What taking a won deal back does to the owner's numbers.
@@ -61,13 +60,17 @@ function dwell(deal, now) {
 const dateTime = (at) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 function Progress({ deal, now, owner, ask }) {
-  const lost = deal.stage === LOST
+  const line = pipelineOfStage(deal.stage)
+  const STEPS = [...line.open, line.won]
+  const wonId = line.won
+  const lostId = line.lost
+  const lost = deal.stage === lostId
   const idx = lost ? -1 : STEPS.indexOf(deal.stage)
   const time = dwell(deal, now)
-  const closed = CLOSED.includes(deal.stage)
-  const openIdx = OPEN_STAGES.indexOf(deal.stage)
-  const prev = closed ? OPEN_STAGES[OPEN_STAGES.length - 1] : OPEN_STAGES[openIdx - 1]
-  const next = closed ? null : OPEN_STAGES[openIdx + 1] ?? WON
+  const closed = isClosedStage(deal.stage)
+  const openIdx = line.open.indexOf(deal.stage)
+  const prev = closed ? line.open[line.open.length - 1] : line.open[openIdx - 1]
+  const next = closed ? null : (line.open[openIdx + 1] ?? wonId)
   const go = (stage) => {
     const move = () => moveDeal(deal.id, stage, 'You', { force: true })
     if (deal.stage !== WON || stage === WON) return move()
@@ -84,7 +87,7 @@ function Progress({ deal, now, owner, ask }) {
       <ol className="dp-steps" aria-label="Progress">
         {STEPS.map((stage, i) => {
           const state = lost ? 'todo' : i < idx ? 'done' : i === idx ? 'current' : 'todo'
-          const isEnd = stage === WON
+          const isEnd = stage === wonId
           return (
             <li key={stage} className={`dp-step ${state}${isEnd ? ' end' : ''}`}>
               <button type="button" onClick={() => go(stage)} disabled={stage === deal.stage} title={stage === deal.stage ? 'Current stage' : `Move to ${stage}`}>
@@ -98,8 +101,8 @@ function Progress({ deal, now, owner, ask }) {
       </ol>
       {lost && (
         <p className="dp-lost">
-          <i /> This {PACK.terms.item} was marked <b>{LOST}</b>
-          {time[LOST] != null && ` ${span(time[LOST])} ago`}.
+          <i /> This {PACK.terms.item} was marked <b>{lostId}</b>
+          {time[lostId] != null && ` ${span(time[lostId])} ago`}.
         </p>
       )}
       <div className="dp-move">
@@ -113,13 +116,13 @@ function Progress({ deal, now, owner, ask }) {
         )}
         <span className="grow" />
         {!closed && (
-          <button type="button" className="btn light danger" onClick={() => go(LOST)}>
-            Mark {LOST.toLowerCase()}
+          <button type="button" className="btn light danger" onClick={() => go(lostId)}>
+            Mark {lostId.toLowerCase()}
           </button>
         )}
         {next && (
           <button type="button" className="btn dark" onClick={() => go(next)}>
-            {next === WON ? `Mark ${WON.toLowerCase()}` : `Advance to ${next}`}
+            {next === wonId ? `Mark ${wonId.toLowerCase()}` : `Advance to ${next}`}
             <Icon name="arrow" size={15} />
           </button>
         )}
@@ -326,7 +329,7 @@ function Details({ deal, members, owner, ask }) {
 function Activity({ deal, emails, now }) {
   const rows = useMemo(() => {
     const list = (deal.history ?? []).map((h) => {
-      if (h.kind === 'stage') return { at: h.at, icon: 'arrow', tone: h.to === WON ? 'green' : h.to === LOST ? 'red' : 'blue', title: `Moved to ${h.to}`, sub: `from ${h.from} · by ${h.by}` }
+      if (h.kind === 'stage') return { at: h.at, icon: 'arrow', tone: isWonStage(h.to) ? 'green' : isLostStage(h.to) ? 'red' : 'blue', title: `Moved to ${h.to}`, sub: `from ${h.from} · by ${h.by}` }
       if (h.kind === 'agent') return { at: h.at, icon: 'sparkle', tone: 'violet', title: h.title ?? 'Agent work', sub: `${h.by}: “${h.text}”` }
       if (h.kind === 'edit') return { at: h.at, icon: 'settings', tone: 'gray', title: h.text, sub: '' }
       return { at: h.at, icon: 'plus', tone: 'gray', title: `Added as ${h.to}`, sub: `by ${h.by}` }

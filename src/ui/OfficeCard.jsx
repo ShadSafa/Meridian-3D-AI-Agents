@@ -5,7 +5,7 @@ import { Canvas } from '@react-three/fiber'
 import { NeutralToneMapping } from 'three'
 import { runAgentTask } from '../ai/agents'
 import { draftEmail } from '../ai/email'
-import { CLOSED, OPEN_STAGES } from '../data/crm'
+import { OPEN_STAGES, isClosedStage } from '../data/crm'
 import { delegate } from '../ai/neon'
 import { coach } from '../ai/nova'
 import { fmtMetric, fmtMoney, greeting, pctOf, statusOf } from '../lib/stats'
@@ -27,7 +27,7 @@ function MemberPopup() {
   const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { nova }, now)
   const coaching = nova.mode === 'guiding' && nova.targetId === member.id
   const busy = Boolean(member.working || member.visiting)
-  const mine = openDeals.filter((d) => d.ownerId === member.id && !CLOSED.includes(d.stage))
+  const mine = openDeals.filter((d) => d.ownerId === member.id && !isClosedStage(d.stage))
   const open = mine.length
   const top = [...mine].sort((a, b) => b.value - a.value)[0]
   // The deal being worked right now, or the one worked on last.

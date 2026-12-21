@@ -1,4 +1,4 @@
-import { OPEN_STAGES } from '../data/crm'
+import { isOpen } from '../data/crm'
 import { dealJob } from '../ai/skills'
 import { coverage, gapReport } from '../handoff'
 import { PACK } from '../pack'
@@ -8,7 +8,7 @@ import { useStore } from '../store'
 export default function SkillCoverage() {
   const members = useStore((s) => s.members)
   const deals = useStore((s) => s.deals)
-  const cov = coverage({ members, deals: deals.filter((d) => OPEN_STAGES.includes(d.stage)), jobText: dealJob })
+  const cov = coverage({ members, deals: deals.filter((d) => isOpen(d.stage)), jobText: dealJob })
   // When every skill has one person (one role each), marking them all would say nothing.
   const allSingle = cov.skills.every((x) => x.holders.length === 1)
   const alone = new Set(allSingle ? [] : cov.alone.map((x) => x.toLowerCase()))

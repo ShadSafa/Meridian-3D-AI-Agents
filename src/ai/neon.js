@@ -4,7 +4,7 @@ import { createDocument } from '../docs/documents'
 import { bestColleague, coverage, documentHelper, formatFromText, gapReport, kindFromText, kindsFromText } from '../handoff'
 import { startJob } from './jobs'
 import { metric } from '../metrics'
-import { DEAL_TITLES, OPEN_STAGES, STAGES } from '../data/crm'
+import { ALL_STAGES as STAGES, DEAL_TITLES, isOpen } from '../data/crm'
 import { fmtMetric, ranked } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, pushChat, setHead, setState, updateMember } from '../store'
@@ -92,7 +92,7 @@ function runTool(name, args) {
     case 'follow_up': {
       if (!rep) return null
       const deal = getState()
-        .deals.filter((d) => d.ownerId === rep.id && OPEN_STAGES.includes(d.stage))
+        .deals.filter((d) => d.ownerId === rep.id && isOpen(d.stage))
         .find((d) => !args.company || d.company.toLowerCase().includes(String(args.company).toLowerCase()))
       if (!deal) return `${rep.name} has no open ${item}${args.company ? ` with ${args.company}` : ''}.`
       delegate(rep.id, `${rep.name}, please push ${deal.company} forward today.`, () => runAgentTask(rep.id, deal.id))
@@ -109,7 +109,7 @@ function runTool(name, args) {
       const mine = getState().deals.filter((d) => d.ownerId === rep.id)
       const deal =
         mine.find((d) => args.company && d.company.toLowerCase().includes(String(args.company).toLowerCase())) ??
-        [...mine].filter((d) => OPEN_STAGES.includes(d.stage)).sort((a, b) => b.value - a.value)[0] ??
+        [...mine].filter((d) => isOpen(d.stage)).sort((a, b) => b.value - a.value)[0] ??
         mine[0]
       if (!deal) return `${rep.name} has no ${items} to email about yet.`
       draftEmail(deal.id)
@@ -120,7 +120,7 @@ function runTool(name, args) {
       const deal = q && getState().deals.find((d) => d.id.toLowerCase() === q || d.company.toLowerCase().includes(q))
       if (!deal) return null
       const s = getState()
-      const target = rep ?? bestColleague({ members: s.members, job: dealJob(deal), exclude: [deal.ownerId], load: (m) => s.deals.filter((d) => d.ownerId === m.id && OPEN_STAGES.includes(d.stage)).length })
+      const target = rep ?? bestColleague({ members: s.members, job: dealJob(deal), exclude: [deal.ownerId], load: (m) => s.deals.filter((d) => d.ownerId === m.id && isOpen(d.stage)).length })
       if (!target) return `There is nobody else to give ${deal.company} to.`
       if (target.id === deal.ownerId) return `${target.name} already has ${deal.company}.`
       const from = findMember(deal.ownerId)?.name ?? 'the previous owner'
@@ -150,7 +150,7 @@ function runTool(name, args) {
     }
     case 'skill_gaps': {
       const s = getState()
-      return gapReport(coverage({ members: s.members, deals: s.deals.filter((d) => OPEN_STAGES.includes(d.stage)), jobText: dealJob }))
+      return gapReport(coverage({ members: s.members, deals: s.deals.filter((d) => isOpen(d.stage)), jobText: dealJob }))
     }
     case 'run_brief': {
       const last = [...getState().chat].reverse().find((m) => m.role === 'user')?.content ?? ''

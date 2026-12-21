@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS } from './config'
-import { OPEN_STAGES, SEED_DEALS, STAGES, nextDealId, syncDealCounter } from './data/crm'
+import { ALL_STAGES, OPEN_STAGES, SEED_DEALS, nextDealId, syncDealCounter } from './data/crm'
 import { makeMember } from './data/looks'
 import { SEED_MEMBERS } from './data/team'
 import { seedSkills } from './starters'
@@ -28,7 +28,7 @@ function normaliseDeal(d, members) {
     title: String(d.title ?? 'Untitled deal'),
     company: String(d.company ?? 'Unknown company'),
     value: Number(String(d.value ?? 0).replace(/[^0-9.]/g, '')) || 0,
-    stage: STAGES.find((s) => s.toLowerCase() === String(d.stage ?? '').toLowerCase()) ?? OPEN_STAGES[0],
+    stage: ALL_STAGES.find((s) => s.toLowerCase() === String(d.stage ?? '').toLowerCase()) ?? OPEN_STAGES[0],
     ownerId: owner?.id,
     createdAt: created,
     updatedAt: Date.parse(d.updatedAt ?? '') || created,

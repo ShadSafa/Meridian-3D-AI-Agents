@@ -1,4 +1,4 @@
-import { CLOSED, LOST, OPEN_STAGES, WON, nextDealId } from './data/crm'
+import { ALL_OPEN, OPEN_STAGES, PIPELINES, WON, isClosedStage, isLostStage, isWonStage, nextDealId, nextStage, pipelineOfStage, stageOf } from './data/crm'
 import { PACK, cap } from './pack'
 import { fmtMetric } from './lib/stats'
 import { applyKpi } from './agentCfg'
@@ -45,7 +45,7 @@ export function creditOwner(ownerId, delta) {
 export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
   const s = getState()
   const deal = s.deals.find((d) => d.id === id)
-  if (!deal || deal.stage === stage || (CLOSED.includes(deal.stage) && !force)) return
+  if (!deal || deal.stage === stage || (isClosedStage(deal.stage) && !force)) return
   const now = Date.now()
   const owner = findMember(deal.ownerId)
   const reopening = deal.stage === WON && stage !== WON
@@ -66,29 +66,84 @@ export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
           : st.members,
   }))
 
+  routeCard(id, stage, by)
+
   // KPIs that track wins, revenue and forward moves follow the move.
   if (stage === WON) {
     bumpKpis(deal.ownerId, 'won', 1)
     bumpKpis(deal.ownerId, 'revenue', credit)
   }
-  if (OPEN_STAGES.includes(deal.stage) && (stage === WON || OPEN_STAGES.indexOf(stage) > OPEN_STAGES.indexOf(deal.stage))) bumpKpis(deal.ownerId, 'advanced', 1)
+  const own = pipelineOfStage(deal.stage)
+  if (own.open.includes(deal.stage) && (stage === own.won || own.open.indexOf(stage) > own.open.indexOf(deal.stage))) bumpKpis(deal.ownerId, 'advanced', 1)
 
   if (stage === WON) {
     pushActivity({ type: 'won', dealId: id, memberId: owner?.id, color: owner?.color, text: `${owner?.name} won ${deal.company}`, amount: deal.value })
     toast({ tone: 'win', title: `${owner?.name} closed ${deal.company}`, body: `${deal.title} · ${fmtMetric(deal.value)}` })
-  } else if (stage === LOST) {
-    pushActivity({ type: 'lost', dealId: id, memberId: owner?.id, color: owner?.color, text: `${deal.company} marked ${PACK.stages.find((x) => x.id === LOST).label.toLowerCase()}` })
+  } else if (isWonStage(stage)) {
+    // A finished card in another pipeline: no sales credit, but the team sees it.
+    setState((st) => ({ members: st.members.map((m) => (m.id === deal.ownerId ? { ...m, celebrateUntil: now + 2800 } : m)) }))
+    pushActivity({ type: 'won', dealId: id, memberId: owner?.id, color: owner?.color, text: `${owner?.name} finished ${deal.company}: ${deal.title} (${stageOf(stage)?.label ?? stage})` })
+  } else if (isLostStage(stage)) {
+    pushActivity({ type: 'lost', dealId: id, memberId: owner?.id, color: owner?.color, text: `${deal.company} marked ${(stageOf(stage)?.label ?? stage).toLowerCase()}` })
   } else {
     pushActivity({ type: 'stage', dealId: id, memberId: owner?.id, color: owner?.color, text: `${by === 'You' ? 'You' : owner?.name} moved ${deal.company} to ${stage}` })
+  }
+}
+
+// ---- routing between people and pipelines ----
+// Members named in a pipeline's team or a stage's "by" list, the least busy first.
+const namedMembers = (names = []) => {
+  const want = names.map((n) => String(n).toLowerCase())
+  return getState().members.filter((m) => m.active !== false && want.includes(String(m.name).toLowerCase()))
+}
+export function leastBusy(candidates, exclude) {
+  const s = getState()
+  const load = (m) => s.deals.filter((d) => d.ownerId === m.id && ALL_OPEN.includes(d.stage)).length
+  const pool = candidates.filter((m) => m.id !== exclude)
+  return [...(pool.length ? pool : candidates)].sort((a, b) => load(a) - load(b) || a.name.localeCompare(b.name))[0]
+}
+// The people who work a pipeline (its team, by name; a member can also list the pipeline in `pipelines`).
+export const teamOf = (pipelineId) => {
+  const p = PIPELINES.find((x) => x.id === pipelineId)
+  const named = namedMembers(p?.team)
+  const listed = getState().members.filter((m) => m.active !== false && m.pipelines?.includes(pipelineId) && !named.some((n) => n.id === m.id))
+  return [...named, ...listed]
+}
+
+// When a card enters a stage: a stage with "by" goes to the least busy of those people, and a stage with
+// "opens" starts a linked card in another pipeline. A finished linked card reports back to the card that asked.
+export function routeCard(id, stage, by = 'You') {
+  const deal = getState().deals.find((d) => d.id === id)
+  const def = stageOf(stage)
+  if (!deal || !def) return
+  if (def.by?.length) {
+    const who = leastBusy(namedMembers(def.by))
+    if (who && who.id !== deal.ownerId) {
+      setState((st) => ({ deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, ownerId: who.id }, { kind: 'edit', text: `Handed to ${who.name} for ${def.label}`, by }) : d)) }))
+    }
+  }
+  if (def.opens) {
+    const target = stageOf(def.opens.stage)
+    const exists = getState().deals.some((d) => d.linkedFrom === id && d.stage === def.opens.stage)
+    const who = leastBusy(namedMembers(def.opens.by))
+    if (target && who && !exists) {
+      const child = addDeal({ title: deal.title, company: deal.company, value: deal.value, ownerId: who.id, stage: def.opens.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone }, 'import')
+      setState((st) => ({ deals: st.deals.map((d) => (d.id === id ? addHistory(d, { kind: 'edit', text: `Opened ${child.id} for ${who.name} (${pipelineOfStage(def.opens.stage).name})`, by }) : d)) }))
+      pushActivity({ type: 'new', dealId: child.id, memberId: who.id, color: who.color, text: `${deal.company}: ${deal.title} handed to ${who.name} (${pipelineOfStage(def.opens.stage).name})` })
+    }
+  }
+  if (deal.linkedFrom && isWonStage(stage)) {
+    const parent = getState().deals.find((d) => d.id === deal.linkedFrom)
+    const owner = findMember(deal.ownerId)
+    if (parent) setState((st) => ({ deals: st.deals.map((d) => (d.id === parent.id ? addHistory(d, { kind: 'edit', text: `${owner?.name ?? 'The team'} finished ${deal.id}: ${stageOf(stage)?.label ?? stage}`, by }) : d)) }))
   }
 }
 
 export function advanceDeal(id, by) {
   const deal = getState().deals.find((d) => d.id === id)
   if (!deal) return
-  const i = OPEN_STAGES.indexOf(deal.stage)
-  if (i === -1) return
-  moveDeal(id, OPEN_STAGES[i + 1] ?? WON, by)
+  const to = nextStage(deal.stage)
+  if (to) moveDeal(id, to, by)
 }
 
 export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGES[0], ...extra }, by = 'You') {

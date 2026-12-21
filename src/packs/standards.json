@@ -23,7 +23,34 @@
     "wonWord": "delivered and paid",
     "lostWord": "declined",
     "winRateLabel": "Proposal conversion",
-    "history": { "main": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "target": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+    "history": {
+      "main": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
   },
   "persona": "You work inside \"{brand}\", a 3D {office}. {head} is the {headRole} who runs the floor; {coach} is the flying AI coach robot; the {workers} are AI-assisted team members.\nStandards is an HR consultancy and training company (est. 2008, HQ Beirut, offices in Doha, Dubai, Riyadh and Jeddah, clients in 12 countries). Services: Public Training (open calendar and speech events), Corporate Training (in-house) and Consultancy (HR, management, strategy, sales and marketing, customer experience, mergers and acquisitions, sustainability, transformation). Accreditation partners: HRCI, IES and EMA.\nEach deal is a proposal for a service, a training or a public speech event, carried through planning, invitations, replies (RSVPs) and fee collection.\nVoice: \"We teach, coach, advise.\" Direct, warm and grounded; no jargon. Tagline: \"Work today. A better tomorrow.\"\nCourse catalogue (titles, days):\nBusiness Etiquette: Sales Etiquette Program (3d); Media and Public Relations Etiquette (3d); Business Etiquette (3d)\nBuying and Selling: Trial Closing and Closing (3d); Prospecting Clients (3d); Procurement Negotiation Skills (3d); Key Accounts Relationship Management (3d); Advanced Negotiation Tactics (4d); Effective Selling Skills for Customer Service (3d); Advanced Sales Presentation Skills and Pitching (4d); Selling Through Emotional Intelligence (3d); Consultative Selling Skills (5d); Negotiation and Closing Skills (3d); Excellence in Sales Training Programme (3d); Relationship Management (2d); Sales Negotiation Skills (2d)\nCertifications: Certified Customer Service Professional (5d); Certified Business Trainer Training Program – Level 2 (5d); Certified Public Speaker (5d); Certified Business Trainer (5d); Certified Training Professional (5d); Certified Recruitment Specialist (5d); Certificate in Emotional Intelligence (5d); Certified Business Development Professional (5d); Certified Sales Manager (5d); Public Speaking (3d)\nCustomer Experience: Telephone Etiquette and Customer Care (3d); Patient Care Excellence (3d); Excellence in Customer Service (3d); Customer Service Training Program (3d); Customer Excellence Etiquette (3d); Customer Centric Culture (3d); Customer Experience Strategy (3d)\nHuman Resources: Writing Effective Policies and Procedures (3d); Training Needs Analysis (3d); Strategic HR Management (5d); Job Evaluation and Grading Systems (3d); Job Analysis and Job Descriptions (3d); Human Resources Management Diploma (5d); HR Business Partner Program (5d); Competency-based Recruitment (3d); Competency-based Management (3d); Competencies Design, Development and Implementation (3d); Compensation and Benefits (3d); Career development and Succession Planning (3d); Advanced Recruitment Strategies (3d); Advanced Man Power Planning (3d); Comptency Based Recruitment Brief (3d); Talent Management (3d)\nLeadership: The Pyramid of Leadership (5d); Leading through Emotional Intelligence (3d); Leading High Performing Teams (3d); Advanced Supervisory Skills (5d); Leading and Managing Change (3d); Performance Management (5d); Executive Leadership (5d); Transformational Leadership (3d); Coaching and Counseling Skills for Managers (3d); Executive Leadership Programme (3d); Sustaining and Motivating Team Cultures (2d); Leading with Agility and Resilience (2d)\nManagement: The Six Sigma Methodology (5d); Strategic Crisis Management (5d); Root Cause Analysis (3d); Project Planning Skills (5d); Project Management (5d); Mastering Key Performance Indicators (KPIs) (3d); Managing Through Emotional Intelligence (3d); Managing People (3d); Managing Meetings Effectively (3d); Managing Media and Public Relations (5d); Managerial Skills – Level 2 (5d); Managerial Skills – Level 1 (5d); HR for non-HR Managers (3d); Event Management Diploma (5d); Certified Professional Manager (5d); Business Planning Practical Strategies for Organizational Success (3d); Scaling a Business (2d); Lean Management Training Programme (3d); Risk Management (5d); The Balanced Scorecard (5d); Managing Conflict Through Influence (3d)\nSoft Skills: Transactional Analysis Interpersonal Skills (3d); The Art of Reading and Projecting Body Language (3d); Personal Productivity Program (5d); Emotional Intelligence at the Workplace (3d); Creativity Tools (3d); Corporate Communication Excellence (2d); Conflict Resolution Training Brief; Assertiveness Skills and Handling Difficult Situations (3d); Problem Solving and Decision-Making Programme (3d); Cross-Cultural Communicaton Skills (2d); Communicaton Skills (2d); NVC (3d); Problem Solving and Decision Making (2d); Time and Task Management (2d); Business Writing Skills (2d); Certified Corporate Communication (5d); Advanced Communication Skills (2d); Technical Report Writing (3d); Presentation Design and Delivery (3d)\nBe concise and specific: use real names and numbers, and refer to people by name rather than he/she.",
   "headPrompt": "You are {head}, the {headRole}. You manage the {workers} and {coach} from your glass office.\nReply in the same language and style the user writes in (English or Arabic), in under 70 words.\nOnly call a tool when the user asks you to do something in the office.",
@@ -51,7 +78,7 @@
     {
       "id": "hady",
       "name": "Karim",
-      "role": "Lead Trainer & Consultant",
+      "role": "Key Accounts Executive Lebanon",
       "color": "#D0A030",
       "skin": "#e0b08a",
       "hair": "short",
@@ -85,7 +112,7 @@
     {
       "id": "nour",
       "name": "Nour",
-      "role": "Client Partner, Corporate Training",
+      "role": "Key Account Executive KSA",
       "color": "#1565C0",
       "skin": "#f3c9a8",
       "hair": "long",
@@ -110,8 +137,8 @@
     },
     {
       "id": "rami",
-      "name": "Rami",
-      "role": "Public Programs Manager",
+      "name": "Meshal",
+      "role": "Key Account Executive UAE",
       "color": "#202A44",
       "skin": "#d8a27c",
       "hair": "spiky",
@@ -136,8 +163,8 @@
     },
     {
       "id": "lina",
-      "name": "Lina",
-      "role": "Event & Logistics Coordinator",
+      "name": "Rita",
+      "role": "Partners Relationship Manager",
       "color": "#D0A030",
       "skin": "#f3c9a8",
       "hair": "bun",
@@ -162,8 +189,8 @@
     },
     {
       "id": "maya",
-      "name": "Maya",
-      "role": "Registrations & Invitations",
+      "name": "Leen",
+      "role": "Public Training Program Manager",
       "color": "#1565C0",
       "skin": "#c68e6a",
       "hair": "hijab",
@@ -189,7 +216,7 @@
     {
       "id": "omar",
       "name": "Omar",
-      "role": "Proposals & Pricing",
+      "role": "Marketing Manager",
       "color": "#202A44",
       "skin": "#e8b896",
       "hair": "curly",
@@ -218,8 +245,8 @@
     },
     {
       "id": "sara",
-      "name": "Sara",
-      "role": "Accreditation & Certification",
+      "name": "Rana",
+      "role": "Social Media Manager",
       "color": "#D0A030",
       "skin": "#d8a27c",
       "hair": "short",
@@ -245,7 +272,7 @@
     {
       "id": "jad",
       "name": "Jad",
-      "role": "Fees & Collections",
+      "role": "Accounting Manager",
       "color": "#1565C0",
       "skin": "#f3c9a8",
       "hair": "bob",
@@ -270,8 +297,8 @@
     },
     {
       "id": "tala",
-      "name": "Tala",
-      "role": "Client Care & Follow-up",
+      "name": "Mariana",
+      "role": "Director of Sales and Marketing",
       "color": "#202A44",
       "skin": "#e0b08a",
       "hair": "spiky",
@@ -293,7 +320,7 @@
     {
       "id": "hana",
       "name": "Hana",
-      "role": "Corporate Training Partner",
+      "role": "Training Proposals Manager",
       "color": "#1565C0",
       "skin": "#f3c9a8",
       "hair": "long",
@@ -318,8 +345,8 @@
     },
     {
       "id": "ziad",
-      "name": "Ziad",
-      "role": "Learning Needs Analyst",
+      "name": "Mohammed",
+      "role": "Research and Development Manager",
       "color": "#D0A030",
       "skin": "#d8a27c",
       "hair": "short",
@@ -345,7 +372,7 @@
     {
       "id": "yara",
       "name": "Yara",
-      "role": "Curriculum & Content Designer",
+      "role": "Content Creator",
       "color": "#202A44",
       "skin": "#e8b896",
       "hair": "bun",
@@ -370,8 +397,8 @@
     },
     {
       "id": "samer",
-      "name": "Samer",
-      "role": "Public Programs Coordinator",
+      "name": "Ramzi",
+      "role": "HR Manager",
       "color": "#1565C0",
       "skin": "#c68e6a",
       "hair": "curly",
@@ -396,7 +423,7 @@
     },
     {
       "id": "dalia",
-      "name": "Dalia",
+      "name": "Leya",
       "role": "Marketing & Lead Generation",
       "color": "#D0A030",
       "skin": "#f3c9a8",
@@ -423,7 +450,7 @@
     {
       "id": "elias",
       "name": "Elias",
-      "role": "Venue & Logistics Coordinator",
+      "role": "Consultancy Manager",
       "color": "#202A44",
       "skin": "#e0b08a",
       "hair": "spiky",
@@ -577,6 +604,12 @@
         "goal": "an email sending the proposal (objectives, outline, duration, trainer, fee and optional accreditation), with a clear next step",
         "subject": "Proposal: {title}",
         "body": "Dear {first},\n\nPlease find attached our proposal for \"{title}\": objectives, outline, duration, delivery format and a fee of {value}. Content is tailored to your audience and local context.\n\nI would be glad to walk you through it and adjust anything. Would a short call on Thursday work?\n\n{sign}"
+      },
+      "opens": {
+        "stage": "Brief received",
+        "by": [
+          "Hana"
+        ]
       }
     },
     {
@@ -707,5 +740,621 @@
         }
       ]
     }
-  }
+  },
+  "pipeline": {
+    "id": "accounts",
+    "name": "Key accounts",
+    "lead": "Mariana",
+    "team": [
+      "Karim",
+      "Nour",
+      "Meshal"
+    ],
+    "about": "Corporate training and consultancy deals, from the first enquiry to payment."
+  },
+  "pipelines": [
+    {
+      "id": "leads",
+      "name": "Lead generation",
+      "lead": "Mariana",
+      "team": [
+        "Leya",
+        "Omar"
+      ],
+      "about": "Finding and qualifying leads before they go to a key-account executive.",
+      "stages": [
+        {
+          "id": "Lead found",
+          "label": "Lead found",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Checking the lead",
+            "prompt": "A possible lead: {company}, \"{title}\". In ONE short sentence (max 24 words) say what we know about them and whether they fit Standards (training, consultancy or public programmes).",
+            "fallback": "Reviewing {company} and checking whether \"{titleLower}\" fits our services."
+          }
+        },
+        {
+          "id": "Lead qualified",
+          "label": "Qualified",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Qualifying the lead",
+            "prompt": "Lead {company}, \"{title}\". In ONE short sentence (max 24 words) say who the buyer is, the need, and the best country team to take it.",
+            "fallback": "Qualified {company}: need identified, ready to hand to a key-account executive."
+          },
+          "by": [
+            "Leya"
+          ]
+        },
+        {
+          "id": "Handed to sales",
+          "label": "Handed to sales",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1,
+          "opens": {
+            "stage": "Enquiry",
+            "by": [
+              "Karim",
+              "Nour",
+              "Meshal"
+            ]
+          }
+        },
+        {
+          "id": "Lead dropped",
+          "label": "Not a fit",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "proposals",
+      "name": "Training proposals",
+      "lead": "Hady",
+      "team": [
+        "Hana"
+      ],
+      "about": "Tailored training proposals written from a sales brief.",
+      "stages": [
+        {
+          "id": "Brief received",
+          "label": "Brief received",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Reading the brief",
+            "prompt": "A proposal brief for {company}: \"{title}\". In ONE short sentence (max 24 words) say what the client wants and what is missing before we can draft.",
+            "fallback": "Reading the brief from {company} and listing what is missing."
+          }
+        },
+        {
+          "id": "Outline",
+          "label": "Outline & trainers",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Outlining the programme",
+            "prompt": "Outline for {company}: \"{title}\". In ONE short sentence (max 24 words) say the programme structure and which trainer fits.",
+            "fallback": "Outlining \"{titleLower}\" with R&D and matching trainers."
+          }
+        },
+        {
+          "id": "Drafting",
+          "label": "Drafting",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Drafting the proposal",
+            "prompt": "Drafting the proposal for {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say what the proposal covers and the fee approach.",
+            "fallback": "Drafting the proposal for {company} with objectives, outline and fee."
+          }
+        },
+        {
+          "id": "Quality check",
+          "label": "Quality check",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Checking the proposal",
+            "prompt": "Quality check for the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say what was checked against company rules and branding.",
+            "fallback": "Checking the proposal for {company} against company rules."
+          }
+        },
+        {
+          "id": "Proposal ready",
+          "label": "Ready for sales",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "Proposal dropped",
+          "label": "Dropped",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "consultancy",
+      "name": "Consultancy",
+      "lead": "Hady",
+      "team": [
+        "Elias"
+      ],
+      "about": "Consultancy proposals and project delivery.",
+      "stages": [
+        {
+          "id": "Scoping",
+          "label": "Scoping",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Scoping the engagement",
+            "prompt": "A consultancy request from {company}: \"{title}\". In ONE short sentence (max 24 words) say the problem, the likely approach and what to clarify.",
+            "fallback": "Scoping \"{titleLower}\" for {company} and listing questions for the client."
+          }
+        },
+        {
+          "id": "Consultancy proposal",
+          "label": "Proposal",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Drafting the consultancy proposal",
+            "prompt": "Consultancy proposal for {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say objectives, approach, phases and fee basis.",
+            "fallback": "Drafting the consultancy proposal for {company} with phases and fees."
+          }
+        },
+        {
+          "id": "Consultancy delivery",
+          "label": "Delivery",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Running the project",
+            "prompt": "Consultancy project for {company}: \"{title}\". In ONE short sentence (max 24 words) say the current phase, the next deliverable and any risk.",
+            "fallback": "Project for {company} is under way; preparing the next deliverable."
+          }
+        },
+        {
+          "id": "Consultancy sign-off",
+          "label": "Sign-off",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Preparing the sign-off",
+            "prompt": "Final sign-off for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is delivered and what the client must approve.",
+            "fallback": "Preparing the final report and sign-off for {company}."
+          }
+        },
+        {
+          "id": "Consultancy done",
+          "label": "Delivered & signed off",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "Consultancy dropped",
+          "label": "Dropped",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "name": "Public training & events",
+      "lead": "Hady",
+      "team": [
+        "Leen",
+        "Rita",
+        "Rima"
+      ],
+      "about": "Public programmes, workshops and certification cohorts.",
+      "stages": [
+        {
+          "id": "Programme approved",
+          "label": "Programme approved",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Planning the programme",
+            "prompt": "Public programme \"{title}\". In ONE short sentence (max 24 words) say dates, city, trainer and the target number of seats.",
+            "fallback": "Setting dates, venue and trainer for \"{titleLower}\"."
+          },
+          "by": [
+            "Leen"
+          ]
+        },
+        {
+          "id": "Promotion",
+          "label": "Promotion",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Promoting the programme",
+            "prompt": "Promotion for \"{title}\". In ONE short sentence (max 24 words) say the audience, channels and the launch date.",
+            "fallback": "Preparing the launch plan and promotion for \"{titleLower}\"."
+          },
+          "by": [
+            "Leen"
+          ]
+        },
+        {
+          "id": "Seats selling",
+          "label": "Registrations",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Tracking registrations",
+            "prompt": "Registrations for \"{title}\". In ONE short sentence (max 24 words) say how many seats are sold, how many remain and the next push.",
+            "fallback": "Tracking seats sold for \"{titleLower}\" and planning a reminder."
+          },
+          "by": [
+            "Leen"
+          ]
+        },
+        {
+          "id": "Programme delivery",
+          "label": "Delivery",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Running the programme",
+            "prompt": "Delivery of \"{title}\". In ONE short sentence (max 24 words) say logistics ready, trainer confirmed and materials printed.",
+            "fallback": "Confirming logistics, trainer and materials for \"{titleLower}\"."
+          },
+          "by": [
+            "Rita"
+          ]
+        },
+        {
+          "id": "Certification",
+          "label": "Certificates & exams",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Issuing certificates",
+            "prompt": "Certification for \"{title}\". In ONE short sentence (max 24 words) say exam date, results and when certificates are issued.",
+            "fallback": "Scheduling the exam and certificates for \"{titleLower}\"."
+          },
+          "by": [
+            "Rima"
+          ]
+        },
+        {
+          "id": "Programme done",
+          "label": "Completed",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "Programme cancelled",
+          "label": "Cancelled",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "name": "Content & social",
+      "lead": "Mariana",
+      "team": [
+        "Omar",
+        "Yara",
+        "Rana"
+      ],
+      "about": "Campaign briefs, content and posts for @standardsconsultants.",
+      "stages": [
+        {
+          "id": "Content brief",
+          "label": "Brief",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Writing the brief",
+            "prompt": "Content request: \"{title}\". In ONE short sentence (max 24 words) say the audience, the offer and the format needed.",
+            "fallback": "Writing the content brief for \"{titleLower}\"."
+          },
+          "by": [
+            "Omar"
+          ]
+        },
+        {
+          "id": "Content creation",
+          "label": "Creating",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Creating the content",
+            "prompt": "Content for \"{title}\". In ONE short sentence (max 24 words) say what is being created (post, carousel, video script or article) and the hook.",
+            "fallback": "Drafting the content for \"{titleLower}\"."
+          },
+          "by": [
+            "Yara"
+          ]
+        },
+        {
+          "id": "Content review",
+          "label": "Review",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Reviewing the content",
+            "prompt": "Reviewing the content for \"{title}\". In ONE short sentence (max 24 words) say whether it fits the brand and the campaign goal.",
+            "fallback": "Reviewing \"{titleLower}\" for brand and campaign fit."
+          },
+          "by": [
+            "Omar"
+          ]
+        },
+        {
+          "id": "Content scheduled",
+          "label": "Scheduled",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Scheduling the post",
+            "prompt": "Scheduling \"{title}\". In ONE short sentence (max 24 words) say the platform, the date and time, and the caption.",
+            "fallback": "Scheduling \"{titleLower}\" for the best time on the channel."
+          },
+          "by": [
+            "Rana"
+          ]
+        },
+        {
+          "id": "Content published",
+          "label": "Published",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "Content dropped",
+          "label": "Dropped",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "lead": "Hady",
+      "team": [
+        "Jad"
+      ],
+      "about": "Invoices, payment follow-up and collections.",
+      "stages": [
+        {
+          "id": "Invoice due",
+          "label": "Invoice due",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Preparing the invoice",
+            "prompt": "Invoice for {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say the amount, the due date and any PO or VAT detail needed.",
+            "fallback": "Preparing the invoice of {value} for {company}."
+          }
+        },
+        {
+          "id": "Invoice sent",
+          "label": "Invoice sent",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Following the invoice",
+            "prompt": "Invoice sent to {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say the status and the next follow-up date.",
+            "fallback": "Following up the invoice of {value} with {company}."
+          }
+        },
+        {
+          "id": "Payment overdue",
+          "label": "Overdue",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Chasing the payment",
+            "prompt": "Overdue payment from {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say the amount outstanding and the next collection step.",
+            "fallback": "Chasing the overdue payment from {company}."
+          }
+        },
+        {
+          "id": "Payment collected",
+          "label": "Collected",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "Payment written off",
+          "label": "Written off",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "trainers",
+      "name": "Trainers & HR",
+      "lead": "Hady",
+      "team": [
+        "Ramzi"
+      ],
+      "about": "Recruiting, onboarding and calibrating trainers and team members.",
+      "stages": [
+        {
+          "id": "Candidate sourced",
+          "label": "Sourced",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Reviewing the candidate",
+            "prompt": "Candidate: \"{title}\". In ONE short sentence (max 24 words) say the profile, the fit for Standards and the next step.",
+            "fallback": "Reviewing the profile for \"{titleLower}\"."
+          }
+        },
+        {
+          "id": "Candidate interviewed",
+          "label": "Interviewed",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Interviewing",
+            "prompt": "Interviews for \"{title}\". In ONE short sentence (max 24 words) say strengths, concerns and the recommendation.",
+            "fallback": "Interviewing and scoring \"{titleLower}\"."
+          }
+        },
+        {
+          "id": "Candidate onboarded",
+          "label": "Onboarded",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Onboarding",
+            "prompt": "Onboarding \"{title}\". In ONE short sentence (max 24 words) say contract, tools and first sessions.",
+            "fallback": "Preparing the contract and onboarding for \"{titleLower}\"."
+          }
+        },
+        {
+          "id": "Candidate calibrated",
+          "label": "Calibrated",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Calibrating",
+            "prompt": "Calibration of \"{title}\". In ONE short sentence (max 24 words) say the calibration result with R&D and the first assignment.",
+            "fallback": "Calibrating \"{titleLower}\" with R&D before the first programme."
+          }
+        },
+        {
+          "id": "Candidate active",
+          "label": "Active",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "Candidate declined",
+          "label": "Not proceeding",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "rnd",
+      "name": "R&D",
+      "lead": "Hady",
+      "team": [
+        "Mohammed"
+      ],
+      "about": "Curriculum, materials and research requests.",
+      "stages": [
+        {
+          "id": "R&D request",
+          "label": "Request",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Taking the request",
+            "prompt": "R&D request: \"{title}\". In ONE short sentence (max 24 words) say what is needed, for which programme and the deadline.",
+            "fallback": "Taking the R&D request \"{titleLower}\"."
+          }
+        },
+        {
+          "id": "R&D research",
+          "label": "Research",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Researching",
+            "prompt": "Research for \"{title}\". In ONE short sentence (max 24 words) say the sources and main findings.",
+            "fallback": "Researching \"{titleLower}\" with regional sources."
+          }
+        },
+        {
+          "id": "R&D drafting",
+          "label": "Drafting",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Drafting the material",
+            "prompt": "Drafting for \"{title}\". In ONE short sentence (max 24 words) say what is being written (outline, manual or framework).",
+            "fallback": "Drafting the material for \"{titleLower}\"."
+          }
+        },
+        {
+          "id": "R&D review",
+          "label": "Review",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Reviewing the material",
+            "prompt": "Reviewing \"{title}\". In ONE short sentence (max 24 words) say quality, accuracy and local relevance.",
+            "fallback": "Reviewing \"{titleLower}\" for accuracy and relevance."
+          }
+        },
+        {
+          "id": "R&D released",
+          "label": "Released",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "R&D dropped",
+          "label": "Dropped",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
+    }
+  ]
 }

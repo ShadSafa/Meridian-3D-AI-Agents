@@ -1,7 +1,7 @@
 // A job that needs several skills (for example an invitation, an attendee list and a fee statement for one card).
 // The head agent splits it by skill, hands each part to the person who can make it, runs them side by side
 // up to the parallel limit, and merges the results into one item for your approval, naming who made what.
-import { OPEN_STAGES } from '../data/crm'
+import { isOpen } from '../data/crm'
 import { KINDS } from '../docs/content'
 import { createDocument } from '../docs/documents'
 import { jobFinished, jobLine, limitOf, nextParts, planJob } from '../jobs'
@@ -103,7 +103,7 @@ export function resumeJobs() {
 export function startJob(deal, text) {
   const members = getState().members.filter((m) => m.active !== false)
   const parts = planJob({ text, members, ownerId: deal.ownerId, kinds: KINDS })
-  if (parts.length < 1 || !OPEN_STAGES.includes(deal.stage)) return null
+  if (parts.length < 1 || !isOpen(deal.stage)) return null
   if (deal.job?.status === 'running') return `${deal.company} already has a job running. Wait for it to finish.`
   const job = { id: `J${nextId()}`, status: 'running', ownerId: deal.ownerId, parts, createdAt: Date.now() }
   setState((s) => ({ deals: s.deals.map((d) => (d.id === deal.id ? { ...d, job } : d)) }))

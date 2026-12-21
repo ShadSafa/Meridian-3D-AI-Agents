@@ -1,6 +1,6 @@
 import { FLOOR_SEATS } from '../config'
 import { moveDeal } from '../crm'
-import { LOST, OPEN_STAGES, WON, companyOf, stageOf } from '../data/crm'
+import { ALL_OPEN, LOST, PIPELINES, WON, companyOf, pipelineOfStage, stageOf } from '../data/crm'
 import { focusOf } from '../agentCfg'
 import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
@@ -38,9 +38,10 @@ function pickDeal(rep, deals) {
   const { approvals } = getState()
   const now = Date.now()
   // Only cards worth a turn: nothing already waiting for your approval, nothing the AI worked on in the last hour.
-  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: OPEN_STAGES, approvals, now }))
+  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: ALL_OPEN, approvals, now }))
   // The KPI the agent is furthest behind on decides which deal it picks up first.
-  const byStage = (a, b) => OPEN_STAGES.indexOf(b.stage) - OPEN_STAGES.indexOf(a.stage) || a.updatedAt - b.updatedAt
+  const depth = (d) => pipelineOfStage(d.stage).open.indexOf(d.stage)
+  const byStage = (a, b) => depth(b) - depth(a) || a.updatedAt - b.updatedAt
   const focus = focusOf(rep)
   mine.sort(focus === 'revenue' ? (a, b) => b.value - a.value || byStage(a, b) : focus === 'worked' ? (a, b) => a.updatedAt - b.updatedAt : byStage)
   return mine[Math.floor(Math.random() * Math.min(2, mine.length))]
@@ -52,7 +53,7 @@ export async function runAgentTask(repId, dealId) {
   const rep = findMember(repId)
   if (!rep || rep.working || rep.active === false) return false
   const deal = dealId ? getState().deals.find((d) => d.id === dealId) : pickDeal(rep, getState().deals)
-  if (!deal || !OPEN_STAGES.includes(deal.stage)) return false
+  if (!deal || !ALL_OPEN.includes(deal.stage)) return false
   const job = jobOf(deal.stage)
   if (!job) return false
   // A stage document is waiting in the cabinet for the owner's approval: the rep does not carry on.
@@ -90,9 +91,11 @@ export async function runAgentTask(repId, dealId) {
   await autoDocuments(rep, deal)
   const held = heldFiles(getState().deals.find((d) => d.id === deal.id) ?? deal)
 
-  const idx = OPEN_STAGES.indexOf(deal.stage)
-  let to = OPEN_STAGES[idx + 1] ?? WON
-  if (idx === OPEN_STAGES.length - 1) {
+  const line = pipelineOfStage(deal.stage)
+  const idx = line.open.indexOf(deal.stage)
+  let to = line.open[idx + 1] ?? line.won
+  // Only the main pipeline (selling) can be lost at the last step; the other pipelines finish.
+  if (idx === line.open.length - 1 && line.id === PIPELINES[0].id) {
     const boost = Date.now() < rep.guidedUntil ? 0.15 : 0
     to = Math.random() < 0.5 + rep.skill * 0.15 + boost ? WON : LOST
   }
@@ -158,7 +161,7 @@ export function agentTick() {
   const idle = s.members
     .slice(0, FLOOR_SEATS)
     .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !m.filing && !walking.has(m.id))
-    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: OPEN_STAGES, approvals: s.approvals, now })))
+    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: ALL_OPEN, approvals: s.approvals, now })))
   if (!idle.length) return
   runAgentTask(idle[Math.floor(Math.random() * idle.length)].id)
 }

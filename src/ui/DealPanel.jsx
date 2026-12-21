@@ -191,7 +191,7 @@ function Overview({ deal, owner, now, emails, ask }) {
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
-    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', expectedClose: deal.expectedClose ?? '' }),
+    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', expectedClose: deal.expectedClose ?? '' }),
     [deal],
   )
   const [form, setForm] = useState(initial)
@@ -233,6 +233,17 @@ function Details({ deal, members, owner, ask }) {
             ))}
           </select>
         </label>
+        {PACK.countries && (
+          <label>
+            <span>Country</span>
+            <select value={form.country} onChange={set('country')}>
+              <option value="">Not set</option>
+              {Object.keys(PACK.countries).map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           <span>Expected close</span>
           <input type="date" value={form.expectedClose} onChange={set('expectedClose')} />

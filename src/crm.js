@@ -102,6 +102,14 @@ export function leastBusy(candidates, exclude) {
   const pool = candidates.filter((m) => m.id !== exclude)
   return [...(pool.length ? pool : candidates)].sort((a, b) => load(a) - load(b) || a.name.localeCompare(b.name))[0]
 }
+// The rep who covers a country (pack.countries: country -> name), or undefined when it is empty or not listed.
+export const countryOwner = (country) => {
+  const map = PACK.countries ?? {}
+  const lower = String(country ?? '').trim().toLowerCase()
+  if (!lower) return undefined
+  const key = Object.keys(map).find((k) => k.toLowerCase() === lower) ?? PACK.countryAliases?.[lower]
+  return map[key] ? namedMembers([map[key]])[0] : undefined
+}
 // The people who work a pipeline (its team, by name; a member can also list the pipeline in `pipelines`).
 export const teamOf = (pipelineId) => {
   const p = PIPELINES.find((x) => x.id === pipelineId)
@@ -125,9 +133,9 @@ export function routeCard(id, stage, by = 'You') {
   if (def.opens) {
     const target = stageOf(def.opens.stage)
     const exists = getState().deals.some((d) => d.linkedFrom === id && d.stage === def.opens.stage)
-    const who = leastBusy(namedMembers(def.opens.by))
+    const who = (def.opens.byCountry && countryOwner(deal.country)) || leastBusy(namedMembers(def.opens.by))
     if (target && who && !exists) {
-      const child = addDeal({ title: deal.title, company: deal.company, value: deal.value, ownerId: who.id, stage: def.opens.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone, courseId: deal.courseId, trainers: deal.trainers }, 'import')
+      const child = addDeal({ title: deal.title, company: deal.company, value: deal.value, ownerId: who.id, stage: def.opens.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone, country: deal.country, courseId: deal.courseId, trainers: deal.trainers }, 'import')
       setState((st) => ({ deals: st.deals.map((d) => (d.id === id ? addHistory(d, { kind: 'edit', text: `Opened ${child.id} for ${who.name} (${pipelineOfStage(def.opens.stage).name})`, by }) : d)) }))
       pushActivity({ type: 'new', dealId: child.id, memberId: who.id, color: who.color, text: `${deal.company}: ${deal.title} handed to ${who.name} (${pipelineOfStage(def.opens.stage).name})` })
     }
@@ -157,7 +165,7 @@ export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGE
   return deal
 }
 
-const EDITABLE = { title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close' }
+const EDITABLE = { country: 'country', title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close' }
 
 // Saves edits from the details panel and records which fields changed.
 export function updateDeal(id, patch, by = 'You') {

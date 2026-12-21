@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { useState } from 'react'
-import { addDeal, leastBusy, teamOf } from '../crm'
+import { addDeal, countryOwner, leastBusy, teamOf } from '../crm'
 import { COMPANIES, DEAL_TITLES, OPEN_STAGES, PIPELINES, pipelineOfStage } from '../data/crm'
 import { PACK, cap } from '../pack'
 import { closeModal, useStore } from '../store'
@@ -14,7 +14,7 @@ function DealForm({ stage, onDone }) {
   const deals = useStore((s) => s.deals)
   const companies = [...new Set([...COMPANIES.map((c) => c.name), ...deals.map((d) => d.company)])]
   const startTeam = teamOf(pipelineOfStage(stage).id)
-  const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', ownerId: (startTeam.length ? leastBusy(startTeam) : members[0])?.id ?? '', stage })
+  const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', country: '', ownerId: (startTeam.length ? leastBusy(startTeam) : members[0])?.id ?? '', stage })
   const line = pipelineOfStage(form.stage)
   const pickPipeline = (e) => {
     const next = PIPELINES.find((p) => p.id === e.target.value) ?? PIPELINES[0]
@@ -77,6 +77,24 @@ function DealForm({ stage, onDone }) {
             ))}
           </select>
         </label>
+        {PACK.countries && (
+          <label>
+            <span>Country</span>
+            <select
+              value={form.country}
+              onChange={(e) => {
+                const country = e.target.value
+                const rep = countryOwner(country)
+                setForm((f) => ({ ...f, country, ownerId: rep && line.team?.includes(rep.name) ? rep.id : f.ownerId }))
+              }}
+            >
+              <option value="">Not set</option>
+              {Object.keys(PACK.countries).map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+        )}
         {PIPELINES.length > 1 && (
           <label>
             <span>Pipeline</span>

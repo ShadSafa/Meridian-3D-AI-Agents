@@ -22,3 +22,9 @@ Routing between people and pipelines (set on a stage)
 A member can also be added to a pipeline's team without editing the pack: set `pipelines: ["content"]` on the member.
 
 The Pipeline tab shows one tab per pipeline. New cards ask for the pipeline and default the owner to its team.
+
+Country routing
+
+- A card has an optional `country` (set in the New card form and the card panel).
+- The pack maps countries to reps in `countries` (for example `"Oman": "Meshal"`), with `countryAliases` for other spellings.
+- A stage handoff with `"byCountry": true` gives the new card to that country's rep, and falls back to the least busy of `by` when the country is empty or not listed.

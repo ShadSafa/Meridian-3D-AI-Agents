@@ -802,7 +802,8 @@
               "Karim",
               "Nour",
               "Meshal"
-            ]
+            ],
+            "byCountry": true
           }
         },
         {
@@ -1356,5 +1357,26 @@
         }
       ]
     }
-  ]
+  ],
+  "countries": {
+    "Lebanon": "Karim",
+    "KSA": "Nour",
+    "UAE": "Meshal",
+    "Iraq": "Nour",
+    "Jordan": "Nour",
+    "Egypt": "Nour",
+    "Bahrain": "Meshal",
+    "Oman": "Meshal"
+  },
+  "countryAliases": {
+    "saudi arabia": "KSA",
+    "saudi": "KSA",
+    "united arab emirates": "UAE",
+    "emirates": "UAE",
+    "dubai": "UAE",
+    "abu dhabi": "UAE",
+    "beirut": "Lebanon",
+    "riyadh": "KSA",
+    "jeddah": "KSA"
+  }
 }

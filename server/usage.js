@@ -89,6 +89,7 @@ export function flush() {
   if (timer) clearTimeout(timer)
   timer = null
   if (data) writeJson(FILE, data)
+  flushLog()
 }
 process.on('exit', () => {
   if (timer) flush()
@@ -99,6 +100,7 @@ export function resetUsage() {
   if (timer) clearTimeout(timer)
   timer = null
   data = fresh()
+  log = []
 }
 
 // Buckets older than 120 days lose the agent's name so the file stays small;
@@ -127,11 +129,51 @@ export function cleanMeta(meta = {}) {
     agent: AGENTS.includes(meta?.agent) ? meta.agent : 'other',
     job: JOBS.includes(meta?.job) ? meta.job : 'other',
     who: clean(meta?.who),
+    task: clean(meta?.task, 80),
+    activity: clean(meta?.activity, 80),
   }
 }
 
+// ---- the call log: one entry per call, newest last, the latest LOG_MAX kept ----
+const LOG_FILE = 'usage-log.json'
+export const LOG_MAX = 3000
+let log = null
+let logTimer = null
+
+function loadLog() {
+  if (log) return log
+  const saved = readJson(LOG_FILE)
+  log = Array.isArray(saved) ? saved.slice(-LOG_MAX) : []
+  return log
+}
+
+export function flushLog() {
+  if (logTimer) clearTimeout(logTimer)
+  logTimer = null
+  if (log) writeJson(LOG_FILE, log)
+}
+process.on('exit', () => {
+  if (logTimer) flushLog()
+})
+
+function addLog(entry) {
+  const l = loadLog()
+  l.push(entry)
+  if (l.length > LOG_MAX + 200) l.splice(0, l.length - LOG_MAX)
+  if (!logTimer) {
+    logTimer = setTimeout(flushLog, 1500)
+    logTimer.unref?.()
+  }
+}
+
+// The latest calls, newest first. Costs are estimates.
+export function callLog(limit = 200) {
+  const n = Math.max(1, Math.min(LOG_MAX, Number(limit) || 200))
+  return loadLog().slice(-n).reverse()
+}
+
 // Adds one call. `failed` calls count as calls but have no tokens.
-export function record({ model, agent = 'other', who = '', job = 'other', input = 0, output = 0, searches = 0, failed = false, error = '' }, now = Date.now()) {
+export function record({ model, agent = 'other', who = '', job = 'other', task = '', activity = '', input = 0, output = 0, searches = 0, failed = false, error = '' }, now = Date.now()) {
   const d = load()
   const day = dayKey(now)
   const key = [day, model, agent, who, job].join('|')
@@ -149,6 +191,21 @@ export function record({ model, agent = 'other', who = '', job = 'other', input 
     else b.cost += cost + (Number(searches) || 0) * perSearch
   }
   save()
+  const priced = !failed && costOf(model, input, output) != null
+  addLog({
+    at: now,
+    agent,
+    who,
+    job,
+    task,
+    activity,
+    model: String(model ?? ''),
+    input: failed ? 0 : Number(input) || 0,
+    output: failed ? 0 : Number(output) || 0,
+    searches: failed ? 0 : Number(searches) || 0,
+    cost: priced ? costOf(model, input, output) + (Number(searches) || 0) * perSearch : failed ? 0 : null,
+    ...(failed ? { failed: true, error: clean(error, 120) } : {}),
+  })
 }
 
 export function recordBlocked() {

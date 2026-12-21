@@ -209,7 +209,7 @@ async function send(request, c) {
 // One line per AI call in the server log (who and what, never the text), so you can watch where the spending comes from:
 //   docker logs -f meridian-hq-standards | grep '\[ai\]'
 function logCall(meta, usage, failed = false) {
-  console.log(`[ai] ${new Date().toISOString()} ${meta.agent ?? 'other'}/${meta.job ?? 'other'} ${meta.who ?? ''} in=${usage?.input ?? 0} out=${usage?.output ?? 0}${failed ? ' FAILED' : ''}`)
+  console.log(`[ai] ${new Date().toISOString()} ${meta.agent ?? 'other'}/${meta.job ?? 'other'} ${meta.who ?? ''} [${meta.task || '-'} / ${meta.activity || '-'}] in=${usage?.input ?? 0} out=${usage?.output ?? 0}${failed ? ' FAILED' : ''}`)
 }
 
 export async function chat(request) {

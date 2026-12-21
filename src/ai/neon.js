@@ -230,7 +230,7 @@ export async function askNeon(text) {
         options: { temperature: agentExtra('head').temperature ?? 0.5, num_predict: 220 },
         priority: 2,
         model: agentExtra('head').model || undefined,
-        meta: { agent: 'hady', who: PACK.head.name, job: 'chat' },
+        meta: { agent: 'hady', who: PACK.head.name, job: 'chat', task: 'Chat', activity: 'Answering a message' },
       })
       const notes = (msg.tool_calls ?? []).map((call) => {
         let args = call.function?.arguments ?? {}

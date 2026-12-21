@@ -31,9 +31,9 @@ test('budget thresholds: warn at 80%, stop or keep going at 100%', () => {
 })
 
 test('what the dashboard sends is whitelisted', () => {
-  assert.deepEqual(usage.cleanMeta({ agent: 'hady', job: 'chat', who: 'Hady' }), { agent: 'hady', job: 'chat', who: 'Hady' })
-  assert.deepEqual(usage.cleanMeta({ agent: 'boss', job: 'x|y', who: 'a|b\nc' }), { agent: 'other', job: 'other', who: 'a b c' })
-  assert.deepEqual(usage.cleanMeta(undefined), { agent: 'other', job: 'other', who: '' })
+  assert.deepEqual(usage.cleanMeta({ agent: 'hady', job: 'chat', who: 'Hady' }), { agent: 'hady', job: 'chat', who: 'Hady', task: '', activity: '' })
+  assert.deepEqual(usage.cleanMeta({ agent: 'boss', job: 'x|y', who: 'a|b\nc' }), { agent: 'other', job: 'other', who: 'a b c', task: '', activity: '' })
+  assert.deepEqual(usage.cleanMeta(undefined), { agent: 'other', job: 'other', who: '', task: '', activity: '' })
 })
 
 test('old days lose the agent name but keep their totals', () => {

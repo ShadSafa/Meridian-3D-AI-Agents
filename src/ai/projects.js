@@ -46,7 +46,7 @@ const tell = (content) => pushChat({ role: 'assistant', content })
 const lean = (rep, job) => `You are ${rep.name}, ${rep.role} at ${getState().settings.brand}. ${agentStyle(rep, job)}`
 
 // One AI call for a team member. Returns { text, sources, searched } or null when there is no AI.
-async function ask(rep, job, prompt, { tokens = 500, temperature = 0.4, web = 0 } = {}) {
+async function ask(rep, job, prompt, { tokens = 500, temperature = 0.4, web = 0, dealId, activity = '' } = {}) {
   if (!online()) return null
   try {
     const msg = await llmChat({
@@ -54,13 +54,18 @@ async function ask(rep, job, prompt, { tokens = 500, temperature = 0.4, web = 0 
       options: { temperature, num_predict: tokens, ...(web ? { webSearch: web } : {}) },
       priority: 0,
       model: rep.model || undefined,
-      meta: { agent: 'rep', who: rep.name, job: 'deal' },
+      meta: { agent: 'rep', who: rep.name, job: 'deal', task: dealTitle(dealId), activity },
     })
     const text = String(msg.content ?? '').replace(/\*\*/g, '').trim()
     return text ? { text, sources: msg.sources ?? [], searched: Boolean(msg.searched) } : null
   } catch {
     return null
   }
+}
+
+const dealTitle = (id) => {
+  const d = id ? dealOf(id) : null
+  return d ? `${d.company}: ${d.title}` : ''
 }
 
 const busy = (rep, label, dealId) => updateMember(rep.id, { working: { label, dealId } })
@@ -75,7 +80,7 @@ async function doResearch(dealId, rep) {
     rep,
     `research ${brief.client} client needs analysis`,
     `Research ${brief.client} for a training proposal on: ${brief.topics.join('; ')}.\nIn at most 180 words, as short bullet points: what the company does, its size and regions, its main brands or sectors, and anything that shows what training its people (especially supervisors and operations, supply chain or retail teams) may need. Use only facts you found. If you are not sure of a fact, leave it out. Never invent numbers. End with one line starting "Why it matters:" that says what this means for the proposal.`,
-    { tokens: 900, temperature: 0.2, web: 3 },
+    { tokens: 900, temperature: 0.2, web: 3, dealId, activity: `Proposal: researching ${brief.client}` },
   )
   if (!got) {
     setData(dealId, { research: { mode: 'none', summary: '', sources: [], at: Date.now() } })
@@ -103,14 +108,14 @@ async function doTopic(dealId, rep, taskId) {
       rep,
       `curriculum content outline objectives course ${topic}`,
       `We have no catalogue course called "${topic}". Suggest one for ${p.brief.client}. ${related}\nWhat we know about the client:\n${p.data.research?.summary || 'nothing yet'}\n\nReply with ONLY JSON: {"introduction": "2-3 sentences", "outline": ["6 to 8 short topics"], "objectives": ["4 to 6 outcomes starting with a verb"], "days": 2}`,
-      { tokens: 800, temperature: 0.5 },
+      { tokens: 800, temperature: 0.5, dealId, activity: `Proposal: outline for ${topic}` },
     )
     const draft = got ? readDraft(got.text) : null
     entry = { title: topic, source: draft ? 'drafted' : 'placeholder', courseTitle: '', ...(draft ?? placeholderDraft(topic)), related: found.related }
   }
   // Tailor it to the client with one sentence, using only what the research found.
   if (p.data.research?.summary) {
-    const t = await ask(rep, `proposal introduction ${topic}`, `In ONE sentence (at most 30 words) say why "${topic}" matters for ${p.brief.client}. Use only these facts and do not add any:\n${p.data.research.summary}`, { tokens: 120, temperature: 0.3 })
+    const t = await ask(rep, `proposal introduction ${topic}`, `In ONE sentence (at most 30 words) say why "${topic}" matters for ${p.brief.client}. Use only these facts and do not add any:\n${p.data.research.summary}`, { tokens: 120, temperature: 0.3, dealId, activity: `Proposal: introduction for ${topic}` })
     if (t?.text) entry.tailored = t.text.replace(/^["“]|["”]$/g, '')
   }
   patchProject(dealId, (pr) => {
@@ -184,7 +189,7 @@ async function doDeck(dealId, rep) {
     rep,
     'proposal executive summary methodology interactive practical',
     `Write parts of a training proposal for ${p.brief.client}. Topics: ${p.brief.topics.join('; ')}. Attendees per training: ${p.data.fees?.attendees ?? DEFAULT_ATTENDEES}.\nWhat we know about the client:\n${p.data.research?.summary || 'nothing'}\n${p.brief.methodologyNote ? `Methodology must ${p.brief.methodologyNote}.` : ''}\n\nReply with ONLY JSON: {"executive": "a client-facing executive summary, 70 to 100 words", "methodology": "2 sentences on how we teach", "methodologyBullets": ["4 short points"], "summary": "a closing summary of 40 to 60 words"}. Professional, no hype, no facts that are not above. Never mention a fee.`,
-    { tokens: 800, temperature: 0.5 },
+    { tokens: 800, temperature: 0.5, dealId, activity: 'Proposal: writing the summary and methodology' },
   )
   let texts
   try {

@@ -4556,7 +4556,7 @@ kbd {
 .tl-actions .icon-btn.danger:not(:disabled):hover { color: #e5484d; }
 
 /* Cleaner tabs: pipeline, contacts, settings */
-.board { grid-template-columns: repeat(6, minmax(205px, 1fr)); gap: 12px; }
+.board { grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); gap: 8px; }
 .column { min-height: 360px; padding: 10px; background: color-mix(in srgb, var(--card) 70%, var(--soft)); }
 .column-body { gap: 10px; }
 .deal { display: flex; flex-direction: column; padding: 12px 12px 10px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20, 20, 30, 0.04); }
@@ -5343,3 +5343,31 @@ input.narrow { width: 64px; }
 .hs-error { color: #d04a3a; }
 
 .col-stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* Pipeline: every stage on one line; the columns share the width, and the board scrolls sideways only below 1100px. */
+.board { min-width: 1100px; }
+.board .column { padding: 8px; min-width: 0; }
+.board .column header { flex-wrap: wrap; gap: 2px 6px; padding: 2px 2px 8px; font-size: 12.5px; }
+.board .column header b { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
+.board .stage-name { min-width: 0; overflow-wrap: anywhere; }
+.board .deal { padding: 10px 8px 8px; min-width: 0; }
+.board .deal-bottom { flex-wrap: wrap; gap: 4px 6px; }
+.board .deal-bottom .muted { font-size: 11px; }
+
+/* AI call log */
+.usage-log-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+.call-log { margin: 0 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+.call-log-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.call-log-head h4 { margin: 0 0 2px; }
+.call-log-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.call-log-scroll { max-height: 440px; overflow: auto; margin-top: 10px; border-radius: 10px; background: var(--card); }
+.call-log-table { font-size: 12.5px; table-layout: fixed; width: 100%; }
+.call-log-table th:nth-child(1) { width: 16%; }
+.call-log-table th:nth-child(2) { width: 17%; }
+.call-log-table th:nth-child(5) { width: 15%; }
+.call-log-table td, .call-log-table th { overflow-wrap: anywhere; white-space: normal; }
+.call-log-table th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+.call-log-table td, .call-log-table th { padding: 8px 10px; vertical-align: top; }
+.call-log-table .num { text-align: right; }
+.call-log-table .nowrap { white-space: normal; }
+.call-log-table tr.failed td { color: #b4383d; }

@@ -110,7 +110,7 @@ export default function Pipeline() {
         </div>
       </div>
 
-      <div className="board">
+      <div className="board" style={{ '--cols': STAGES.length }}>
         {columns.map((col) => (
           <section
             key={col.stage}

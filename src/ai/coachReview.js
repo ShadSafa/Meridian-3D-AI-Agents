@@ -7,6 +7,11 @@ import { llm, online, persona } from './nova'
 
 export const coachChecksOn = () => getState().settings.coachChecks !== false
 
+const dealTask = (id) => {
+  const d = getState().deals.find((x) => x.id === id)
+  return d ? `${d.company}: ${d.title}` : ''
+}
+
 // Checks one filed document and stores the result on the file. Never throws; a failed check just stays "basic".
 export async function reviewFile(dealId, fileId) {
   if (!coachChecksOn()) return null
@@ -20,7 +25,7 @@ export async function reviewFile(dealId, fileId) {
       const raw = await llm(reviewPrompt(specText(file.spec), rules), { temperature: 0.2, num_predict: 400 }, `${persona()}\nYou are ${PACK.coach.name}, the quality coach. You check work against the company rules.`, {
         context: false,
         model: getState().settings.agents?.coach?.model || undefined,
-        meta: { agent: 'coach', who: PACK.coach.name, job: 'document' },
+        meta: { agent: 'coach', who: PACK.coach.name, job: 'document', task: dealTask(dealId), activity: `Checking the ${file.kind} document` },
       })
       ai = parseReview(raw)
     } catch {

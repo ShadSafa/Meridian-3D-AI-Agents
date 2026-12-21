@@ -10,7 +10,7 @@ import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvent
 import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm.js'
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
 import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
-import { budgetStatus, flush as flushUsage, priceTable, setBudget, summary as usageSummary } from './usage.js'
+import { budgetStatus, callLog, flush as flushUsage, priceTable, setBudget, summary as usageSummary } from './usage.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
 const DIST = path.resolve(process.env.DIST_DIR ?? 'dist')
@@ -240,6 +240,7 @@ async function api(req, res, url) {
   // Spend so far (an estimate). Anyone signed in may look; changing the budget
   // needs an admin once there is one (an ADMIN_TOKEN or a login).
   if (req.method === 'GET' && url.pathname === '/api/usage') return send(res, 200, { ...usageSummary(), prices: priceTable(), canEdit: budgetEditable(req) })
+  if (req.method === 'GET' && url.pathname === '/api/usage/log') return send(res, 200, { estimate: true, calls: callLog(url.searchParams.get('limit')) })
   if (req.method === 'PUT' && url.pathname === '/api/usage/budget') {
     if (!budgetEditable(req)) return send(res, 403, { error: 'Only an admin can change the AI budget.' })
     setBudget(await readJson(req))

@@ -32,7 +32,7 @@ async function generate(deal, rep) {
         priority: 2,
         options: { temperature: rep?.temperature ?? 0.7, num_predict: 360 },
         model: rep?.model || undefined,
-        meta: { agent: 'rep', who: rep?.name, job: 'email' },
+        meta: { agent: 'rep', who: rep?.name, job: 'email', task: `${deal.company}: ${deal.title}`, activity: `Drafting an email (${stageOf(deal.stage)?.label ?? deal.stage})` },
         messages: [
           {
             role: 'system',

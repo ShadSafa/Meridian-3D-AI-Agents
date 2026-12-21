@@ -44,12 +44,106 @@ function Breakdown({ title, rows, label }) {
   )
 }
 
+const when = (t) => {
+  const d = new Date(t)
+  const day = d.toDateString() === new Date().toDateString() ? 'Today' : d.toLocaleDateString([], { day: 'numeric', month: 'short' })
+  return (
+    <>
+      {day}
+      <br />
+      {d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+    </>
+  )
+}
+const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+
+// Every AI call the server made, newest first: when, who, which task, what activity and the estimated cost.
+function CallLog({ onClose }) {
+  const [calls, setCalls] = useState(null)
+  const [error, setError] = useState('')
+  const [limit, setLimit] = useState(200)
+  useEffect(() => {
+    let live = true
+    const tick = () =>
+      apiJson('GET', `/api/usage/log?limit=${limit}`)
+        .then((d) => live && (setCalls(d.calls), setError('')))
+        .catch((err) => live && setError(err.message))
+    tick()
+    const id = setInterval(tick, 10000)
+    return () => {
+      live = false
+      clearInterval(id)
+    }
+  }, [limit])
+
+  const download = () => {
+    const rows = [['When', 'Who', 'Task', 'Activity', 'Model', 'Input tokens', 'Output tokens', 'Cost (USD)', 'Result'], ...calls.map((c) => [new Date(c.at).toISOString(), c.who || c.agent, c.task, c.activity, c.model, c.input, c.output, c.cost == null ? '' : c.cost.toFixed(6), c.failed ? `Failed: ${c.error}` : 'OK'])]
+    const url = URL.createObjectURL(new Blob([rows.map((r) => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv' }))
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'ai-call-log.csv' })
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+  const total = (calls ?? []).reduce((t, c) => t + (c.cost ?? 0), 0)
+
+  return (
+    <div className="call-log">
+      <div className="call-log-head">
+        <div>
+          <h4>AI call log</h4>
+          <p className="hint">{calls ? `${calls.length} latest calls, ${usd(total)} in total (estimates). Updates every 10 seconds.` : error ? `Could not load the log: ${error}` : 'Loading…'}</p>
+        </div>
+        <div className="call-log-actions">
+          {calls && calls.length >= limit && (
+            <button className="btn soft" onClick={() => setLimit((n) => Math.min(3000, n * 3))}>
+              Show more
+            </button>
+          )}
+          <button className="btn soft" disabled={!calls?.length} onClick={download}>
+            Download CSV
+          </button>
+          <button className="btn soft" onClick={onClose}>
+            Hide
+          </button>
+        </div>
+      </div>
+      {calls?.length === 0 && <p className="hint">No AI calls recorded yet. New calls appear here as they happen.</p>}
+      {calls?.length > 0 && (
+        <div className="call-log-scroll">
+          <table className="table call-log-table">
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Who</th>
+                <th>Task</th>
+                <th>Activity</th>
+                <th className="num">Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              {calls.map((c, i) => (
+                <tr key={`${c.at}-${i}`} className={c.failed ? 'failed' : ''} title={`${c.model} · ${c.input} in / ${c.output} out tokens${c.searches ? ` · ${c.searches} web searches` : ''}${c.failed ? ` · Failed: ${c.error}` : ''}`}>
+                  <td className="nowrap">{when(c.at)}</td>
+                  <td>{c.who || AGENT[c.agent] || c.agent}</td>
+                  <td>{c.task || '—'}</td>
+                  <td>{c.failed ? `${c.activity || JOB[c.job] || c.job} (failed)` : c.activity || JOB[c.job] || c.job}</td>
+                  <td className="num nowrap">{c.cost == null ? (c.failed ? '$0' : 'no price') : usd(c.cost)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function AiUsageCard() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [monthly, setMonthly] = useState('')
   const [atLimit, setAtLimit] = useState('warn')
   const [busy, setBusy] = useState(false)
+  const [showLog, setShowLog] = useState(false)
 
   const apply = (d) => {
     setData(d)
@@ -187,6 +281,14 @@ export default function AiUsageCard() {
           </span>
         ))}
       </div>
+
+      <div className="usage-log-bar">
+        <button className="btn dark" onClick={() => setShowLog((v) => !v)}>
+          {showLog ? 'Hide the AI call log' : 'Show the AI call log'}
+        </button>
+        <span className="hint">When, who, which task, what activity and what each call cost.</span>
+      </div>
+      {showLog && <CallLog onClose={() => setShowLog(false)} />}
 
       <div className="usage-breaks">
         <Breakdown title="By agent, this month" rows={data.byAgent} label={AGENT} />

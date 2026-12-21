@@ -116,7 +116,7 @@ async function coachingTip(member, gap, useAi) {
         `You are ${PACK.coach.name}, the coach robot. ${agentStyle('coach', `coaching ${member.role} ${member.name}`)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} ${member.skills?.some((x) => !x.builtin) ? `${member.name}'s skills: ${member.skills.filter((x) => !x.builtin).map((x) => x.name).join(', ')}. ` : ''}${gap ? `Skills gap: ${pairingLine(gap)} Mention that. ` : ''}Say ONE short, specific, motivating coaching tip directly to ${member.name} (max ${gap ? 34 : 22} words, English). No preamble, no quotes.`,
         { temperature: coachCfg.temperature ?? 0.9, num_predict: gap ? 100 : 70 },
         persona(),
-        { model: coachCfg.model || undefined, meta: { agent: 'coach', who: PACK.coach.name, job: 'coach' } },
+        { model: coachCfg.model || undefined, meta: { agent: 'coach', who: PACK.coach.name, job: 'coach', task: `Coaching ${member.name}`, activity: gap ? 'Coaching tip with a skills pairing' : 'Coaching tip' } },
       )
       if (tip) return tip
     } catch {

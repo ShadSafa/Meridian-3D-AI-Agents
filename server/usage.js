@@ -130,7 +130,7 @@ export function cleanMeta(meta = {}) {
     job: JOBS.includes(meta?.job) ? meta.job : 'other',
     who: clean(meta?.who),
     task: clean(meta?.task, 80),
-    activity: clean(meta?.activity, 80),
+    activity: clean(meta?.activity, 120),
   }
 }
 

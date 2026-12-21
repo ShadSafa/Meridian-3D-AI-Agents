@@ -49,10 +49,10 @@ function facts(deal, owner) {
 
 // One short paragraph, written by the AI when it is online.
 // `job` says what the document is, so the owner's matching skills are included.
-async function write(prompt, fallback, owner, job = '') {
+async function write(prompt, fallback, owner, job = '', deal = null, activity = 'Writing a paragraph for a document') {
   if (!online()) return fallback
   try {
-    const text = await llm(prompt, { temperature: owner?.temperature ?? 0.6, num_predict: 140 }, owner ? `${persona()}\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, `document ${job}`)}` : undefined, { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document' } })
+    const text = await llm(prompt, { temperature: owner?.temperature ?? 0.6, num_predict: 140 }, owner ? `${persona()}\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, `document ${job}`)}` : undefined, { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document', task: deal ? `${deal.company}: ${deal.title}` : '', activity } })
     const clean = String(text ?? '').replace(/\*+/g, '').trim()
     return clean.length > 40 ? clean : fallback
   } catch {
@@ -85,6 +85,8 @@ function builders(deal, owner) {
         `Thank you for the opportunity to support ${f.company}. This proposal sets out how ${brand} would deliver "${deal.title}": a practical, tailored programme built around your people, your goals and your local context.`,
         owner,
         `proposal pptx ${deal.stage} ${deal.title}`,
+        deal,
+        'Writing the introduction of the proposal document',
       )
       return {
         client: f.company,
@@ -261,7 +263,7 @@ export async function reviseSpec(spec, remarks, owner, deal) {
       `Here is a document as JSON:\n${JSON.stringify(plain)}\n\nThe boss asks for these corrections:\n${rest.map((i, k) => `${k + 1}. ${remarks[i]}`).join('\n')}\n\nReturn ONLY the full corrected document as JSON in exactly the same shape. Keep everything the boss did not mention, and keep every section that has a "keep" value exactly as it is.`,
       { temperature: 0.2, num_predict: 3500 },
       owner ? `${persona()}\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, `document revise ${spec.kind ?? ''}`)}` : undefined,
-      { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document' } },
+      { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document', task: deal ? `${deal.company}: ${deal.title}` : '', activity: `Revising the ${spec.kind ?? ''} document after the boss's corrections`.replace('  ', ' ') } },
     )
     const json = JSON.parse(String(text).match(/\{[\s\S]*\}/)?.[0] ?? '')
     if (json && typeof json.title === 'string' && Array.isArray(json.sections) && json.sections.length) {

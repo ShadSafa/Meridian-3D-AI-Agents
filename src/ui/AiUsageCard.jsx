@@ -124,9 +124,20 @@ function CallLog({ onClose }) {
                 <tr key={`${c.at}-${i}`} className={c.failed ? 'failed' : ''} title={`${c.model} · ${c.input} in / ${c.output} out tokens${c.searches ? ` · ${c.searches} web searches` : ''}${c.failed ? ` · Failed: ${c.error}` : ''}`}>
                   <td className="nowrap">{when(c.at)}</td>
                   <td>{c.who || AGENT[c.agent] || c.agent}</td>
-                  <td>{c.task || '—'}</td>
-                  <td>{c.failed ? `${c.activity || JOB[c.job] || c.job} (failed)` : c.activity || JOB[c.job] || c.job}</td>
-                  <td className="num nowrap">{c.cost == null ? (c.failed ? '$0' : 'no price') : usd(c.cost)}</td>
+                  <td>{c.task || <span className="hint">Not tied to a card</span>}</td>
+                  <td>
+                    {c.failed ? `${c.activity || JOB[c.job] || c.job} (failed)` : c.activity || JOB[c.job] || c.job}
+                    <small className="cl-sub">
+                      {JOB[c.job] ?? c.job} · {c.model}
+                      {c.failed && c.error ? ` · ${c.error}` : ''}
+                    </small>
+                  </td>
+                  <td className="num nowrap">
+                    {c.cost == null ? (c.failed ? '$0' : 'no price') : usd(c.cost)}
+                    <small className="cl-sub">
+                      {tokens(c.input)} in · {tokens(c.output)} out{c.searches ? ` · ${c.searches} web` : ''}
+                    </small>
+                  </td>
                 </tr>
               ))}
             </tbody>

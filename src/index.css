@@ -5371,3 +5371,4 @@ input.narrow { width: 64px; }
 .call-log-table .num { text-align: right; }
 .call-log-table .nowrap { white-space: normal; }
 .call-log-table tr.failed td { color: #b4383d; }
+.call-log-table .cl-sub { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }

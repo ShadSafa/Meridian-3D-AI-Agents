@@ -715,12 +715,6 @@
   },
   "docs": {
     "auto": {
-      "Proposal": [
-        {
-          "kind": "proposal",
-          "format": "pptx"
-        }
-      ],
       "Invitations": [
         {
           "kind": "invitation",
@@ -737,6 +731,12 @@
         {
           "kind": "statement",
           "format": "pdf"
+        }
+      ],
+      "Drafting": [
+        {
+          "kind": "proposal",
+          "format": "pptx"
         }
       ]
     }

@@ -127,7 +127,7 @@ export function routeCard(id, stage, by = 'You') {
     const exists = getState().deals.some((d) => d.linkedFrom === id && d.stage === def.opens.stage)
     const who = leastBusy(namedMembers(def.opens.by))
     if (target && who && !exists) {
-      const child = addDeal({ title: deal.title, company: deal.company, value: deal.value, ownerId: who.id, stage: def.opens.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone }, 'import')
+      const child = addDeal({ title: deal.title, company: deal.company, value: deal.value, ownerId: who.id, stage: def.opens.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone, courseId: deal.courseId, trainers: deal.trainers }, 'import')
       setState((st) => ({ deals: st.deals.map((d) => (d.id === id ? addHistory(d, { kind: 'edit', text: `Opened ${child.id} for ${who.name} (${pipelineOfStage(def.opens.stage).name})`, by }) : d)) }))
       pushActivity({ type: 'new', dealId: child.id, memberId: who.id, color: who.color, text: `${deal.company}: ${deal.title} handed to ${who.name} (${pipelineOfStage(def.opens.stage).name})` })
     }

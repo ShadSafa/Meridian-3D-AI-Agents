@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getState, setState, useStore } from '../store'
+import EditModal from './EditModal'
 import Icon from './Icon'
 
 // The company's trainers, shared by every rep (saved with the shared settings).
@@ -109,11 +110,15 @@ export default function TrainerLibrary() {
           <h3>Trainers</h3>
           <span className="hint">Shared with every rep · choose them on a proposal card, in its Details tab</span>
         </div>
-        <button type="button" className="btn dark" onClick={() => setEditing(editing ? null : {})}>
-          {editing ? 'Close' : 'Add a trainer'}
+        <button type="button" className="btn dark" onClick={() => setEditing({})}>
+          Add a trainer
         </button>
       </div>
-      {editing && <TrainerForm key={editing.id ?? 'new'} initial={editing.id ? editing : null} onDone={() => setEditing(null)} />}
+      {editing && (
+        <EditModal title={editing.id ? `Edit ${editing.name}` : 'Add a trainer'} subtitle="Shared with every rep. Saved with the company settings." onClose={() => setEditing(null)} wide>
+          <TrainerForm key={editing.id ?? 'new'} initial={editing.id ? editing : null} onDone={() => setEditing(null)} />
+        </EditModal>
+      )}
       <div className="tl-grid">
         {list.map((t) => (
           <div key={t.id} className="tl-card">

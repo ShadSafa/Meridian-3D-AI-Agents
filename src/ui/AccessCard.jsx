@@ -3,6 +3,7 @@ import { apiJson } from '../lib/http'
 import { session } from '../session'
 import { toast } from '../store'
 import { Card } from './bits'
+import EditModal from './EditModal'
 
 const say = (body, tone = 'info') => toast({ tone, title: 'Access', body })
 const fail = (err) => say(err.message)
@@ -18,8 +19,8 @@ function Field({ label, children }) {
 
 function Users() {
   const [users, setUsers] = useState([])
-  const [form, setForm] = useState({ name: '', username: '', password: '', role: 'member' })
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const [editing, setEditing] = useState(null) // null | a user to edit | a blank user to add
+  const setEdit = (k) => (e) => setEditing((f) => ({ ...f, [k]: e.target.value }))
   const load = () => apiJson('GET', '/api/users').then((d) => setUsers(d.users)).catch(fail)
   useEffect(() => {
     load()
@@ -42,20 +43,12 @@ function Users() {
           <li key={u.id}>
             <span className="grow">
               <b>{u.name}</b>
-              <small>{u.username}</small>
+              <small>
+                {u.username} · {u.role === 'admin' ? 'Admin' : 'Member'}
+              </small>
             </span>
-            <select value={u.role} onChange={(e) => run(() => apiJson('PATCH', `/api/users/${u.id}`, { role: e.target.value }))()} aria-label={`Role for ${u.name}`}>
-              <option value="member">Member</option>
-              <option value="admin">Admin</option>
-            </select>
-            <button
-              className="btn light sm"
-              onClick={() => {
-                const password = window.prompt(`New password for ${u.name} (at least 8 characters):`)
-                if (password) run(() => apiJson('PATCH', `/api/users/${u.id}`, { password }), 'Password changed.')()
-              }}
-            >
-              Reset password
+            <button className="btn light sm" onClick={() => setEditing({ ...u, password: '' })}>
+              Edit
             </button>
             {u.id !== session.user?.id && (
               <button className="btn light sm danger" onClick={() => window.confirm(`Remove ${u.name}?`) && run(() => apiJson('DELETE', `/api/users/${u.id}`), `${u.name} removed.`)()}>
@@ -65,35 +58,56 @@ function Users() {
           </li>
         ))}
       </ul>
-      <form
-        className="form-grid user-add"
-        onSubmit={(e) => {
-          e.preventDefault()
-          run(async () => {
-            await apiJson('POST', '/api/users', form)
-            setForm({ name: '', username: '', password: '', role: 'member' })
-          }, 'User added.')()
-        }}
-      >
-        <Field label="Name">
-          <input value={form.name} onChange={set('name')} />
-        </Field>
-        <Field label="Username">
-          <input value={form.username} onChange={set('username')} autoComplete="off" />
-        </Field>
-        <Field label="Password">
-          <input type="password" value={form.password} onChange={set('password')} autoComplete="new-password" />
-        </Field>
-        <Field label="Role">
-          <select value={form.role} onChange={set('role')}>
-            <option value="member">Member</option>
-            <option value="admin">Admin</option>
-          </select>
-        </Field>
-        <button className="btn dark" disabled={!form.username || form.password.length < 8}>
-          Add user
-        </button>
-      </form>
+      <button className="btn dark" onClick={() => setEditing({ name: '', username: '', password: '', role: 'member' })}>
+        Add a user
+      </button>
+
+      {editing && (
+        <EditModal title={editing.id ? `Edit ${editing.name}` : 'Add a user'} subtitle={editing.id ? 'Change the role, or set a new password.' : 'They sign in with this username and password.'} onClose={() => setEditing(null)}>
+          <form
+            className="form-grid"
+            onSubmit={(e) => {
+              e.preventDefault()
+              run(async () => {
+                if (editing.id) {
+                  const patch = { role: editing.role }
+                  if (editing.password) patch.password = editing.password
+                  await apiJson('PATCH', `/api/users/${editing.id}`, patch)
+                } else await apiJson('POST', '/api/users', editing)
+                setEditing(null)
+              }, editing.id ? 'User saved.' : 'User added.')()
+            }}
+          >
+            {!editing.id && (
+              <>
+                <Field label="Name">
+                  <input autoFocus value={editing.name} onChange={setEdit('name')} />
+                </Field>
+                <Field label="Username">
+                  <input value={editing.username} onChange={setEdit('username')} autoComplete="off" />
+                </Field>
+              </>
+            )}
+            <Field label={editing.id ? 'New password (leave empty to keep the current one)' : 'Password (at least 8 characters)'}>
+              <input type="password" value={editing.password} onChange={setEdit('password')} autoComplete="new-password" />
+            </Field>
+            <Field label="Role">
+              <select value={editing.role} onChange={setEdit('role')}>
+                <option value="member">Member</option>
+                <option value="admin">Admin</option>
+              </select>
+            </Field>
+            <div className="add-course-actions span-2">
+              <button type="button" className="btn light sm" onClick={() => setEditing(null)}>
+                Cancel
+              </button>
+              <button className="btn dark sm" disabled={editing.id ? Boolean(editing.password) && editing.password.length < 8 : !editing.username || editing.password.length < 8}>
+                {editing.id ? 'Save' : 'Add user'}
+              </button>
+            </div>
+          </form>
+        </EditModal>
+      )}
     </>
   )
 }

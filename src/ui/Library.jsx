@@ -6,6 +6,7 @@ import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK } from '../pack'
 import { setState, useStore } from '../store'
 import { FileRow, FormatBadge, NewDocument } from './DocFiles'
+import EditModal from './EditModal'
 import Icon from './Icon'
 import { libraryFiles, loadCourses } from '../library'
 
@@ -111,11 +112,15 @@ function CompanyLibrary() {
       <b>Company library</b>
       <span className="hint">Shared with every rep{total ? ` · ${total} courses with objectives and outlines to choose from when creating a card` : ''}</span>
       {total > 0 && (
-        <button type="button" className="btn light sm add-course-btn" onClick={() => setAdding((a) => !a)}>
-          {adding ? 'Close' : 'Add a course'}
+        <button type="button" className="btn light sm add-course-btn" onClick={() => setAdding(true)}>
+          Add a course
         </button>
       )}
-      {adding && <AddCourse onDone={() => setAdding(false)} />}
+      {adding && (
+        <EditModal title="Add a course" subtitle="Added to the company library, next to the catalogue courses. Shared with every rep." onClose={() => setAdding(false)} wide>
+          <AddCourse onDone={() => setAdding(false)} />
+        </EditModal>
+      )}
       <ul>
         {files.map((f) => (
           <li key={f.url}>

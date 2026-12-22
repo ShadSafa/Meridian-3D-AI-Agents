@@ -5,6 +5,7 @@ import { fmtMetric } from '../lib/stats'
 import { toast } from '../store'
 import { metric } from '../metrics'
 import { PACK } from '../pack'
+import EditModal from './EditModal'
 import Icon from './Icon'
 
 const PAY_LABEL = { none: '—', unpaid: 'Unpaid', partial: 'Part paid', paid: 'Paid' }
@@ -37,40 +38,69 @@ function PayBox({ deal, a }) {
   const balance = Math.max(0, dueOf(a) - paidOf(a))
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState('transfer')
-  if (!open)
-    return (
-      <button type="button" className="btn light" onClick={() => { setAmount(String(balance || '')); setOpen(true) }} disabled={dueOf(a) === 0 && paidOf(a) === 0}>
+  return (
+    <>
+      <button
+        type="button"
+        className="btn light"
+        onClick={() => {
+          setAmount(String(balance || ''))
+          setOpen(true)
+        }}
+        disabled={dueOf(a) === 0 && paidOf(a) === 0}
+      >
         {balance > 0 ? 'Record payment' : 'Payments'}
       </button>
-    )
-  return (
-    <div className="at-pay">
-      <input type="number" min="0" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
-      <select value={method} onChange={(e) => setMethod(e.target.value)} aria-label="Method">
-        <option value="transfer">Transfer</option>
-        <option value="card">Card</option>
-        <option value="cash">Cash</option>
-        <option value="invoice">Invoice</option>
-      </select>
-      <button type="button" className="btn dark" disabled={!(Number(amount) > 0)} onClick={() => { recordPayment(deal.id, a.id, amount, method); setOpen(false) }}>
-        Save
-      </button>
-      <button type="button" className="btn light" onClick={() => setOpen(false)}>
-        Close
-      </button>
-      {(a.payments ?? []).length > 0 && (
-        <ul>
-          {a.payments.map((p) => (
-            <li key={p.id}>
-              {fmtMetric(p.amount)} · {p.method} · {new Date(p.at).toLocaleDateString()}
-              <button type="button" onClick={() => removePayment(deal.id, a.id, p.id)} aria-label="Remove payment">
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
+      {open && (
+        <EditModal title={`Payments: ${a.name}`} subtitle={`Due ${fmtMetric(dueOf(a))} · paid ${fmtMetric(paidOf(a))} · balance ${fmtMetric(balance)}`} onClose={() => setOpen(false)}>
+          <div className="form-grid">
+            <label>
+              <span>Amount</span>
+              <input autoFocus type="number" min="0" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            </label>
+            <label>
+              <span>Method</span>
+              <select value={method} onChange={(e) => setMethod(e.target.value)}>
+                <option value="transfer">Transfer</option>
+                <option value="card">Card</option>
+                <option value="cash">Cash</option>
+                <option value="invoice">Invoice</option>
+              </select>
+            </label>
+          </div>
+          {(a.payments ?? []).length > 0 && (
+            <ul className="at-pay-list">
+              {a.payments.map((p) => (
+                <li key={p.id}>
+                  <span className="grow">
+                    {fmtMetric(p.amount)} · {p.method} · {new Date(p.at).toLocaleDateString()}
+                  </span>
+                  <button type="button" className="btn light sm danger" onClick={() => removePayment(deal.id, a.id, p.id)} aria-label="Remove payment">
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="add-course-actions">
+            <button type="button" className="btn light sm" onClick={() => setOpen(false)}>
+              Close
+            </button>
+            <button
+              type="button"
+              className="btn dark sm"
+              disabled={!(Number(amount) > 0)}
+              onClick={() => {
+                recordPayment(deal.id, a.id, amount, method)
+                setOpen(false)
+              }}
+            >
+              Save payment
+            </button>
+          </div>
+        </EditModal>
       )}
-    </div>
+    </>
   )
 }
 

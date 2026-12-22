@@ -9,6 +9,7 @@ import { useNow } from '../../lib/useNow'
 import { openDeal, openModal, setState, useStore } from '../../store'
 import { Avatar, CompanyLogo } from '../bits'
 import Icon from '../Icon'
+import ProcessMap from '../ProcessMap'
 
 function DealCard({ deal, owner, now, focused, drafts }) {
   const closed = isClosedStage(deal.stage)
@@ -63,6 +64,7 @@ export default function Pipeline() {
   const [over, setOver] = useState(null)
   const [owner, setOwner] = useState('all')
   const [pid, setPid] = useState(PIPELINES[0].id)
+  const [mode, setMode] = useState('board')
   const line = PIPELINES.find((p) => p.id === pid) ?? PIPELINES[0]
   const lineDeals = useMemo(() => deals.filter((d) => line.ids.includes(d.stage)), [deals, line])
   const isMain = line.id === PIPELINES[0].id
@@ -143,6 +145,18 @@ export default function Pipeline() {
         </div>
       )}
 
+      <div className="pipe-mode" role="tablist" aria-label="View">
+        <button role="tab" aria-selected={mode === 'board'} className={mode === 'board' ? 'on' : ''} onClick={() => setMode('board')}>
+          Board
+        </button>
+        <button role="tab" aria-selected={mode === 'map'} className={mode === 'map' ? 'on' : ''} onClick={() => setMode('map')}>
+          Process map
+        </button>
+      </div>
+
+      {mode === 'map' ? (
+        <ProcessMap pipeline={line} />
+      ) : (
       <div className="board" style={{ '--cols': line.ids.length }}>
         {columns.map((col) => (
           <section
@@ -178,6 +192,7 @@ export default function Pipeline() {
           </section>
         ))}
       </div>
+      )}
     </div>
   )
 }

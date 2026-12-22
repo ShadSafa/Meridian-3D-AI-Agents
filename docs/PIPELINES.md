@@ -28,3 +28,11 @@ Country routing
 - A card has an optional `country` (set in the New card form and the card panel).
 - The pack maps countries to reps in `countries` (for example `"Oman": "Meshal"`), with `countryAliases` for other spellings.
 - A stage handoff with `"byCountry": true` gives the new card to that country's rep, and falls back to the least busy of `by` when the country is empty or not listed.
+
+## Processes and documents per pipeline (from the rep skills files)
+
+- **Service ("pillar")**: a card can be Corporate training, Consultancy or Public training. The Key accounts "Proposal" step opens a brief for Hana (training) or Elias (consultancy).
+- **Handoffs** carry a note (who sent it, from where, last update). `opens` can be a list with `when` conditions, `byCountry`, and `byPillar` (public training goes to the public-training seller; it falls back to the country owner when that person is not on the roster).
+- **Waiting stages** (`waits`, `onParentWon`, `onParentLost`): the consultancy card waits "With sales" and moves to delivery when the sales card is won, or closes when it is lost.
+- **Documents**: `docTemplates` in the pack become document kinds, offered only on the pipelines they name (`pipelines`). `docs.auto` makes them at a stage; `gate: false` means internal documents do not wait for approval.
+- Launch pack in Public training opens a Content brief for Omar.

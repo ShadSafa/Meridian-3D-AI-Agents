@@ -101,7 +101,7 @@ export const heldFiles = (deal) => (deal.files ?? []).filter((f) => f.gate && f.
 
 export async function autoDocuments(rep, deal) {
   const wanted = PACK.docs?.auto?.[deal.stage] ?? []
-  for (const { kind, format } of wanted) {
+  for (const { kind, format, gate = true } of wanted) {
     const fresh = getState().deals.find((d) => d.id === deal.id)
     if (!fresh) continue
     if ((fresh.files ?? []).some((f) => f.kind === kind && f.stage === deal.stage)) continue
@@ -115,7 +115,7 @@ export async function autoDocuments(rep, deal) {
       setState((s) => ({ deals: s.deals.map((d) => (d.id === deal.id ? addHistory(d, { kind: 'edit', text: `${rep.name} handed the ${format.toUpperCase()} to ${helper.name}, who can file it`, by: rep.name }) : d)) }))
       pushActivity({ type: 'email', dealId: deal.id, memberId: rep.id, color: rep.color, text: `${rep.name} handed a ${format.toUpperCase()} document for ${deal.company} to ${helper.name}` })
     }
-    await createDocument(deal.id, { kind, format, by: maker.id, stage: deal.stage, gate: true })
+    await createDocument(deal.id, { kind, format, by: maker.id, stage: deal.stage, gate })
   }
 }
 

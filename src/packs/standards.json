@@ -605,12 +605,24 @@
         "subject": "Proposal: {title}",
         "body": "Dear {first},\n\nPlease find attached our proposal for \"{title}\": objectives, outline, duration, delivery format and a fee of {value}. Content is tailored to your audience and local context.\n\nI would be glad to walk you through it and adjust anything. Would a short call on Thursday work?\n\n{sign}"
       },
-      "opens": {
-        "stage": "Brief received",
-        "by": [
-          "Hana"
-        ]
-      }
+      "opens": [
+        {
+          "when": {
+            "pillar": "consultancy"
+          },
+          "stage": "Brief check",
+          "by": [
+            "Elias"
+          ],
+          "titlePrefix": ""
+        },
+        {
+          "stage": "Brief received",
+          "by": [
+            "Hana"
+          ]
+        }
+      ]
     },
     {
       "id": "Planning",
@@ -724,7 +736,8 @@
       "Registrations": [
         {
           "kind": "attendees",
-          "format": "xlsx"
+          "format": "xlsx",
+          "gate": false
         }
       ],
       "Payment": [
@@ -737,6 +750,122 @@
         {
           "kind": "proposal",
           "format": "pptx"
+        }
+      ],
+      "Lead qualified": [
+        {
+          "kind": "lead-brief",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Enquiry": [
+        {
+          "kind": "scoping-brief",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Quality check": [
+        {
+          "kind": "handoff-summary",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Brief check": [
+        {
+          "kind": "consultancy-scoping",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Scoping": [
+        {
+          "kind": "proposal",
+          "format": "docx"
+        },
+        {
+          "kind": "handoff-summary",
+          "format": "docx"
+        }
+      ],
+      "Consultancy delivery": [
+        {
+          "kind": "project-charter",
+          "format": "xlsx",
+          "gate": false
+        },
+        {
+          "kind": "raid-log",
+          "format": "xlsx",
+          "gate": false
+        }
+      ],
+      "Consultancy sign-off": [
+        {
+          "kind": "closeout-pack",
+          "format": "docx"
+        }
+      ],
+      "Launch pack": [
+        {
+          "kind": "cohort-fact-sheet",
+          "format": "pdf"
+        }
+      ],
+      "Seats selling": [
+        {
+          "kind": "attendees",
+          "format": "xlsx",
+          "gate": false
+        }
+      ],
+      "Wrap-up": [
+        {
+          "kind": "wrapup-report",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Content brief": [
+        {
+          "kind": "content-brief",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Content creation": [
+        {
+          "kind": "content-pack",
+          "format": "docx"
+        }
+      ],
+      "Candidate interviewed": [
+        {
+          "kind": "candidate-scorecard",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Candidate onboarded": [
+        {
+          "kind": "onboarding-checklist",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "R&D drafting": [
+        {
+          "kind": "course-outline",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Invoice due": [
+        {
+          "kind": "statement",
+          "format": "pdf"
         }
       ]
     }
@@ -753,7 +882,8 @@
     "about": "Corporate training and consultancy deals, from the first enquiry to payment.",
     "terms": {
       "course": true,
-      "attendees": true
+      "attendees": true,
+      "pillar": true
     }
   },
   "pipelines": [
@@ -765,7 +895,7 @@
         "Leya",
         "Omar"
       ],
-      "about": "Finding and qualifying leads before they go to a key-account executive.",
+      "about": "Building lists, reaching out, scoring and routing leads to the right seller: public training to the public-training seller, corporate and consultancy by country.",
       "stages": [
         {
           "id": "Lead found",
@@ -775,20 +905,35 @@
           "weight": 1,
           "job": {
             "title": "Checking the lead",
-            "prompt": "A possible lead: {company}, \"{title}\". In ONE short sentence (max 24 words) say what we know about them and whether they fit Standards (training, consultancy or public programmes).",
-            "fallback": "Reviewing {company} and checking whether \"{titleLower}\" fits our services."
+            "prompt": "A possible lead: {company}, \"{title}\". In ONE short sentence (max 24 words) say who the buyer is, the trigger, and whether it is public training, corporate training or consultancy.",
+            "fallback": "Reviewing {company} against our ideal customer profile and checking the buying trigger for \"{titleLower}\"."
           }
         },
         {
-          "id": "Lead qualified",
-          "label": "Qualified",
+          "id": "Lead outreach",
+          "label": "Outreach",
           "tone": "violet",
           "kind": "open",
           "weight": 1,
           "job": {
-            "title": "Qualifying the lead",
-            "prompt": "Lead {company}, \"{title}\". In ONE short sentence (max 24 words) say who the buyer is, the need, and the best country team to take it.",
-            "fallback": "Qualified {company}: need identified, ready to hand to a key-account executive."
+            "title": "Planning the outreach",
+            "prompt": "Outreach for {company}: \"{title}\". In ONE short sentence (max 24 words) say the channel (email, LinkedIn or WhatsApp), the language and the opening hook. Never quote prices.",
+            "fallback": "Drafting a short outreach sequence in English and Arabic for {company}."
+          },
+          "by": [
+            "Leya"
+          ]
+        },
+        {
+          "id": "Lead qualified",
+          "label": "Qualified",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Scoring the lead",
+            "prompt": "Score the lead {company}: \"{title}\". In ONE short sentence (max 24 words) say need, company size, country, timeline and decision-maker, and who should take it.",
+            "fallback": "Scoring {company} on need, size, country, timeline and decision-maker, then packaging a warm lead brief."
           },
           "by": [
             "Leya"
@@ -802,12 +947,17 @@
           "weight": 1,
           "opens": {
             "stage": "Enquiry",
+            "byCountry": true,
+            "byPillar": {
+              "public": [
+                "Nourhane"
+              ]
+            },
             "by": [
               "Karim",
               "Nour",
               "Meshal"
-            ],
-            "byCountry": true
+            ]
           }
         },
         {
@@ -824,7 +974,8 @@
         "titleLabel": "What they need",
         "companyLabel": "Company",
         "valueLabel": "Estimated value",
-        "valueRequired": false
+        "valueRequired": false,
+        "pillar": true
       }
     },
     {
@@ -834,30 +985,30 @@
       "team": [
         "Hana"
       ],
-      "about": "Tailored training proposals written from a sales brief.",
+      "about": "Tailored training proposals written from a sales brief, checked against the brand and handed back to the seller.",
       "stages": [
         {
           "id": "Brief received",
-          "label": "Brief received",
+          "label": "Brief check",
           "tone": "blue",
           "kind": "open",
           "weight": 1,
           "job": {
-            "title": "Reading the brief",
-            "prompt": "A proposal brief for {company}: \"{title}\". In ONE short sentence (max 24 words) say what the client wants and what is missing before we can draft.",
-            "fallback": "Reading the brief from {company} and listing what is missing."
+            "title": "Checking the brief",
+            "prompt": "A proposal brief for {company}: \"{title}\". In ONE short sentence (max 24 words) say whether audience, pain point, format, duration, language and dates are all given, and what to ask the seller.",
+            "fallback": "Checking the brief from {company} and asking the seller about anything missing."
           }
         },
         {
           "id": "Outline",
-          "label": "Outline & trainers",
+          "label": "Outline & trainer",
           "tone": "violet",
           "kind": "open",
           "weight": 1,
           "job": {
             "title": "Outlining the programme",
-            "prompt": "Outline for {company}: \"{title}\". In ONE short sentence (max 24 words) say the programme structure and which trainer fits.",
-            "fallback": "Outlining \"{titleLower}\" with R&D and matching trainers."
+            "prompt": "Outline for {company}: \"{title}\". In ONE short sentence (max 24 words) say the module structure from R&D and the trainer who fits.",
+            "fallback": "Outlining \"{titleLower}\" with R&D and confirming a trainer with partner relations."
           }
         },
         {
@@ -868,8 +1019,8 @@
           "weight": 1,
           "job": {
             "title": "Drafting the proposal",
-            "prompt": "Drafting the proposal for {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say what the proposal covers and the fee approach.",
-            "fallback": "Drafting the proposal for {company} with objectives, outline and fee."
+            "prompt": "Drafting the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say what the proposal covers. Fees only from the approved price, never invented.",
+            "fallback": "Drafting the proposal for {company} with objectives, curriculum, trainer and approved fee."
           }
         },
         {
@@ -880,8 +1031,8 @@
           "weight": 1,
           "job": {
             "title": "Checking the proposal",
-            "prompt": "Quality check for the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say what was checked against company rules and branding.",
-            "fallback": "Checking the proposal for {company} against company rules."
+            "prompt": "Quality check for the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say the brand check (navy and gold, no placeholders) and what goes in the handoff summary.",
+            "fallback": "Checking the proposal for {company} for brand, placeholders and facts, then writing the handoff summary."
           }
         },
         {
@@ -916,66 +1067,78 @@
       "team": [
         "Elias"
       ],
-      "about": "Consultancy proposals and project delivery.",
+      "about": "Consultancy briefs, proposals, delivery and closeout. Proposals go back to the seller, never straight to the client.",
       "stages": [
         {
-          "id": "Scoping",
-          "label": "Scoping",
+          "id": "Brief check",
+          "label": "Brief check",
           "tone": "blue",
           "kind": "open",
           "weight": 1,
           "job": {
-            "title": "Scoping the engagement",
-            "prompt": "A consultancy request from {company}: \"{title}\". In ONE short sentence (max 24 words) say the problem, the likely approach and what to clarify.",
-            "fallback": "Scoping \"{titleLower}\" for {company} and listing questions for the client."
+            "title": "Checking the brief",
+            "prompt": "A consultancy brief for {company}: \"{title}\". In ONE short sentence (max 24 words) say whether industry, headcount, scope, KPIs, timeline and budget bracket are given, and what to send back to the seller.",
+            "fallback": "Checking the consultancy brief from {company} and listing what the seller must clarify."
           }
         },
         {
-          "id": "Consultancy proposal",
-          "label": "Proposal",
+          "id": "Scoping",
+          "label": "Proposal drafting",
           "tone": "violet",
           "kind": "open",
           "weight": 1,
           "job": {
             "title": "Drafting the consultancy proposal",
-            "prompt": "Consultancy proposal for {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say objectives, approach, phases and fee basis.",
-            "fallback": "Drafting the consultancy proposal for {company} with phases and fees."
-          }
+            "prompt": "Consultancy proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say the diagnostic context, phases, governance and the approach. Fees only from the approved price.",
+            "fallback": "Drafting the consultancy proposal for {company} with phases, workplan and governance."
+          },
+          "opens": []
+        },
+        {
+          "id": "With sales",
+          "label": "With sales",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "waits": true,
+          "reports": true,
+          "onParentWon": "Consultancy delivery",
+          "onParentLost": "Consultancy dropped"
         },
         {
           "id": "Consultancy delivery",
           "label": "Delivery",
-          "tone": "amber",
-          "kind": "open",
-          "weight": 1,
-          "job": {
-            "title": "Running the project",
-            "prompt": "Consultancy project for {company}: \"{title}\". In ONE short sentence (max 24 words) say the current phase, the next deliverable and any risk.",
-            "fallback": "Project for {company} is under way; preparing the next deliverable."
-          }
-        },
-        {
-          "id": "Consultancy sign-off",
-          "label": "Sign-off",
           "tone": "blue",
           "kind": "open",
           "weight": 1,
           "job": {
-            "title": "Preparing the sign-off",
-            "prompt": "Final sign-off for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is delivered and what the client must approve.",
-            "fallback": "Preparing the final report and sign-off for {company}."
+            "title": "Running the project",
+            "prompt": "Consultancy project for {company}: \"{title}\". In ONE short sentence (max 24 words) say the current phase, the next tollgate, any risk, and any scope change needing a change request.",
+            "fallback": "Project for {company} is under way; tollgate and RAID log updated."
+          }
+        },
+        {
+          "id": "Consultancy sign-off",
+          "label": "Closeout",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Closing out the project",
+            "prompt": "Closeout of the project for {company}: \"{title}\". In ONE short sentence (max 24 words) say what was signed off, adoption recommendations and the follow-on opportunity for sales.",
+            "fallback": "Preparing the closeout pack for {company} with sign-off and Phase 2 opportunities."
           }
         },
         {
           "id": "Consultancy done",
-          "label": "Delivered & signed off",
+          "label": "Closed out",
           "tone": "green",
           "kind": "won",
           "weight": 1
         },
         {
           "id": "Consultancy dropped",
-          "label": "Dropped",
+          "label": "Not won",
           "tone": "red",
           "kind": "lost",
           "weight": 1
@@ -987,7 +1150,8 @@
         "titleLabel": "Engagement",
         "companyLabel": "Client",
         "valueLabel": "Fee",
-        "valueRequired": false
+        "valueRequired": false,
+        "pillar": true
       }
     },
     {
@@ -999,37 +1163,45 @@
         "Rita",
         "Rima"
       ],
-      "about": "Public programmes, workshops and certification cohorts.",
+      "about": "Public programmes and certification cohorts: plan, launch pack, seats, logistics and delivery, certificates and the wrap-up.",
       "stages": [
         {
           "id": "Programme approved",
-          "label": "Programme approved",
+          "label": "Planned",
           "tone": "blue",
           "kind": "open",
           "weight": 1,
           "job": {
-            "title": "Planning the programme",
-            "prompt": "Public programme \"{title}\". In ONE short sentence (max 24 words) say dates, city, trainer and the target number of seats.",
-            "fallback": "Setting dates, venue and trainer for \"{titleLower}\"."
+            "title": "Planning the cohort",
+            "prompt": "Public programme \"{title}\". In ONE short sentence (max 24 words) say dates, city or virtual format, trainer and the minimum seats for go / no-go.",
+            "fallback": "Setting dates, city, trainer and the minimum seats for \"{titleLower}\"."
           },
           "by": [
             "Leen"
           ]
         },
         {
-          "id": "Promotion",
-          "label": "Promotion",
+          "id": "Launch pack",
+          "label": "Launch pack",
           "tone": "violet",
           "kind": "open",
           "weight": 1,
           "job": {
-            "title": "Promoting the programme",
-            "prompt": "Promotion for \"{title}\". In ONE short sentence (max 24 words) say the audience, channels and the launch date.",
-            "fallback": "Preparing the launch plan and promotion for \"{titleLower}\"."
+            "title": "Handing over the launch pack",
+            "prompt": "Launch pack for \"{title}\". In ONE short sentence (max 24 words) say the fact sheet items marketing needs: dates, format, trainer, audience, outcomes, seat cap and early-bird deadline.",
+            "fallback": "Sending the cohort fact sheet to marketing for \"{titleLower}\"."
           },
           "by": [
             "Leen"
-          ]
+          ],
+          "opens": {
+            "stage": "Content brief",
+            "by": [
+              "Omar"
+            ],
+            "titlePrefix": "Launch campaign: ",
+            "keepValue": false
+          }
         },
         {
           "id": "Seats selling",
@@ -1039,8 +1211,8 @@
           "weight": 1,
           "job": {
             "title": "Tracking registrations",
-            "prompt": "Registrations for \"{title}\". In ONE short sentence (max 24 words) say how many seats are sold, how many remain and the next push.",
-            "fallback": "Tracking seats sold for \"{titleLower}\" and planning a reminder."
+            "prompt": "Registrations for \"{title}\". In ONE short sentence (max 24 words) say seats sold against the minimum, the go / no-go checkpoint and the next push.",
+            "fallback": "Tracking seats sold for \"{titleLower}\" against the go / no-go minimum."
           },
           "by": [
             "Leen"
@@ -1048,32 +1220,47 @@
         },
         {
           "id": "Programme delivery",
-          "label": "Delivery",
+          "label": "Logistics & delivery",
           "tone": "blue",
           "kind": "open",
           "weight": 1,
           "job": {
             "title": "Running the programme",
-            "prompt": "Delivery of \"{title}\". In ONE short sentence (max 24 words) say logistics ready, trainer confirmed and materials printed.",
-            "fallback": "Confirming logistics, trainer and materials for \"{titleLower}\"."
+            "prompt": "Delivery of \"{title}\". In ONE short sentence (max 24 words) say venue or Zoom ready, trainer confirmed, manuals printed and the attendance sheet ready.",
+            "fallback": "Confirming venue, trainer, manuals and attendance sheet for \"{titleLower}\"."
           },
           "by": [
-            "Rita"
+            "Leen"
           ]
         },
         {
           "id": "Certification",
-          "label": "Certificates & exams",
+          "label": "Certificates",
           "tone": "violet",
           "kind": "open",
           "weight": 1,
           "job": {
             "title": "Issuing certificates",
-            "prompt": "Certification for \"{title}\". In ONE short sentence (max 24 words) say exam date, results and when certificates are issued.",
-            "fallback": "Scheduling the exam and certificates for \"{titleLower}\"."
+            "prompt": "Certificates for \"{title}\". In ONE short sentence (max 24 words) say attendance verified, partner accreditation and when certificates go out.",
+            "fallback": "Verifying attendance and issuing certificates for \"{titleLower}\"."
           },
           "by": [
             "Rima"
+          ]
+        },
+        {
+          "id": "Wrap-up",
+          "label": "Wrap-up",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Writing the wrap-up",
+            "prompt": "Wrap-up of \"{title}\". In ONE short sentence (max 24 words) say seats against capacity, feedback result and the margin against budget.",
+            "fallback": "Writing the post-cohort report for \"{titleLower}\" with seats, feedback and margin."
+          },
+          "by": [
+            "Leen"
           ]
         },
         {
@@ -1100,7 +1287,8 @@
         "valueRequired": false,
         "companyRequired": false,
         "course": true,
-        "attendees": true
+        "attendees": true,
+        "pillar": false
       }
     },
     {
@@ -1112,7 +1300,7 @@
         "Yara",
         "Rana"
       ],
-      "about": "Campaign briefs, content and posts for @standardsconsultants.",
+      "about": "Campaign briefs, content packs and posts for the company channels. Nothing is published without approval.",
       "stages": [
         {
           "id": "Content brief",
@@ -1275,7 +1463,7 @@
       "team": [
         "Ramzi"
       ],
-      "about": "Recruiting, onboarding and calibrating trainers and team members.",
+      "about": "Recruiting, vetting, onboarding and calibrating trainers, consultants and team members.",
       "stages": [
         {
           "id": "Candidate sourced",
@@ -1291,14 +1479,14 @@
         },
         {
           "id": "Candidate interviewed",
-          "label": "Interviewed",
+          "label": "Vetted",
           "tone": "violet",
           "kind": "open",
           "weight": 1,
           "job": {
-            "title": "Interviewing",
-            "prompt": "Interviews for \"{title}\". In ONE short sentence (max 24 words) say strengths, concerns and the recommendation.",
-            "fallback": "Interviewing and scoring \"{titleLower}\"."
+            "title": "Vetting the candidate",
+            "prompt": "Vetting of \"{title}\". In ONE short sentence (max 24 words) say delivery track record, languages, certifications and the mock-delivery result.",
+            "fallback": "Vetting \"{titleLower}\": track record, languages, certifications and a mock delivery."
           }
         },
         {
@@ -1452,5 +1640,588 @@
     "beirut": "Lebanon",
     "riyadh": "KSA",
     "jeddah": "KSA"
+  },
+  "pillars": {
+    "training": "Corporate training",
+    "consultancy": "Consultancy",
+    "public": "Public training"
+  },
+  "docTemplates": {
+    "lead-brief": {
+      "label": "Warm lead brief",
+      "title": "Warm Lead Brief",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "leads"
+      ],
+      "sections": [
+        {
+          "heading": "Contact and company",
+          "fallback": "Company: {company}. Contact: {contact}. Country: {country}."
+        },
+        {
+          "heading": "Need and service",
+          "fallback": "To be confirmed with the client.",
+          "hint": "public training, corporate training or consultancy"
+        },
+        {
+          "heading": "Qualification",
+          "fallback": "Need, company size, country, timeline and decision-maker to be confirmed.",
+          "hint": "need, company size, country, timeline, decision-maker role"
+        },
+        {
+          "heading": "Recommended programme or service",
+          "fallback": "To be confirmed after the discovery call."
+        },
+        {
+          "heading": "Conversation so far",
+          "fallback": "No conversation recorded yet."
+        },
+        {
+          "heading": "Routing",
+          "fallback": "Territory routing: Lebanon, Iraq, Jordan and Egypt to Karim; KSA to Nour; UAE, Bahrain and Oman to Meshal; public training to the public-training seller."
+        }
+      ]
+    },
+    "scoping-brief": {
+      "label": "Discovery and scoping brief",
+      "title": "Discovery and Scoping Brief",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "accounts"
+      ],
+      "sections": [
+        {
+          "heading": "Client and stakeholders",
+          "fallback": "Client: {company}. Contact: {contact}."
+        },
+        {
+          "heading": "Business pain point and desired outcomes",
+          "fallback": "To be confirmed with the client."
+        },
+        {
+          "heading": "Audience and headcount",
+          "fallback": "To be confirmed with the client.",
+          "hint": "job levels, headcount and cohort split"
+        },
+        {
+          "heading": "Format, duration and language",
+          "fallback": "To be confirmed with the client.",
+          "hint": "in person, live virtual or hybrid; hours or days; English, Arabic or bilingual"
+        },
+        {
+          "heading": "Dates, venue and logistics",
+          "fallback": "To be confirmed with the client."
+        },
+        {
+          "heading": "Budget bracket",
+          "fallback": "To be confirmed with the client. Pricing is set by management, not by the seller."
+        },
+        {
+          "heading": "Open questions",
+          "fallback": "Confirm every item marked To be confirmed before the proposal is written."
+        }
+      ]
+    },
+    "handoff-summary": {
+      "label": "Handoff summary",
+      "title": "Handoff Summary",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "proposals",
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Key selling points",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Programme at a glance",
+          "fallback": "{title} for {company}."
+        },
+        {
+          "heading": "Trainer and faculty",
+          "fallback": "To be confirmed with partner relations."
+        },
+        {
+          "heading": "Open assumptions to clarify with the client",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Next step for sales",
+          "fallback": "Review the proposal, confirm the price with management and send it to the client."
+        }
+      ]
+    },
+    "consultancy-scoping": {
+      "label": "Consultancy brief check",
+      "title": "Consultancy Brief Check",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Inputs received",
+          "fallback": "Industry, country, headcount, structure and pain points as given by sales."
+        },
+        {
+          "heading": "Scope, objectives and KPIs",
+          "fallback": "To be confirmed with the client."
+        },
+        {
+          "heading": "Timeline and cadence",
+          "fallback": "To be confirmed. Flag any unrealistic timeline to sales before drafting."
+        },
+        {
+          "heading": "Missing details and risks",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Questions back to sales",
+          "fallback": "List every missing item for the seller to clarify."
+        }
+      ]
+    },
+    "project-charter": {
+      "label": "Project charter",
+      "title": "Project Charter and Delivery Tracker",
+      "formats": [
+        "xlsx",
+        "docx"
+      ],
+      "pipelines": [
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Objectives and KPIs",
+          "fallback": "To be confirmed with the client sponsor."
+        },
+        {
+          "heading": "Scope and deliverables",
+          "fallback": "As agreed in the signed proposal."
+        },
+        {
+          "heading": "Milestones",
+          "table": {
+            "head": [
+              "Phase",
+              "Deliverable",
+              "Tollgate date",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "Phase 1",
+                "To be confirmed",
+                "To be confirmed",
+                "{owner}"
+              ],
+              [
+                "Phase 2",
+                "To be confirmed",
+                "To be confirmed",
+                "{owner}"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Governance",
+          "fallback": "Steering committee, working groups and roles to be confirmed."
+        },
+        {
+          "heading": "Communication cadence",
+          "fallback": "Weekly or bi-weekly status meetings and tollgate reviews."
+        }
+      ]
+    },
+    "raid-log": {
+      "label": "RAID log",
+      "title": "RAID Log",
+      "formats": [
+        "xlsx",
+        "docx"
+      ],
+      "pipelines": [
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Risks",
+          "table": {
+            "head": [
+              "ID",
+              "Risk",
+              "Impact",
+              "Mitigation",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "R1",
+                "To be added",
+                "",
+                "",
+                "{owner}"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Assumptions",
+          "table": {
+            "head": [
+              "ID",
+              "Assumption",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "A1",
+                "To be added",
+                "{owner}"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Issues",
+          "table": {
+            "head": [
+              "ID",
+              "Issue",
+              "Action",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "I1",
+                "To be added",
+                "",
+                "{owner}"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Dependencies",
+          "table": {
+            "head": [
+              "ID",
+              "Dependency",
+              "Due",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "D1",
+                "To be added",
+                "",
+                "{owner}"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "closeout-pack": {
+      "label": "Closeout and handover pack",
+      "title": "Closeout and Handover Pack",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Deliverables signed off",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Adoption and sustainability recommendations",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Client satisfaction",
+          "fallback": "To be collected from the executive sponsor."
+        },
+        {
+          "heading": "Lessons for R&D",
+          "fallback": "Anonymised lessons to feed the R&D library."
+        },
+        {
+          "heading": "Follow-on opportunities",
+          "fallback": "Possible Phase 2 work to flag to sales."
+        }
+      ]
+    },
+    "cohort-fact-sheet": {
+      "label": "Cohort fact sheet",
+      "title": "Cohort Fact Sheet",
+      "formats": [
+        "pdf",
+        "docx"
+      ],
+      "pipelines": [
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Dates, city and format",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Trainer",
+          "fallback": "To be confirmed with partner relations."
+        },
+        {
+          "heading": "Target audience",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Learning outcomes",
+          "fallback": "To be confirmed with R&D."
+        },
+        {
+          "heading": "Seat cap and early-bird deadline",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Go / no-go checkpoints",
+          "fallback": "Decision points at 14 days and 7 days before the start."
+        }
+      ]
+    },
+    "wrapup-report": {
+      "label": "Post-cohort wrap-up report",
+      "title": "Post-Cohort Wrap-Up Report",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Attendance and seats",
+          "fallback": "Seats sold against capacity to be confirmed."
+        },
+        {
+          "heading": "Feedback summary",
+          "fallback": "Participant feedback to be collected."
+        },
+        {
+          "heading": "Cohort economics",
+          "fallback": "Revenue, direct costs and margin to be confirmed."
+        },
+        {
+          "heading": "Lessons and next steps",
+          "fallback": "To be confirmed."
+        }
+      ]
+    },
+    "content-brief": {
+      "label": "Content brief",
+      "title": "Content Brief",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "content"
+      ],
+      "sections": [
+        {
+          "heading": "Goal and audience",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Offer and funnel step",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Formats and channels",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Key messages",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Brand rules",
+          "fallback": "Navy and gold, Montserrat and Inter, Arabic copy unvoweled and without emojis, never positioned as an ISO auditing firm, no prices."
+        },
+        {
+          "heading": "Deadline",
+          "fallback": "To be confirmed."
+        }
+      ]
+    },
+    "content-pack": {
+      "label": "Content pack",
+      "title": "Content Pack",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "content"
+      ],
+      "sections": [
+        {
+          "heading": "Hook and angle",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Draft copy in English",
+          "fallback": "To be written from the brief."
+        },
+        {
+          "heading": "Draft copy in Arabic",
+          "fallback": "To be written from the brief. Unvoweled, no emojis."
+        },
+        {
+          "heading": "Visual brief",
+          "fallback": "Slide-by-slide or scene-by-scene notes to follow."
+        },
+        {
+          "heading": "Call to action",
+          "fallback": "To be confirmed."
+        }
+      ]
+    },
+    "candidate-scorecard": {
+      "label": "Candidate scorecard",
+      "title": "Candidate Scorecard",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "trainers"
+      ],
+      "sections": [
+        {
+          "heading": "Profile",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Topics and languages",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Certifications",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Delivery track record",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Mock delivery result",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Recommendation",
+          "fallback": "To be confirmed after the mock delivery."
+        }
+      ]
+    },
+    "onboarding-checklist": {
+      "label": "Onboarding checklist",
+      "title": "Onboarding Checklist",
+      "formats": [
+        "docx",
+        "xlsx"
+      ],
+      "pipelines": [
+        "trainers"
+      ],
+      "sections": [
+        {
+          "heading": "Contract and NDA",
+          "fallback": "To be completed."
+        },
+        {
+          "heading": "Tools and access",
+          "fallback": "To be completed."
+        },
+        {
+          "heading": "Brand and conduct briefing",
+          "fallback": "To be completed."
+        },
+        {
+          "heading": "First sessions and calibration with R&D",
+          "fallback": "To be completed."
+        }
+      ]
+    },
+    "course-outline": {
+      "label": "Course outline",
+      "title": "Course Outline and Facilitator Guide",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "rnd",
+        "proposals"
+      ],
+      "sections": [
+        {
+          "heading": "Objectives",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Module-by-module outline",
+          "table": {
+            "head": [
+              "Module",
+              "Topic",
+              "Time",
+              "Exercise"
+            ],
+            "rows": [
+              [
+                "1",
+                "To be confirmed",
+                "",
+                ""
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Exercises and case studies",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Assessment",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Localisation notes",
+          "fallback": "Examples reflect Lebanon and Gulf workplaces. English and Arabic."
+        }
+      ]
+    }
   }
 }

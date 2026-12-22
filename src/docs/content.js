@@ -1,6 +1,7 @@
 import { llm, online, persona } from '../ai/nova'
 import { agentStyle } from '../ai/skills'
-import { companyOf, emailOf, stageOf } from '../data/crm'
+import { PIPELINES, companyOf, emailOf, pipelineOfStage, stageOf } from '../data/crm'
+import { fill } from '../pack'
 import { attendeeStats, attendeesCsv, dueOf, paidOf, payState, RSVP_LABEL } from '../lib/attendees'
 import { fmtMetric } from '../lib/stats'
 import { PACK } from '../pack'
@@ -23,14 +24,22 @@ export const MIME = {
 
 // What can be made, and in which formats (first is the default).
 export const KINDS = {
-  proposal: { label: 'Proposal', formats: ['pptx', 'docx', 'pdf'] },
-  invitation: { label: 'Invitation', formats: ['pdf', 'docx'] },
-  attendees: { label: 'Attendee list', formats: ['xlsx', 'pdf'] },
-  statement: { label: 'Fee statement', formats: ['pdf', 'xlsx'] },
+  proposal: { label: 'Proposal', formats: ['pptx', 'docx', 'pdf'], pipelines: ['accounts', 'proposals', 'consultancy'] },
+  invitation: { label: 'Invitation', formats: ['pdf', 'docx'], pipelines: ['accounts', 'events'] },
+  attendees: { label: 'Attendee list', formats: ['xlsx', 'pdf'], pipelines: ['accounts', 'events'] },
+  statement: { label: 'Fee statement', formats: ['pdf', 'xlsx'], pipelines: ['accounts', 'events', 'finance'] },
   summary: { label: 'Status report', formats: ['docx', 'pdf'] },
   // Made by the head agent's team from a brief (see src/ai/projects.js); not offered in the new-document menu.
   briefProposal: { label: 'Proposal from brief', formats: ['pptx', 'docx', 'pdf'], hidden: true },
 }
+
+// Document templates from the pack (pack.docTemplates): { id: { label, title, formats, pipelines?, sections: [{ heading, hint?, fallback?, bullets?, table? }] } }.
+// A template becomes a document kind, so a pipeline can ask for its own documents (a lead brief, a RAID log, a content pack...).
+export const TEMPLATES = PACK.docTemplates ?? {}
+for (const [id, t] of Object.entries(TEMPLATES)) KINDS[id] = { label: t.label, formats: t.formats ?? ['docx', 'pdf'], pipelines: t.pipelines, template: true }
+
+// Whether a document kind is offered on a card (kinds that name pipelines only show there).
+export const kindFits = (kind, deal) => PIPELINES.length === 1 || !KINDS[kind]?.pipelines || KINDS[kind].pipelines.includes(pipelineOfStage(deal.stage).id)
 
 const day = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'To be confirmed')
 const stamp = () => new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })
@@ -169,7 +178,49 @@ function builders(deal, owner) {
   }
 }
 
+// A template document: the AI writes one short text per section from the card's facts (one call), and a plain
+// fallback is used when it is offline or its answer is unusable. Nothing is invented: unknowns read "To be confirmed".
+async function fromTemplate(id, deal, owner) {
+  const t = TEMPLATES[id]
+  const f = facts(deal, owner)
+  const brand = getState().settings.brand
+  const stage = stageOf(deal.stage)?.label ?? deal.stage
+  const vars = { company: f.company, title: deal.title, titleLower: deal.title.toLowerCase(), value: fmtMetric(deal.value), owner: f.owner, brand, country: deal.country || 'the client country', contact: f.contact || 'the client contact', stage, date: stamp() }
+  const sections = t.sections ?? []
+  let texts = sections.map((s) => fill(s.fallback ?? 'To be confirmed with the client.', vars))
+  if (online()) {
+    try {
+      const known = [`Company: ${f.company}`, `Subject: ${deal.title}`, deal.value ? `Value: ${fmtMetric(deal.value)}` : '', deal.country ? `Country: ${deal.country}` : '', deal.pillar && PACK.pillars?.[deal.pillar] ? `Service: ${PACK.pillars[deal.pillar]}` : '', f.contact ? `Contact: ${f.contact}` : '', `Stage: ${stage}`, deal.note ? `Latest update: ${deal.note}` : '', ...(deal.notes ?? []).slice(0, 3).map((n) => `Note: ${n.text}`)].filter(Boolean).join('\n')
+      const ask = sections.map((s, i) => `${i + 1}. ${s.heading}${s.hint ? ` (${s.hint})` : ''}`).join('\n')
+      const raw = await llm(
+        `Write the sections of a "${t.title}" for ${brand}.\nFacts you may use:\n${known}\n\nSections:\n${ask}\n\nReply with ONLY JSON: {"sections": [${sections.map(() => '"text"').join(', ')}]} with exactly ${sections.length} strings, in order. Each is 1 to 3 short sentences in plain business English. Use only the facts above. Where a fact is missing write "To be confirmed". Never invent figures, fees, dates, client names or statistics. No placeholders in brackets, no emojis.`,
+        { temperature: 0.3, num_predict: 160 * sections.length },
+        `${persona()}${owner ? `\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, `document ${t.title}`)}` : ''}`,
+        { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document', task: `${deal.company}: ${deal.title}`, activity: `Writing the ${t.label.toLowerCase()}` } },
+      )
+      const got = JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] ?? '')?.sections
+      if (Array.isArray(got) && got.length === sections.length) texts = got.map((x, i) => (typeof x === 'string' && x.trim().length > 3 ? x.replace(/\*+/g, '').trim() : texts[i]))
+    } catch {
+      // keep the fallback texts
+    }
+  }
+  return {
+    client: f.company,
+    kind: t.label,
+    title: `${t.title}: ${deal.company}`,
+    subtitle: deal.title,
+    meta: [['Reference', deal.id], ['Prepared by', [f.owner, f.ownerRole].filter(Boolean).join(', ')], ['Stage', stage], ['Date', stamp()]],
+    sections: sections.map((s, i) => ({
+      heading: s.heading,
+      paragraphs: [texts[i]],
+      ...(s.bullets?.length ? { bullets: s.bullets.map((b) => fill(b, vars)) } : {}),
+      ...(s.table ? { table: { head: s.table.head, rows: (s.table.rows ?? []).map((r) => r.map((c) => fill(c, vars))) } } : {}),
+    })),
+  }
+}
+
 export async function buildSpec(kind, deal, owner) {
+  if (TEMPLATES[kind]) return fromTemplate(kind, deal, owner)
   const make = builders(deal, owner)[kind]
   if (!make) throw new Error(`Unknown document type: ${kind}`)
   return make()

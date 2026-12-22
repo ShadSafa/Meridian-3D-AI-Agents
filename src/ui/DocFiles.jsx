@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DOC_SKILLS, addRemark, approveFile, createDocument, downloadVersion, hasDocSkill, removeFile, removeRemark, sendBack, teachDocSkill } from '../docs/documents'
-import { FORMATS, KINDS } from '../docs/content'
+import { FORMATS, KINDS, kindFits } from '../docs/content'
 import { timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { openDeal, setState, setTab, useStore } from '../store'
@@ -134,8 +134,9 @@ export function FileRow({ deal, file, showCard }) {
 // Ask the card's owner to write a new document.
 export function NewDocument({ deal }) {
   const owner = useStore((s) => s.members.find((m) => m.id === deal.ownerId))
-  const [kind, setKind] = useState('proposal')
-  const [format, setFormat] = useState('pptx')
+  const firstKind = Object.keys(KINDS).find((k) => !KINDS[k].hidden && kindFits(k, deal)) ?? 'proposal'
+  const [kind, setKind] = useState(firstKind)
+  const [format, setFormat] = useState(KINDS[firstKind].formats[0])
   const [busy, setBusy] = useState(false)
   const formats = KINDS[kind].formats
   const learns = owner && !hasDocSkill(owner, format)
@@ -153,7 +154,7 @@ export function NewDocument({ deal }) {
   return (
     <div className="df-new">
       <select className="select" value={kind} onChange={(e) => pick(e.target.value)} aria-label="Document type">
-        {Object.entries(KINDS).filter(([, v]) => !v.hidden).map(([k, v]) => (
+        {Object.entries(KINDS).filter(([k, v]) => !v.hidden && kindFits(k, deal)).map(([k, v]) => (
           <option key={k} value={k}>
             {v.label}
           </option>

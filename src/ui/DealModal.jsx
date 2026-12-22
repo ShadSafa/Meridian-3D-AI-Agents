@@ -16,7 +16,7 @@ function DealForm({ stage, onDone }) {
   const contacts = useStore((s) => s.settings.contacts)
   const companies = [...new Set([...(contacts ?? COMPANIES).map((c) => c.name), ...deals.map((d) => d.company)])]
   const startTeam = teamOf(pipelineOfStage(stage).id)
-  const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', country: '', ownerId: (startTeam.length ? leastBusy(startTeam) : members[0])?.id ?? '', stage })
+  const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', country: '', pillar: '', ownerId: (startTeam.length ? leastBusy(startTeam) : members[0])?.id ?? '', stage })
   const line = pipelineOfStage(form.stage)
   const terms = termsOf(line)
   const isMain = line.id === PIPELINES[0].id
@@ -90,6 +90,19 @@ function DealForm({ stage, onDone }) {
             ))}
           </select>
         </label>
+        {PACK.pillars && (isMain || terms.pillar) && (
+          <label>
+            <span>Service</span>
+            <select value={form.pillar} onChange={set('pillar')}>
+              <option value="">Not set</option>
+              {Object.entries(PACK.pillars).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {PACK.countries && (
           <label>
             <span>Country</span>

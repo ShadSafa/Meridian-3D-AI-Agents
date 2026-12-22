@@ -67,6 +67,7 @@ export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
   }))
 
   routeCard(id, stage, by)
+  followParent(id, stage, by)
 
   // KPIs that track wins, revenue and forward moves follow the move.
   if (stage === WON) {
@@ -130,20 +131,44 @@ export function routeCard(id, stage, by = 'You') {
       setState((st) => ({ deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, ownerId: who.id }, { kind: 'edit', text: `Handed to ${who.name} for ${def.label}`, by }) : d)) }))
     }
   }
-  if (def.opens) {
-    const target = stageOf(def.opens.stage)
-    const exists = getState().deals.some((d) => d.linkedFrom === id && d.stage === def.opens.stage)
-    const who = (def.opens.byCountry && countryOwner(deal.country)) || leastBusy(namedMembers(def.opens.by))
+  // "opens" is one rule or a list. The first rule whose "when" matches the card is used.
+  // Who takes the new card: "byPillar" (public training goes to its own seller), then "byCountry", then the "by" people.
+  const rules = [].concat(def.opens ?? []).filter((r) => !r.when || Object.entries(r.when).every(([k, v]) => deal[k] === v))
+  const rule = rules[0]
+  if (rule) {
+    const target = stageOf(rule.stage)
+    const exists = getState().deals.some((d) => d.linkedFrom === id && d.stage === rule.stage)
+    const pillarPeople = rule.byPillar?.[deal.pillar] ? namedMembers(rule.byPillar[deal.pillar]) : []
+    const who = (pillarPeople.length && leastBusy(pillarPeople)) || (rule.byCountry && countryOwner(deal.country)) || leastBusy(namedMembers(rule.by))
     if (target && who && !exists) {
-      const child = addDeal({ title: deal.title, company: deal.company, value: deal.value, ownerId: who.id, stage: def.opens.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone, country: deal.country, courseId: deal.courseId, trainers: deal.trainers }, 'import')
-      setState((st) => ({ deals: st.deals.map((d) => (d.id === id ? addHistory(d, { kind: 'edit', text: `Opened ${child.id} for ${who.name} (${pipelineOfStage(def.opens.stage).name})`, by }) : d)) }))
-      pushActivity({ type: 'new', dealId: child.id, memberId: who.id, color: who.color, text: `${deal.company}: ${deal.title} handed to ${who.name} (${pipelineOfStage(def.opens.stage).name})` })
+      const title = `${rule.titlePrefix ?? ''}${deal.title}`
+      const child = addDeal({ title, company: deal.company, value: rule.keepValue === false ? 0 : deal.value, ownerId: who.id, stage: rule.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone, country: deal.country, pillar: deal.pillar, courseId: deal.courseId, trainers: deal.trainers }, 'import')
+      // The new card starts with a handoff note: who sent it, from where, and what the sender last wrote.
+      const sender = findMember(deal.ownerId)
+      const last = deal.note || [...(deal.history ?? [])].reverse().find((h) => h.kind === 'agent')?.text || ''
+      const from = pipelineOfStage(deal.stage).name
+      addDealNote(child.id, `Handoff from ${sender?.name ?? 'the team'} (${from}, ${def.label}, card ${deal.id}).${deal.country ? ` Country: ${deal.country}.` : ''}${last ? ` Last update: ${last}` : ''} Check the brief and ask ${sender?.name ?? 'them'} about anything missing before you start.`)
+      setState((st) => ({ deals: st.deals.map((d) => (d.id === id ? addHistory(d, { kind: 'edit', text: `Opened ${child.id} for ${who.name} (${pipelineOfStage(rule.stage).name})`, by }) : d)) }))
+      pushActivity({ type: 'new', dealId: child.id, memberId: who.id, color: who.color, text: `${deal.company}: ${title} handed to ${who.name} (${pipelineOfStage(rule.stage).name})` })
     }
   }
-  if (deal.linkedFrom && isWonStage(stage)) {
+  if (deal.linkedFrom && (isWonStage(stage) || def.reports)) {
     const parent = getState().deals.find((d) => d.id === deal.linkedFrom)
     const owner = findMember(deal.ownerId)
     if (parent) setState((st) => ({ deals: st.deals.map((d) => (d.id === parent.id ? addHistory(d, { kind: 'edit', text: `${owner?.name ?? 'The team'} finished ${deal.id}: ${stageOf(stage)?.label ?? stage}`, by }) : d)) }))
+  }
+}
+
+// Cards that wait on the card that asked for them (a stage with "waits": true) follow it: when it is won
+// they continue at "onParentWon", and when it is lost they close at "onParentLost".
+function followParent(id, stage, by) {
+  const won = isWonStage(stage)
+  const lost = isLostStage(stage)
+  if (!won && !lost) return
+  for (const child of getState().deals.filter((d) => d.linkedFrom === id)) {
+    const def = stageOf(child.stage)
+    const to = def?.waits && (won ? def.onParentWon : def.onParentLost)
+    if (to) moveDeal(child.id, to, by, { force: true })
   }
 }
 
@@ -165,7 +190,7 @@ export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGE
   return deal
 }
 
-const EDITABLE = { country: 'country', title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close' }
+const EDITABLE = { pillar: 'service', country: 'country', title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close' }
 
 // Saves edits from the details panel and records which fields changed.
 export function updateDeal(id, patch, by = 'You') {

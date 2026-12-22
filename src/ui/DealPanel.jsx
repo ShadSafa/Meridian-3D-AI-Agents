@@ -203,7 +203,7 @@ function Overview({ deal, owner, now, emails, ask }) {
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
-    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', expectedClose: deal.expectedClose ?? '' }),
+    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', expectedClose: deal.expectedClose ?? '' }),
     [deal],
   )
   const [form, setForm] = useState(initial)
@@ -247,6 +247,19 @@ function Details({ deal, members, owner, ask }) {
             ))}
           </select>
         </label>
+        {PACK.pillars && (isMainDeal(deal) || termsOf(pipelineOfStage(deal.stage)).pillar) && (
+          <label>
+            <span>Service</span>
+            <select value={form.pillar} onChange={set('pillar')}>
+              <option value="">Not set</option>
+              {Object.entries(PACK.pillars).map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {PACK.countries && (
           <label>
             <span>Country</span>

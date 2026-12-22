@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiFetch, apiJson } from '../lib/http'
-import { toast } from '../store'
+import { KINDS } from '../docs/content'
+import { templateTokens } from '../docs/fromTemplate'
+import { toast, updateSettings, useStore } from '../store'
 import { Card } from './bits'
 
 const size = (n) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`)
@@ -10,6 +12,8 @@ export default function TemplatesCard() {
   const [list, setList] = useState(null)
   const [busy, setBusy] = useState(false)
   const input = useRef(null)
+  const use = useStore((st) => st.settings.templateUse) ?? {}
+  const [fields, setFields] = useState({})
   const load = () =>
     apiJson('GET', '/api/templates')
       .then((r) => setList(r.templates ?? []))
@@ -43,12 +47,32 @@ export default function TemplatesCard() {
     load()
   }
 
+  const bind = (name, kind) => {
+    const next = { ...use }
+    // one template per kind and file type: binding replaces the older one
+    if (kind) for (const k of Object.keys(next)) if (next[k] === kind && k.split('.').pop() === name.split('.').pop()) delete next[k]
+    if (kind) next[name] = kind
+    else delete next[name]
+    updateSettings({ templateUse: next })
+  }
+  const check = async (name) => {
+    const res = await apiFetch(`/api/templates/${encodeURIComponent(name)}`)
+    if (!res.ok) return
+    try {
+      const found = await templateTokens(await res.arrayBuffer())
+      setFields((f) => ({ ...f, [name]: found }))
+    } catch {
+      setFields((f) => ({ ...f, [name]: null }))
+    }
+  }
+  const kindsFor = (type) => Object.entries(KINDS).filter(([, v]) => v.formats.includes(type))
+
   return (
     <Card>
       <div className="card-head">
         <div>
           <h3>Document templates</h3>
-          <p>One folder on the server for every template: slide decks, Word documents, spreadsheets and PDFs. Upload the real proposal decks and forms here.</p>
+          <p>{"One folder on the server for every template: slide decks, Word documents, spreadsheets and PDFs. Upload your proposal decks and forms here, then choose what each one is used for. The app fills it in and keeps its design. Put {{company}}, {{title}}, {{date}}, {{owner}}, {{section:objectives}} and similar fields in the file; a slide with {{section_title}} and {{section_text}} is repeated for every section. Word files can use {{sections}}. PDF and Excel documents still use the app's own layout."}</p>
         </div>
         <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()}>
           {busy ? 'Uploading…' : 'Upload templates'}
@@ -62,6 +86,24 @@ export default function TemplatesCard() {
             <span className="tpl-type">{t.type.toUpperCase()}</span>
             <span className="tpl-name">{t.name}</span>
             <span className="muted">{size(t.size)}</span>
+            {t.name in fields && (
+              <span className="tpl-fields">{fields[t.name] === null ? 'Could not read this file.' : fields[t.name].length ? `Fields found: ${fields[t.name].map((x) => `{{${x}}}`).join(' ')}` : 'No {{fields}} found. Add tokens such as {{company}} to the file.'}</span>
+            )}
+            {(t.type === 'pptx' || t.type === 'docx') && (
+              <>
+                <select className="select" aria-label={`Use ${t.name} for`} value={use[t.name] ?? ''} onChange={(e) => bind(t.name, e.target.value)}>
+                  <option value="">Not used</option>
+                  {kindsFor(t.type).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      Use for: {v.label}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" className="btn ghost" onClick={() => check(t.name)}>
+                  Check fields
+                </button>
+              </>
+            )}
             <button type="button" className="btn ghost" onClick={() => download(t.name)}>
               Download
             </button>

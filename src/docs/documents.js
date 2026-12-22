@@ -66,7 +66,7 @@ export async function createDocument(dealId, { kind, format, by, stage, gate = f
   updateMember(rep.id, { working: { label: `Writing ${KINDS[kind].label.toLowerCase()}…`, dealId } })
   try {
     const spec = await buildSpec(kind, deal, rep)
-    const blob = await renderDocument(spec, format)
+    const blob = await renderDocument(spec, format, kind)
     const id = uid()
     await putBlob(id, blob)
     await walkToCabinet(rep.id, dealId, 'Filing it in the cabinet…')
@@ -182,7 +182,7 @@ export async function sendBack(dealId, fileId) {
       toast({ tone: 'info', title: `${rep?.name ?? 'The rep'} could not apply the remarks`, body: why })
       return
     }
-    const blob = await renderDocument(spec, file.format)
+    const blob = await renderDocument(spec, file.format, file.kind)
     const version = file.version + 1
     const blobId = uid()
     await putBlob(blobId, blob)

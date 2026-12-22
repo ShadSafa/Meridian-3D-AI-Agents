@@ -5452,3 +5452,7 @@ input.narrow { width: 64px; }
 .pipe-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .pipe-row .pipe-tabs { flex: 1; min-width: 0; }
 .pipe-row .pipe-mode { margin: 0; flex: none; }
+
+.tpl-list li { flex-wrap: wrap; }
+.tpl-fields { flex-basis: 100%; font-size: 12px; opacity: .8; word-break: break-word; }
+.tpl-list select { max-width: 220px; }

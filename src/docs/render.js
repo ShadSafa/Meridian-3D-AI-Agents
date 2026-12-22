@@ -1,5 +1,6 @@
 import { fmtMetric } from '../lib/stats'
 import { MIME } from './content'
+import { renderFromTemplate } from './templates'
 import { docLogos, docTheme, registerPdfFonts } from './theme'
 
 // Turns a document spec into a file in the client's colours and fonts. The
@@ -565,7 +566,9 @@ async function inlinePhotos(spec) {
   return { ...spec, sections }
 }
 
-export async function renderDocument(rawSpec, format) {
+export async function renderDocument(rawSpec, format, kind) {
+  const templated = await renderFromTemplate(withoutRemarks(rawSpec), format, kind)
+  if (templated) return templated
   const spec = await inlinePhotos(withoutRemarks(rawSpec))
   const t = docTheme()
   t.logos = await docLogos()

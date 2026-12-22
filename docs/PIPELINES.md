@@ -36,3 +36,7 @@ Country routing
 - **Waiting stages** (`waits`, `onParentWon`, `onParentLost`): the consultancy card waits "With sales" and moves to delivery when the sales card is won, or closes when it is lost.
 - **Documents**: `docTemplates` in the pack become document kinds, offered only on the pipelines they name (`pipelines`). `docs.auto` makes them at a stage; `gate: false` means internal documents do not wait for approval.
 - Launch pack in Public training opens a Content brief for Omar.
+
+## Keeping the process map current
+
+`docs/PIPELINE-MAP.md` lists every pipeline's steps, who can do each, the documents in and out, and the handoffs. It is generated from the pack: after changing stages, people, `opens`, `docs.auto` or `docTemplates`, run `npm run map` and commit the result. `npm test` fails if it is out of date. The same information shows in the app under Pipeline → Process map.

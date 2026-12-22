@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "server": "node --env-file-if-exists=.env server/index.js",
     "start": "npm run build && npm run server",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "map": "node scripts/pipeline-map.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

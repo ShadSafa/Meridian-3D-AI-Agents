@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { NeutralToneMapping } from 'three'
 import { runAgentTask } from '../ai/agents'
-import { draftEmail } from '../ai/email'
+import { openEmail } from '../ai/email'
 import { OPEN_STAGES, isClosedStage } from '../data/crm'
 import { delegate } from '../ai/neon'
 import { coach } from '../ai/nova'
@@ -118,7 +118,7 @@ function MemberPopup() {
           <Icon name="settings" size={16} />
           Config
         </button>
-        <button className="btn soft full" onClick={() => top && draftEmail(top.id)} disabled={!top || Boolean(member.working)}>
+        <button className="btn soft full" onClick={() => top && openEmail(top.id)} disabled={!top || Boolean(member.working)}>
           <Icon name="mail" size={16} />
           <span title={top ? `Write email to ${top.company}` : undefined}>{top ? `Write email to ${top.company}` : 'No open deal to email'}</span>
         </button>

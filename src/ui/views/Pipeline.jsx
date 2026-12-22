@@ -1,7 +1,7 @@
 import { PACK } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
 import { PIPELINES, STAGE_TONE, WON, isClosedStage, isOpen } from '../../data/crm'
-import { draftEmail } from '../../ai/email'
+import { openEmail } from '../../ai/email'
 import { exportDealsCsv, moveDeal } from '../../crm'
 import { realizedOf } from '../../lib/attendees'
 import { fmtMetric, fmtMetricShort, pipelineStats, timeAgo } from '../../lib/stats'
@@ -36,7 +36,7 @@ function DealCard({ deal, owner, now, focused, drafts }) {
       {deal.note && <p className="deal-note">“{deal.note}”</p>}
       <div className="deal-bottom">
         <b>{fmtMetric(deal.value)}</b>
-        <button className="mail-btn" onClick={() => draftEmail(deal.id)} title="Write email" aria-label={`Write email to ${deal.company}`}>
+        <button className="mail-btn" onClick={() => openEmail(deal.id)} title={drafts ? 'Open the email' : 'Write email'} aria-label={`Write email to ${deal.company}`}>
           <Icon name="mail" size={14} />
           {drafts > 0 && <i>{drafts}</i>}
         </button>

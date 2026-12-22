@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { runAgentTask } from '../ai/agents'
 import { coach } from '../ai/nova'
-import { draftEmail } from '../ai/email'
+import { openEmail } from '../ai/email'
 import { isOpen } from '../data/crm'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK } from '../pack'
@@ -45,7 +45,7 @@ export default function AgentMenu() {
       ? [
           ['sparkle', 'Select', run(() => selectMember(rep.id))],
           ['activity', `Work next ${PACK.terms.item}`, run(() => runAgentTask(rep.id)), !top || rep.active === false || Boolean(rep.working)],
-          ['mail', top ? `Write email to ${top.company}` : 'Write email', run(() => top && draftEmail(top.id)), !top],
+          ['mail', top ? `Write email to ${top.company}` : 'Write email', run(() => top && openEmail(top.id)), !top],
           ['kanban', top ? `Open ${top.company}` : `Open ${PACK.terms.item}`, run(() => top && openDeal(top.id)), !top],
           ['target', `Coach with ${PACK.coach.name}`, run(() => coach(rep.id))],
         ]

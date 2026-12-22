@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { draftEmail } from '../ai/email'
+import { draftEmail, openEmail } from '../ai/email'
 import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
@@ -179,10 +179,15 @@ function Overview({ deal, owner, now, emails, ask }) {
         </blockquote>
       )}
       <div className="dp-actions">
-        <button type="button" className="btn soft" onClick={() => draftEmail(deal.id)}>
+        <button type="button" className="btn soft" onClick={() => openEmail(deal.id)}>
           <Icon name="mail" size={16} />
-          Write email{emails ? ` (${emails} saved)` : ''}
+          {emails ? `Open the latest email (${emails} saved)` : 'Write email'}
         </button>
+        {emails > 0 && (
+          <button type="button" className="btn light" onClick={() => draftEmail(deal.id)}>
+            Write another
+          </button>
+        )}
       </div>
     </div>
   )

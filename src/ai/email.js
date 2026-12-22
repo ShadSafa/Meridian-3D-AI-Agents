@@ -88,6 +88,17 @@ export async function draftEmail(dealId, { open = true, quiet = false } = {}) {
   return { id, subject, body }
 }
 
+// The mail buttons open the latest email for a card, and only write one (an AI call) when there is none yet.
+// Writing another is a deliberate choice: "Write another" on the card, or "Rewrite" inside the email.
+export function openEmail(dealId) {
+  const latest = getState().emails.find((e) => e.dealId === dealId)
+  if (latest) {
+    setState({ emailOpen: latest.id })
+    return Promise.resolve({ id: latest.id, subject: latest.subject, body: latest.body })
+  }
+  return draftEmail(dealId)
+}
+
 export async function regenerateEmail(id) {
   const email = getState().emails.find((e) => e.id === id)
   const deal = email && getState().deals.find((d) => d.id === email.dealId)

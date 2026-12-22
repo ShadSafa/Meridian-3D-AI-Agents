@@ -2,7 +2,7 @@ import { PACK, cap } from '../../pack'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LOST, OPEN_STAGES, WON, isClosedStage } from '../../data/crm'
 import { approve } from '../../ai/agents'
-import { draftEmail } from '../../ai/email'
+import { openEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
 import { CURRENT_MONTH, MONTHS } from '../../data/team'
 import { fmtDate, fmtMetric, fmtMetricShort, fmtShort, kpiCatalog, kpiOf, monthlyCredits, pctOf, pipelineStats, rankedBy, revenueSeries, teamTotals, timeAgo } from '../../lib/stats'
@@ -387,7 +387,7 @@ function RowMenu({ deal, onClose }) {
       {open && <button onClick={act(() => advanceDeal(deal.id))}>Move to next stage</button>}
       {open && <button onClick={act(() => moveDeal(deal.id, WON))}>Mark as {PACK.stages.find((x) => x.id === WON).label.toLowerCase()}</button>}
       {open && <button onClick={act(() => moveDeal(deal.id, LOST))}>Mark as {PACK.stages.find((x) => x.id === LOST).label.toLowerCase()}</button>}
-      <button onClick={act(() => draftEmail(deal.id))}>Write email</button>
+      <button onClick={act(() => openEmail(deal.id))}>Open or write email</button>
       <button onClick={act(() => selectMember(deal.ownerId))}>Show rep on floor</button>
     </div>
   )

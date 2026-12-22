@@ -5448,3 +5448,7 @@ input.narrow { width: 64px; }
 .pmap-end { font-weight: 700; color: #2e9d62; font-size: 12px; }
 .pmap-end.lost { color: #c0504d; }
 @media (max-width: 820px) { .pmap-step { grid-template-columns: 1fr; gap: 6px; } .pmap-arrow { display: none; } }
+
+.pipe-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pipe-row .pipe-tabs { flex: 1; min-width: 0; }
+.pipe-row .pipe-mode { margin: 0; flex: none; }

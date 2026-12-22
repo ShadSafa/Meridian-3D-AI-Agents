@@ -131,6 +131,7 @@ export default function Pipeline() {
         </div>
       </div>
 
+      <div className="pipe-row">
       {PIPELINES.length > 1 && (
         <div className="pipe-tabs" role="tablist" aria-label="Pipelines">
           {PIPELINES.map((p) => {
@@ -144,7 +145,6 @@ export default function Pipeline() {
           })}
         </div>
       )}
-
       <div className="pipe-mode" role="tablist" aria-label="View">
         <button role="tab" aria-selected={mode === 'board'} className={mode === 'board' ? 'on' : ''} onClick={() => setMode('board')}>
           Board
@@ -152,6 +152,7 @@ export default function Pipeline() {
         <button role="tab" aria-selected={mode === 'map'} className={mode === 'map' ? 'on' : ''} onClick={() => setMode('map')}>
           Process map
         </button>
+      </div>
       </div>
 
       {mode === 'map' ? (

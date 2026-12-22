@@ -1,11 +1,13 @@
 import { PACK, cap } from '../../pack'
-import { useMemo, useState } from 'react'
-import { COMPANIES, OPEN_STAGES, WON, emailOf, isClosedStage } from '../../data/crm'
+import { useEffect, useMemo, useState } from 'react'
+import { COMPANIES, OPEN_STAGES, WON, companyOf, emailOf, isClosedStage } from '../../data/crm'
+import { EMPTY_CONTACT, cleanContact, saveContact, seedContacts } from '../../contacts'
 import { collectedOf, realizedOf } from '../../lib/attendees'
 import { fmtMetric, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openModal, setState, useStore } from '../../store'
 import { Avatar, Card, CompanyLogo } from '../bits'
+import EditModal from '../EditModal'
 import Icon from '../Icon'
 
 const STATUSES = ['All', 'Customer', 'Prospect', 'Lead']
@@ -15,14 +17,22 @@ export default function Contacts() {
   const deals = useStore((s) => s.deals)
   const members = useStore((s) => s.members)
   const query = useStore((s) => s.contactQuery)
+  const saved = useStore((s) => s.settings.contacts)
+  const [editing, setEditing] = useState(null) // null | a contact | a blank contact
   const [status, setStatus] = useState('All')
   const [sort, setSort] = useState('value')
   const now = useNow(30000)
 
+  // First time: start from the demo accounts and the companies on cards, so nothing disappears.
+  useEffect(() => {
+    if (saved === undefined) setState((st) => ({ settings: { ...st.settings, contacts: seedContacts({ companies: COMPANIES, deals: st.deals, emailOf }) } }))
+  }, [saved])
+  const store = (list) => setState((st) => ({ settings: { ...st.settings, contacts: list } }))
+
   const contacts = useMemo(
     () =>
-      COMPANIES.map((c) => {
-        const mine = deals.filter((d) => d.company === c.name)
+      (saved ?? []).map((c) => {
+        const mine = deals.filter((d) => d.company.toLowerCase() === c.name.toLowerCase())
         const won = mine.filter((d) => d.stage === WON)
         const open = mine.filter((d) => !isClosedStage(d.stage))
         // What this account has really paid: attendee payments in event offices, else won values.
@@ -30,23 +40,23 @@ export default function Contacts() {
         const latest = [...mine].sort((a, b) => b.updatedAt - a.updatedAt)[0]
         return {
           ...c,
-          email: emailOf(c.name),
+          color: companyOf(c.name).color,
           status: won.length || paid > 0 ? 'Customer' : open.some((d) => d.stage !== OPEN_STAGES[0]) ? 'Prospect' : 'Lead',
           value: paid,
           openValue: open.reduce((s, d) => s + (PACK.attendees ? Math.max(0, d.value - collectedOf(d)) : d.value), 0),
           deals: mine.length,
-          owner: members.find((m) => m.id === latest?.ownerId),
+          owner: members.find((m) => m.id === (c.ownerId || latest?.ownerId)),
           lastAt: latest?.updatedAt,
         }
       }),
-    [deals, members],
+    [deals, members, saved],
   )
 
   const q = query.trim().toLowerCase()
   const rows = contacts
     .filter((c) => status === 'All' || c.status === status)
-    .filter((c) => !q || [c.name, c.contact, c.email].some((v) => v.toLowerCase().includes(q)))
-    .sort((a, b) => (sort === 'name' ? a.contact.localeCompare(b.contact) : sort === 'recent' ? (b.lastAt ?? 0) - (a.lastAt ?? 0) : b.value - a.value))
+    .filter((c) => !q || [c.name, c.contact, c.email, c.jobTitle, c.country].some((v) => String(v ?? '').toLowerCase().includes(q)))
+    .sort((a, b) => (sort === 'name' ? (a.contact || a.name).localeCompare(b.contact || b.name) : sort === 'recent' ? (b.lastAt ?? 0) - (a.lastAt ?? 0) : b.value - a.value))
 
   const counts = Object.fromEntries(STATUSES.map((s) => [s, s === 'All' ? contacts.length : contacts.filter((c) => c.status === s).length]))
 
@@ -62,9 +72,13 @@ export default function Contacts() {
             <Icon name="search" size={16} />
             <input value={query} onChange={(e) => setState({ contactQuery: e.target.value })} placeholder="Search contacts" />
           </label>
-          <button className="btn dark" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
+          <button className="btn light" onClick={() => openModal({ stage: OPEN_STAGES[0] })}>
             <Icon name="plus" size={16} />
             Add {PACK.terms.item}
+          </button>
+          <button className="btn dark" onClick={() => setEditing({ ...EMPTY_CONTACT })}>
+            <Icon name="plus" size={16} />
+            Add contact
           </button>
         </div>
       </div>
@@ -97,17 +111,18 @@ export default function Contacts() {
                 <th>Open</th>
                 <th>{PACK.attendees ? 'Fees collected' : 'Lifetime value'}</th>
                 <th>Last activity</th>
+                <th />
               </tr>
             </thead>
             <tbody>
               {rows.map((c) => (
-                <tr key={c.name}>
+                <tr key={c.id}>
                   <td>
                     <span className="deal-cell">
-                      <Avatar name={c.contact} color={c.color} size={32} />
+                      <Avatar name={c.contact || c.name} color={c.color} size={32} />
                       <span>
-                        <b>{c.contact}</b>
-                        <small>{c.email}</small>
+                        <b>{c.contact || '—'}</b>
+                        <small>{[c.jobTitle, c.email].filter(Boolean).join(' · ')}</small>
                       </span>
                     </span>
                   </td>
@@ -135,12 +150,17 @@ export default function Contacts() {
                   <td className="num">{fmtMetric(c.openValue)}</td>
                   <td className="num strong">{fmtMetric(c.value)}</td>
                   <td className="muted">{c.lastAt ? timeAgo(c.lastAt, now) : '—'}</td>
+                  <td>
+                    <button className="btn light sm" onClick={() => setEditing({ ...EMPTY_CONTACT, ...saved.find((x) => x.id === c.id) })}>
+                      Edit
+                    </button>
+                  </td>
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="empty-row">
-                    No contacts match.
+                  <td colSpan={10} className="empty-row">
+                    {saved?.length ? 'No contacts match.' : 'No contacts yet. Add the first one.'}
                   </td>
                 </tr>
               )}
@@ -148,6 +168,107 @@ export default function Contacts() {
           </table>
         </div>
       </Card>
+
+      {editing && (
+        <EditModal title={editing.id ? `Edit ${editing.contact || editing.name}` : 'Add a contact'} subtitle="Saved with the shared settings. Cards for this company can use these details." onClose={() => setEditing(null)} wide>
+          <ContactForm
+            initial={editing}
+            members={members}
+            onCancel={() => setEditing(null)}
+            onSave={(c) => {
+              store(saveContact(saved ?? [], c))
+              setEditing(null)
+            }}
+            onRemove={
+              editing.id
+                ? () => {
+                    if (!window.confirm(`Remove ${editing.contact || editing.name}? Their cards stay.`)) return
+                    store((saved ?? []).filter((x) => x.id !== editing.id))
+                    setEditing(null)
+                  }
+                : null
+            }
+          />
+        </EditModal>
+      )}
     </div>
+  )
+}
+
+function ContactForm({ initial, members, onSave, onCancel, onRemove }) {
+  const [f, setF] = useState(initial)
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const countries = Object.keys(PACK.countries ?? {})
+  return (
+    <form
+      className="add-course"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSave(cleanContact(f))
+      }}
+    >
+      <div className="form-grid">
+        <label>
+          <span>Contact name</span>
+          <input autoFocus value={f.contact} onChange={set('contact')} placeholder="e.g. Dana Amhaz" />
+        </label>
+        <label>
+          <span>Job title</span>
+          <input value={f.jobTitle} onChange={set('jobTitle')} placeholder="e.g. HR Director" />
+        </label>
+        <label>
+          <span>Company</span>
+          <input value={f.name} onChange={set('name')} placeholder="Client company" />
+        </label>
+        {countries.length > 0 && (
+          <label>
+            <span>Country</span>
+            <select value={f.country ?? ''} onChange={set('country')}>
+              <option value="">Not set</option>
+              {countries.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          <span>Email</span>
+          <input type="email" value={f.email} onChange={set('email')} />
+        </label>
+        <label>
+          <span>Phone</span>
+          <input value={f.phone} onChange={set('phone')} />
+        </label>
+        <label>
+          <span>Owner</span>
+          <select value={f.ownerId ?? ''} onChange={set('ownerId')}>
+            <option value="">Whoever owns their latest card</option>
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="span-2">
+          <span>Notes</span>
+          <textarea rows={3} value={f.notes ?? ''} onChange={set('notes')} />
+        </label>
+      </div>
+      <div className="add-course-actions">
+        {onRemove && (
+          <button type="button" className="btn light sm danger" onClick={onRemove}>
+            Remove
+          </button>
+        )}
+        <span className="grow" />
+        <button type="button" className="btn light sm" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn dark sm" disabled={!f.name.trim() || !(f.contact.trim() || f.email.trim())}>
+          {initial.id ? 'Save contact' : 'Add contact'}
+        </button>
+      </div>
+    </form>
   )
 }

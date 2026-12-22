@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { useState } from 'react'
 import { addDeal, countryOwner, leastBusy, teamOf } from '../crm'
+import { findByCompany } from '../contacts'
 import { COMPANIES, DEAL_TITLES, OPEN_STAGES, PIPELINES, pipelineOfStage } from '../data/crm'
 import { PACK, cap } from '../pack'
 import { closeModal, useStore } from '../store'
@@ -12,7 +13,8 @@ import { metric } from '../metrics'
 function DealForm({ stage, onDone }) {
   const members = useStore((s) => s.members)
   const deals = useStore((s) => s.deals)
-  const companies = [...new Set([...COMPANIES.map((c) => c.name), ...deals.map((d) => d.company)])]
+  const contacts = useStore((s) => s.settings.contacts)
+  const companies = [...new Set([...(contacts ?? COMPANIES).map((c) => c.name), ...deals.map((d) => d.company)])]
   const startTeam = teamOf(pipelineOfStage(stage).id)
   const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', country: '', ownerId: (startTeam.length ? leastBusy(startTeam) : members[0])?.id ?? '', stage })
   const line = pipelineOfStage(form.stage)
@@ -30,7 +32,9 @@ function DealForm({ stage, onDone }) {
       onSubmit={(e) => {
         e.preventDefault()
         if (!valid) return
-        addDeal({ ...form, title: form.title.trim(), company: form.company.trim() })
+        // A company in the contact book brings its contact's details onto the card.
+        const known = findByCompany(contacts, form.company)
+        addDeal({ ...(known ? { contact: known.contact, email: known.email, phone: known.phone, contactId: known.id } : {}), ...form, country: form.country || known?.country || '', title: form.title.trim(), company: known?.name ?? form.company.trim() })
         onDone()
       }}
     >

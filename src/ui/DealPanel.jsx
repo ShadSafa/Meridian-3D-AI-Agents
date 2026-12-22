@@ -4,7 +4,7 @@ import { draftEmail, openEmail } from '../ai/email'
 import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
-import { WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage } from '../data/crm'
+import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage, termsOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
@@ -26,7 +26,12 @@ const TABS = [
   ['notes', 'Notes'],
 ]
 // Training and event offices (pack flag "attendees") also track who is coming and who has paid.
-const PANEL_TABS = PACK.attendees ? [TABS[0], ['attendees', 'Attendees'], ['documents', 'Documents'], ...TABS.slice(1)] : [TABS[0], ['documents', 'Documents'], ...TABS.slice(1)]
+const tabsFor = (deal) => {
+  const terms = termsOf(pipelineOfStage(deal.stage))
+  const base = PACK.attendees && terms.attendees ? [TABS[0], ['attendees', 'Attendees'], ['documents', 'Documents'], ...TABS.slice(1)] : [TABS[0], ['documents', 'Documents'], ...TABS.slice(1)]
+  return terms.email ? base : base.filter(([key]) => key !== 'emails')
+}
+const isMainDeal = (deal) => pipelineOfStage(deal.stage).id === PIPELINES[0].id
 const DAY = 864e5
 
 // What taking a won deal back does to the owner's numbers.
@@ -148,10 +153,12 @@ function Overview({ deal, owner, now, emails, ask }) {
     <div className="dp-pane">
       <Progress deal={deal} now={now} owner={owner} ask={ask} />
       <div className="dp-facts">
-        <div>
-          <small>{metric().valueLabel}</small>
-          <b>{fmtMetric(deal.value)}</b>
-        </div>
+        {(isMainDeal(deal) || termsOf(pipelineOfStage(deal.stage)).valueLabel) && (
+          <div>
+            <small>{isMainDeal(deal) ? metric().valueLabel : termsOf(pipelineOfStage(deal.stage)).valueLabel}</small>
+            <b>{fmtMetric(deal.value)}</b>
+          </div>
+        )}
         <div>
           <small>Owner</small>
           <b>{owner?.name ?? '—'}</b>
@@ -202,7 +209,7 @@ function Details({ deal, members, owner, ask }) {
   const [form, setForm] = useState(initial)
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const dirty = Object.keys(initial).some((k) => form[k] !== initial[k])
-  const valid = form.title.trim() && form.company.trim() && Number(form.value) >= 0 && form.ownerId
+  const valid = form.title.trim() && (form.company.trim() || !termsOf(pipelineOfStage(deal.stage)).companyRequired) && Number(form.value || 0) >= 0 && form.ownerId
   const [confirm, setConfirm] = useState(false)
   const library = useStore((s) => s.settings.trainerLibrary) ?? []
 
@@ -215,19 +222,21 @@ function Details({ deal, members, owner, ask }) {
       }}
     >
       <div className="form-grid">
-        <CoursePicker value={form.courseId} onPick={(c) => setForm((f) => ({ ...f, courseId: c?.id ?? '', title: c ? c.title : f.title }))} />
+        {(isMainDeal(deal) || termsOf(pipelineOfStage(deal.stage)).course) && <CoursePicker value={form.courseId} onPick={(c) => setForm((f) => ({ ...f, courseId: c?.id ?? '', title: c ? c.title : f.title }))} />}
         <label className="span-2">
-          <span>{cap(PACK.terms.item)} title</span>
+          <span>{isMainDeal(deal) ? `${cap(PACK.terms.item)} title` : termsOf(pipelineOfStage(deal.stage)).titleLabel}</span>
           <input value={form.title} onChange={set('title')} />
         </label>
         <label>
-          <span>Company</span>
+          <span>{isMainDeal(deal) ? 'Company' : termsOf(pipelineOfStage(deal.stage)).companyLabel}</span>
           <input value={form.company} onChange={set('company')} />
         </label>
-        <label>
-          <span>{metric().valueLabel}</span>
-          <input type="number" min="0" step="any" value={form.value} onChange={set('value')} />
-        </label>
+        {(isMainDeal(deal) || termsOf(pipelineOfStage(deal.stage)).valueLabel) && (
+          <label>
+            <span>{isMainDeal(deal) ? metric().valueLabel : termsOf(pipelineOfStage(deal.stage)).valueLabel}</span>
+            <input type="number" min="0" step="any" value={form.value} onChange={set('value')} />
+          </label>
+        )}
         <label>
           <span>Owner</span>
           <select value={form.ownerId} onChange={set('ownerId')}>
@@ -494,7 +503,7 @@ function Panel({ id }) {
         </header>
 
         <div className="segmented small cfg-tabs" role="tablist">
-          {(deal.project ? [PANEL_TABS[0], ['project', 'Project'], ...PANEL_TABS.slice(1)] : PANEL_TABS).map(([key, label]) => (
+          {(deal.project ? [tabsFor(deal)[0], ['project', 'Project'], ...tabsFor(deal).slice(1)] : tabsFor(deal)).map(([key, label]) => (
             <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>
               {label}
               {counts[key] > 0 && <span>{counts[key]}</span>}
@@ -507,7 +516,7 @@ function Panel({ id }) {
         {tab === 'details' && <Details key={`${deal.id}:${deal.updatedAt}`} deal={deal} members={members} owner={owner} ask={setConfirm} />}
         {tab === 'activity' && <Activity deal={deal} emails={emails} now={now} />}
         {tab === 'emails' && <Emails deal={deal} emails={emails} now={now} />}
-        {tab === 'attendees' && PACK.attendees && <AttendeesTab deal={deal} />}
+        {tab === 'attendees' && PACK.attendees && termsOf(pipelineOfStage(deal.stage)).attendees && <AttendeesTab deal={deal} />}
         {tab === 'documents' && <DocumentsTab deal={deal} />}
         {tab === 'notes' && <Notes deal={deal} now={now} />}
 

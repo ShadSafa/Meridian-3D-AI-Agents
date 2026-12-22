@@ -3,9 +3,9 @@ import { usePortalTarget } from '../lib/usePortalTarget'
 import { useState } from 'react'
 import { addDeal, countryOwner, leastBusy, teamOf } from '../crm'
 import { findByCompany } from '../contacts'
-import { COMPANIES, DEAL_TITLES, OPEN_STAGES, PIPELINES, pipelineOfStage } from '../data/crm'
+import { COMPANIES, DEAL_TITLES, OPEN_STAGES, PIPELINES, pipelineOfStage, termsOf } from '../data/crm'
 import { PACK, cap } from '../pack'
-import { closeModal, useStore } from '../store'
+import { closeModal, getState, useStore } from '../store'
 import Icon from './Icon'
 import CoursePicker from './CoursePicker'
 import { metric } from '../metrics'
@@ -18,13 +18,17 @@ function DealForm({ stage, onDone }) {
   const startTeam = teamOf(pipelineOfStage(stage).id)
   const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', country: '', ownerId: (startTeam.length ? leastBusy(startTeam) : members[0])?.id ?? '', stage })
   const line = pipelineOfStage(form.stage)
+  const terms = termsOf(line)
+  const isMain = line.id === PIPELINES[0].id
+  const valueLabel = isMain ? metric().valueLabel : terms.valueLabel
+  const item = isMain ? PACK.terms.item : terms.item
   const pickPipeline = (e) => {
     const next = PIPELINES.find((p) => p.id === e.target.value) ?? PIPELINES[0]
     const team = teamOf(next.id)
     setForm((f) => ({ ...f, stage: next.open[0], ownerId: team.length ? leastBusy(team).id : f.ownerId }))
   }
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
-  const valid = form.title.trim() && form.company.trim() && Number(form.value) > 0 && form.ownerId
+  const valid = form.title.trim() && (form.company.trim() || !terms.companyRequired) && (!valueLabel || !terms.valueRequired || Number(form.value) > 0) && form.ownerId
 
   return (
     <form
@@ -34,23 +38,23 @@ function DealForm({ stage, onDone }) {
         if (!valid) return
         // A company in the contact book brings its contact's details onto the card.
         const known = findByCompany(contacts, form.company)
-        addDeal({ ...(known ? { contact: known.contact, email: known.email, phone: known.phone, contactId: known.id } : {}), ...form, country: form.country || known?.country || '', title: form.title.trim(), company: known?.name ?? form.company.trim() })
+        addDeal({ ...(known ? { contact: known.contact, email: known.email, phone: known.phone, contactId: known.id } : {}), ...form, value: valueLabel ? form.value : 0, country: form.country || known?.country || '', title: form.title.trim(), company: known?.name ?? (form.company.trim() || getState().settings.brand) })
         onDone()
       }}
     >
       <header>
         <div>
-          <h3>{stage === OPEN_STAGES[0] ? `Add a ${PACK.terms.item}` : `New ${PACK.terms.item}`}</h3>
-          <p>It appears in the pipeline right away. Win it and the owner celebrates on the 3D floor.</p>
+          <h3>{PIPELINES.length > 1 ? `New ${item}` : stage === OPEN_STAGES[0] ? `Add a ${item}` : `New ${item}`}</h3>
+          <p>{PIPELINES.length > 1 ? `It appears in ${line.name} right away.` : 'It appears in the pipeline right away. Win it and the owner celebrates on the 3D floor.'}</p>
         </div>
         <button type="button" className="icon-btn ghost" onClick={onDone} aria-label="Close">
           <Icon name="x" size={18} />
         </button>
       </header>
       <div className="form-grid">
-        <CoursePicker value={form.courseId} onPick={(c) => setForm((f) => ({ ...f, courseId: c?.id ?? '', title: c ? c.title : f.title }))} />
+        {(isMain || terms.course) && <CoursePicker value={form.courseId} onPick={(c) => setForm((f) => ({ ...f, courseId: c?.id ?? '', title: c ? c.title : f.title }))} />}
         <label className="span-2">
-          <span>{cap(PACK.terms.item)} title</span>
+          <span>{isMain ? `${cap(item)} title` : terms.titleLabel}</span>
           <input list="deal-titles" value={form.title} onChange={set('title')} placeholder={`e.g. ${DEAL_TITLES[0]}`} />
           <datalist id="deal-titles">
             {DEAL_TITLES.map((t) => (
@@ -59,18 +63,23 @@ function DealForm({ stage, onDone }) {
           </datalist>
         </label>
         <label>
-          <span>Company</span>
-          <input list="companies" value={form.company} onChange={set('company')} placeholder="Client company" />
+          <span>{isMain ? 'Company' : terms.companyLabel}</span>
+          <input list="companies" value={form.company} onChange={set('company')} placeholder={terms.companyRequired ? 'Client company' : getState().settings.brand} />
           <datalist id="companies">
             {companies.map((c) => (
               <option key={c} value={c} />
             ))}
           </datalist>
         </label>
-        <label>
-          <span>{metric().valueLabel}</span>
-          <input type="number" min="1" step={metric().valueStep >= 1 ? 1 : metric().valueStep} value={form.value} onChange={set('value')} placeholder={String(metric().defaultValue)} />
-        </label>
+        {valueLabel && (
+          <label>
+            <span>
+              {valueLabel}
+              {!isMain && !terms.valueRequired ? ' (optional)' : ''}
+            </span>
+            <input type="number" min="0" step={metric().valueStep >= 1 ? 1 : metric().valueStep} value={form.value} onChange={set('value')} placeholder={terms.valueRequired || isMain ? String(metric().defaultValue) : '0'} />
+          </label>
+        )}
         <label>
           <span>Owner</span>
           <select value={form.ownerId} onChange={set('ownerId')}>
@@ -126,7 +135,7 @@ function DealForm({ stage, onDone }) {
         </button>
         <button type="submit" className="btn dark" disabled={!valid}>
           <Icon name="plus" size={16} />
-          Create {PACK.terms.item}
+          Create {item}
         </button>
       </footer>
     </form>

@@ -19,6 +19,22 @@ const mainP = PIPELINES[0]
 export const pipelineById = (id) => PIPELINES.find((p) => p.id === id) ?? mainP
 export const pipelineOfStage = (stage) => PIPELINES.find((p) => p.ids.includes(stage)) ?? mainP
 export const pipelineOf = (deal) => pipelineOfStage(deal?.stage)
+// The words and fields of a pipeline: what one card is called and which form fields it has.
+// Anything a pipeline does not set comes from the pack's own terms, so a one-pipeline pack is unchanged.
+export const termsOf = (p) => ({
+  item: PACK.terms.item,
+  items: PACK.terms.items,
+  titleLabel: 'Title',
+  companyLabel: 'Company',
+  valueLabel: 'Value',
+  valueRequired: true,
+  companyRequired: true,
+  course: false,
+  attendees: false,
+  email: true,
+  ...(p?.terms ?? {}),
+})
+export const termsOfStage = (stage) => termsOf(pipelineOfStage(stage))
 
 // STAGES, OPEN_STAGES, WON and LOST are the main pipeline's (what the dashboard totals and the demo use);
 // ALL_OPEN, isOpen, nextStage and the helpers below cover every pipeline.

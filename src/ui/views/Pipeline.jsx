@@ -1,6 +1,6 @@
 import { PACK } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
-import { PIPELINES, STAGE_TONE, WON, isClosedStage, isOpen } from '../../data/crm'
+import { PIPELINES, STAGE_TONE, WON, isClosedStage, isOpen, termsOf, termsOfStage } from '../../data/crm'
 import { openEmail } from '../../ai/email'
 import { exportDealsCsv, moveDeal } from '../../crm'
 import { realizedOf } from '../../lib/attendees'
@@ -12,6 +12,7 @@ import Icon from '../Icon'
 
 function DealCard({ deal, owner, now, focused, drafts }) {
   const closed = isClosedStage(deal.stage)
+  const terms = termsOfStage(deal.stage)
   return (
     <article
       className={`deal${focused ? ' focused' : ''}${closed ? ' closed' : ''}`}
@@ -35,11 +36,11 @@ function DealCard({ deal, owner, now, focused, drafts }) {
       </div>
       {deal.note && <p className="deal-note">“{deal.note}”</p>}
       <div className="deal-bottom">
-        <b>{fmtMetric(deal.value)}</b>
-        <button className="mail-btn" onClick={() => openEmail(deal.id)} title={drafts ? 'Open the email' : 'Write email'} aria-label={`Write email to ${deal.company}`}>
+        {terms.valueLabel ? <b>{fmtMetric(deal.value)}</b> : <span className="grow" />}
+        {terms.email && <button className="mail-btn" onClick={() => openEmail(deal.id)} title={drafts ? 'Open the email' : 'Write email'} aria-label={`Write email to ${deal.company}`}>
           <Icon name="mail" size={14} />
           {drafts > 0 && <i>{drafts}</i>}
-        </button>
+        </button>}
         {(deal.files?.length ?? 0) > 0 && (
           <span className="deal-files" title={`${deal.files.length} document${deal.files.length === 1 ? '' : 's'} in the filing cabinet`}>
             <Icon name="file" size={13} />
@@ -65,6 +66,7 @@ export default function Pipeline() {
   const line = PIPELINES.find((p) => p.id === pid) ?? PIPELINES[0]
   const lineDeals = useMemo(() => deals.filter((d) => line.ids.includes(d.stage)), [deals, line])
   const isMain = line.id === PIPELINES[0].id
+  const terms = termsOf(line)
   const now = useNow(10000)
   const stats = pipelineStats(deals)
 
@@ -95,7 +97,7 @@ export default function Pipeline() {
               </>
             ) : (
               <>
-                {lineDeals.filter((d) => isOpen(d.stage)).length} open · drag a card to move it. {line.about}
+                {lineDeals.filter((d) => isOpen(d.stage)).length} open {terms.items} · drag a card to move it. {line.about}
               </>
             )}
             {line.lead && PIPELINES.length > 1 && (
@@ -122,7 +124,7 @@ export default function Pipeline() {
           </button>
           <button className="btn dark" onClick={() => openModal({ stage: line.open[0] })}>
             <Icon name="plus" size={16} />
-            New {PACK.terms.item}
+            New {terms.item}
           </button>
         </div>
       </div>
@@ -171,7 +173,7 @@ export default function Pipeline() {
                   <DealCard deal={d} owner={members.find((m) => m.id === d.ownerId)} now={now} focused={focusDeal === d.id} drafts={emails.filter((e) => e.dealId === d.id).length} />
                 </div>
               ))}
-              {col.list.length === 0 && <p className="drop-hint">Drop {PACK.terms.items} here</p>}
+              {col.list.length === 0 && <p className="drop-hint">Drop {terms.items} here</p>}
             </div>
           </section>
         ))}

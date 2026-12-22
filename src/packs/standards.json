@@ -750,7 +750,11 @@
       "Nour",
       "Meshal"
     ],
-    "about": "Corporate training and consultancy deals, from the first enquiry to payment."
+    "about": "Corporate training and consultancy deals, from the first enquiry to payment.",
+    "terms": {
+      "course": true,
+      "attendees": true
+    }
   },
   "pipelines": [
     {
@@ -813,7 +817,15 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "terms": {
+        "item": "lead",
+        "items": "leads",
+        "titleLabel": "What they need",
+        "companyLabel": "Company",
+        "valueLabel": "Estimated value",
+        "valueRequired": false
+      }
     },
     {
       "id": "proposals",
@@ -886,7 +898,16 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "terms": {
+        "item": "proposal brief",
+        "items": "proposal briefs",
+        "titleLabel": "Programme or topic",
+        "companyLabel": "Client",
+        "valueLabel": "Estimated fee",
+        "valueRequired": false,
+        "course": true
+      }
     },
     {
       "id": "consultancy",
@@ -959,7 +980,15 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "terms": {
+        "item": "consultancy project",
+        "items": "consultancy projects",
+        "titleLabel": "Engagement",
+        "companyLabel": "Client",
+        "valueLabel": "Fee",
+        "valueRequired": false
+      }
     },
     {
       "id": "events",
@@ -1061,7 +1090,18 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "terms": {
+        "item": "public programme",
+        "items": "public programmes",
+        "titleLabel": "Programme",
+        "companyLabel": "City or venue (optional)",
+        "valueLabel": "Expected revenue",
+        "valueRequired": false,
+        "companyRequired": false,
+        "course": true,
+        "attendees": true
+      }
     },
     {
       "id": "content",
@@ -1148,7 +1188,16 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "terms": {
+        "item": "content piece",
+        "items": "content pieces",
+        "titleLabel": "Content idea",
+        "companyLabel": "Channel or campaign (optional)",
+        "valueLabel": null,
+        "companyRequired": false,
+        "email": false
+      }
     },
     {
       "id": "finance",
@@ -1209,7 +1258,15 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "terms": {
+        "item": "invoice",
+        "items": "invoices",
+        "titleLabel": "Invoice for",
+        "companyLabel": "Client",
+        "valueLabel": "Amount",
+        "valueRequired": true
+      }
     },
     {
       "id": "trainers",
@@ -1282,7 +1339,15 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "terms": {
+        "item": "candidate",
+        "items": "candidates",
+        "titleLabel": "Candidate and role",
+        "companyLabel": "Source (optional)",
+        "valueLabel": null,
+        "companyRequired": false
+      }
     },
     {
       "id": "rnd",
@@ -1355,7 +1420,16 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "terms": {
+        "item": "R&D request",
+        "items": "R&D requests",
+        "titleLabel": "Request",
+        "companyLabel": "For which programme (optional)",
+        "valueLabel": null,
+        "companyRequired": false,
+        "email": false
+      }
     }
   ],
   "countries": {

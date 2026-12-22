@@ -174,14 +174,6 @@ function Shell({ c }) {
         <meshStandardMaterial color="#a57c57" roughness={0.7} />
       </mesh>
       <WoodFloor />
-      <mesh rotation-x={-Math.PI / 2} position={[-3.2, 0.003, -0.55]} receiveShadow>
-        <planeGeometry args={[12.4, 6.6]} />
-        <meshStandardMaterial color={c.zone} roughness={0.9} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[6.5, 0.003, 2.55]} receiveShadow>
-        <planeGeometry args={[6.4, 5.5]} />
-        <meshStandardMaterial color={c.zone} roughness={0.9} />
-      </mesh>
 
       <mesh position={[0, H / 2, -D / 2 - 0.1]} receiveShadow>
         <boxGeometry args={[W + 0.4, H, 0.2]} />

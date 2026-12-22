@@ -40,8 +40,8 @@ export const DEFAULT_SETTINGS = {
   agents: {},
 }
 
-// The 3D office has 16 desks; extra reps still appear everywhere else in the dashboard.
-export const FLOOR_SEATS = 16
+// The 3D office has 19 desks (16 reps and 3 empty ones for growth); extra reps still appear everywhere else in the dashboard.
+export const FLOOR_SEATS = 19
 
 // Per-client storage key so two deployments on one domain never share data.
 export let STORAGE_KEY = 'meridian-hq:v1'

@@ -20,6 +20,10 @@ export const LAYOUT = {
     { x: 4.4, z: 3.9 },
     { x: 6.6, z: 3.9 },
     { x: 8.8, z: 3.9 },
+    // Three empty desks for future reps, in front of Jad, Mariana and Hana.
+    { x: -3.2, z: 3.9 },
+    { x: -0.8, z: 3.9 },
+    { x: 1.6, z: 3.9 },
   ],
   // The head agent's glass office in the back-right corner.
   cabin: { x0: 4.4, z1: -1.7, doorX: 5.2, desk: { x: 7.5, z: -4.6 }, visit: { x: 7.1, z: -3.55 } },

@@ -48,6 +48,15 @@ const patchFile = (dealId, fileId, fn, history) =>
 const getFile = (dealId, fileId) => getState().deals.find((d) => d.id === dealId)?.files?.find((f) => f.id === fileId)
 
 // A rep writes a new document for a card and files it in the cabinet.
+// An R&D course outline becomes a course in the company catalogue (once per card; the catalogue shows it as a draft to check).
+function addCourseFromOutline(deal, spec) {
+  if ((getState().settings.customCourses ?? []).some((c) => c.sourceDeal === deal.id)) return
+  const items = (heading) => String(spec.sections.find((s) => s.heading === heading)?.paragraphs?.[0] ?? '').split(/;|\n/).map((x) => x.trim().replace(/\.$/, '')).filter((x) => x && !/^to be confirmed/i.test(x))
+  const course = { id: `X${Date.now().toString(36)}`, title: deal.title, category: 'R&D', introduction: `Drafted by R&D from request ${deal.id}. Check it before using it in a proposal.`, objectives: items('Objectives'), outlines: items('Module-by-module outline'), sourceDeal: deal.id, draft: true }
+  setState((s) => ({ settings: { ...s.settings, customCourses: [...(s.settings.customCourses ?? []), course] } }))
+  toast({ tone: 'info', title: 'New course in the catalogue', body: `${course.title} (draft from R&D)` })
+}
+
 export async function createDocument(dealId, { kind, format, by, stage, gate = false } = {}) {
   const deal = getState().deals.find((d) => d.id === dealId)
   if (!deal || !KINDS[kind]) return null
@@ -83,6 +92,7 @@ export async function createDocument(dealId, { kind, format, by, stage, gate = f
     setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? addHistory({ ...d, files: [...(d.files ?? []), file] }, { kind: 'edit', text: `${rep.name} filed ${label} in the cabinet`, by: rep.name }) : d)), cabinetPulse: now }))
     pushActivity({ type: 'email', dealId, memberId: rep.id, color: rep.color, text: `${rep.name} filed a ${label.toLowerCase()} for ${deal.company}`, detail: spec.title })
     toast({ tone: 'info', title: `${rep.name} filed a document`, body: `${deal.company} · ${label}` })
+    if (kind === 'course-outline') addCourseFromOutline(deal, spec)
     if (gate) await reviewFile(dealId, id)
     return file
   } catch (err) {

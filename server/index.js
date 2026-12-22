@@ -9,6 +9,7 @@ import { fetchDeals, hubspotCheck, hubspotInfo } from './hubspot.js'
 import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvents, sendCommand, webhookAllowed } from './adapter.js'
 import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm.js'
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
+import { MAX_TEMPLATE, integrationStatus, listTemplates, readTemplate, removeTemplate, saveTemplate, validTemplate } from './templates.js'
 import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
 import { budgetStatus, callLog, flush as flushUsage, priceTable, setBudget, summary as usageSummary } from './usage.js'
 
@@ -188,6 +189,36 @@ async function api(req, res, url) {
     }
     if (req.method === 'DELETE') {
       removeFile(id)
+      return send(res, 200, { ok: true })
+    }
+  }
+
+  // ---- templates folder and integration status ----
+  if (url.pathname === '/api/integrations' && req.method === 'GET') {
+    if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
+    return send(res, 200, integrationStatus())
+  }
+  if (url.pathname === '/api/templates' && req.method === 'GET') {
+    if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
+    return send(res, 200, { templates: listTemplates() })
+  }
+  if (url.pathname.startsWith('/api/templates/')) {
+    if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
+    const name = decodeURIComponent(url.pathname.slice('/api/templates/'.length))
+    if (!validTemplate(name)) return send(res, 400, { error: 'Use a .pptx, .docx, .xlsx or .pdf file with a simple name.' })
+    if (req.method !== 'GET' && req.headers['x-mhq'] !== '1') return send(res, 403, { error: 'Missing request header.' })
+    if (req.method === 'PUT') {
+      saveTemplate(name, await readBody(req, MAX_TEMPLATE))
+      return send(res, 200, { ok: true })
+    }
+    if (req.method === 'GET') {
+      const data = readTemplate(name)
+      if (!data) return send(res, 404, { error: 'No such template.' })
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': data.length, 'content-disposition': `attachment; filename="${name.replace(/[^\w .()-]/g, '_')}"`, 'cache-control': 'no-store' })
+      return res.end(data)
+    }
+    if (req.method === 'DELETE') {
+      removeTemplate(name)
       return send(res, 200, { ok: true })
     }
   }

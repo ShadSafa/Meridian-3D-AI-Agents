@@ -2188,26 +2188,13 @@
       "sections": [
         {
           "heading": "Objectives",
-          "fallback": "To be confirmed."
+          "fallback": "To be confirmed.",
+          "hint": "three to five learning objectives separated by semicolons"
         },
         {
           "heading": "Module-by-module outline",
-          "table": {
-            "head": [
-              "Module",
-              "Topic",
-              "Time",
-              "Exercise"
-            ],
-            "rows": [
-              [
-                "1",
-                "To be confirmed",
-                "",
-                ""
-              ]
-            ]
-          }
+          "hint": "four to eight modules, each a short title, separated by semicolons",
+          "fallback": "To be confirmed with R&D."
         },
         {
           "heading": "Exercises and case studies",

@@ -5407,3 +5407,16 @@ input.narrow { width: 64px; }
 .at-paste-box { width: 100%; resize: vertical; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); }
 .at-sub { margin: 16px 0 8px; font-size: 13.5px; }
 .at-waive { display: flex; flex-direction: column; gap: 6px; }
+
+/* templates and integrations */
+.tpl-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.tpl-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,.04); }
+.tpl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpl-type { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgba(197,160,89,.2); }
+.int-body { display: grid; gap: 16px; }
+.int-body h4 { margin: 0 0 4px; }
+.int-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.int-list li { display: flex; align-items: center; gap: 12px; }
+.int-list li > :first-child { min-width: 150px; }
+.int-dot { font-size: 12px; opacity: .7; }
+.int-dot.on { opacity: 1; color: #4ade80; }

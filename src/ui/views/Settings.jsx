@@ -7,6 +7,8 @@ import { Card } from '../bits'
 import AccessCard from '../AccessCard'
 import AdapterCard from '../AdapterCard'
 import HubspotCard from '../HubspotCard'
+import IntegrationsCard from '../IntegrationsCard'
+import TemplatesCard from '../TemplatesCard'
 import AiProviderForm from '../AiProviderForm'
 import AiUsageCard from '../AiUsageCard'
 import SkillManager from '../SkillManager'
@@ -98,6 +100,8 @@ export default function Settings() {
             </div>
           </div>
         </Card>
+          <IntegrationsCard />
+          <TemplatesCard />
           <HubspotCard />
           <AiUsageCard />
           <Card>

@@ -1,6 +1,6 @@
 import { PACK, cap } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
-import { COMPANIES, OPEN_STAGES, WON, companyOf, emailOf, isClosedStage } from '../../data/crm'
+import { COMPANIES, OPEN_STAGES, companyOf, emailOf, isClosedStage, isSalesWon } from '../../data/crm'
 import { EMPTY_CONTACT, cleanContact, saveContact, seedContacts } from '../../contacts'
 import { collectedOf, realizedOf } from '../../lib/attendees'
 import { fmtMetric, timeAgo } from '../../lib/stats'
@@ -33,10 +33,10 @@ export default function Contacts() {
     () =>
       (saved ?? []).map((c) => {
         const mine = deals.filter((d) => d.company.toLowerCase() === c.name.toLowerCase())
-        const won = mine.filter((d) => d.stage === WON)
+        const won = mine.filter((d) => isSalesWon(d.stage))
         const open = mine.filter((d) => !isClosedStage(d.stage))
         // What this account has really paid: attendee payments in event offices, else won values.
-        const paid = mine.reduce((s, d) => s + realizedOf(d, WON, Boolean(PACK.attendees)), 0)
+        const paid = mine.reduce((s, d) => s + realizedOf(d, d.stage, Boolean(PACK.attendees)), 0)
         const latest = [...mine].sort((a, b) => b.updatedAt - a.updatedAt)[0]
         return {
           ...c,

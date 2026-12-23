@@ -1,4 +1,4 @@
-import { ALL_OPEN, OPEN_STAGES, PIPELINES, WON, isClosedStage, isLostStage, isWonStage, nextDealId, nextStage, pipelineOfStage, stageOf } from './data/crm'
+import { ALL_OPEN, OPEN_STAGES, PIPELINES, isClosedStage, isLostStage, isSalesWon, isWonStage, nextDealId, nextStage, pipelineOfStage, stageOf } from './data/crm'
 import { PACK, cap } from './pack'
 import { fmtMetric } from './lib/stats'
 import { applyKpi } from './agentCfg'
@@ -15,7 +15,7 @@ export const addHistory = (deal, entry) => ({ ...deal, history: [...(deal.histor
 // proposal credits nothing extra. Other proposals credit their value on a win.
 export const paysByAttendees = (deal) => Boolean(PACK.attendees) && (deal.attendees?.length ?? 0) > 0
 // What a win credited. Older saved deals have no `winCredit`: they credited their value.
-export const winCreditOf = (deal) => (deal.stage === WON || deal.winCredit != null ? (deal.winCredit ?? deal.value) : 0)
+export const winCreditOf = (deal) => (isSalesWon(deal.stage) || deal.winCredit != null ? (deal.winCredit ?? deal.value) : 0)
 
 // Takes back what a win credited to the owner (reopening or deleting a won deal).
 // `withPayments` also takes back the attendee payments that were credited (deleting).
@@ -23,7 +23,7 @@ const uncredit = (members, deal, withPayments = false) => {
   const amount = winCreditOf(deal) + (withPayments ? creditedPayments(deal) : 0)
   return members.map((m) =>
     m.id === deal.ownerId
-      ? applyKpi(applyKpi({ ...m, sales: Math.max(0, m.sales - amount), deals: Math.max(0, m.deals - (deal.stage === WON ? 1 : 0)) }, 'won', deal.stage === WON ? -1 : 0), 'revenue', -amount)
+      ? applyKpi(applyKpi({ ...m, sales: Math.max(0, m.sales - amount), deals: Math.max(0, m.deals - (isSalesWon(deal.stage) ? 1 : 0)) }, 'won', isSalesWon(deal.stage) ? -1 : 0), 'revenue', -amount)
       : m,
   )
 }
@@ -51,14 +51,14 @@ export function moveDeal(id, stage, by = 'You', { force = false, reason = '', no
   if (!deal || deal.stage === stage || (isClosedStage(deal.stage) && !force)) return
   const now = Date.now()
   const owner = findMember(deal.ownerId)
-  const reopening = deal.stage === WON && stage !== WON
-  const credit = stage === WON ? (paysByAttendees(deal) ? 0 : deal.value) : 0
+  const reopening = isSalesWon(deal.stage) && !isSalesWon(stage)
+  const credit = isSalesWon(stage) ? (paysByAttendees(deal) ? 0 : deal.value) : 0
   notify({ type: 'task.move', id, stage, from: deal.stage }, by)
 
   setState((st) => ({
-    deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, stage, updatedAt: now, ...(stage === WON ? { winCredit: credit } : reopening ? { winCredit: undefined } : {}), ...closeFields(deal, stage, reason, note) }, { kind: 'stage', from: deal.stage, to: stage, by, ...(isLostStage(stage) && reason ? { text: `Closed: ${reason}${note ? ` (${note})` : ''}` } : {}) }) : d)),
+    deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, stage, updatedAt: now, ...(isSalesWon(stage) ? { winCredit: credit } : reopening ? { winCredit: undefined } : {}), ...closeFields(deal, stage, reason, note) }, { kind: 'stage', from: deal.stage, to: stage, by, ...(isLostStage(stage) && reason ? { text: `Closed: ${reason}${note ? ` (${note})` : ''}` } : {}) }) : d)),
     members:
-      stage === WON
+      isSalesWon(stage)
         ? st.members.map((m) =>
             m.id === deal.ownerId
               ? { ...m, sales: m.sales + credit, deals: m.deals + 1, celebrateUntil: now + 2800, lastDeal: { amount: paysByAttendees(deal) ? creditedPayments(deal) || deal.value : deal.value, at: now } }
@@ -73,14 +73,14 @@ export function moveDeal(id, stage, by = 'You', { force = false, reason = '', no
   followParent(id, stage, by)
 
   // KPIs that track wins, revenue and forward moves follow the move.
-  if (stage === WON) {
+  if (isSalesWon(stage)) {
     bumpKpis(deal.ownerId, 'won', 1)
     bumpKpis(deal.ownerId, 'revenue', credit)
   }
   const own = pipelineOfStage(deal.stage)
   if (own.open.includes(deal.stage) && (stage === own.won || own.open.indexOf(stage) > own.open.indexOf(deal.stage))) bumpKpis(deal.ownerId, 'advanced', 1)
 
-  if (stage === WON) {
+  if (isSalesWon(stage)) {
     pushActivity({ type: 'won', dealId: id, memberId: owner?.id, color: owner?.color, text: `${owner?.name} won ${deal.company}`, amount: deal.value })
     toast({ tone: 'win', title: `${owner?.name} closed ${deal.company}`, body: `${deal.title} · ${fmtMetric(deal.value)}` })
   } else if (isWonStage(stage)) {

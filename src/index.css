@@ -5547,3 +5547,6 @@ input.narrow { width: 64px; }
 .head-view.approve b { color: #1f9d55; }
 .dp-head-suggest > b, .dp-head-suggest > small { display: block; }
 .dp-coach { border-left-color: #2f9e8f; }
+.fp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.fp-table th, .fp-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(128,128,128,.2); }
+.fp-table th { font-size: 11.5px; opacity: .65; font-weight: 600; }

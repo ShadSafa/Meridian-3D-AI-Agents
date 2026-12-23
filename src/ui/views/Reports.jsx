@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { exportDealsCsv } from '../../crm'
-import { LOSTS, OPEN_STAGES, STAGES, WON, isLostStage } from '../../data/crm'
+import { LOSTS, OPEN_STAGES, PIPELINES, STAGES, WON, isLostStage } from '../../data/crm'
 import { PACK } from '../../pack'
 import { MONTHS } from '../../data/team'
 import { barPath, hbarPath, niceMax } from '../../lib/chart'
@@ -123,6 +123,46 @@ function KpiScorecard({ members }) {
           )
         })}
       </div>
+    </Card>
+  )
+}
+
+// How many cards each pipeline has in progress, finished and closed. Only the pipelines marked as sales add to the revenue totals.
+function FinishedByPipeline({ deals }) {
+  const rows = PIPELINES.map((p, i) => {
+    const mine = deals.filter((d) => p.ids.includes(d.stage))
+    return { id: p.id, name: p.name, sales: i === 0 || Boolean(p.sales), open: mine.filter((d) => p.open.includes(d.stage)).length, done: mine.filter((d) => d.stage === p.won).length, closed: mine.filter((d) => p.losts.includes(d.stage)).length }
+  })
+  return (
+    <Card>
+      <div className="card-head">
+        <div>
+          <h3>Cards by pipeline</h3>
+          <p>In progress, finished and closed. Pipelines marked "sales" also add to the revenue and the wall</p>
+        </div>
+      </div>
+      <table className="fp-table">
+        <thead>
+          <tr>
+            <th>Pipeline</th>
+            <th>In progress</th>
+            <th>Finished</th>
+            <th>Closed</th>
+            <th>Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <td>{r.name}</td>
+              <td>{r.open}</td>
+              <td>{r.done}</td>
+              <td>{r.closed}</td>
+              <td>{r.sales ? 'Counted' : 'Not a sale'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Card>
   )
 }
@@ -290,6 +330,7 @@ export default function Reports() {
           </div>
           <Funnel deals={deals} />
         </Card>
+        <FinishedByPipeline deals={deals} />
         <CloseReasons deals={deals} />
         <KpiScorecard members={members} />
       </div>

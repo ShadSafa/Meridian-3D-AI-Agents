@@ -14,6 +14,7 @@ export function pipelinesOf(pack) {
     lead: p.lead ?? '',
     team: [...(p.team ?? [])],
     about: p.about ?? '',
+    ...(p.sales ? { sales: true } : {}),
     terms: clone(p.terms ?? {}),
     stages: clone(stages),
     docs: Object.fromEntries(stages.filter((s) => auto[s.id]).map((s) => [s.id, clone(auto[s.id])])),
@@ -62,7 +63,7 @@ export function applyEdits(pack, edits) {
     const oldStages = isMain ? pack.stages : target.stages
     for (const s of oldStages) delete pack.docs.auto[s.id]
     for (const [sid, list] of Object.entries(def.docs ?? {})) if (list?.length) pack.docs.auto[sid] = list
-    for (const k of ['name', 'lead', 'team', 'about', 'terms']) if (def[k] !== undefined) target[k] = def[k]
+    for (const k of ['name', 'lead', 'team', 'about', 'terms', 'sales']) if (def[k] !== undefined) target[k] = def[k]
     if (isMain) pack.stages = def.stages
     else target.stages = def.stages
   }

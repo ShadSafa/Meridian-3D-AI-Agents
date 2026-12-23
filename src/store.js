@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react'
 import { PACK } from './pack'
 import { applyAgentOverrides } from './agentCfg'
 import { STORAGE_KEY, withClientDesign } from './config'
-import { SEED_DEALS, migrateDeals, syncDealCounter } from './data/crm'
+import { SEED_DEALS, WON, isSalesWon, migrateDeals, syncDealCounter } from './data/crm'
+import { creditLateWins } from './salesCredit'
 import { SEED_MEMBERS, withNewRoster } from './data/team'
 import { setMoneyFormat } from './lib/stats'
 import { session } from './session'
@@ -26,11 +27,16 @@ if (saved.deals) syncDealCounter(saved.deals)
 
 // A tiny global store. React components subscribe with useStore(selector);
 // the 3D scene reads getState() every frame without re-rendering.
+const boot = creditLateWins(
+  (saved.members ? withNewRoster(saved.members).map(seedSkills) : SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false, lounge: false })),
+  migrateDeals(saved.deals ?? SEED_DEALS),
+  { isWon: isSalesWon, mainWon: WON },
+)
 let state = {
   settings,
   // Transient on-floor state never survives a reload.
-  members: (saved.members ? withNewRoster(saved.members).map(seedSkills) : SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false, lounge: false })),
-  deals: migrateDeals(saved.deals ?? SEED_DEALS),
+  members: boot.members,
+  deals: boot.deals,
   activity: [],
   toasts: [],
   tab: 'overview',
@@ -182,11 +188,18 @@ export function applyWorkspace(data) {
   setMoneyFormat(nextSettings.currency, nextSettings.locale)
   applyAgentOverrides(nextSettings.agents)
   syncDealCounter(data.deals)
-  setState((s) => ({
+  setState((s) => {
+    const credited = creditLateWins(
+      withNewRoster(data.members).map(seedSkills).map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, lounge: false, ...s.members.find((x) => x.id === m.id), ...m })),
+      migrateDeals(data.deals),
+      { isWon: isSalesWon, mainWon: WON },
+    )
+    return {
     settings: nextSettings,
-    deals: migrateDeals(data.deals),
+    deals: credited.deals,
     emails: (data.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
-    members: withNewRoster(data.members).map(seedSkills).map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, lounge: false, ...s.members.find((x) => x.id === m.id), ...m })),
+    members: credited.members,
     agentsRev: JSON.stringify(nextSettings.agents ?? {}) === prev ? s.agentsRev : s.agentsRev + 1,
-  }))
+    }
+  })
 }

@@ -276,6 +276,10 @@ export default function PipelineEditor({ pipeline }) {
           <textarea rows={3} value={def.about} onChange={(e) => setDef({ ...def, about: e.target.value })} />
         </label>
       </div>
+      <label className="pe-gate">
+        <input type="checkbox" checked={def.sales === true} onChange={(e) => setDef({ ...def, sales: e.target.checked || undefined })} />
+        Counts toward the sales totals: finishing a card credits its owner and shows in the reports and on the wall
+      </label>
       <PipelineWords terms={def.terms} onChange={(terms) => setDef({ ...def, terms })} />
       <h5 className="pe-h">Pipeline team</h5>
       <div className="pe-who">

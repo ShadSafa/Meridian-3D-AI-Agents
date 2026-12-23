@@ -1249,7 +1249,8 @@
             "keepValue": false
           }
         }
-      ]
+      ],
+      "sales": true
     },
     {
       "id": "leads",
@@ -1829,7 +1830,8 @@
           "kind": "lost",
           "weight": 1
         }
-      ]
+      ],
+      "sales": true
     },
     {
       "id": "content",

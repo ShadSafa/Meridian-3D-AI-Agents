@@ -8,7 +8,7 @@ import { requestMove } from '../closeFlow'
 import { askHead, applySuggestions } from '../ai/headAdvice'
 import { MEDDPICC } from '../meddpicc'
 import { RATES } from '../rates'
-import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isOpen, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
+import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isOpen, isSalesWon, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
@@ -84,7 +84,7 @@ function Progress({ deal, now, owner, ask }) {
   const next = closed ? null : (line.open[openIdx + 1] ?? wonId)
   const go = (stage) => {
     const move = () => requestMove(deal.id, stage, { force: true })
-    if (deal.stage !== WON || stage === WON) return move()
+    if (!isSalesWon(deal.stage) || isSalesWon(stage)) return move()
     ask({
       title: `Move ${deal.company} out of ${WON}?`,
       body: creditNote(deal, owner, 'Moving it'),
@@ -447,7 +447,7 @@ function Details({ deal, members, owner, ask }) {
           type="button"
           className={`btn light danger${confirm ? ' armed' : ''}`}
           onClick={() => {
-            if (deal.stage === WON) {
+            if (isSalesWon(deal.stage)) {
               ask({
                 title: `Delete ${deal.company}?`,
                 body: `${creditNote(deal, owner, 'Deleting it')} The ${PACK.terms.item}, its emails and its notes are removed and this can't be undone.`,
@@ -460,7 +460,7 @@ function Details({ deal, members, owner, ask }) {
           }}
           onBlur={() => setConfirm(false)}
         >
-          {confirm && deal.stage !== WON ? 'Click again to delete' : `Delete ${PACK.terms.item}`}
+          {confirm && !isSalesWon(deal.stage) ? 'Click again to delete' : `Delete ${PACK.terms.item}`}
         </button>
         <span className="grow" />
         <button type="button" className="btn light" disabled={!dirty} onClick={() => setForm(initial)}>

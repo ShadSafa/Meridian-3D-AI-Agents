@@ -54,6 +54,12 @@ export const ALL_CLOSED = PIPELINES.flatMap((p) => [p.won, ...p.losts].filter(Bo
 export const isOpen = (stage) => ALL_OPEN.includes(stage)
 export const isClosedStage = (stage) => ALL_CLOSED.includes(stage)
 export const isWonStage = (stage) => PIPELINES.some((p) => p.won === stage)
+// Pipelines that count toward the sales totals: the main one, and any marked "sales" (a signed consultancy deal, a public enrollment).
+// Finishing a card there credits its owner and shows in the reports and on the wall; finishing one elsewhere (proposals, finance...) does not.
+export const SALES_PIPELINES = PIPELINES.filter((p, i) => i === 0 || p.sales)
+export const SALES_WON = SALES_PIPELINES.map((p) => p.won).filter(Boolean)
+export const SALES_LOSTS = SALES_PIPELINES.flatMap((p) => p.losts)
+export const isSalesWon = (stage) => SALES_WON.includes(stage)
 export const isLostStage = (stage) => PIPELINES.some((p) => p.losts.includes(stage))
 // The next open stage of a card's own pipeline, or its won stage after the last one.
 export const nextStage = (stage) => {

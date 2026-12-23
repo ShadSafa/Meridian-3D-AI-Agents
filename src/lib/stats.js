@@ -1,6 +1,6 @@
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
-import { LOSTS, OPEN_STAGES, WON } from '../data/crm'
+import { OPEN_STAGES, SALES_LOSTS, SALES_WON, isSalesWon } from '../data/crm'
 import { collectedOf, owedOf, realizedOf } from './attendees'
 import { PAST_REVENUE, PAST_TARGET } from '../data/team'
 let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
@@ -119,12 +119,12 @@ export function pipelineStats(deals) {
     (acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }),
     { count: 0, value: 0 },
   )
-  const lost = LOSTS.reduce((acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }), { count: 0, value: 0 })
+  const lost = SALES_LOSTS.reduce((acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }), { count: 0, value: 0 })
   // Money really received: attendee payments in offices that track them, else won values.
-  const realized = (d) => realizedOf(d, WON, Boolean(PACK.attendees))
-  const won = { count: get(WON).count, value: deals.filter((d) => d.stage === WON).reduce((s, d) => s + realized(d), 0) }
+  const realized = (d) => realizedOf(d, d.stage, Boolean(PACK.attendees))
+  const won = { count: SALES_WON.reduce((n, st) => n + get(st).count, 0), value: deals.filter((d) => isSalesWon(d.stage)).reduce((s, d) => s + realized(d), 0) }
   const collected = deals.reduce((s, d) => s + realized(d), 0)
-  const outstanding = PACK.attendees ? deals.filter((d) => OPEN_STAGES.includes(d.stage) || d.stage === WON).reduce((s, d) => s + owedOf(d), 0) : 0
+  const outstanding = PACK.attendees ? deals.filter((d) => OPEN_STAGES.includes(d.stage) || isSalesWon(d.stage)).reduce((s, d) => s + owedOf(d), 0) : 0
   return { get, open, won, lost, collected, outstanding, winRate: pctOf(won.count, won.count + lost.count) }
 }
 
@@ -159,7 +159,7 @@ export function monthlyCredits(deals, now = new Date()) {
   }
   for (const d of deals) {
     for (const a of d.attendees ?? []) for (const p of a.payments ?? []) if (p.credited !== false) add(p.at, Number(p.amount))
-    if (d.stage === WON) add([...(d.history ?? [])].reverse().find((h) => h.kind === 'stage' && h.to === WON)?.at ?? d.updatedAt, d.winCredit ?? d.value)
+    if (isSalesWon(d.stage)) add([...(d.history ?? [])].reverse().find((h) => h.kind === 'stage' && h.to === d.stage)?.at ?? d.updatedAt, d.winCredit ?? d.value)
   }
   return out
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PIPELINES } from '../data/crm'
-import { KINDS } from '../docs/content'
+import { KINDS, kindFitsPipeline } from '../docs/content'
 import { apiJson } from '../lib/http'
 import { newStep, pipelinesOf, validate } from '../pipelineEdits'
 import { PACK } from '../pack'
@@ -11,7 +11,7 @@ import StepRules from './StepRules'
 
 // Pipeline editor (phase 1): the steps of one pipeline, who can do each, its AI task, the documents it makes,
 // the order, and adding or removing steps. Saved on the server and applied when the page reloads.
-const kindsFor = (pid) => Object.entries(KINDS).filter(([, v]) => !v.hidden && (!v.pipelines || v.pipelines.includes(pid)))
+const kindsFor = (pid) => Object.entries(KINDS).filter(([k, v]) => !v.hidden && kindFitsPipeline(k, pid))
 const clone = (x) => JSON.parse(JSON.stringify(x))
 
 export default function PipelineEditor({ pipeline }) {
@@ -87,7 +87,7 @@ export default function PipelineEditor({ pipeline }) {
   }
 
   const save = async () => {
-    const found = validate(def, { names: new Set(names), otherIds, kinds: KINDS, cards, before: original.stages.map((s) => s.id) })
+    const found = validate(def, { names: new Set(names), otherIds, kinds: KINDS, cards, otherNames: PIPELINES.filter((p) => p.id !== pipeline.id).map((p) => p.name), before: original.stages.map((s) => s.id) })
     setProblems(found)
     if (found.length) return
     setBusy(true)
@@ -102,6 +102,22 @@ export default function PipelineEditor({ pipeline }) {
   }
   const reset = async () => {
     if (!window.confirm(`Put the original steps of "${pipeline.name}" back? Your edits to this pipeline are removed.`)) return
+    setBusy(true)
+    try {
+      await apiJson('PUT', '/api/pipelines', { id: pipeline.id, def: null })
+      window.location.reload()
+    } catch (err) {
+      setBusy(false)
+      setProblems([err.message])
+    }
+  }
+  const created = Boolean(pipeline.created)
+  const handedTo = PIPELINES.filter((p) => p.id !== pipeline.id).flatMap((p) => p.stages.filter((s) => [].concat(s.opens ?? []).some((o) => pipeline.ids.includes(o.stage)) || pipeline.ids.includes(s.onParentWon) || pipeline.ids.includes(s.onParentLost)).map((s) => `${p.name} → ${s.label}`))
+  const inUse = pipeline.ids.reduce((n, id) => n + (cards[id] ?? 0), 0)
+  const remove_ = async () => {
+    if (inUse) return toast({ tone: 'info', title: 'Cannot delete this pipeline', body: `${inUse} card(s) are still in it. Move or close them first.` })
+    if (handedTo.length) return toast({ tone: 'info', title: 'Cannot delete this pipeline', body: `Other pipelines hand cards to it: ${handedTo.join(', ')}.` })
+    if (!window.confirm(`Delete the pipeline "${pipeline.name}"? It has no cards. Its saved versions stay in the change log.`)) return
     setBusy(true)
     try {
       await apiJson('PUT', '/api/pipelines', { id: pipeline.id, def: null })
@@ -315,7 +331,12 @@ export default function PipelineEditor({ pipeline }) {
         <button type="button" className="btn ghost" disabled={!dirty || busy} onClick={() => setDef(clone(original))}>
           Discard changes
         </button>
-        {edited && (
+        {created && (
+          <button type="button" className="btn ghost" disabled={busy} onClick={remove_}>
+            Delete this pipeline
+          </button>
+        )}
+        {edited && !created && (
           <button type="button" className="btn ghost" disabled={busy} onClick={reset}>
             Reset to the original (as shipped)
           </button>

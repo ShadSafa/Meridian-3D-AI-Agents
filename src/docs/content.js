@@ -39,7 +39,9 @@ export const TEMPLATES = PACK.docTemplates ?? {}
 for (const [id, t] of Object.entries(TEMPLATES)) KINDS[id] = { label: t.label, formats: t.formats ?? ['docx', 'pdf'], pipelines: t.pipelines, template: true }
 
 // Whether a document kind is offered on a card (kinds that name pipelines only show there).
-export const kindFits = (kind, deal) => PIPELINES.length === 1 || !KINDS[kind]?.pipelines || KINDS[kind].pipelines.includes(pipelineOfStage(deal.stage).id)
+// A pipeline made in the app can use every document type; the shipped ones keep the lists above.
+export const kindFitsPipeline = (kind, pid) => !KINDS[kind]?.pipelines || KINDS[kind].pipelines.includes(pid) || Boolean(PIPELINES.find((p) => p.id === pid)?.created)
+export const kindFits = (kind, deal) => PIPELINES.length === 1 || kindFitsPipeline(kind, pipelineOfStage(deal.stage).id)
 
 const day = (d) => (d ? new Date(`${d}T12:00`).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'To be confirmed')
 const stamp = () => new Date().toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' })

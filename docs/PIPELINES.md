@@ -61,3 +61,11 @@ In Pipeline, Edit (admins only), each pipeline now also has:
 - **Step flags**: move the card that asked for this one on to its next step, and a waiting step with where it goes when the sales card is won or closed.
 - **Timing**: target time and forecast weight per step.
 Saves are checked first (a handoff must point at a real step and a real person). The change log, earlier versions and reset to the original work as before.
+
+## Pipeline editor, phase 3: new pipelines
+
+In Pipeline, the **+ New pipeline** tab (admins only) asks for a name and a starting point: a blank pipeline (one step, Done, Closed) or a copy of an existing one. A copy gets its own step ids, and its waiting steps and handoffs follow them. The new pipeline opens in Edit; it can use every document type, and is added after the shipped pipelines. Its words default to "card" with no value field, which can be changed under "Words and fields on the cards".
+
+- A pipeline made in the app is saved in `data/pipelines.json` like other edits (`created: true`), with the same change log and earlier versions.
+- **Delete this pipeline** (instead of "Reset to the original") is only allowed when it has no cards and no other pipeline hands cards to it.
+- Names must be different from other pipelines. The shipped pipelines cannot be deleted, only edited.

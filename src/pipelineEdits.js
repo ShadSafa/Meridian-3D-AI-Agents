@@ -27,7 +27,13 @@ export function applyEdits(pack, edits) {
   pack.docs.auto = pack.docs.auto ?? {}
   for (const [id, def] of Object.entries(all)) {
     const isMain = id === pack.pipeline.id
-    const target = isMain ? pack.pipeline : (pack.pipelines ?? []).find((p) => p.id === id)
+    let target = isMain ? pack.pipeline : (pack.pipelines ?? []).find((p) => p.id === id)
+    // a pipeline made in the app is added after the shipped ones
+    if (!target && def?.created && Array.isArray(def.stages) && def.stages.length) {
+      pack.pipelines = pack.pipelines ?? []
+      target = { id, name: def.name, created: true, stages: [] }
+      pack.pipelines.push(target)
+    }
     if (!target || !Array.isArray(def?.stages) || !def.stages.length) continue
     const oldStages = isMain ? pack.stages : target.stages
     for (const s of oldStages) delete pack.docs.auto[s.id]
@@ -37,6 +43,54 @@ export function applyEdits(pack, edits) {
     else target.stages = def.stages
   }
   return pack
+}
+
+// An id for a new pipeline from its name: simple characters, not used by any pipeline in `taken`.
+export function newPipelineId(name, taken) {
+  const base = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'pipeline'
+  let id = base
+  for (let i = 2; taken.has(id); i++) id = `${base}-${i}`
+  return id
+}
+
+// The editable part of a new pipeline. `from` is the def of a pipeline to copy, or null for a blank one.
+// `taken` holds every step id in use; the copy's steps get new ids and their own handoffs follow them.
+export function startPipeline(name, from, taken, head = '') {
+  const label = String(name).trim()
+  taken = new Set(taken)
+  if (!from) {
+    const first = newStep('First step', taken)
+    taken.add(first.id)
+    const done = newStageId(`${label} done`, taken)
+    taken.add(done)
+    const closed = newStageId(`${label} closed`, taken)
+    return {
+      created: true,
+      name: label,
+      lead: head,
+      team: [],
+      about: '',
+      terms: { item: 'card', items: 'cards', titleLabel: 'Title', companyLabel: 'Company', valueLabel: null, valueRequired: false, companyRequired: false },
+      stages: [first, { id: done, label: 'Done', tone: 'green', kind: 'won', weight: 1 }, { id: closed, label: 'Closed', tone: 'red', kind: 'lost', weight: 1 }],
+      docs: {},
+    }
+  }
+  const src = clone(from)
+  const map = {}
+  for (const s of src.stages) {
+    map[s.id] = newStageId(`${s.label} (${label})`, taken)
+    taken.add(map[s.id])
+  }
+  const re = (id) => map[id] ?? id
+  const stages = src.stages.map((s) => {
+    const n = { ...s, id: map[s.id] }
+    if (n.opens) n.opens = [].concat(n.opens).map((o) => ({ ...o, stage: re(o.stage) }))
+    if (n.onParentWon) n.onParentWon = re(n.onParentWon)
+    if (n.onParentLost) n.onParentLost = re(n.onParentLost)
+    return n
+  })
+  const docs = Object.fromEntries(Object.entries(src.docs ?? {}).map(([k, v]) => [re(k), v]))
+  return { ...src, created: true, name: label, stages, docs }
 }
 
 // A stage id from its label: readable, and unique among `taken`.
@@ -68,6 +122,7 @@ export function validate(def, ctx) {
   if (new Set(ids).size !== ids.length) out.push('Two steps have the same id.')
   for (const id of ids) if (ctx.otherIds.has(id)) out.push(`The step id "${id}" is already used by another pipeline.`)
   if (!String(def.name ?? '').trim()) out.push('The pipeline needs a name.')
+  if ((ctx.otherNames ?? []).some((n) => String(n).trim().toLowerCase() === String(def.name ?? '').trim().toLowerCase())) out.push('Another pipeline already has this name.')
   const count = (k) => def.stages.filter((s) => s.kind === k).length
   if (count('open') < 1) out.push('Keep at least one step in progress.')
   if (count('won') !== 1) out.push('There must be exactly one finished step.')

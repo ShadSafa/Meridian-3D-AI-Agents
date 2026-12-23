@@ -12,6 +12,7 @@ import { Avatar, CompanyLogo } from '../bits'
 import Icon from '../Icon'
 import PipelineEditor from '../PipelineEditor'
 import { canEditPipelines } from '../../pipelineAccess'
+import NewPipeline from '../NewPipeline'
 import ProcessMap from '../ProcessMap'
 
 function DealCard({ deal, owner, now, focused, drafts }) {
@@ -66,8 +67,10 @@ export default function Pipeline() {
   const focusDeal = useStore((s) => s.focusDeal)
   const [over, setOver] = useState(null)
   const [owner, setOwner] = useState('all')
-  const [pid, setPid] = useState(PIPELINES[0].id)
-  const [mode, setMode] = useState('board')
+  const wanted = sessionStorage.getItem('mhq.openPipeline')
+  const [pid, setPid] = useState(PIPELINES.some((p) => p.id === wanted) ? wanted : PIPELINES[0].id)
+  const [mode, setMode] = useState(PIPELINES.some((p) => p.id === wanted) ? 'edit' : 'board')
+  useEffect(() => sessionStorage.removeItem('mhq.openPipeline'), [])
   const line = PIPELINES.find((p) => p.id === pid) ?? PIPELINES[0]
   const lineDeals = useMemo(() => deals.filter((d) => line.ids.includes(d.stage)), [deals, line])
   const isMain = line.id === PIPELINES[0].id
@@ -146,6 +149,7 @@ export default function Pipeline() {
               </button>
             )
           })}
+          {canEditPipelines() && <NewPipeline />}
         </div>
       )}
       <div className="pipe-mode" role="tablist" aria-label="View">

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { applyEdits, newStep, pipelinesOf, validate } from '../src/pipelineEdits.js'
+import { applyEdits, newPipelineId, newStep, pipelinesOf, startPipeline, validate } from '../src/pipelineEdits.js'
 
 const load = () => JSON.parse(fs.readFileSync(new URL('../src/packs/standards.json', import.meta.url), 'utf8'))
 const ctxFor = (pack, id, def) => ({
@@ -103,4 +103,30 @@ test('handoffs, waiting steps and words are checked and applied', () => {
   const p = pack.pipelines.find((x) => x.id === 'proposals')
   assert.equal(p.terms.item, 'brief')
   assert.equal(p.stages.find((s) => s.id === 'Proposal ready').opens[0].by[0], 'Jad')
+})
+
+test('a new pipeline can be blank or a copy, and is added after the shipped ones', () => {
+  const pack = load()
+  const all = pipelinesOf(pack)
+  const taken = new Set(all.flatMap((p) => p.def.stages.map((s) => s.id)))
+  const blank = startPipeline('Partnerships', null, taken, 'Hady')
+  assert.equal(blank.stages.map((s) => s.kind).join(), 'open,won,lost')
+  assert.deepEqual(validate(blank, { names: new Set(pack.roster.map((m) => m.name)), otherIds: taken, otherNames: all.map((p) => p.def.name), kinds: {}, before: [] }), [])
+  assert.match(validate(blank, { names: new Set(pack.roster.map((m) => m.name)), otherIds: taken, otherNames: ['partnerships'], kinds: {}, before: [] }).join(), /already has this name/)
+
+  const src = all.find((p) => p.id === 'consultancy').def
+  const copy = startPipeline('Advisory', src, taken, 'Hady')
+  const ids = copy.stages.map((s) => s.id)
+  assert.equal(new Set([...ids, ...taken]).size, ids.length + taken.size, 'no step id is shared with another pipeline')
+  const waiting = copy.stages.find((s) => s.waits)
+  assert.ok(ids.includes(waiting.onParentWon) && ids.includes(waiting.onParentLost), 'waiting steps follow the copied ids')
+  assert.deepEqual(Object.keys(copy.docs).filter((k) => !ids.includes(k)), [])
+
+  assert.equal(newPipelineId('Public Sector & Gov!', new Set(['public-sector-gov'])), 'public-sector-gov-2')
+  applyEdits(pack, { pipelines: { advisory: copy } })
+  const made = pack.pipelines.at(-1)
+  assert.equal(made.id, 'advisory')
+  assert.equal(made.created, true)
+  assert.equal(made.stages.length, src.stages.length)
+  assert.ok(Object.keys(pack.docs.auto).some((k) => ids.includes(k)))
 })

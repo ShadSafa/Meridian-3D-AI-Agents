@@ -5501,3 +5501,6 @@ input.narrow { width: 64px; }
 .pe-ticks { display: grid; gap: 6px; margin-top: 10px; }
 .pe-words .form-grid .pe-gate { align-self: end; justify-content: flex-start; text-align: left; flex-direction: row; }
 .pe-words .form-grid .pe-gate input { width: auto; flex: none; }
+
+.pipe-new { border-style: dashed; font-weight: 600; }
+.pe-new { flex-basis: 100%; display: grid; gap: 10px; padding: 12px; margin-top: 8px; border: 1px dashed rgba(128,128,128,.5); border-radius: 12px; max-width: 560px; }

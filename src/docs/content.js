@@ -27,7 +27,7 @@ export const KINDS = {
   proposal: { label: 'Proposal', formats: ['pptx', 'docx', 'pdf'], pipelines: ['accounts', 'proposals', 'consultancy'] },
   invitation: { label: 'Invitation', formats: ['pdf', 'docx'], pipelines: ['accounts', 'events'] },
   attendees: { label: 'Attendee list', formats: ['xlsx', 'pdf'], pipelines: ['accounts', 'events'] },
-  statement: { label: 'Fee statement', formats: ['pdf', 'xlsx'], pipelines: ['accounts', 'events', 'finance'] },
+  statement: { label: 'Fee statement', formats: ['pdf', 'xlsx'], pipelines: ['accounts', 'events', 'finance', 'enrollments'] },
   summary: { label: 'Status report', formats: ['docx', 'pdf'] },
   // Made by the head agent's team from a brief (see src/ai/projects.js); not offered in the new-document menu.
   briefProposal: { label: 'Proposal from brief', formats: ['pptx', 'docx', 'pdf'], hidden: true },

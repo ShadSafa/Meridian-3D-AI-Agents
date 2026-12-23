@@ -23,7 +23,7 @@ Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), No
 
 ## Lead generation
 
-Building lists, reaching out, scoring and routing leads to the right seller: public training to the public-training seller, corporate and consultancy by country.
+Building lists, reaching out, scoring and routing leads: public training goes to Nourhane, corporate and consultancy go to the key-account rep for the country.
 
 Lead and approver: **Mariana**. Team: Leya (Marketing & Lead Generation), Omar (Marketing Manager).
 
@@ -32,7 +32,7 @@ Lead and approver: **Mariana**. Team: Leya (Marketing & Lead Generation), Omar (
 | 1 | Lead found: Checking the lead | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | New card entered by a person | none |  |
 | 2 | Outreach: Planning the outreach | Leya (Marketing & Lead Generation) | none | none |  |
 | 3 | Qualified: Scoring the lead | Leya (Marketing & Lead Generation) | none | Warm lead brief (DOCX), internal |  |
-| 4 | Handed to sales (finished) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | Everything above, finished | none | Opens "New enquiry" in Key accounts for Karim, Nour, Meshal; public training to Nourhane |
+| 4 | Handed to sales (finished) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | Everything above, finished | none | Opens "Inquiry" in Public enrollments for Nourhane (consultancy only); Opens "New enquiry" in Key accounts for Karim, Nour, Meshal |
 | 5 | Not a fit (closed) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | The card, from any step, when it does not go ahead | none |  |
 
 ## Training proposals
@@ -114,7 +114,7 @@ Lead and approver: **Hady**. Team: Jad (Accounting Manager).
 
 ## Trainers & HR
 
-Recruiting, vetting, onboarding and calibrating trainers, consultants and team members.
+Recruiting, vetting, onboarding and calibrating trainers, consultants and team members. Approving a trainer or consultant for live client work is Dr. Hady's decision.
 
 Lead and approver: **Hady**. Team: Ramzi (HR Manager).
 
@@ -123,7 +123,7 @@ Lead and approver: **Hady**. Team: Ramzi (HR Manager).
 | 1 | Sourced: Reviewing the candidate | Ramzi (HR Manager) | New card entered by a person | none |  |
 | 2 | Vetted: Vetting the candidate | Ramzi (HR Manager) | none | Candidate scorecard (DOCX), internal |  |
 | 3 | Onboarded: Onboarding | Ramzi (HR Manager) | Candidate scorecard | Onboarding checklist (DOCX), internal |  |
-| 4 | Calibrated: Calibrating | Ramzi (HR Manager) | Candidate scorecard; Onboarding checklist | none |  |
+| 4 | Approved for delivery: Calibrating | Ramzi (HR Manager) | Candidate scorecard; Onboarding checklist | none |  |
 | 5 | Active (finished) | Ramzi (HR Manager) | Everything above, finished | none |  |
 | 6 | Not proceeding (closed) | Ramzi (HR Manager) | The card, from any step, when it does not go ahead | none |  |
 
@@ -141,4 +141,19 @@ Lead and approver: **Hady**. Team: Mohammed (Research and Development Manager).
 | 4 | Review: Reviewing the material | Mohammed (Research and Development Manager) | Course outline | none |  |
 | 5 | Released (finished) | Mohammed (Research and Development Manager) | Everything above, finished | none |  |
 | 6 | Dropped (closed) | Mohammed (Research and Development Manager) | The card, from any step, when it does not go ahead | none |  |
+
+## Public enrollments
+
+Selling seats on public programmes: answer the inquiry, qualify it, register the participant, invoice, and hand the confirmed participant to the programme manager. Custom corporate needs go to the owning key-account rep.
+
+Lead and approver: **Mariana**. Team: Nourhane (Public Training Sales Executive).
+
+| # | Step | Who | Needs | Produces | Handoff |
+| - | - | - | - | - | - |
+| 1 | Inquiry: Answering the inquiry | Nourhane (Public Training Sales Executive) | Handoff note from "Handed to sales" (Lead generation) | none |  |
+| 2 | Qualified: Qualifying the lead | Nourhane (Public Training Sales Executive) | none | none |  |
+| 3 | Registered: Registering the participant | Nourhane (Public Training Sales Executive) | none | Participant handoff (DOCX), internal |  |
+| 4 | Invoiced: Collecting payment | Nourhane (Public Training Sales Executive) | Participant handoff | Fee statement (PDF), needs approval |  |
+| 5 | Paid & handed to programme manager (finished) | Nourhane (Public Training Sales Executive) | Everything above, finished | none |  |
+| 6 | Not enrolled (closed) | Nourhane (Public Training Sales Executive) | The card, from any step, when it does not go ahead | none |  |
 

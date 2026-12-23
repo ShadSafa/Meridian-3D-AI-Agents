@@ -17,7 +17,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     assert.equal(new Set(pack.stages.map((s) => s.id)).size, pack.stages.length)
     for (const s of open) assert.ok(s.job?.prompt && s.job?.fallback, `${s.id} needs a job`)
     for (const s of pack.stages) assert.ok(s.email?.subject && s.email?.body, `${s.id} needs an email`)
-    assert.ok(pack.roster.length >= 9 && pack.roster.length <= 16)
+    assert.ok(pack.roster.length >= 9 && pack.roster.length <= 19)
     assert.equal(new Set(pack.roster.map((r) => r.id)).size, pack.roster.length)
     for (const r of pack.roster) assert.ok(hairs.includes(r.hair), `${r.name} hair`)
     assert.ok(pack.companies.length >= 5 && pack.titles.length >= 5)

@@ -498,6 +498,32 @@
           "level": 3
         }
       ]
+    },
+    {
+      "id": "nourhane",
+      "name": "Nourhane",
+      "role": "Public Training Sales Executive",
+      "color": "#1565C0",
+      "skin": "#e0b08a",
+      "hair": "long",
+      "hairColor": "#2a1a12",
+      "accessory": "headset",
+      "outfit": "blazer",
+      "sales": 28000,
+      "target": 45000,
+      "deals": 9,
+      "calls": 210,
+      "skill": 1.1,
+      "skills": [
+        {
+          "name": "PDF documents",
+          "level": 4
+        },
+        {
+          "name": "Excel sheets",
+          "level": 4
+        }
+      ]
     }
   ],
   "companies": [
@@ -867,6 +893,19 @@
           "kind": "statement",
           "format": "pdf"
         }
+      ],
+      "Seat registered": [
+        {
+          "kind": "participant-handoff",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Seat invoiced": [
+        {
+          "kind": "statement",
+          "format": "pdf"
+        }
       ]
     }
   },
@@ -895,7 +934,7 @@
         "Leya",
         "Omar"
       ],
-      "about": "Building lists, reaching out, scoring and routing leads to the right seller: public training to the public-training seller, corporate and consultancy by country.",
+      "about": "Building lists, reaching out, scoring and routing leads: public training goes to Nourhane, corporate and consultancy go to the key-account rep for the country.",
       "stages": [
         {
           "id": "Lead found",
@@ -945,20 +984,27 @@
           "tone": "green",
           "kind": "won",
           "weight": 1,
-          "opens": {
-            "stage": "Enquiry",
-            "byCountry": true,
-            "byPillar": {
-              "public": [
+          "opens": [
+            {
+              "when": {
+                "pillar": "public"
+              },
+              "stage": "Seat enquiry",
+              "by": [
                 "Nourhane"
-              ]
+              ],
+              "keepValue": false
             },
-            "by": [
-              "Karim",
-              "Nour",
-              "Meshal"
-            ]
-          }
+            {
+              "stage": "Enquiry",
+              "byCountry": true,
+              "by": [
+                "Karim",
+                "Nour",
+                "Meshal"
+              ]
+            }
+          ]
         },
         {
           "id": "Lead dropped",
@@ -1463,7 +1509,7 @@
       "team": [
         "Ramzi"
       ],
-      "about": "Recruiting, vetting, onboarding and calibrating trainers, consultants and team members.",
+      "about": "Recruiting, vetting, onboarding and calibrating trainers, consultants and team members. Approving a trainer or consultant for live client work is Dr. Hady's decision.",
       "stages": [
         {
           "id": "Candidate sourced",
@@ -1503,7 +1549,7 @@
         },
         {
           "id": "Candidate calibrated",
-          "label": "Calibrated",
+          "label": "Approved for delivery",
           "tone": "blue",
           "kind": "open",
           "weight": 1,
@@ -1618,6 +1664,90 @@
         "companyRequired": false,
         "email": false
       }
+    },
+    {
+      "id": "enrollments",
+      "name": "Public enrollments",
+      "lead": "Mariana",
+      "team": [
+        "Nourhane"
+      ],
+      "about": "Selling seats on public programmes: answer the inquiry, qualify it, register the participant, invoice, and hand the confirmed participant to the programme manager. Custom corporate needs go to the owning key-account rep.",
+      "terms": {
+        "item": "enrollment",
+        "items": "enrollments",
+        "titleLabel": "Programme and seats",
+        "companyLabel": "Company (optional)",
+        "companyRequired": false,
+        "valueLabel": "Revenue",
+        "valueRequired": false,
+        "course": true,
+        "attendees": true
+      },
+      "stages": [
+        {
+          "id": "Seat enquiry",
+          "label": "Inquiry",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Answering the inquiry",
+            "prompt": "Public programme inquiry from {company}: \"{title}\". In ONE short sentence (max 24 words) say which programme fits, the next cohort and published price to share. Never offer a discount.",
+            "fallback": "Answering the inquiry about \"{titleLower}\" with programme details and the published price."
+          }
+        },
+        {
+          "id": "Seat qualified",
+          "label": "Qualified",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Qualifying the lead",
+            "prompt": "Qualify the inquiry \"{title}\" from {company}. In ONE short sentence (max 24 words) say the seats, city or format, language, timeline and whether it is self-funded or company-sponsored.",
+            "fallback": "Qualifying the inquiry: seats, city, language, timeline and who pays."
+          }
+        },
+        {
+          "id": "Seat registered",
+          "label": "Registered",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Registering the participant",
+            "prompt": "Register for \"{title}\". In ONE short sentence (max 24 words) say the registration status and any special requirements to pass to the programme manager.",
+            "fallback": "Registering the participant for \"{titleLower}\" and preparing the handoff to the programme manager."
+          }
+        },
+        {
+          "id": "Seat invoiced",
+          "label": "Invoiced",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Collecting payment",
+            "prompt": "Payment for \"{title}\". In ONE short sentence (max 24 words) say the invoice status and what is pending before the cohort starts. Never confirm a seat as paid without checking.",
+            "fallback": "Invoice sent for \"{titleLower}\"; following up payment before the cohort starts."
+          }
+        },
+        {
+          "id": "Seat enrolled",
+          "label": "Paid & handed to programme manager",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "Seat lost",
+          "label": "Not enrolled",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
     }
   ],
   "countries": {
@@ -2207,6 +2337,35 @@
         {
           "heading": "Localisation notes",
           "fallback": "Examples reflect Lebanon and Gulf workplaces. English and Arabic."
+        }
+      ]
+    },
+    "participant-handoff": {
+      "label": "Participant handoff",
+      "title": "Participant Handoff to Programme Manager",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "enrollments"
+      ],
+      "sections": [
+        {
+          "heading": "Participant details",
+          "fallback": "Name spelling exactly as it should appear on the certificate, contact details and company: {company}."
+        },
+        {
+          "heading": "Programme and cohort",
+          "fallback": "{title}. Cohort dates and city to be confirmed."
+        },
+        {
+          "heading": "Payment status",
+          "fallback": "To be confirmed: registered, invoiced or paid."
+        },
+        {
+          "heading": "Special requirements",
+          "fallback": "None recorded."
         }
       ]
     }

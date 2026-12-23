@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { PIPELINES } from '../data/crm'
 import { KINDS, kindFitsPipeline } from '../docs/content'
 import { apiJson } from '../lib/http'
@@ -130,7 +130,8 @@ export default function PipelineEditor({ pipeline }) {
   const edited = pipelineLog.entries.some((e) => e.pipeline === pipeline.id && e.action === 'edit')
   const last = pipelineLog.entries.find((e) => e.pipeline === pipeline.id)
 
-  const Step = ({ s, i }) => {
+  // Called as a function (not used as a component) so typing in a step keeps its focus.
+  const renderStep = ({ s, i }) => {
     const isOpen = open === s.id
     const fixed = s.kind !== 'open'
     const removable = !fixed || (s.kind === 'lost' && def.stages.filter((x) => x.kind === 'lost').length > 1)
@@ -287,13 +288,13 @@ export default function PipelineEditor({ pipeline }) {
       </div>
       <h5 className="pe-h">Steps</h5>
       {openSteps.map((s, i) => (
-        <Step key={s.id} s={s} i={i} />
+        <Fragment key={s.id}>{renderStep({ s, i })}</Fragment>
       ))}
       <button type="button" className="btn light" onClick={add}>
         + Add a step
       </button>
       {ends.map((s) => (
-        <Step key={s.id} s={s} i={def.stages.indexOf(s)} />
+        <Fragment key={s.id}>{renderStep({ s, i: def.stages.indexOf(s) })}</Fragment>
       ))}
       <button type="button" className="btn light" onClick={addClosed}>
         + Add another way to close (declined, cancelled, on hold…)

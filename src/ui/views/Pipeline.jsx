@@ -1,6 +1,6 @@
 import { PACK } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
-import { PIPELINES, STAGE_LABEL, STAGE_TONE, WON, isClosedStage, isOpen, termsOf, termsOfStage } from '../../data/crm'
+import { PIPELINES, STAGE_LABEL, STAGE_TONE, WON, isClosedStage, isOpen, pipelineOfStage, termsOf, termsOfStage } from '../../data/crm'
 import { openEmail } from '../../ai/email'
 import { exportDealsCsv } from '../../crm'
 import { requestMove } from '../../closeFlow'
@@ -68,9 +68,18 @@ export default function Pipeline() {
   const [over, setOver] = useState(null)
   const [owner, setOwner] = useState('all')
   const wanted = sessionStorage.getItem('mhq.openPipeline')
-  const [pid, setPid] = useState(PIPELINES.some((p) => p.id === wanted) ? wanted : PIPELINES[0].id)
+  // Opening a card from elsewhere (an agent note, search) shows the pipeline the card is in.
+  const focusedPid = deals.find((d) => d.id === focusDeal) ? pipelineOfStage(deals.find((d) => d.id === focusDeal).stage).id : null
+  const [pid, setPid] = useState(PIPELINES.some((p) => p.id === wanted) ? wanted : (focusedPid ?? PIPELINES[0].id))
   const [mode, setMode] = useState(PIPELINES.some((p) => p.id === wanted) ? 'edit' : 'board')
   useEffect(() => sessionStorage.removeItem('mhq.openPipeline'), [])
+  // When a card is opened from elsewhere, switch to its pipeline's board (adjusted while rendering, not in an effect).
+  const [seenFocus, setSeenFocus] = useState(null)
+  if (focusDeal && focusDeal !== seenFocus) {
+    setSeenFocus(focusDeal)
+    if (focusedPid) setPid(focusedPid)
+    setMode('board')
+  } else if (!focusDeal && seenFocus) setSeenFocus(null)
   const line = PIPELINES.find((p) => p.id === pid) ?? PIPELINES[0]
   const lineDeals = useMemo(() => deals.filter((d) => line.ids.includes(d.stage)), [deals, line])
   const isMain = line.id === PIPELINES[0].id
@@ -80,10 +89,13 @@ export default function Pipeline() {
 
   useEffect(() => {
     if (!focusDeal) return
-    document.getElementById(`deal-${focusDeal}`)?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' })
+    const look = setTimeout(() => document.getElementById(`deal-${focusDeal}`)?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }), 80)
     const t = setTimeout(() => setState({ focusDeal: null }), 2500)
-    return () => clearTimeout(t)
-  }, [focusDeal])
+    return () => {
+      clearTimeout(look)
+      clearTimeout(t)
+    }
+  }, [focusDeal, pid, mode])
 
   const columns = useMemo(() => {
     const mine = owner === 'all' ? lineDeals : lineDeals.filter((d) => d.ownerId === owner)

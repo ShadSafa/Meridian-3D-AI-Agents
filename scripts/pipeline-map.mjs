@@ -43,7 +43,7 @@ export function buildMap(pack) {
       const hands = rulesOf(s).map((o) => {
         const t = stageOf(o.stage)
         const to = o.byCountry && !o.by ? 'by country' : (o.by ?? []).join(', ')
-        return `Opens "${t?.s.label ?? o.stage}" in ${t?.p.name} for ${to}${o.when ? ' (consultancy only)' : ''}${o.byPillar ? `; public training to ${o.byPillar.public?.join(', ')}` : ''}`
+        return `Opens "${t?.s.label ?? o.stage}" in ${t?.p.name} for ${to}${o.when ? ` (only for ${Object.values(o.when).join(', ')})` : ''}${o.byPillar ? `; public training to ${o.byPillar.public?.join(', ')}` : ''}`
       })
       if (s.waits) hands.push(`Waits for the sales card: won goes to "${stageOf(s.onParentWon)?.s.label}", lost goes to "${stageOf(s.onParentLost)?.s.label}"`)
       const kind = s.kind === 'won' ? ' (finished)' : s.kind === 'lost' ? ' (closed)' : ''

@@ -29,7 +29,7 @@ export default function ProcessMap({ pipeline }) {
       const target = stageDef(o.stage)
       const into = pipelineOfStage(o.stage).name
       const who = o.byCountry && !o.by ? 'by country' : (o.by ?? []).join(', ')
-      return `Opens a card in ${into} → ${target?.label ?? o.stage}${o.when ? ' (consultancy only)' : ''}: ${who}${o.byPillar ? ` · public training goes to ${o.byPillar.public?.join(', ')}` : ''}`
+      return `Opens a card in ${into} → ${target?.label ?? o.stage}${o.when ? ` (only for ${Object.values(o.when).join(', ')})` : ''}: ${who}${o.byPillar ? ` · public training goes to ${o.byPillar.public?.join(', ')}` : ''}`
     })
     if (s.waits) hands.push(`Waits for the sales card. Won → ${stageDef(s.onParentWon)?.label}; lost → ${stageDef(s.onParentLost)?.label}`)
     return { s, names, input, outs, hands, n: i + 1 }

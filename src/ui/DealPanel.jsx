@@ -203,7 +203,7 @@ function Overview({ deal, owner, now, emails, ask }) {
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
-    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', expectedClose: deal.expectedClose ?? '' }),
+    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', seatType: deal.seatType ?? '', expectedClose: deal.expectedClose ?? '' }),
     [deal],
   )
   const [form, setForm] = useState(initial)
@@ -247,6 +247,15 @@ function Details({ deal, members, owner, ask }) {
             ))}
           </select>
         </label>
+        {termsOf(pipelineOfStage(deal.stage)).seatType && (
+          <label>
+            <span>Seat type</span>
+            <select value={form.seatType} onChange={set('seatType')}>
+              <option value="">Individual seat</option>
+              <option value="group">Group or company-sponsored</option>
+            </select>
+          </label>
+        )}
         {PACK.pillars && (isMainDeal(deal) || termsOf(pipelineOfStage(deal.stage)).pillar) && (
           <label>
             <span>Service</span>

@@ -1682,7 +1682,8 @@
         "valueLabel": "Revenue",
         "valueRequired": false,
         "course": true,
-        "attendees": true
+        "attendees": true,
+        "seatType": true
       },
       "stages": [
         {
@@ -1707,7 +1708,19 @@
             "title": "Qualifying the lead",
             "prompt": "Qualify the inquiry \"{title}\" from {company}. In ONE short sentence (max 24 words) say the seats, city or format, language, timeline and whether it is self-funded or company-sponsored.",
             "fallback": "Qualifying the inquiry: seats, city, language, timeline and who pays."
-          }
+          },
+          "opens": [
+            {
+              "when": {
+                "seatType": "group"
+              },
+              "stage": "Brief received",
+              "by": [
+                "Hana"
+              ],
+              "titlePrefix": "Group proposal: "
+            }
+          ]
         },
         {
           "id": "Seat registered",

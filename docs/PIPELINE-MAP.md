@@ -13,7 +13,7 @@ Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), No
 | # | Step | Who | Needs | Produces | Handoff |
 | - | - | - | - | - | - |
 | 1 | New enquiry: Qualifying the enquiry | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | Handoff note from "Handed to sales" (Lead generation) | Discovery and scoping brief (DOCX), internal |  |
-| 2 | Proposal sent: Preparing the proposal | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | Discovery and scoping brief | none | Opens "Brief check" in Consultancy for Elias (consultancy only); Opens "Brief check" in Training proposals for Hana |
+| 2 | Proposal sent: Preparing the proposal | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | Discovery and scoping brief | none | Opens "Brief check" in Consultancy for Elias (only for consultancy); Opens "Brief check" in Training proposals for Hana |
 | 3 | Event planning: Planning the session | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | Discovery and scoping brief | none |  |
 | 4 | Invitations sent: Sending invitations | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | Discovery and scoping brief | Invitation (PDF), needs approval |  |
 | 5 | Replies & RSVPs: Collecting replies | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | Discovery and scoping brief; Invitation | Attendee list (XLSX), internal |  |
@@ -32,7 +32,7 @@ Lead and approver: **Mariana**. Team: Leya (Marketing & Lead Generation), Omar (
 | 1 | Lead found: Checking the lead | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | New card entered by a person | none |  |
 | 2 | Outreach: Planning the outreach | Leya (Marketing & Lead Generation) | none | none |  |
 | 3 | Qualified: Scoring the lead | Leya (Marketing & Lead Generation) | none | Warm lead brief (DOCX), internal |  |
-| 4 | Handed to sales (finished) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | Everything above, finished | none | Opens "Inquiry" in Public enrollments for Nourhane (consultancy only); Opens "New enquiry" in Key accounts for Karim, Nour, Meshal |
+| 4 | Handed to sales (finished) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | Everything above, finished | none | Opens "Inquiry" in Public enrollments for Nourhane (only for public); Opens "New enquiry" in Key accounts for Karim, Nour, Meshal |
 | 5 | Not a fit (closed) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | The card, from any step, when it does not go ahead | none |  |
 
 ## Training proposals
@@ -151,7 +151,7 @@ Lead and approver: **Mariana**. Team: Nourhane (Public Training Sales Executive)
 | # | Step | Who | Needs | Produces | Handoff |
 | - | - | - | - | - | - |
 | 1 | Inquiry: Answering the inquiry | Nourhane (Public Training Sales Executive) | Handoff note from "Handed to sales" (Lead generation) | none |  |
-| 2 | Qualified: Qualifying the lead | Nourhane (Public Training Sales Executive) | none | none |  |
+| 2 | Qualified: Qualifying the lead | Nourhane (Public Training Sales Executive) | none | none | Opens "Brief check" in Training proposals for Hana (only for group) |
 | 3 | Registered: Registering the participant | Nourhane (Public Training Sales Executive) | none | Participant handoff (DOCX), internal |  |
 | 4 | Invoiced: Collecting payment | Nourhane (Public Training Sales Executive) | Participant handoff | Fee statement (PDF), needs approval |  |
 | 5 | Paid & handed to programme manager (finished) | Nourhane (Public Training Sales Executive) | Everything above, finished | none |  |

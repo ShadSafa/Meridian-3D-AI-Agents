@@ -5550,3 +5550,15 @@ input.narrow { width: 64px; }
 .fp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .fp-table th, .fp-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(128,128,128,.2); }
 .fp-table th { font-size: 11.5px; opacity: .65; font-weight: 600; }
+
+/* Morning briefing */
+.brief-head { margin: 4px 0 10px; font-weight: 600; }
+.brief-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.brief-list button { all: unset; box-sizing: border-box; width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: var(--surface-2, rgba(255,255,255,.06)); line-height: 1.35; }
+.brief-list button:not(:disabled) { cursor: pointer; }
+.brief-list button:not(:disabled):hover { background: rgba(255,255,255,.12); }
+.brief-list i { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: currentColor; }
+.brief-list .tone-red i { color: #ef4444; }
+.brief-list .tone-amber i { color: #f59e0b; }
+.brief-list .tone-green i { color: #22c55e; }
+.brief-list .tone-blue i { color: #3b82f6; }

@@ -9,10 +9,12 @@ export const PANELS = [
   { id: 'deals', label: 'Recent activities', icon: 'activity', wide: true },
   { id: 'emails', label: 'Email drafts', icon: 'mail' },
   { id: 'workforce', label: 'AI workforce', icon: 'sparkle' },
+  { id: 'briefing', label: 'Morning briefing', icon: 'bell' },
 ]
 
 // Words people use for each panel (English and Roman Urdu).
 export const PANEL_WORDS = [
+  ['briefing', /(briefing|morning|catch me up|what.?s new|what needs me)/],
   ['emails', /(e-?mails?|drafts?|inbox)/],
   ['deals', /(deals? table|recent|activit|table)/],
   ['chart', /(overview|chart|graph|trend)/],

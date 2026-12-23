@@ -9,7 +9,9 @@ import { fmtMetric, ranked } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, pushChat, setHead, setState, updateMember } from '../store'
 import { runAgentTask } from './agents'
-import { startBriefProject } from './projects'
+import { startBriefProject, startOrder } from './projects'
+import { briefingText } from './watch'
+import { looksLikeOrder } from '../orders'
 import { draftEmail } from './email'
 import { coach, online, persona, pipelineLine, readTime, sleep, teamSnapshot, tidy } from './nova'
 import { agentExtra } from '../agentCfg'
@@ -217,7 +219,14 @@ export async function askNeon(text) {
   let reply
   let isOffline = !online()
   try {
-    if (looksLikeBrief(text)) {
+    if (/^\s*(good morning|morning briefing|brief me|catch me up|what needs me|what should i know)/i.test(text)) {
+      reply = briefingText()
+      isOffline = false
+    } else if (looksLikeOrder(text, { countries: PACK.countries, aliases: PACK.countryAliases })) {
+      // An order is planned and handed out by the head agent whether or not the AI is on.
+      reply = await startOrder(text)
+      isOffline = false
+    } else if (looksLikeBrief(text)) {
       // A brief is planned and handed out, whether or not the AI is on: parsing it needs no model.
       reply = startBriefProject(text)
       isOffline = false

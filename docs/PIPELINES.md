@@ -106,3 +106,16 @@ Compass's tips come from the rep's own open cards (`src/coachFocus.js`), best fi
 The main pipeline and any pipeline with `"sales": true` (Consultancy sales and Public enrollments in the Standards pack; a tick in the pipeline editor) count toward the totals: finishing a card there credits its owner, adds to the revenue and wins in Reports and Overview, and to the sales on the wall display. Finishing a card in another pipeline (a proposal ready, an invoice collected, content published) shows to the team but adds no revenue, so the same sale is not counted twice. Reports has a **Cards by pipeline** table that shows what each pipeline has in progress, finished and closed. Cards that finished in a sales pipeline before this was added are credited once when the app loads.
 
 The **open totals** follow the same rule: Open pipeline, "Total N open" and the open value in Reports and Overview add up the in-progress cards of every sales pipeline (the main one, Consultancy sales and Public enrollments). The three wallets on the revenue card (awaiting reply, closing soon, closed) also add up the second-to-last step, the last step and the finished cards of each sales pipeline. A pipeline's own board header counts only its own cards. The conversion funnel in Reports still follows the main pipeline's steps.
+
+## Orders to the CEO, the stall watch and the morning briefing
+
+**Orders.** Write the CEO a plain request such as "Prepare a proposal for a new client in KSA, called "X", contact person "Y", a set of 3 corporate trainings on soft skills and sales skills, agreed budget 120,000 USD". He reads the client, contact, country, number of trainings, theme and budget (`src/orders.js`), then plans it without doing any work himself:
+
+1. The sale opens in Corporate training sales (Consultancy sales when the order has no training) for the seller who covers the country (`pack.countries`), with the contact, country and budget filled in.
+2. It moves to the step that opens the proposal request, so the Training proposals pipeline gets its card for the proposals manager.
+3. He picks the trainings from the catalogue (the AI chooses; a keyword search does it when the AI is off) and splits the budget so the fees add up exactly.
+4. The usual proposal plan (research, content, trainers, fees, deck, his own check) is attached to the proposal card and handed to whoever's skills fit. The deck goes to the proposals manager, and everything waits behind the approval gate.
+
+**Stall watch.** Every ten minutes (in the open leader window) he looks for open cards that have sat longer than their step's time plus a day (a step with no time written down gets 7 days). The worst three get a note on the card, a line in the activity feed and a hint the owner's next AI turn reads. A card is nudged at most once every three days, and cards whose plan is running are skipped.
+
+**Morning briefing.** A bell in the dock opens it, and it opens by itself the first time you visit each day. It lists what waits for your approval, plans waiting for your answer, stuck cards, sales at the last step, wins and new cards in the last day. Click an item to open its card. Ask the CEO "good morning" or "brief me" to get the same list in chat.

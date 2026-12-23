@@ -2,6 +2,7 @@ import { PACK, cap } from '../../pack'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LOST, OPEN_STAGES, SALES_PIPELINES, WON, isClosedStage } from '../../data/crm'
 import { approve } from '../../ai/agents'
+import { morningBriefing } from '../../ai/watch'
 import { openEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
 import { requestMove } from '../../closeFlow'
@@ -12,7 +13,7 @@ import { useNow } from '../../lib/useNow'
 import { barPath, niceMax } from '../../lib/chart'
 import { useAnimatedNumber } from '../../lib/useAnimatedNumber'
 import { useClickOutside } from '../../lib/useClickOutside'
-import { openDeal, openModal, selectMember, setState, setTab, updateSettings, useStore } from '../../store'
+import { getState, openDeal, openModal, selectMember, setState, setTab, updateSettings, useStore } from '../../store'
 import { Avatar, Card, CompanyLogo, Delta, StagePill } from '../bits'
 import { docsAtStage } from '../../docs/documents'
 import { HeldDocs } from '../DocPreview'
@@ -621,7 +622,43 @@ function EmailsPanel() {
   )
 }
 
-const WIDGETS = { revenue: RevenueCard, kpis: KpiGrid, chart: RevenueChart, performers: TopPerformers, target: TargetCard, deals: DealsTable, emails: EmailsPanel, workforce: WorkforceCard }
+// The head agent's morning briefing: what needs the boss today. Items open the card they talk about.
+function BriefingCard() {
+  const deals = useStore((s) => s.deals)
+  const approvals = useStore((s) => s.approvals)
+  const now = useNow(60000)
+  const b = useMemo(() => morningBriefing({ deals, approvals }, now), [deals, approvals, now])
+  return (
+    <Card className="nova-card">
+      <div className="card-head">
+        <div className="nc-title">
+          <span className="nc-icon">
+            <Icon name="bell" size={16} />
+          </span>
+          <div>
+            <h3>Morning briefing</h3>
+            <p>From {PACK.head.name}</p>
+          </div>
+        </div>
+      </div>
+      <p className="brief-head">{b.headline}</p>
+      {b.items.length > 0 && (
+        <ul className="brief-list">
+          {b.items.map((i, n) => (
+            <li key={n} className={`tone-${i.tone}`}>
+              <button disabled={!i.dealId && !i.panel} onClick={() => (i.dealId ? (setTab('pipeline'), setState({ focusDeal: i.dealId }), openDeal(i.dealId)) : setState({ panel: i.panel }))}>
+                <i />
+                <span>{i.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+const WIDGETS = { briefing: BriefingCard, revenue: RevenueCard, kpis: KpiGrid, chart: RevenueChart, performers: TopPerformers, target: TargetCard, deals: DealsTable, emails: EmailsPanel, workforce: WorkforceCard }
 
 function WidgetPanel() {
   const open = useStore((s) => s.panel)
@@ -644,7 +681,19 @@ function WidgetPanel() {
   )
 }
 
+const today = () => new Date().toISOString().slice(0, 10)
+
 export default function Overview() {
+  // The briefing opens by itself the first time you come in each day.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('briefing-day') === today() || getState().panel) return
+      localStorage.setItem('briefing-day', today())
+      setState({ panel: 'briefing' })
+    } catch {
+      /* no storage: the panel is still in the dock */
+    }
+  }, [])
   return (
     <div className="floor-view">
       <OfficeCard panel={<WidgetPanel />} />

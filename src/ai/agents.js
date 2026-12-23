@@ -4,13 +4,14 @@ import { ALL_OPEN, LOST, PIPELINES, WON, companyOf, isLostStage, pipelineOfStage
 import { focusOf } from '../agentCfg'
 import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
+import { watchTick } from './watch'
 import { resumeJobs } from './jobs'
 import { bumpKpis } from '../kpis'
 import { ratesLines } from '../rates'
 import { docContext } from './docContext'
 import { reviewApproval } from './headAdvice'
 import { isWorkable, paceGapMs, reviewLine } from '../coach'
-import { fill } from '../pack'
+import { PACK, fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, nextId, setState, toast, updateMember } from '../store'
@@ -78,7 +79,7 @@ export async function runAgentTask(repId, dealId) {
   if (!text && online()) {
     try {
       text = await llm(
-        fill(job.prompt, vars) + (deal.coachTip && Date.now() - deal.coachTip.at < 24 * 3600_000 ? `\n\nThe coach's advice for this card: ${deal.coachTip.text}` : '') + (docContext(deal) ? `\n\nDocuments already on this card, to use as facts (do not invent anything they do not say):\n${docContext(deal)}` : ''),
+        fill(job.prompt, vars) + (deal.coachTip && Date.now() - deal.coachTip.at < 24 * 3600_000 ? `\n\nThe coach's advice for this card: ${deal.coachTip.text}` : '') + (deal.ceoNudge && Date.now() - deal.ceoNudge.at < 3 * 86400_000 ? `\n\n${PACK.head.name} flagged this card as stuck: ${deal.ceoNudge.text}` : '') + (docContext(deal) ? `\n\nDocuments already on this card, to use as facts (do not invent anything they do not say):\n${docContext(deal)}` : ''),
         { temperature: rep.temperature ?? 0.8, num_predict: 70 },
         `${persona()}\nYou are ${rep.name}, ${rep.role}. ${agentStyle(rep, `${job.title} ${deal.stage} ${deal.title}`)}\n\nReply with just the sentence, no quotes.`,
         { context: false, priority: 0, model: rep.model || undefined, meta: { agent: 'rep', who: rep.name, job: 'deal', task: `${deal.company}: ${deal.title}`, activity: job.title } },
@@ -161,6 +162,7 @@ const MAX_WORKING = 2
 // Called on a timer: an idle rep picks up their next deal, with at most two
 // reps working at once so the local model always has the next job ready.
 export function agentTick() {
+  watchTick()
   resumeProjects()
   resumeJobs()
   const s = getState()

@@ -14,7 +14,9 @@
 // Everything stays behind the approval gate: the deck is filed in the cabinet and
 // nothing is sent to the client. The state lives on the card (deal.project), so it
 // is saved and shared like the rest of the workspace.
-import { addDeal } from '../crm'
+import { addDeal, addDealNote, countryOwner, leastBusy, moveDeal, teamOf, updateDeal } from '../crm'
+import { PIPELINES, pipelineOf, stageOf } from '../data/crm'
+import { parseOrder, pickTopics, splitFees } from '../orders'
 import { createDocument } from '../docs/documents'
 import { allCourses } from '../library'
 import { limitOf } from '../jobs'
@@ -351,8 +353,8 @@ export function retryTask(dealId, taskId) {
 // ---------------------------------------------------------------- starting
 
 // The head agent's answer to a brief. Opens the card, plans the tasks, and gets the team going. Returns what he says.
-export function startBriefProject(text) {
-  const parsed = parseBrief(text)
+export function startBriefProject(text, { parsed: given, deal: onDeal } = {}) {
+  const parsed = given ?? parseBrief(text)
   if (!parsed.client || !parsed.topics.length) {
     return `I need two things from the brief to plan it: who the proposal is for and the training topics. ${!parsed.client ? 'I could not find the client. ' : ''}${!parsed.topics.length ? 'I could not find the topics: list them under "Required training topics:". ' : ''}Send it again with those and I will hand it out.`
   }
@@ -372,7 +374,9 @@ export function startBriefProject(text) {
     log: [{ at: Date.now(), text: `${PACK.head.name} planned ${plan.tasks.length} tasks.` }],
     createdAt: Date.now(),
   }
-  const deal = addDeal({ title: `${parsed.client}: ${parsed.topics.length} training${parsed.topics.length === 1 ? '' : 's'}`, company: parsed.client, value: 0, ownerId: plan.ownerId, project }, PACK.head.name)
+  // An order already has its cards; the plan is then attached to the proposal card.
+  const deal = onDeal ? { ...onDeal } : addDeal({ title: `${parsed.client}: ${parsed.topics.length} training${parsed.topics.length === 1 ? '' : 's'}`, company: parsed.client, value: 0, ownerId: plan.ownerId, project }, PACK.head.name)
+  if (onDeal) patchDeal(onDeal.id, (d) => ({ ...d, project }))
   runProject(deal.id)
   const by = (id) => who(plan.tasks.find((t) => t.id === id)?.assigneeId)
   const lines = [
@@ -383,5 +387,68 @@ export function startBriefProject(text) {
     `• ${owner.name}: build the ${parsed.format.toUpperCase()} proposal`,
     `• Me: check it against your brief before it reaches you`,
   ]
-  return `Understood. I opened ${deal.id} for ${parsed.client}, owned by ${owner.name}, and split the brief into ${plan.tasks.length} tasks. I will not do any of it myself:\n${lines.join('\n')}${known ? '' : `\n\nI need the fee for each training (${parsed.attendees || DEFAULT_ATTENDEES} attendees each). Enter them in the card's Project tab and I will carry on.`}`
+  return `${onDeal ? `I put the plan on ${deal.id}, owned by ${owner.name}, as ${plan.tasks.length} tasks.` : `Understood. I opened ${deal.id} for ${parsed.client}, owned by ${owner.name}, and split the brief into ${plan.tasks.length} tasks.`} I will not do any of it myself:\n${lines.join('\n')}${known ? '' : `\n\nI need the fee for each training (${parsed.attendees || DEFAULT_ATTENDEES} attendees each). Enter them in the card's Project tab and I will carry on.`}`
+}
+
+// ---------------------------------------------------------------- orders
+
+// The trainings for a theme: the AI chooses from the catalogue, or the catalogue is searched by keyword.
+async function chooseTopics(order) {
+  const courses = await allCourses()
+  const titles = courses.map((c) => c.title).filter(Boolean)
+  if (online() && titles.length) {
+    const head = { id: 'head', name: PACK.head.name, role: PACK.head.role }
+    const got = await ask(
+      head,
+      'choose trainings from the catalogue',
+      `${order.client} needs ${order.count} trainings on: ${order.theme || 'what the order says'}.\nChoose exactly ${order.count} different courses from this catalogue that cover the need, a mix of the themes asked for. Use the titles exactly as written.\n${titles.join('\n')}\n\nReply with ONLY JSON: {"topics": ["title", "title"]}`,
+      { tokens: 300, temperature: 0.2, activity: `Order: choosing trainings for ${order.client}` },
+    )
+    try {
+      const json = got?.text.match(/\{[\s\S]*\}/)?.[0]
+      const list = (JSON.parse(json).topics ?? []).map((x) => titles.find((t) => t.toLowerCase() === String(x).toLowerCase().trim())).filter(Boolean)
+      const unique = [...new Set(list)]
+      if (unique.length >= order.count) return unique.slice(0, order.count)
+      return [...unique, ...pickTopics(courses, order.theme, order.count).filter((t) => !unique.includes(t))].slice(0, order.count)
+    } catch {
+      /* fall through to the keyword search */
+    }
+  }
+  return pickTopics(courses, order.theme, order.count)
+}
+
+// An order in the user's own words. The head agent opens the sale for the country's seller, hands the
+// brief to the proposals team in the right pipeline, picks the trainings and splits the budget.
+export async function startOrder(text) {
+  const order = parseOrder(text, { countries: PACK.countries, aliases: PACK.countryAliases })
+  if (!order.client) return 'Who is the client? Give me its name (in quotes if you like) and I will plan it.'
+  const members = getState().members.filter((m) => m.active !== false)
+  if (!members.length) return 'There is nobody on the team to give the work to.'
+  const consultancy = order.kind === 'consultancy'
+  const line = PIPELINES.find((p) => p.id === (consultancy ? 'consultancy-sales' : PIPELINES[0].id)) ?? PIPELINES[0]
+  const team = teamOf(line.id)
+  const covered = countryOwner(order.country)
+  const seller = covered ?? leastBusy(team.length ? team : members)
+  const opener = line.open.find((st) => [].concat(stageOf(st)?.opens ?? []).some((o) => o.stage)) ?? line.open[0]
+  const sale = addDeal({ title: `${order.client}: ${order.count ? `${order.count} trainings` : consultancy ? 'consultancy' : 'training'}`, company: order.client, value: order.budget, ownerId: seller.id, stage: line.open[0], contact: order.contact || undefined, country: order.country || undefined, pillar: consultancy ? 'consultancy' : 'training' }, PACK.head.name)
+  addDealNote(sale.id, `Order from the boss: ${text.trim().slice(0, 900)}`)
+  moveDeal(sale.id, opener, PACK.head.name)
+  // The step hands a card to the least busy seller; an order keeps the seller who covers the country.
+  if (getState().deals.find((d) => d.id === sale.id)?.ownerId !== seller.id) updateDeal(sale.id, { ownerId: seller.id }, PACK.head.name)
+  const child = getState().deals.find((d) => d.linkedFrom === sale.id)
+  const handedTo = child ? findMember(child.ownerId) : null
+  const where = `${line.name}${order.country ? `, ${order.country}` : ''}`
+  const lines = [
+    `I read the order: ${order.client}${order.contact ? ` (contact ${order.contact})` : ''}${order.country ? `, ${order.country}` : ''}${order.budget ? `, budget $${order.budget.toLocaleString('en-US')}` : ''}.`,
+    `• ${seller.name} owns the sale ${sale.id} in ${where}${order.country && !covered ? ' (nobody is set for that country, so the least busy took it)' : ''}.`,
+  ]
+  if (child) lines.push(`• ${handedTo?.name ?? 'The next team'} got ${child.id} in ${pipelineOf(child).name} for the proposal.`)
+  if (consultancy || !order.count) return `${lines.join('\n')}\n${consultancy ? 'The brief check and the scoping follow in that pipeline, and I will chase them if they stall.' : 'Tell me how many trainings and on what, and I will plan the proposal.'}`
+  const topics = await chooseTopics(order)
+  if (!topics.length) return `${lines.join('\n')}\nI could not find ${order.count} courses for "${order.theme || 'that need'}" in the catalogue. Name the topics and I will plan the proposal.`
+  const fees = splitFees(order.budget, topics.length)
+  lines.push(`• Trainings I chose: ${topics.map((t, i) => `${t}${fees[i] ? ` ($${fees[i].toLocaleString('en-US')})` : ''}`).join('; ')}.`)
+  if (!fees.length) lines.push(`• The order has no budget, so the fees wait for ${handedTo?.name ?? seller.name}.`)
+  const parsed = { ...parseBrief(`Proposal for ${order.client}`), client: order.client, topics, fees: { each: 0, perTopic: fees }, ownerName: handedTo?.name ?? seller.name, research: true }
+  return `${lines.join('\n')}\n\n${startBriefProject(text, { parsed, deal: child ?? sale })}`
 }

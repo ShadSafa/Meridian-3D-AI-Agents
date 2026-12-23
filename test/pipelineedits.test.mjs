@@ -65,7 +65,7 @@ test('validation catches broken pipelines', () => {
   def.stages[0].job.prompt = ''
   assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /AI task/)
   def = base()
-  def.stages.splice(1, 0, { ...def.stages[0], id: 'Enquiry' })
+  def.stages.splice(1, 0, { ...def.stages[0], id: 'Training qualification' })
   assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /already used by another pipeline/)
   def = base()
   const c = ctxFor(pack, 'proposals', def)

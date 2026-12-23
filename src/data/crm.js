@@ -96,6 +96,10 @@ function pickStage(r) {
   return OPEN_STAGES[0]
 }
 
+// Cards saved under an old step name move to the step the pack says replaced it (pack.stageRenames).
+export const migrateStage = (stage) => PACK.stageRenames?.[stage] ?? stage
+export const migrateDeals = (deals) => (PACK.stageRenames ? deals.map((d) => (PACK.stageRenames[d.stage] && !ALL_STAGES.includes(d.stage) ? { ...d, stage: PACK.stageRenames[d.stage] } : d)) : deals)
+
 let dealNumber = 1050
 export const nextDealId = () => `${PACK.terms.idPrefix ?? 'ID-'}${++dealNumber}`
 
@@ -126,8 +130,9 @@ const now = Date.now()
 // Demo attendees for event-style packs, so the Attendees tab is not empty.
 const GIVEN = ['Rita', 'Ziad', 'Karim', 'Hala', 'Fadi', 'Dana', 'Omar', 'Layla', 'Walid', 'Nadine', 'Samir', 'Joumana', 'Tarek', 'Reem']
 const FAMILY = ['Haddad', 'Khoury', 'Nassar', 'Saab', 'Aoun', 'Barakat', 'Mansour', 'Fares', 'Daher']
-const ATTENDEE_STAGES = ['Invitations', 'Registrations', 'Payment']
+const ATTENDEE_STAGES = PACK.attendeeStages ?? ['Invitations', 'Registrations', 'Payment']
 function seedAttendees(rnd, deal) {
+  if (!ATTENDEE_STAGES.length) return deal
   const stageIdx = STAGES.indexOf(deal.stage)
   if (stageIdx < STAGES.indexOf(ATTENDEE_STAGES[0]) || LOSTS.includes(deal.stage)) return deal
   const count = 6 + Math.floor(rnd() * 8)

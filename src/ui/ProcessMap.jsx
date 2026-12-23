@@ -31,6 +31,7 @@ export default function ProcessMap({ pipeline }) {
       const who = o.byCountry && !o.by ? 'by country' : (o.by ?? []).join(', ')
       return `Opens a card in ${into} → ${target?.label ?? o.stage}${o.when ? ` (only for ${Object.values(o.when).join(', ')})` : ''}: ${who}${o.byPillar ? ` · public training goes to ${o.byPillar.public?.join(', ')}` : ''}`
     })
+    if (s.advancesParent) hands.push('Moves the sales card on to its next step')
     if (s.waits) hands.push(`Waits for the sales card. Won → ${stageDef(s.onParentWon)?.label}; lost → ${stageDef(s.onParentLost)?.label}`)
     return { s, names, input, outs, hands, n: i + 1 }
   })
@@ -50,6 +51,7 @@ export default function ProcessMap({ pipeline }) {
             <span className="pmap-n">{n}</span>
             <h4>{s.label}</h4>
             {s.job?.title && <div className="pmap-task">{s.job.title}</div>}
+            {(s.sla || s.forecast) && <div className="pmap-task">{[s.sla && `Target ${s.sla}`, s.forecast && `Forecast ${s.forecast}%`].filter(Boolean).join(' · ')}</div>}
             <h5>Who</h5>
             {names.length ? (
               names.map((x) => (

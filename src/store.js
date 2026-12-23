@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { PACK } from './pack'
 import { applyAgentOverrides } from './agentCfg'
 import { STORAGE_KEY, withClientDesign } from './config'
-import { SEED_DEALS, syncDealCounter } from './data/crm'
+import { SEED_DEALS, migrateDeals, syncDealCounter } from './data/crm'
 import { SEED_MEMBERS, withNewRoster } from './data/team'
 import { setMoneyFormat } from './lib/stats'
 import { session } from './session'
@@ -30,7 +30,7 @@ let state = {
   settings,
   // Transient on-floor state never survives a reload.
   members: (saved.members ? withNewRoster(saved.members).map(seedSkills) : SEED_MEMBERS).map((m) => ({ ...m, bubble: null, visiting: false, working: null, coffee: false, lounge: false })),
-  deals: saved.deals ?? SEED_DEALS,
+  deals: migrateDeals(saved.deals ?? SEED_DEALS),
   activity: [],
   toasts: [],
   tab: 'overview',
@@ -184,7 +184,7 @@ export function applyWorkspace(data) {
   syncDealCounter(data.deals)
   setState((s) => ({
     settings: nextSettings,
-    deals: data.deals,
+    deals: migrateDeals(data.deals),
     emails: (data.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
     members: withNewRoster(data.members).map(seedSkills).map((m) => ({ bubble: null, visiting: false, working: null, coffee: false, lounge: false, ...s.members.find((x) => x.id === m.id), ...m })),
     agentsRev: JSON.stringify(nextSettings.agents ?? {}) === prev ? s.agentsRev : s.agentsRev + 1,

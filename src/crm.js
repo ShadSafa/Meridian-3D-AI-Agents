@@ -155,6 +155,12 @@ export function routeCard(id, stage, by = 'You') {
       pushActivity({ type: 'new', dealId: child.id, memberId: who.id, color: who.color, text: `${deal.company}: ${title} handed to ${who.name} (${pipelineOfStage(rule.stage).name})` })
     }
   }
+  // A step flagged "advancesParent" moves the card that asked for this one on to its next step
+  // (the proposal is being drafted, so the sale moves from scoping to the proposal step).
+  if (def.advancesParent && deal.linkedFrom) {
+    const parent = getState().deals.find((d) => d.id === deal.linkedFrom)
+    if (parent && !isClosedStage(parent.stage) && [].concat(stageOf(parent.stage)?.opens ?? []).some((o) => o.stage === pipelineOfStage(stage).ids[0])) advanceDeal(parent.id, by)
+  }
   if (deal.linkedFrom && (isWonStage(stage) || def.reports)) {
     const parent = getState().deals.find((d) => d.id === deal.linkedFrom)
     const owner = findMember(deal.ownerId)

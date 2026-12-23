@@ -5485,3 +5485,7 @@ input.narrow { width: 64px; }
 .cr-chip.on { background: var(--gold, #C5A059); color: #16203B; border-color: var(--gold, #C5A059); font-weight: 600; }
 .cr-form textarea { width: 100%; }
 .cr-notes { margin: 10px 0 0; padding-left: 18px; font-size: 13px; opacity: .85; }
+
+/* long pipelines (11 steps) scroll sideways instead of squeezing the step names */
+.board { min-width: 0; overflow-x: auto; grid-template-columns: repeat(var(--cols, 8), minmax(150px, 1fr)); }
+.board .stage-name { overflow-wrap: break-word; word-break: normal; hyphens: auto; }

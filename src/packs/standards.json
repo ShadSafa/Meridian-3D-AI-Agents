@@ -598,149 +598,206 @@
   ],
   "stages": [
     {
-      "id": "Enquiry",
-      "label": "New enquiry",
+      "id": "Training prospecting",
+      "label": "Targeting & prospecting",
       "tone": "blue",
       "kind": "open",
-      "weight": 5,
+      "weight": 2,
       "job": {
-        "title": "Qualifying the enquiry",
-        "prompt": "A new enquiry from {company}: \"{title}\", estimated {value}. In ONE short sentence (max 24 words) say which Standards service or course fits (training, consultancy or a public event) and the next step.",
-        "fallback": "{company} wants \"{titleLower}\". Matching it to the catalogue and booking a short discovery call this week.",
-        "dropIf": "not a fit|skip|no budget|out of scope"
+        "title": "Finding the opening",
+        "prompt": "Prospect {company}: \"{title}\". In ONE short sentence (max 24 words) say the buying signal (budget cycle, new L&D head, expansion) and the first outreach angle. Never quote prices.",
+        "fallback": "Checking {company} against our ideal customer profile and planning a first outreach tied to a buying signal."
       },
-      "email": {
-        "goal": "a short, warm first reply that thanks them, says which Standards course or consultancy fits, and proposes a 20-minute discovery call",
-        "subject": "Your enquiry: {titleLower}",
-        "body": "Dear {first},\n\nThank you for contacting Standards about \"{title}\". Based on what you describe, we can tailor a programme to your team and your local culture.\n\nMay I suggest a 20-minute call this week to understand your goals, audience and timing? Then we will send you a clear proposal.\n\n{sign}"
-      }
+      "by": [
+        "Karim",
+        "Nour",
+        "Meshal",
+        "Rita"
+      ],
+      "sla": "Ongoing",
+      "forecast": 5
     },
     {
-      "id": "Proposal",
-      "label": "Proposal sent",
+      "id": "Training qualification",
+      "label": "Qualification & triage",
       "tone": "violet",
       "kind": "open",
-      "weight": 5,
+      "weight": 3,
       "job": {
-        "title": "Preparing the proposal",
-        "prompt": "Write the ONE-sentence proposal summary for {company} (\"{title}\", {value}): the programme, audience and format (in-house, public or event). Max 25 words.",
-        "fallback": "Proposal for {company}: tailored \"{titleLower}\" with objectives, outline, trainer profile and fee of {value}."
+        "title": "Screening the opportunity",
+        "prompt": "Screening call for {company}: \"{title}\". In ONE short sentence (max 24 words) say the cohort size, topic, language, format and timing to confirm, and whether it is in-house (6 or more people) or belongs on the public calendar.",
+        "fallback": "Qualifying {company}: topic, headcount, language, format and timing; fewer than about 6 people go to the public calendar."
       },
+      "by": [
+        "Karim",
+        "Nour",
+        "Meshal"
+      ],
+      "sla": "24 to 48 hours",
+      "forecast": 20,
       "email": {
-        "goal": "an email sending the proposal (objectives, outline, duration, trainer, fee and optional accreditation), with a clear next step",
-        "subject": "Proposal: {title}",
-        "body": "Dear {first},\n\nPlease find attached our proposal for \"{title}\": objectives, outline, duration, delivery format and a fee of {value}. Content is tailored to your audience and local context.\n\nI would be glad to walk you through it and adjust anything. Would a short call on Thursday work?\n\n{sign}"
-      },
-      "opens": [
-        {
-          "when": {
-            "pillar": "consultancy"
-          },
-          "stage": "Brief check",
-          "by": [
-            "Elias"
-          ],
-          "titlePrefix": ""
-        },
-        {
-          "stage": "Brief received",
-          "by": [
-            "Hana"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "Planning",
-      "label": "Event planning",
-      "tone": "amber",
-      "kind": "open",
-      "weight": 6,
-      "job": {
-        "title": "Planning the session",
-        "prompt": "The proposal for {company} (\"{title}\", {value}) was accepted. In ONE sentence (max 25 words) list the key planning steps: date, venue, trainer, materials and attendee list.",
-        "fallback": "Booking date, venue and trainer for {company}. Preparing materials and the attendee list."
-      },
-      "email": {
-        "goal": "a confirmation email thanking them for accepting, with proposed dates, venue and what we need from them (attendee list, room, objectives)",
-        "subject": "Confirmed: planning {titleLower}",
-        "body": "Dear {first},\n\nThank you for confirming \"{title}\". To lock in the programme we need three things: your preferred dates, the final attendee list, and any objectives you want us to emphasise.\n\nWe will take care of the trainer, venue, materials and logistics.\n\n{sign}"
+        "goal": "a short, warm reply that thanks them, confirms what we understood and books a 30 to 45 minute training needs analysis call",
+        "subject": "Your training enquiry: {titleLower}",
+        "body": "Dear {first},\n\nThank you for your interest in \"{title}\". To make sure we propose the right programme, I would like to book a short needs analysis call (30 to 45 minutes) to understand the performance gap, the audience and how you will measure success.\n\nWould one of the next few days work for you?\n\n{sign}"
       }
     },
     {
-      "id": "Invitations",
-      "label": "Invitations sent",
+      "id": "Training needs analysis",
+      "label": "Training needs analysis (TNA)",
+      "tone": "amber",
+      "kind": "open",
+      "weight": 4,
+      "job": {
+        "title": "Running the needs analysis",
+        "prompt": "Training needs analysis for {company}: \"{title}\". In ONE short sentence (max 24 words) say the performance gap, audience, success measure, who holds the budget and the competition, and the proposal walkthrough date to book.",
+        "fallback": "Needs analysis for {company}: performance gap, audience, success measure, approval path and competition; walkthrough date to be booked."
+      },
+      "by": [
+        "Karim",
+        "Nour",
+        "Meshal"
+      ],
+      "sla": "3 to 7 business days",
+      "forecast": 35
+    },
+    {
+      "id": "Scoping & trainer hold",
+      "label": "Programme scoping & trainer lock",
       "tone": "blue",
       "kind": "open",
-      "weight": 6,
+      "weight": 3,
       "job": {
-        "title": "Sending invitations",
-        "prompt": "Invitations for \"{title}\" ({company}) are going out. Attendee status: {attendees} In ONE sentence (max 22 words) say who is invited, the date, and the RSVP deadline.",
-        "fallback": "Sending invitations for \"{titleLower}\" with date, venue, agenda and an RSVP link."
+        "title": "Scoping with the proposals team",
+        "prompt": "Scoping for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is with Hana (outline, customisation with R&D) and with Ramzi (trainer held) before the proposal.",
+        "fallback": "The brief is with Hana for the outline, R&D for any custom modules and Ramzi to hold a trainer."
       },
-      "email": {
-        "goal": "an invitation to the training session or public speech event with date, venue, agenda, a registration link, the fee and an RSVP deadline",
-        "subject": "You're invited: {title}",
-        "body": "Dear {first},\n\nWe are pleased to invite you to \"{title}\". The programme runs over the dates below, with a practical agenda and certificates of attendance.\n\nPlease reply to confirm your seat by the RSVP deadline. Seats are limited, so we recommend booking early.\n\n{sign}"
+      "by": [
+        "Karim",
+        "Nour",
+        "Meshal"
+      ],
+      "sla": "2 to 4 business days",
+      "forecast": 55,
+      "opens": {
+        "stage": "Brief received",
+        "by": [
+          "Hana"
+        ]
       }
     },
     {
-      "id": "Registrations",
-      "label": "Replies & RSVPs",
+      "id": "Training proposal",
+      "label": "Proposal & walkthrough",
       "tone": "violet",
       "kind": "open",
-      "weight": 6,
+      "weight": 4,
       "job": {
-        "title": "Collecting replies",
-        "prompt": "Track RSVPs for \"{title}\" ({company}). Attendee status: {attendees} In ONE sentence (max 22 words) say how many have confirmed, who is still pending, and when the follow-up is.",
-        "fallback": "Chasing pending RSVPs for \"{titleLower}\" and confirming the final headcount with {company}."
+        "title": "Presenting the proposal",
+        "prompt": "Proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say the two options to present (core workshop and full application track) and the live walkthrough to hold with the decision-maker.",
+        "fallback": "Walking {company} through the proposal live, with two options, and booking the commercial discussion."
       },
+      "by": [
+        "Karim",
+        "Nour",
+        "Meshal"
+      ],
+      "sla": "2 to 5 business days",
+      "forecast": 70,
       "email": {
-        "goal": "a friendly reminder asking invitees who have not replied to confirm attendance, with the deadline and remaining seats",
-        "subject": "Reminder: reply to secure your seat",
-        "body": "Dear {first},\n\nA quick reminder about \"{title}\". We are finalising the attendee list and would love to confirm your seat.\n\nPlease reply with \"yes\" or \"no\" by the deadline so we can arrange materials and seating.\n\n{sign}"
+        "goal": "a short email booking the 20 minute live proposal walkthrough with the L&D lead and sponsoring manager (the proposal is shared on the call, not emailed blind)",
+        "subject": "Proposal walkthrough: {title}",
+        "body": "Dear {first},\n\nOur proposal for \"{title}\" is ready. I would like to walk you and your sponsoring manager through it in a 20 minute call, so we can answer questions and adjust anything straight away.\n\nWhich day suits you best this week?\n\n{sign}"
       }
     },
     {
-      "id": "Payment",
-      "label": "Fees & payment",
+      "id": "Training negotiation",
+      "label": "Commercial alignment & negotiation",
       "tone": "amber",
       "kind": "open",
-      "weight": 5,
+      "weight": 4,
       "job": {
-        "title": "Collecting fees",
-        "prompt": "Fees for \"{title}\" ({company}, {value}). Attendee status: {attendees} In ONE sentence (max 22 words) say what has been collected, what is outstanding, and the next collection step.",
-        "fallback": "Invoice for {value} issued to {company}. Following up with finance for payment confirmation.",
-        "dropIf": "refused|cancelled|will not pay|dispute"
+        "title": "Aligning the commercials",
+        "prompt": "Commercials for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is open (price, cohort, dates, expenses, cancellation) and how to protect the daily rate by changing scope before cutting price. Any discount over 10% needs Mariana and Dr. Hady.",
+        "fallback": "Aligning fee, cohort, expenses and cancellation terms; scope is adjusted before the rate; discounts over 10% go to Mariana."
       },
-      "email": {
-        "goal": "a polite payment request with the invoice, amount, payment options and due date, thanking them for attending",
-        "subject": "Invoice and payment: {title}",
-        "body": "Dear {first},\n\nThank you for attending \"{title}\". Please find the invoice for {value}, payable by bank transfer or card before the due date shown.\n\nIf your finance team needs anything else (a purchase order, VAT details, a receipt), just let me know.\n\n{sign}"
-      }
+      "by": [
+        "Karim",
+        "Nour",
+        "Meshal"
+      ],
+      "sla": "5 to 10 business days",
+      "forecast": 85
     },
     {
-      "id": "Delivered",
-      "label": "Delivered & paid",
+      "id": "Training closing",
+      "label": "Closing & delivery handoff",
+      "tone": "blue",
+      "kind": "open",
+      "weight": 3,
+      "job": {
+        "title": "Closing and handing over",
+        "prompt": "Closing for {company}: \"{title}\". In ONE short sentence (max 24 words) say the signed LPO or contract, the mobilisation invoice and the handoff to Hana, Ramzi and the trainer.",
+        "fallback": "LPO or contract signed; mobilisation invoice raised; trainer assignment and delivery handoff prepared."
+      },
+      "by": [
+        "Karim",
+        "Nour",
+        "Meshal"
+      ],
+      "sla": "3 to 5 business days",
+      "forecast": 100
+    },
+    {
+      "id": "Training won",
+      "label": "Signed (LPO or contract)",
       "tone": "green",
       "kind": "won",
       "weight": 6,
+      "forecast": 100,
+      "opens": {
+        "stage": "Invoice due",
+        "by": [
+          "Jad"
+        ],
+        "titlePrefix": "Mobilization invoice: "
+      },
       "email": {
-        "goal": "a closing email thanking them, confirming payment was received, attaching certificates and asking for feedback and the next programme",
-        "subject": "Thank you: {title}",
-        "body": "Dear {first},\n\nThank you for choosing Standards for \"{title}\". We confirm payment was received, and certificates are attached.\n\nWe would value your feedback, and we would be glad to plan your next programme: work today, a better tomorrow.\n\n{sign}"
+        "goal": "a short thank-you email confirming the signed LPO, the next steps and who the delivery contact will be",
+        "subject": "Welcome: {title}",
+        "body": "Dear {first},\n\nThank you for choosing Standards for \"{title}\". We have received the signed confirmation and our delivery team will be in touch about dates, the trainer and logistics.\n\nIt is a pleasure to work with {company}.\n\n{sign}"
       }
     },
     {
-      "id": "Declined",
-      "label": "Declined / lapsed",
+      "id": "Training declined",
+      "label": "Declined",
       "tone": "red",
       "kind": "lost",
       "weight": 2,
       "email": {
-        "goal": "a gracious email accepting that the programme will not go ahead and keeping the door open",
+        "goal": "a gracious email accepting the decision and keeping the door open",
         "subject": "About {titleLower}",
-        "body": "Dear {first},\n\nThank you for considering Standards for \"{title}\". We understand the timing or budget does not work right now.\n\nOur catalogue and public calendar stay open to you whenever you are ready, and we are always happy to help.\n\n{sign}"
+        "body": "Dear {first},\n\nThank you for considering Standards for \"{title}\". We understand the timing or budget does not work right now.\n\nOur catalogue and public programmes remain open to you whenever it makes sense.\n\n{sign}"
+      }
+    },
+    {
+      "id": "Training no decision",
+      "label": "No decision (stalled)",
+      "tone": "red",
+      "kind": "lost",
+      "weight": 1
+    },
+    {
+      "id": "Routed to public training",
+      "label": "Routed to public training",
+      "tone": "red",
+      "kind": "lost",
+      "weight": 1,
+      "opens": {
+        "stage": "Seat enquiry",
+        "by": [
+          "Nourhane"
+        ],
+        "keepValue": false
       }
     }
   ],
@@ -753,25 +810,6 @@
   },
   "docs": {
     "auto": {
-      "Invitations": [
-        {
-          "kind": "invitation",
-          "format": "pdf"
-        }
-      ],
-      "Registrations": [
-        {
-          "kind": "attendees",
-          "format": "xlsx",
-          "gate": false
-        }
-      ],
-      "Payment": [
-        {
-          "kind": "statement",
-          "format": "pdf"
-        }
-      ],
       "Drafting": [
         {
           "kind": "proposal",
@@ -781,13 +819,6 @@
       "Lead qualified": [
         {
           "kind": "lead-brief",
-          "format": "docx",
-          "gate": false
-        }
-      ],
-      "Enquiry": [
-        {
-          "kind": "scoping-brief",
           "format": "docx",
           "gate": false
         }
@@ -809,10 +840,6 @@
       "Scoping": [
         {
           "kind": "proposal",
-          "format": "docx"
-        },
-        {
-          "kind": "handoff-summary",
           "format": "docx"
         }
       ],
@@ -906,26 +933,315 @@
           "kind": "statement",
           "format": "pdf"
         }
+      ],
+      "Training needs analysis": [
+        {
+          "kind": "tna-intake",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Training proposal": [
+        {
+          "kind": "exec-summary",
+          "format": "pptx"
+        }
+      ],
+      "Training negotiation": [
+        {
+          "kind": "commercial-schedule",
+          "format": "docx"
+        }
+      ],
+      "Training closing": [
+        {
+          "kind": "delivery-handoff",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Diagnostic discovery": [
+        {
+          "kind": "discovery-summary",
+          "format": "docx"
+        }
+      ],
+      "Consultancy presentation": [
+        {
+          "kind": "champion-one-pager",
+          "format": "pptx"
+        }
+      ],
+      "Consultancy negotiation": [
+        {
+          "kind": "mutual-action-plan",
+          "format": "docx"
+        }
+      ],
+      "Consultancy closing": [
+        {
+          "kind": "kickoff-handoff",
+          "format": "docx",
+          "gate": false
+        }
+      ],
+      "Solution design": [
+        {
+          "kind": "scope-approach-brief",
+          "format": "docx"
+        }
       ]
     }
   },
   "pipeline": {
     "id": "accounts",
-    "name": "Key accounts",
+    "name": "Corporate training sales",
     "lead": "Mariana",
     "team": [
       "Karim",
       "Nour",
       "Meshal"
     ],
-    "about": "Corporate training and consultancy deals, from the first enquiry to payment.",
+    "about": "B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need Mariana and Dr. Hady.",
     "terms": {
       "course": true,
-      "attendees": true,
-      "pillar": true
+      "attendees": false,
+      "pillar": false,
+      "item": "training deal",
+      "items": "training deals",
+      "titleLabel": "Programme",
+      "valueLabel": "Deal value",
+      "valueRequired": false
     }
   },
   "pipelines": [
+    {
+      "id": "consultancy-sales",
+      "name": "Consultancy sales",
+      "lead": "Mariana",
+      "team": [
+        "Karim",
+        "Nour",
+        "Meshal"
+      ],
+      "about": "Consultancy opportunities from prospecting to a signed MSA and SOW: a screening gate, a diagnostic discovery (MEDDPICC), co-design with Elias, a live proposal presentation, negotiation without cutting rates, and a clean handoff. Proposals are never emailed blind.",
+      "terms": {
+        "item": "consultancy opportunity",
+        "items": "consultancy opportunities",
+        "titleLabel": "Engagement",
+        "companyLabel": "Company",
+        "valueLabel": "Fee (estimate)",
+        "valueRequired": false,
+        "course": false,
+        "attendees": false,
+        "pillar": false
+      },
+      "stages": [
+        {
+          "id": "Consultancy prospecting",
+          "label": "Targeting & prospecting",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 2,
+          "job": {
+            "title": "Finding the opening",
+            "prompt": "Consultancy prospect {company}: \"{title}\". In ONE short sentence (max 24 words) say the business trigger (growth, leadership transition, merger, nationalisation, restructuring) and the outreach angle.",
+            "fallback": "Planning outreach to {company} anchored to a business trigger, not a service brochure."
+          },
+          "by": [
+            "Karim",
+            "Nour",
+            "Meshal",
+            "Rita"
+          ],
+          "sla": "Ongoing",
+          "forecast": 5
+        },
+        {
+          "id": "Consultancy qualification",
+          "label": "Qualification (screening gate)",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 3,
+          "job": {
+            "title": "Screening the opportunity",
+            "prompt": "Screening call for {company}: \"{title}\". In ONE short sentence (max 24 words) say the trigger event, budget awareness, authority, need and timeline, and the lead source. If not ready it goes back to Leya for nurture.",
+            "fallback": "Screening {company} on trigger, budget, authority, need and timeline; the lead source is recorded."
+          },
+          "by": [
+            "Karim",
+            "Nour",
+            "Meshal"
+          ],
+          "sla": "48 hours from reply",
+          "forecast": 15,
+          "email": {
+            "goal": "a short email confirming the screening outcome and booking the diagnostic discovery call with a clear agenda",
+            "subject": "Next step: {titleLower}",
+            "body": "Dear {first},\n\nThank you for the conversation about \"{title}\". The next step is a diagnostic discovery meeting (45 to 60 minutes) with our consultancy lead, so we understand the root cause, what it costs to do nothing and who needs to be involved.\n\nI will send an agenda in advance. Which day works for you?\n\n{sign}"
+          }
+        },
+        {
+          "id": "Diagnostic discovery",
+          "label": "Diagnostic discovery",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 4,
+          "job": {
+            "title": "Running the discovery",
+            "prompt": "Diagnostic discovery for {company}: \"{title}\". In ONE short sentence (max 24 words) say the metrics, economic buyer, decision criteria and process, pain, champion and competition still to confirm, and the next-step date to book.",
+            "fallback": "Discovery for {company}: MEDDPICC mapped, next step booked, one-page summary due within 24 hours."
+          },
+          "by": [
+            "Karim",
+            "Nour",
+            "Meshal"
+          ],
+          "sla": "1 to 2 weeks",
+          "forecast": 30,
+          "email": {
+            "goal": "the one-page discovery summary email confirming their goals, pain points and the agreed next step in their own words",
+            "subject": "Discovery summary: {title}",
+            "body": "Dear {first},\n\nThank you for your time. As promised, here is a one-page summary of what we heard: your goals, the pain points and the agreed next step for \"{title}\".\n\nPlease let me know if anything should be corrected.\n\n{sign}"
+          }
+        },
+        {
+          "id": "Solution co-design",
+          "label": "Solution co-design & value hypothesis",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 3,
+          "job": {
+            "title": "Co-designing the solution",
+            "prompt": "Solution co-design for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is with Elias (concept, governance, ballpark fee) and the co-design review to hold with the champion.",
+            "fallback": "The brief is with Elias for the concept and ballpark fee; a co-design review with the champion comes next."
+          },
+          "by": [
+            "Karim",
+            "Nour",
+            "Meshal"
+          ],
+          "sla": "1 to 2 weeks",
+          "forecast": 50,
+          "opens": {
+            "stage": "Brief check",
+            "by": [
+              "Elias"
+            ]
+          }
+        },
+        {
+          "id": "Consultancy presentation",
+          "label": "Proposal & executive presentation",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 4,
+          "job": {
+            "title": "Presenting the proposal",
+            "prompt": "Consultancy proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say the two commercial options (retainer or milestone) and the live presentation to hold with the economic buyer.",
+            "fallback": "Presenting the proposal live to the economic buyer with two options and a one-page summary for the champion."
+          },
+          "by": [
+            "Karim",
+            "Nour",
+            "Meshal"
+          ],
+          "sla": "5 to 7 business days",
+          "forecast": 65
+        },
+        {
+          "id": "Consultancy negotiation",
+          "label": "Negotiation & objection resolution",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 4,
+          "job": {
+            "title": "Resolving objections",
+            "prompt": "Negotiation for {company}: \"{title}\". In ONE short sentence (max 24 words) say the open objections and how to de-risk (phased rollout, paid pilot, milestones) rather than cutting rates. Over 10% needs Mariana and Dr. Hady.",
+            "fallback": "Resolving objections by de-risking, not discounting; a mutual action plan is agreed."
+          },
+          "by": [
+            "Karim",
+            "Nour",
+            "Meshal"
+          ],
+          "sla": "1 to 3 weeks",
+          "forecast": 85
+        },
+        {
+          "id": "Consultancy closing",
+          "label": "Closing & delivery handoff",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 3,
+          "job": {
+            "title": "Closing and handing over",
+            "prompt": "Closing for {company}: \"{title}\". In ONE short sentence (max 24 words) say the MSA and SOW status, the mobilisation invoice and the handoff to Elias, plus the win or loss reason to log.",
+            "fallback": "MSA and SOW signed, mobilisation invoice raised, handoff to Elias prepared, kickoff in 7 to 10 days."
+          },
+          "by": [
+            "Karim",
+            "Nour",
+            "Meshal"
+          ],
+          "sla": "5 to 10 business days",
+          "forecast": 100
+        },
+        {
+          "id": "Consultancy signed",
+          "label": "Signed (MSA and SOW)",
+          "tone": "green",
+          "kind": "won",
+          "weight": 6,
+          "forecast": 100,
+          "opens": {
+            "stage": "Invoice due",
+            "by": [
+              "Jad"
+            ],
+            "titlePrefix": "Mobilization invoice: "
+          },
+          "email": {
+            "goal": "a short thank-you email confirming the signed agreement and the steering committee kickoff",
+            "subject": "Welcome: {title}",
+            "body": "Dear {first},\n\nThank you for choosing Standards for \"{title}\". We have the signed agreement and will schedule the steering committee kickoff within the next 7 to 10 business days.\n\nWe look forward to working with {company}.\n\n{sign}"
+          }
+        },
+        {
+          "id": "Consultancy declined",
+          "label": "Declined",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 2,
+          "email": {
+            "goal": "a gracious email accepting the decision and keeping the door open",
+            "subject": "About {titleLower}",
+            "body": "Dear {first},\n\nThank you for considering Standards for \"{title}\". We understand this is not the right moment.\n\nWe would be glad to stay in touch and to share what we learn from similar organisations.\n\n{sign}"
+          }
+        },
+        {
+          "id": "Consultancy no decision",
+          "label": "No decision (stalled)",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        },
+        {
+          "id": "Back to nurture",
+          "label": "Not ready: back to nurture",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1,
+          "opens": {
+            "stage": "Lead found",
+            "by": [
+              "Leya"
+            ],
+            "keepValue": false
+          }
+        }
+      ]
+    },
     {
       "id": "leads",
       "name": "Lead generation",
@@ -934,7 +1250,7 @@
         "Leya",
         "Omar"
       ],
-      "about": "Building lists, reaching out, scoring and routing leads: public training goes to Nourhane, corporate and consultancy go to the key-account rep for the country.",
+      "about": "Building lists, reaching out, scoring and routing leads: public training goes to Nourhane, consultancy and corporate training go to the key-account rep for the country.",
       "stages": [
         {
           "id": "Lead found",
@@ -996,7 +1312,19 @@
               "keepValue": false
             },
             {
-              "stage": "Enquiry",
+              "when": {
+                "pillar": "consultancy"
+              },
+              "stage": "Consultancy qualification",
+              "byCountry": true,
+              "by": [
+                "Karim",
+                "Nour",
+                "Meshal"
+              ]
+            },
+            {
+              "stage": "Training qualification",
               "byCountry": true,
               "by": [
                 "Karim",
@@ -1031,30 +1359,30 @@
       "team": [
         "Hana"
       ],
-      "about": "Tailored training proposals written from a sales brief, checked against the brand and handed back to the seller.",
+      "about": "Training proposals for the corporate sales process: validate the TNA brief, outline with R&D and hold a trainer with Ramzi, draft, check the brand, then Mariana checks the margin. Handed back to the seller, never sent to the client directly.",
       "stages": [
         {
           "id": "Brief received",
-          "label": "Brief check",
+          "label": "TNA brief check",
           "tone": "blue",
           "kind": "open",
           "weight": 1,
           "job": {
             "title": "Checking the brief",
-            "prompt": "A proposal brief for {company}: \"{title}\". In ONE short sentence (max 24 words) say whether audience, pain point, format, duration, language and dates are all given, and what to ask the seller.",
-            "fallback": "Checking the brief from {company} and asking the seller about anything missing."
+            "prompt": "A TNA brief for {company}: \"{title}\". In ONE short sentence (max 24 words) say whether the performance gap, audience, success measure, format, language and dates are all given, and what to ask the seller.",
+            "fallback": "Checking the TNA brief from {company} and asking the seller about anything missing."
           }
         },
         {
           "id": "Outline",
-          "label": "Outline & trainer",
+          "label": "Outline & trainer hold",
           "tone": "violet",
           "kind": "open",
           "weight": 1,
           "job": {
             "title": "Outlining the programme",
-            "prompt": "Outline for {company}: \"{title}\". In ONE short sentence (max 24 words) say the module structure from R&D and the trainer who fits.",
-            "fallback": "Outlining \"{titleLower}\" with R&D and confirming a trainer with partner relations."
+            "prompt": "Outline for {company}: \"{title}\". In ONE short sentence (max 24 words) say the standard or custom outline (with R&D) and the trainer Ramzi should hold, with a backup for flagship accounts.",
+            "fallback": "Outlining \"{titleLower}\" with R&D and asking Ramzi to hold a qualified trainer."
           }
         },
         {
@@ -1065,9 +1393,10 @@
           "weight": 1,
           "job": {
             "title": "Drafting the proposal",
-            "prompt": "Drafting the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say what the proposal covers. Fees only from the approved price, never invented.",
-            "fallback": "Drafting the proposal for {company} with objectives, curriculum, trainer and approved fee."
-          }
+            "prompt": "Drafting the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say what the proposal covers, with two options if possible. Fees only from the approved price, never invented.",
+            "fallback": "Drafting the proposal for {company} with objectives, curriculum, trainer, logistics and two investment options."
+          },
+          "advancesParent": true
         },
         {
           "id": "Quality check",
@@ -1082,11 +1411,29 @@
           }
         },
         {
+          "id": "Margin check",
+          "label": "Margin & terms check",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Checking margin and terms",
+            "prompt": "Margin check for the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say whether the fee covers the trainer, travel and materials at the target margin, and whether the payment terms are standard.",
+            "fallback": "Checking trainer fee, travel and margin and the payment terms before the proposal is released."
+          },
+          "by": [
+            "Mariana"
+          ]
+        },
+        {
           "id": "Proposal ready",
           "label": "Ready for sales",
           "tone": "green",
           "kind": "won",
-          "weight": 1
+          "weight": 1,
+          "by": [
+            "Hana"
+          ]
         },
         {
           "id": "Proposal dropped",
@@ -1113,7 +1460,7 @@
       "team": [
         "Elias"
       ],
-      "about": "Consultancy briefs, proposals, delivery and closeout. Proposals go back to the seller, never straight to the client.",
+      "about": "The consultancy team behind the sales process: check the brief, co-design the solution and write the proposal, margin review by Mariana, then delivery and closeout once sales wins. Proposals go back to the seller, never straight to the client.",
       "stages": [
         {
           "id": "Brief check",
@@ -1128,6 +1475,18 @@
           }
         },
         {
+          "id": "Solution design",
+          "label": "Solution co-design",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Co-designing the solution",
+            "prompt": "Co-design for {company}: \"{title}\". In ONE short sentence (max 24 words) say the phased pillars, governance (steering committee and working group), RACI and a ballpark fee range for the champion.",
+            "fallback": "Drafting the concept: phased pillars, governance, timeline and a ballpark fee range."
+          }
+        },
+        {
           "id": "Scoping",
           "label": "Proposal drafting",
           "tone": "violet",
@@ -1138,7 +1497,22 @@
             "prompt": "Consultancy proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say the diagnostic context, phases, governance and the approach. Fees only from the approved price.",
             "fallback": "Drafting the consultancy proposal for {company} with phases, workplan and governance."
           },
-          "opens": []
+          "advancesParent": true
+        },
+        {
+          "id": "Margin review",
+          "label": "Margin review",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Reviewing margin",
+            "prompt": "Margin review for the consultancy proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say consultant day rates, travel and expense clauses, tax and any partner commission buffer.",
+            "fallback": "Checking consultant day rates, expenses, tax and any partner commission before the proposal is presented."
+          },
+          "by": [
+            "Mariana"
+          ]
         },
         {
           "id": "With sales",
@@ -1149,7 +1523,10 @@
           "waits": true,
           "reports": true,
           "onParentWon": "Consultancy delivery",
-          "onParentLost": "Consultancy dropped"
+          "onParentLost": "Consultancy dropped",
+          "by": [
+            "Elias"
+          ]
         },
         {
           "id": "Consultancy delivery",
@@ -1161,7 +1538,10 @@
             "title": "Running the project",
             "prompt": "Consultancy project for {company}: \"{title}\". In ONE short sentence (max 24 words) say the current phase, the next tollgate, any risk, and any scope change needing a change request.",
             "fallback": "Project for {company} is under way; tollgate and RAID log updated."
-          }
+          },
+          "by": [
+            "Elias"
+          ]
         },
         {
           "id": "Consultancy sign-off",
@@ -1173,14 +1553,20 @@
             "title": "Closing out the project",
             "prompt": "Closeout of the project for {company}: \"{title}\". In ONE short sentence (max 24 words) say what was signed off, adoption recommendations and the follow-on opportunity for sales.",
             "fallback": "Preparing the closeout pack for {company} with sign-off and Phase 2 opportunities."
-          }
+          },
+          "by": [
+            "Elias"
+          ]
         },
         {
           "id": "Consultancy done",
           "label": "Closed out",
           "tone": "green",
           "kind": "won",
-          "weight": 1
+          "weight": 1,
+          "by": [
+            "Elias"
+          ]
         },
         {
           "id": "Consultancy dropped",
@@ -1336,6 +1722,103 @@
         "attendees": true,
         "pillar": false
       }
+    },
+    {
+      "id": "enrollments",
+      "name": "Public enrollments",
+      "lead": "Mariana",
+      "team": [
+        "Nourhane"
+      ],
+      "about": "Selling seats on public programmes: answer the inquiry, qualify it, register the participant, invoice, and hand the confirmed participant to the programme manager. Custom corporate needs go to the owning key-account rep.",
+      "terms": {
+        "item": "enrollment",
+        "items": "enrollments",
+        "titleLabel": "Programme and seats",
+        "companyLabel": "Company (optional)",
+        "companyRequired": false,
+        "valueLabel": "Revenue",
+        "valueRequired": false,
+        "course": true,
+        "attendees": true,
+        "seatType": true
+      },
+      "stages": [
+        {
+          "id": "Seat enquiry",
+          "label": "Inquiry",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Answering the inquiry",
+            "prompt": "Public programme inquiry from {company}: \"{title}\". In ONE short sentence (max 24 words) say which programme fits, the next cohort and published price to share. Never offer a discount.",
+            "fallback": "Answering the inquiry about \"{titleLower}\" with programme details and the published price."
+          }
+        },
+        {
+          "id": "Seat qualified",
+          "label": "Qualified",
+          "tone": "violet",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Qualifying the lead",
+            "prompt": "Qualify the inquiry \"{title}\" from {company}. In ONE short sentence (max 24 words) say the seats, city or format, language, timeline and whether it is self-funded or company-sponsored.",
+            "fallback": "Qualifying the inquiry: seats, city, language, timeline and who pays."
+          },
+          "opens": [
+            {
+              "when": {
+                "seatType": "group"
+              },
+              "stage": "Brief received",
+              "by": [
+                "Hana"
+              ],
+              "titlePrefix": "Group proposal: "
+            }
+          ]
+        },
+        {
+          "id": "Seat registered",
+          "label": "Registered",
+          "tone": "amber",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Registering the participant",
+            "prompt": "Register for \"{title}\". In ONE short sentence (max 24 words) say the registration status and any special requirements to pass to the programme manager.",
+            "fallback": "Registering the participant for \"{titleLower}\" and preparing the handoff to the programme manager."
+          }
+        },
+        {
+          "id": "Seat invoiced",
+          "label": "Invoiced",
+          "tone": "blue",
+          "kind": "open",
+          "weight": 1,
+          "job": {
+            "title": "Collecting payment",
+            "prompt": "Payment for \"{title}\". In ONE short sentence (max 24 words) say the invoice status and what is pending before the cohort starts. Never confirm a seat as paid without checking.",
+            "fallback": "Invoice sent for \"{titleLower}\"; following up payment before the cohort starts."
+          }
+        },
+        {
+          "id": "Seat enrolled",
+          "label": "Paid & handed to programme manager",
+          "tone": "green",
+          "kind": "won",
+          "weight": 1
+        },
+        {
+          "id": "Seat lost",
+          "label": "Not enrolled",
+          "tone": "red",
+          "kind": "lost",
+          "weight": 1
+        }
+      ]
     },
     {
       "id": "content",
@@ -1664,103 +2147,6 @@
         "companyRequired": false,
         "email": false
       }
-    },
-    {
-      "id": "enrollments",
-      "name": "Public enrollments",
-      "lead": "Mariana",
-      "team": [
-        "Nourhane"
-      ],
-      "about": "Selling seats on public programmes: answer the inquiry, qualify it, register the participant, invoice, and hand the confirmed participant to the programme manager. Custom corporate needs go to the owning key-account rep.",
-      "terms": {
-        "item": "enrollment",
-        "items": "enrollments",
-        "titleLabel": "Programme and seats",
-        "companyLabel": "Company (optional)",
-        "companyRequired": false,
-        "valueLabel": "Revenue",
-        "valueRequired": false,
-        "course": true,
-        "attendees": true,
-        "seatType": true
-      },
-      "stages": [
-        {
-          "id": "Seat enquiry",
-          "label": "Inquiry",
-          "tone": "blue",
-          "kind": "open",
-          "weight": 1,
-          "job": {
-            "title": "Answering the inquiry",
-            "prompt": "Public programme inquiry from {company}: \"{title}\". In ONE short sentence (max 24 words) say which programme fits, the next cohort and published price to share. Never offer a discount.",
-            "fallback": "Answering the inquiry about \"{titleLower}\" with programme details and the published price."
-          }
-        },
-        {
-          "id": "Seat qualified",
-          "label": "Qualified",
-          "tone": "violet",
-          "kind": "open",
-          "weight": 1,
-          "job": {
-            "title": "Qualifying the lead",
-            "prompt": "Qualify the inquiry \"{title}\" from {company}. In ONE short sentence (max 24 words) say the seats, city or format, language, timeline and whether it is self-funded or company-sponsored.",
-            "fallback": "Qualifying the inquiry: seats, city, language, timeline and who pays."
-          },
-          "opens": [
-            {
-              "when": {
-                "seatType": "group"
-              },
-              "stage": "Brief received",
-              "by": [
-                "Hana"
-              ],
-              "titlePrefix": "Group proposal: "
-            }
-          ]
-        },
-        {
-          "id": "Seat registered",
-          "label": "Registered",
-          "tone": "amber",
-          "kind": "open",
-          "weight": 1,
-          "job": {
-            "title": "Registering the participant",
-            "prompt": "Register for \"{title}\". In ONE short sentence (max 24 words) say the registration status and any special requirements to pass to the programme manager.",
-            "fallback": "Registering the participant for \"{titleLower}\" and preparing the handoff to the programme manager."
-          }
-        },
-        {
-          "id": "Seat invoiced",
-          "label": "Invoiced",
-          "tone": "blue",
-          "kind": "open",
-          "weight": 1,
-          "job": {
-            "title": "Collecting payment",
-            "prompt": "Payment for \"{title}\". In ONE short sentence (max 24 words) say the invoice status and what is pending before the cohort starts. Never confirm a seat as paid without checking.",
-            "fallback": "Invoice sent for \"{titleLower}\"; following up payment before the cohort starts."
-          }
-        },
-        {
-          "id": "Seat enrolled",
-          "label": "Paid & handed to programme manager",
-          "tone": "green",
-          "kind": "won",
-          "weight": 1
-        },
-        {
-          "id": "Seat lost",
-          "label": "Not enrolled",
-          "tone": "red",
-          "kind": "lost",
-          "weight": 1
-        }
-      ]
     }
   ],
   "countries": {
@@ -2381,6 +2767,318 @@
           "fallback": "None recorded."
         }
       ]
+    },
+    "tna-intake": {
+      "label": "TNA intake form",
+      "title": "Training Needs Analysis: Intake Form",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "accounts"
+      ],
+      "sections": [
+        {
+          "heading": "Programme and cohort",
+          "fallback": "Topic, headcount, language, delivery format, location and target month to be confirmed with the client."
+        },
+        {
+          "heading": "Performance gap",
+          "fallback": "What employees do, or fail to do, that prompted this training. To be confirmed."
+        },
+        {
+          "heading": "Audience profile",
+          "fallback": "Seniority, department and prior exposure to the topic. To be confirmed."
+        },
+        {
+          "heading": "Success measure",
+          "fallback": "How success is measured: satisfaction, assessment, behaviour change or a business KPI. To be confirmed."
+        },
+        {
+          "heading": "Decision and procurement path",
+          "fallback": "Who holds the budget, and any RFP, vendor registration or multiple-quote rule. To be confirmed."
+        },
+        {
+          "heading": "Competition and alternatives",
+          "fallback": "Other providers, an internal academy, or waiting until next quarter. To be confirmed."
+        },
+        {
+          "heading": "Lead source and next step",
+          "fallback": "Direct, inbound or partner. The proposal walkthrough date to be booked before the call ends."
+        }
+      ]
+    },
+    "exec-summary": {
+      "label": "Executive summary slide",
+      "title": "Executive Summary",
+      "formats": [
+        "pptx",
+        "docx"
+      ],
+      "pipelines": [
+        "accounts"
+      ],
+      "sections": [
+        {
+          "heading": "Client context and objectives",
+          "fallback": "Context and objectives for {company} as agreed in the needs analysis. To be confirmed."
+        },
+        {
+          "heading": "Programme",
+          "fallback": "{title}. Outline, duration and trainer as in the proposal."
+        },
+        {
+          "heading": "Investment options",
+          "fallback": "Option A: core workshop. Option B: full application track. Fees as approved."
+        },
+        {
+          "heading": "Next step",
+          "fallback": "Confirm the preferred option and dates."
+        }
+      ]
+    },
+    "commercial-schedule": {
+      "label": "Commercial schedule",
+      "title": "Revised Commercial Schedule",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "accounts"
+      ],
+      "sections": [
+        {
+          "heading": "Cohort fee and options",
+          "fallback": "Fee per cohort or per day as approved. To be confirmed."
+        },
+        {
+          "heading": "Expenses",
+          "fallback": "Responsibility for flights, accommodation, local transport and VAT or withholding tax. To be confirmed."
+        },
+        {
+          "heading": "Cancellation and postponement",
+          "fallback": "Notice window, for example 14 to 21 days. To be confirmed."
+        },
+        {
+          "heading": "Payment schedule",
+          "fallback": "For example 50% on PO and 50% on completion. Any change needs Mariana, and Dr. Hady for strategic accounts."
+        },
+        {
+          "heading": "Delivery dates",
+          "fallback": "Mutually confirmed target dates. To be confirmed."
+        },
+        {
+          "heading": "Approvals",
+          "fallback": "Any discount above 10%, or different payment terms, requires Mariana and Dr. Hady Safa."
+        }
+      ]
+    },
+    "delivery-handoff": {
+      "label": "Delivery handoff",
+      "title": "Delivery Handoff",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "accounts"
+      ],
+      "sections": [
+        {
+          "heading": "Needs analysis notes",
+          "fallback": "Notes from the TNA call. To be confirmed."
+        },
+        {
+          "heading": "Participants and roles",
+          "fallback": "Participant list and roles. To be confirmed."
+        },
+        {
+          "heading": "Pre-training diagnostic",
+          "fallback": "Results, if any. To be confirmed."
+        },
+        {
+          "heading": "Client sensitivities",
+          "fallback": "Anything the trainer should know. To be confirmed."
+        },
+        {
+          "heading": "Venue and equipment",
+          "fallback": "Venue, audio-visual and materials. To be confirmed."
+        },
+        {
+          "heading": "Trainer assignment",
+          "fallback": "Trainer, backup and preparation deadline, with Ramzi."
+        },
+        {
+          "heading": "Partner attribution and follow-up",
+          "fallback": "If a partner brought the deal, the contract value is logged for commission. A 15 minute debrief is booked within 5 business days after delivery."
+        }
+      ]
+    },
+    "discovery-summary": {
+      "label": "Discovery summary",
+      "title": "Diagnostic Discovery Summary",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy-sales"
+      ],
+      "sections": [
+        {
+          "heading": "Goals and pain points",
+          "fallback": "In the client's own words. To be confirmed."
+        },
+        {
+          "heading": "Metrics and cost of inaction",
+          "fallback": "KPIs that will move and what it costs to do nothing. To be confirmed."
+        },
+        {
+          "heading": "Economic buyer and champion",
+          "fallback": "Who signs, and who sells Standards when we are not in the room. To be confirmed."
+        },
+        {
+          "heading": "Decision criteria and process",
+          "fallback": "Technical, cultural and commercial criteria; legal, procurement and board steps. To be confirmed."
+        },
+        {
+          "heading": "Competition",
+          "fallback": "Other firms, or handling it internally. To be confirmed."
+        },
+        {
+          "heading": "Agreed next step",
+          "fallback": "The booked date for the solution alignment session."
+        }
+      ]
+    },
+    "scope-approach-brief": {
+      "label": "Scope and approach brief",
+      "title": "Scope and Approach Brief",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Concept and phased pillars",
+          "fallback": "To be confirmed with the champion."
+        },
+        {
+          "heading": "Governance",
+          "fallback": "Steering committee and operational working group; RACI. To be confirmed."
+        },
+        {
+          "heading": "Timeline and client commitments",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Ballpark fee range",
+          "fallback": "Retainer or milestone model, to confirm budget alignment before the full proposal. To be confirmed."
+        }
+      ]
+    },
+    "champion-one-pager": {
+      "label": "Champion one-pager",
+      "title": "Champion One-Pager",
+      "formats": [
+        "pptx",
+        "docx"
+      ],
+      "pipelines": [
+        "consultancy-sales"
+      ],
+      "sections": [
+        {
+          "heading": "The problem",
+          "fallback": "In the client's words. To be confirmed."
+        },
+        {
+          "heading": "Return and phases",
+          "fallback": "Expected return and the phases of the engagement. To be confirmed."
+        },
+        {
+          "heading": "Fee and options",
+          "fallback": "Retainer or phased milestones, as approved."
+        }
+      ]
+    },
+    "mutual-action-plan": {
+      "label": "Mutual action plan",
+      "title": "Mutual Action Plan",
+      "formats": [
+        "docx",
+        "xlsx"
+      ],
+      "pipelines": [
+        "consultancy-sales"
+      ],
+      "sections": [
+        {
+          "heading": "Legal and procurement review",
+          "fallback": "Target date. To be confirmed."
+        },
+        {
+          "heading": "SOW sign-off",
+          "fallback": "Target date. To be confirmed."
+        },
+        {
+          "heading": "PO issuance",
+          "fallback": "Target date. To be confirmed."
+        },
+        {
+          "heading": "Kickoff announcement",
+          "fallback": "Within 7 to 10 business days of signing."
+        }
+      ]
+    },
+    "kickoff-handoff": {
+      "label": "Kickoff handoff",
+      "title": "Kickoff Handoff to Delivery",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy-sales"
+      ],
+      "sections": [
+        {
+          "heading": "Discovery notes and MEDDPICC file",
+          "fallback": "To be transferred from the discovery."
+        },
+        {
+          "heading": "Stakeholders and red lines",
+          "fallback": "Stakeholder politics and red lines. To be confirmed."
+        },
+        {
+          "heading": "Agreed KPIs",
+          "fallback": "To be confirmed."
+        },
+        {
+          "heading": "Partner attribution",
+          "fallback": "If a partner brought the deal, log the signed value for commission payout on collection."
+        },
+        {
+          "heading": "Win or loss reason",
+          "fallback": "Logged in the CRM and shared with marketing."
+        }
+      ]
     }
-  }
+  },
+  "stageRenames": {
+    "Enquiry": "Training qualification",
+    "Proposal": "Scoping & trainer hold",
+    "Planning": "Training proposal",
+    "Invitations": "Training negotiation",
+    "Registrations": "Training negotiation",
+    "Payment": "Training closing",
+    "Delivered": "Training won",
+    "Declined": "Training declined"
+  },
+  "attendeeStages": []
 }

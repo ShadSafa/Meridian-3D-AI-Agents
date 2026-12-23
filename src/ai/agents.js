@@ -1,6 +1,6 @@
 import { FLOOR_SEATS } from '../config'
 import { moveDeal } from '../crm'
-import { ALL_OPEN, LOST, PIPELINES, WON, companyOf, pipelineOfStage, stageOf } from '../data/crm'
+import { ALL_OPEN, LOST, PIPELINES, WON, companyOf, isLostStage, pipelineOfStage, stageOf } from '../data/crm'
 import { focusOf } from '../agentCfg'
 import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
@@ -14,6 +14,7 @@ import { findMember, getState, nextId, setState, toast, updateMember } from '../
 import { attendeeSummary } from '../lib/attendees'
 import { approveFile, autoDocuments, heldFiles } from '../docs/documents'
 import { draftEmail } from './email'
+import { reasonForClosing } from './closeReason'
 import { llm, online, persona, readTime, sleep } from './nova'
 
 const contactOf = (deal) => companyOf(deal.company).contact?.split(' ')[0] || 'there'
@@ -101,7 +102,9 @@ export async function runAgentTask(repId, dealId) {
   }
   if (idx === 0 && job.dropIf && new RegExp(`\\b(${job.dropIf})\\b`, 'i').test(text)) to = null
 
-  const entry = { id: nextId(), at: Date.now(), repId, dealId: deal.id, company: deal.company, title: job.title, text, from: deal.stage, to }
+  // Closing without a win: the rep says why (from what is on the card), so Reports can count the reasons.
+  const why = to && isLostStage(to) ? await reasonForClosing(deal, rep, text) : null
+  const entry = { id: nextId(), at: Date.now(), repId, dealId: deal.id, company: deal.company, title: job.title, text, from: deal.stage, to, ...(why?.reason ? { reason: why.reason, note: why.note } : {}) }
   bumpKpis(repId, 'worked', 1)
   updateMember(repId, { working: null, bubble: text.length > 170 ? `${text.slice(0, 167)}…` : text })
   setState((s) => ({
@@ -120,7 +123,7 @@ export async function runAgentTask(repId, dealId) {
     if (mode === 'approve') {
       setState((s) => ({ approvals: [entry, ...s.approvals].slice(0, 20) }))
       toast({ tone: 'info', title: `${rep.name} needs your approval`, body: `${deal.company}: ${deal.stage} → ${to}` })
-    } else moveDeal(deal.id, to, rep.name)
+    } else moveDeal(deal.id, to, rep.name, why?.reason ? { reason: why.reason, note: why.note } : {})
   }
   await sleep(readTime(text))
   updateMember(repId, { bubble: null })
@@ -144,7 +147,7 @@ export function approve(id, accept) {
     return
   }
   setState((s) => ({ approvals: s.approvals.filter((a) => a.id !== id) }))
-  if (accept) moveDeal(item.dealId, item.to, findMember(item.repId)?.name ?? 'rep')
+  if (accept) moveDeal(item.dealId, item.to, findMember(item.repId)?.name ?? 'rep', item.reason ? { reason: item.reason, note: item.note } : {})
 }
 
 const MAX_WORKING = 2

@@ -31,7 +31,7 @@ export function buildMap(pack) {
     const first = p.stages[0]
     const from = pipes.flatMap((q) => q.stages.filter((s) => rulesOf(s).some((o) => o.stage === first.id)).map((s) => ({ q, s })))[0]
     const made = []
-    out.push('| # | Step | Who | Needs | Produces | Handoff |', '| - | - | - | - | - | - |')
+    out.push('| # | Step | Who | Target and forecast | Needs | Produces | Handoff |', '| - | - | - | - | - | - | - |')
     p.stages.forEach((s, i) => {
       let needs = [...made]
       if (i === 0) needs = [from ? `Handoff note from "${from.s.label}" (${from.q.name})` : 'New card entered by a person', ...needs]
@@ -45,9 +45,10 @@ export function buildMap(pack) {
         const to = o.byCountry && !o.by ? 'by country' : (o.by ?? []).join(', ')
         return `Opens "${t?.s.label ?? o.stage}" in ${t?.p.name} for ${to}${o.when ? ` (only for ${Object.values(o.when).join(', ')})` : ''}${o.byPillar ? `; public training to ${o.byPillar.public?.join(', ')}` : ''}`
       })
+      if (s.advancesParent) hands.push('Moves the sales card on to its next step')
       if (s.waits) hands.push(`Waits for the sales card: won goes to "${stageOf(s.onParentWon)?.s.label}", lost goes to "${stageOf(s.onParentLost)?.s.label}"`)
       const kind = s.kind === 'won' ? ' (finished)' : s.kind === 'lost' ? ' (closed)' : ''
-      out.push(`| ${i + 1} | ${s.label}${kind}${s.job?.title ? `: ${s.job.title}` : ''} | ${who} | ${needs.join('; ') || 'none'} | ${makes.join('; ') || 'none'} | ${hands.join('; ') || ''} |`)
+      out.push(`| ${i + 1} | ${s.label}${kind}${s.job?.title ? `: ${s.job.title}` : ''} | ${who} | ${[s.sla, s.forecast && `${s.forecast}%`].filter(Boolean).join(', ')} | ${needs.join('; ') || 'none'} | ${makes.join('; ') || 'none'} | ${hands.join('; ') || ''} |`)
     })
     out.push('')
   }

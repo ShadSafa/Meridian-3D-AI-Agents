@@ -1,0 +1,267 @@
+import { useMemo, useState } from 'react'
+import { PIPELINES } from '../data/crm'
+import { KINDS } from '../docs/content'
+import { apiJson } from '../lib/http'
+import { newStep, pipelinesOf, validate } from '../pipelineEdits'
+import { PACK } from '../pack'
+import { pipelineLog } from '../pipelineLoad'
+import { toast, useStore } from '../store'
+
+// Pipeline editor (phase 1): the steps of one pipeline, who can do each, its AI task, the documents it makes,
+// the order, and adding or removing steps. Saved on the server and applied when the page reloads.
+const kindsFor = (pid) => Object.entries(KINDS).filter(([, v]) => !v.hidden && (!v.pipelines || v.pipelines.includes(pid)))
+const clone = (x) => JSON.parse(JSON.stringify(x))
+
+export default function PipelineEditor({ pipeline }) {
+  const deals = useStore((s) => s.deals)
+  const original = useMemo(() => pipelinesOf(PACK).find((p) => p.id === pipeline.id).def, [pipeline.id])
+  const [def, setDef] = useState(() => clone(original))
+  const [open, setOpen] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [problems, setProblems] = useState([])
+  const dirty = JSON.stringify(def) !== JSON.stringify(original)
+  const names = PACK.roster.map((m) => m.name)
+  const roleOf = (n) => PACK.roster.find((m) => m.name === n)?.role ?? ''
+  const cards = useMemo(() => {
+    const c = {}
+    for (const d of deals) c[d.stage] = (c[d.stage] ?? 0) + 1
+    return c
+  }, [deals])
+  const otherIds = useMemo(() => new Set(PIPELINES.filter((p) => p.id !== pipeline.id).flatMap((p) => p.ids)), [pipeline.id])
+  // Steps (here or in other pipelines) that hand cards to this step or wait on it.
+  const refsTo = (id) => {
+    const hits = (p, s) => [].concat(s.opens ?? []).some((o) => o.stage === id) || s.onParentWon === id || s.onParentLost === id
+    const others = PIPELINES.filter((p) => p.id !== pipeline.id).flatMap((p) => p.stages.filter((s) => hits(p, s)).map((s) => `${p.name} → ${s.label}`))
+    const own = def.stages.filter((s) => s.id !== id && hits(pipeline, s)).map((s) => `${def.name} → ${s.label}`)
+    return [...others, ...own]
+  }
+
+  const patchStage = (id, patch) => setDef((d) => ({ ...d, stages: d.stages.map((s) => (s.id === id ? { ...s, ...patch } : s)) }))
+  const patchJob = (id, patch) => setDef((d) => ({ ...d, stages: d.stages.map((s) => (s.id === id ? { ...s, job: { ...(s.job ?? {}), ...patch } } : s)) }))
+  const setDocs = (id, list) => setDef((d) => ({ ...d, docs: { ...d.docs, [id]: list } }))
+  const openSteps = def.stages.filter((s) => s.kind === 'open')
+  const ends = def.stages.filter((s) => s.kind !== 'open')
+  const setOpenSteps = (next) => setDef((d) => ({ ...d, stages: [...next, ...d.stages.filter((s) => s.kind !== 'open')] }))
+  const move = (i, dir) => {
+    const j = i + dir
+    if (j < 0 || j >= openSteps.length) return
+    const next = [...openSteps]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    setOpenSteps(next)
+  }
+  const add = () => {
+    const step = newStep('New step', new Set([...otherIds, ...def.stages.map((s) => s.id)]))
+    setOpenSteps([...openSteps, step])
+    setOpen(step.id)
+  }
+  const remove = (s) => {
+    const refs = refsTo(s.id)
+    if (cards[s.id]) return toast({ tone: 'info', title: 'Cannot remove this step', body: `${cards[s.id]} card(s) are in "${s.label}". Move them first.` })
+    if (refs.length) return toast({ tone: 'info', title: 'Cannot remove this step', body: `Another pipeline hands cards to it: ${refs.join(', ')}.` })
+    setOpenSteps(openSteps.filter((x) => x.id !== s.id))
+    setDef((d) => {
+      const docs = { ...d.docs }
+      delete docs[s.id]
+      return { ...d, docs }
+    })
+  }
+  const toggleWho = (s, n) => {
+    const by = new Set(s.by ?? [])
+    if (by.has(n)) by.delete(n)
+    else by.add(n)
+    patchStage(s.id, { by: [...by] })
+  }
+
+  const save = async () => {
+    const found = validate(def, { names: new Set(names), otherIds, kinds: KINDS, cards, before: original.stages.map((s) => s.id) })
+    setProblems(found)
+    if (found.length) return
+    setBusy(true)
+    try {
+      await apiJson('PUT', '/api/pipelines', { id: pipeline.id, def })
+      toast({ tone: 'info', title: 'Pipeline saved', body: 'Reloading so everyone works with the new steps.' })
+      setTimeout(() => window.location.reload(), 900)
+    } catch (err) {
+      setBusy(false)
+      setProblems([err.message])
+    }
+  }
+  const reset = async () => {
+    if (!window.confirm(`Put the original steps of "${pipeline.name}" back? Your edits to this pipeline are removed.`)) return
+    setBusy(true)
+    try {
+      await apiJson('PUT', '/api/pipelines', { id: pipeline.id, def: null })
+      window.location.reload()
+    } catch (err) {
+      setBusy(false)
+      setProblems([err.message])
+    }
+  }
+  const edited = pipelineLog.entries.some((e) => e.pipeline === pipeline.id && e.action === 'edit')
+  const last = pipelineLog.entries.find((e) => e.pipeline === pipeline.id)
+
+  const Step = ({ s, i }) => {
+    const isOpen = open === s.id
+    const fixed = s.kind !== 'open'
+    const docs = def.docs?.[s.id] ?? []
+    return (
+      <div className={`pe-step ${s.kind}${isOpen ? ' on' : ''}`}>
+        <div className="pe-row">
+          {!fixed && (
+            <span className="pe-move">
+              <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
+                ↑
+              </button>
+              <button type="button" aria-label="Move down" disabled={i === openSteps.length - 1} onClick={() => move(i, 1)}>
+                ↓
+              </button>
+            </span>
+          )}
+          <input className="pe-label" value={s.label} aria-label="Step name" onChange={(e) => patchStage(s.id, { label: e.target.value })} />
+          <span className="pe-kind">{s.kind === 'won' ? 'Finished' : s.kind === 'lost' ? 'Closed' : `Step ${i + 1}`}</span>
+          <span className="pe-sum">
+            {(s.by?.length ? s.by : pipeline.team ?? []).join(', ') || 'anyone'} · {docs.length} document{docs.length === 1 ? '' : 's'}
+            {cards[s.id] ? ` · ${cards[s.id]} card${cards[s.id] === 1 ? '' : 's'}` : ''}
+          </span>
+          <button type="button" className="btn ghost" onClick={() => setOpen(isOpen ? null : s.id)}>
+            {isOpen ? 'Close' : 'Edit'}
+          </button>
+        </div>
+        {isOpen && (
+          <div className="pe-body">
+            <h5>Who can do it</h5>
+            <div className="pe-who">
+              {names.map((n) => (
+                <label key={n} className={`pe-chip${(s.by ?? []).includes(n) ? ' on' : ''}`} title={roleOf(n)}>
+                  <input type="checkbox" checked={(s.by ?? []).includes(n)} onChange={() => toggleWho(s, n)} />
+                  {n}
+                </label>
+              ))}
+            </div>
+            <small className="muted">Nobody ticked: anyone on the pipeline team. Several ticked: the least busy takes it.</small>
+            {s.kind === 'open' && !s.waits && (
+              <>
+                <h5>AI task</h5>
+                <label>
+                  <span>Shown while it works</span>
+                  <input value={s.job?.title ?? ''} onChange={(e) => patchJob(s.id, { title: e.target.value })} />
+                </label>
+                <label>
+                  <span>Instruction to the AI (use {'{company}'}, {'{title}'}, {'{titleLower}'})</span>
+                  <textarea rows={3} value={s.job?.prompt ?? ''} onChange={(e) => patchJob(s.id, { prompt: e.target.value })} />
+                </label>
+                <label>
+                  <span>Sentence used when the AI is offline</span>
+                  <input value={s.job?.fallback ?? ''} onChange={(e) => patchJob(s.id, { fallback: e.target.value })} />
+                </label>
+              </>
+            )}
+            {s.waits && <p className="muted">This step waits for another card. Its handoff rules can be changed in a later version.</p>}
+            <h5>Documents made at this step</h5>
+            {docs.map((d, k) => (
+              <div key={k} className="pe-doc">
+                <select value={d.kind} onChange={(e) => setDocs(s.id, docs.map((x, n) => (n === k ? { ...x, kind: e.target.value, format: KINDS[e.target.value].formats[0] } : x)))}>
+                  {kindsFor(pipeline.id).map(([key, v]) => (
+                    <option key={key} value={key}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+                <select value={d.format} onChange={(e) => setDocs(s.id, docs.map((x, n) => (n === k ? { ...x, format: e.target.value } : x)))}>
+                  {(KINDS[d.kind]?.formats ?? []).map((f) => (
+                    <option key={f} value={f}>
+                      {f.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+                <label className="pe-gate">
+                  <input type="checkbox" checked={d.gate !== false} onChange={(e) => setDocs(s.id, docs.map((x, n) => (n === k ? { ...x, gate: e.target.checked } : x)))} />
+                  Wait for my approval
+                </label>
+                <button type="button" className="btn ghost" onClick={() => setDocs(s.id, docs.filter((_, n) => n !== k))}>
+                  Remove
+                </button>
+              </div>
+            ))}
+            <button type="button" className="btn ghost" onClick={() => setDocs(s.id, [...docs, { kind: kindsFor(pipeline.id)[0][0], format: kindsFor(pipeline.id)[0][1].formats[0], gate: true }])}>
+              Add a document
+            </button>
+            {!fixed && (
+              <div className="pe-danger">
+                <button type="button" className="btn ghost" onClick={() => remove(s)}>
+                  Remove this step
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="pe">
+      <p className="pmap-note">
+        Edit the steps of <b>{pipeline.name}</b>. Changes are saved for everyone and the page reloads. Cards keep their place when you rename a step; a step with cards in it cannot be removed.
+        {last ? ` Last change: ${last.action === 'reset' ? 'reset' : 'edit'} by ${last.by}, ${new Date(last.at).toLocaleString()}.` : ''}
+      </p>
+      <div className="form-grid">
+        <label>
+          <span>Pipeline name</span>
+          <input value={def.name} onChange={(e) => setDef({ ...def, name: e.target.value })} />
+        </label>
+        <label>
+          <span>Lead and approver</span>
+          <select value={def.lead} onChange={(e) => setDef({ ...def, lead: e.target.value })}>
+            {[...new Set([PACK.head.name, def.lead, ...names].filter(Boolean))].map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+        <label className="span-2">
+          <span>Description</span>
+          <input value={def.about} onChange={(e) => setDef({ ...def, about: e.target.value })} />
+        </label>
+      </div>
+      <h5 className="pe-h">Pipeline team</h5>
+      <div className="pe-who">
+        {names.map((n) => (
+          <label key={n} className={`pe-chip${def.team.includes(n) ? ' on' : ''}`} title={roleOf(n)}>
+            <input type="checkbox" checked={def.team.includes(n)} onChange={() => setDef({ ...def, team: def.team.includes(n) ? def.team.filter((x) => x !== n) : [...def.team, n] })} />
+            {n}
+          </label>
+        ))}
+      </div>
+      <h5 className="pe-h">Steps</h5>
+      {openSteps.map((s, i) => (
+        <Step key={s.id} s={s} i={i} />
+      ))}
+      <button type="button" className="btn light" onClick={add}>
+        + Add a step
+      </button>
+      {ends.map((s) => (
+        <Step key={s.id} s={s} i={def.stages.indexOf(s)} />
+      ))}
+      {problems.length > 0 && (
+        <ul className="pe-problems" role="alert">
+          {problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+      <div className="pe-actions">
+        <button type="button" className="btn dark" disabled={!dirty || busy} onClick={save}>
+          {busy ? 'Saving…' : 'Save changes'}
+        </button>
+        <button type="button" className="btn ghost" disabled={!dirty || busy} onClick={() => setDef(clone(original))}>
+          Discard changes
+        </button>
+        {edited && (
+          <button type="button" className="btn ghost" disabled={busy} onClick={reset}>
+            Reset to the original steps
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

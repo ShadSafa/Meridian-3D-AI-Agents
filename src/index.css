@@ -5456,3 +5456,24 @@ input.narrow { width: 64px; }
 .tpl-list li { flex-wrap: wrap; }
 .tpl-fields { flex-basis: 100%; font-size: 12px; opacity: .8; word-break: break-word; }
 .tpl-list select { max-width: 220px; }
+
+/* pipeline editor */
+.pe { display: grid; gap: 10px; max-width: 1000px; }
+.pe .form-grid label span, .pe-body label span { display: block; font-size: 12px; opacity: .7; margin-bottom: 2px; }
+.pe textarea, .pe input:not([type=checkbox]), .pe select { width: 100%; }
+.pe-h { margin: 8px 0 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
+.pe-step { border: 1px solid rgba(128,128,128,.3); border-radius: 12px; padding: 8px 10px; background: rgba(128,128,128,.06); }
+.pe-step.on { border-color: var(--gold, #C5A059); }
+.pe-step.won { border-left: 4px solid #2e9d62; } .pe-step.lost { border-left: 4px solid #c0504d; }
+.pe-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pe-row .pe-label { flex: 1; min-width: 160px; font-weight: 600; }
+.pe-move { display: inline-flex; flex-direction: column; gap: 2px; } .pe-move button { border: 0; background: rgba(128,128,128,.2); border-radius: 4px; cursor: pointer; line-height: 1; padding: 2px 6px; color: inherit; }
+.pe-kind { font-size: 11px; opacity: .6; text-transform: uppercase; } .pe-sum { font-size: 12px; opacity: .75; }
+.pe-body { margin-top: 10px; display: grid; gap: 8px; } .pe-body h5 { margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; }
+.pe-who { display: flex; flex-wrap: wrap; gap: 6px; }
+.pe-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: rgba(128,128,128,.18); cursor: pointer; font-size: 13px; }
+.pe-chip input { width: auto !important; } .pe-chip.on { background: var(--gold, #C5A059); color: #16203B; font-weight: 600; }
+.pe-doc { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .pe-doc select { width: auto !important; min-width: 120px; } .pe-gate { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; }
+.pe-gate input { width: auto !important; }
+.pe-problems { margin: 0; padding: 10px 10px 10px 26px; border-radius: 10px; background: rgba(192,80,77,.15); color: inherit; }
+.pe-actions { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -40,3 +40,7 @@ Country routing
 ## Keeping the process map current
 
 `docs/PIPELINE-MAP.md` lists every pipeline's steps, who can do each, the documents in and out, and the handoffs. It is generated from the pack: after changing stages, people, `opens`, `docs.auto` or `docTemplates`, run `npm run map` and commit the result. `npm test` fails if it is out of date. The same information shows in the app under Pipeline → Process map.
+
+## Editing pipelines in the app
+
+Pipeline tab → **Edit** (admins; anyone on a single-user install). You can rename steps, choose who can do each, change the AI task, choose the documents made at a step and whether they wait for approval, reorder open steps, and add or remove steps. Edits are saved on the server in `data/pipelines.json` (with a change log) and laid over the pack when the app starts (`src/pipelineEdits.js`, `src/pipelineLoad.js`), so the pack stays the default; "Reset to the original steps" removes the edits. A step that has cards, or that another pipeline hands cards to, cannot be removed. To make edits permanent in the pack, copy the step definitions from `data/pipelines.json` into `src/packs/<client>.json` and run `npm run map`. Handoff rules, pipeline words and new pipelines are not editable yet.

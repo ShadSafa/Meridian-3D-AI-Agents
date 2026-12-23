@@ -9,6 +9,8 @@ import { useNow } from '../../lib/useNow'
 import { openDeal, openModal, setState, useStore } from '../../store'
 import { Avatar, CompanyLogo } from '../bits'
 import Icon from '../Icon'
+import PipelineEditor from '../PipelineEditor'
+import { canEditPipelines } from '../../pipelineAccess'
 import ProcessMap from '../ProcessMap'
 
 function DealCard({ deal, owner, now, focused, drafts }) {
@@ -152,10 +154,17 @@ export default function Pipeline() {
         <button role="tab" aria-selected={mode === 'map'} className={mode === 'map' ? 'on' : ''} onClick={() => setMode('map')}>
           Process map
         </button>
+        {canEditPipelines() && (
+          <button role="tab" aria-selected={mode === 'edit'} className={mode === 'edit' ? 'on' : ''} onClick={() => setMode('edit')}>
+            Edit
+          </button>
+        )}
       </div>
       </div>
 
-      {mode === 'map' ? (
+      {mode === 'edit' ? (
+        <PipelineEditor key={line.id} pipeline={line} />
+      ) : mode === 'map' ? (
         <ProcessMap pipeline={line} />
       ) : (
       <div className="board" style={{ '--cols': line.ids.length }}>

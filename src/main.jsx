@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { loadClientConfig } from './clientConfig'
 import { initSession } from './session'
+import { loadPipelineEdits } from './pipelineLoad'
 
 // Client branding loads first, then we find out whether the Meridian server
 // (shared data, login) is there. Only then is App (and the store it imports)
@@ -16,6 +17,7 @@ loadClientConfig()
       const { default: Login } = await import('./Login.jsx')
       return render(<Login />)
     }
+    if (session.server) await loadPipelineEdits()
     const { default: App } = await import('./App.jsx')
     render(<App />)
   })

@@ -9,6 +9,7 @@ import { fetchDeals, hubspotCheck, hubspotInfo } from './hubspot.js'
 import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvents, sendCommand, webhookAllowed } from './adapter.js'
 import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm.js'
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
+import { readEdits, saveEdit } from './pipelines.js'
 import { MAX_TEMPLATE, integrationStatus, listTemplates, readTemplate, removeTemplate, saveTemplate, validTemplate } from './templates.js'
 import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
 import { budgetStatus, callLog, flush as flushUsage, priceTable, setBudget, summary as usageSummary } from './usage.js'
@@ -190,6 +191,18 @@ async function api(req, res, url) {
     if (req.method === 'DELETE') {
       removeFile(id)
       return send(res, 200, { ok: true })
+    }
+  }
+
+  // ---- pipeline edits (read by everyone signed in, written by admins) ----
+  if (url.pathname === '/api/pipelines') {
+    if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
+    if (req.method === 'GET') return send(res, 200, readEdits())
+    if (req.method === 'PUT') {
+      if (!budgetEditable(req)) return send(res, 403, { error: 'Only an admin can change pipelines.' })
+      if (req.headers['x-mhq'] !== '1') return send(res, 403, { error: 'Missing request header.' })
+      const body = await readJson(req, 400_000)
+      return send(res, 200, saveEdit(body.id, body.def ?? null, user?.name ?? user?.username ?? 'admin'))
     }
   }
 

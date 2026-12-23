@@ -1,6 +1,6 @@
 import { PACK, cap } from '../../pack'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { LOST, OPEN_STAGES, WON, isClosedStage } from '../../data/crm'
+import { LOST, OPEN_STAGES, SALES_PIPELINES, WON, isClosedStage } from '../../data/crm'
 import { approve } from '../../ai/agents'
 import { openEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
@@ -29,10 +29,12 @@ function RevenueCard() {
   const p = pipelineStats(deals)
   const shown = useAnimatedNumber(t.sales)
   const { prev } = revenueSeries(t, useMemo(() => monthlyCredits(deals), [deals]))
+  // Across every sales pipeline: the step before the last, the last step, and the finished cards.
+  const sum = (ids) => ids.reduce((a, id) => ({ count: a.count + p.get(id).count, value: a.value + p.get(id).value }), { count: 0, value: 0 })
   const stages = [
-    { stage: OPEN_STAGES[Math.max(0, OPEN_STAGES.length - 2)], note: 'Awaiting reply' },
-    { stage: OPEN_STAGES[OPEN_STAGES.length - 1], note: 'Closing soon' },
-    { stage: WON, note: 'Closed' },
+    { key: 'late', name: 'Awaiting reply', note: 'Second-to-last steps', ...sum(SALES_PIPELINES.map((x) => x.open[Math.max(0, x.open.length - 2)])) },
+    { key: 'last', name: 'Closing soon', note: 'Last steps', ...sum(SALES_PIPELINES.map((x) => x.open.at(-1))) },
+    { key: 'done', name: 'Closed', note: 'Finished', done: true, count: p.won.count, value: p.won.value },
   ]
 
   return (
@@ -65,18 +67,18 @@ function RevenueCard() {
       <div className="wallets">
         <div className="wallets-head">
           <b>Pipeline</b>
-          <span>Total {p.open.count} open {PACK.terms.items}</span>
+          <span>Total {p.open.count} open {PACK.terms.items} across the sales pipelines</span>
         </div>
         <div className="wallet-row">
-          {stages.map(({ stage, note }) => (
-            <button key={stage} className="wallet" onClick={() => setTab('pipeline')}>
-              <span className={`wallet-name tone-${stage === WON ? 'green' : 'amber'}`}>
+          {stages.map(({ key, name, note, done, count, value }) => (
+            <button key={key} className="wallet" onClick={() => setTab('pipeline')}>
+              <span className={`wallet-name tone-${done ? 'green' : 'amber'}`}>
                 <i />
-                {stage}
+                {name}
               </span>
-              <b>{fmtMetricShort(p.get(stage).value)}</b>
-              <small>{p.get(stage).count} {PACK.terms.items}</small>
-              <em className={stage === WON ? 'ok' : ''}>{note}</em>
+              <b>{fmtMetricShort(value)}</b>
+              <small>{count} {PACK.terms.items}</small>
+              <em className={done ? 'ok' : ''}>{note}</em>
             </button>
           ))}
         </div>

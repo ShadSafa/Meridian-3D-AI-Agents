@@ -86,6 +86,7 @@ export default function Pipeline() {
   const terms = termsOf(line)
   const now = useNow(10000)
   const stats = pipelineStats(deals)
+  const lineOpen = line.open.reduce((a, st) => ({ count: a.count + stats.get(st).count, value: a.value + stats.get(st).value }), { count: 0, value: 0 })
 
   useEffect(() => {
     if (!focusDeal) return
@@ -113,7 +114,7 @@ export default function Pipeline() {
           <p>
             {isMain ? (
               <>
-                {stats.open.count} open {terms.items} worth {fmtMetric(stats.open.value)} · drag a card to move it. Dropping on <b>{STAGE_LABEL[WON] ?? WON}</b> credits the {PACK.terms.worker} and they celebrate on the floor. {line.about}
+                {lineOpen.count} open {terms.items} worth {fmtMetric(lineOpen.value)} · drag a card to move it. Dropping on <b>{STAGE_LABEL[WON] ?? WON}</b> credits the {PACK.terms.worker} and they celebrate on the floor. {line.about}
               </>
             ) : (
               <>

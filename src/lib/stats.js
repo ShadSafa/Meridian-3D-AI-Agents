@@ -1,6 +1,6 @@
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
-import { OPEN_STAGES, SALES_LOSTS, SALES_WON, isSalesWon } from '../data/crm'
+import { SALES_LOSTS, SALES_OPEN, SALES_WON, isSalesWon } from '../data/crm'
 import { collectedOf, owedOf, realizedOf } from './attendees'
 import { PAST_REVENUE, PAST_TARGET } from '../data/team'
 let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
@@ -112,10 +112,11 @@ export function pipelineStats(deals) {
     byStage[d.stage] ??= { count: 0, value: 0 }
     byStage[d.stage].count++
     // Offices that track attendees: an open proposal's value is what is still to be collected.
-    byStage[d.stage].value += PACK.attendees && OPEN_STAGES.includes(d.stage) ? Math.max(0, d.value - collectedOf(d)) : d.value
+    byStage[d.stage].value += PACK.attendees && SALES_OPEN.includes(d.stage) ? Math.max(0, d.value - collectedOf(d)) : d.value
   }
   const get = (stage) => byStage[stage] ?? { count: 0, value: 0 }
-  const open = OPEN_STAGES.reduce(
+  // Open totals cover every sales pipeline, not only the main one (see SALES_PIPELINES).
+  const open = SALES_OPEN.reduce(
     (acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }),
     { count: 0, value: 0 },
   )
@@ -124,7 +125,7 @@ export function pipelineStats(deals) {
   const realized = (d) => realizedOf(d, d.stage, Boolean(PACK.attendees))
   const won = { count: SALES_WON.reduce((n, st) => n + get(st).count, 0), value: deals.filter((d) => isSalesWon(d.stage)).reduce((s, d) => s + realized(d), 0) }
   const collected = deals.reduce((s, d) => s + realized(d), 0)
-  const outstanding = PACK.attendees ? deals.filter((d) => OPEN_STAGES.includes(d.stage) || isSalesWon(d.stage)).reduce((s, d) => s + owedOf(d), 0) : 0
+  const outstanding = PACK.attendees ? deals.filter((d) => SALES_OPEN.includes(d.stage) || isSalesWon(d.stage)).reduce((s, d) => s + owedOf(d), 0) : 0
   return { get, open, won, lost, collected, outstanding, winRate: pctOf(won.count, won.count + lost.count) }
 }
 

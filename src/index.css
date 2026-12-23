@@ -5531,3 +5531,5 @@ input.narrow { width: 64px; }
 .approval-doc { overflow-x: hidden; overflow-y: auto; }
 .doc-preview table { table-layout: fixed; }
 .doc-preview .dp-meta { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.approval .open-card { cursor: pointer; }
+.approval .open-card:hover b { text-decoration: underline; }

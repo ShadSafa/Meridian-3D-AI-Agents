@@ -12,7 +12,7 @@ import { useNow } from '../../lib/useNow'
 import { barPath, niceMax } from '../../lib/chart'
 import { useAnimatedNumber } from '../../lib/useAnimatedNumber'
 import { useClickOutside } from '../../lib/useClickOutside'
-import { openModal, selectMember, setState, setTab, updateSettings, useStore } from '../../store'
+import { openDeal, openModal, selectMember, setState, setTab, updateSettings, useStore } from '../../store'
 import { Avatar, Card, CompanyLogo, Delta, StagePill } from '../bits'
 import { docsAtStage } from '../../docs/documents'
 import { HeldDocs } from '../DocPreview'
@@ -322,7 +322,7 @@ function WorkforceCard() {
             <div key={a.id} className="approval-wrap">
             <div className="approval">
               <Avatar name={rep(a.repId)?.name ?? '?'} color={rep(a.repId)?.color} size={26} />
-              <span className="grow" title={a.text}>
+              <span className="grow open-card" role="button" tabIndex={0} title="Open this card" onClick={() => openDeal(a.dealId)} onKeyDown={(e) => e.key === 'Enter' && openDeal(a.dealId)}>
                 <b>
                   {a.company}: {a.from} → {a.to}
                 </b>
@@ -356,7 +356,7 @@ function WorkforceCard() {
       <ul className="agent-log">
         {log.length === 0 && <li className="muted-row">{cap(PACK.terms.workers)} will start working their {PACK.terms.items} in a few seconds…</li>}
         {log.slice(0, 4).map((e) => (
-          <li key={e.id} onClick={() => (setTab('pipeline'), setState({ focusDeal: e.dealId }))} title="Open this deal in the pipeline">
+          <li key={e.id} onClick={() => (setTab('pipeline'), setState({ focusDeal: e.dealId }), openDeal(e.dealId))} title="Open this card">
             <Avatar name={rep(e.repId)?.name ?? '?'} color={rep(e.repId)?.color} size={28} />
             <span className="grow">
               <b>

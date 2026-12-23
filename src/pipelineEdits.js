@@ -21,9 +21,21 @@ export function pipelinesOf(pack) {
   return [{ id: pack.pipeline.id, def: make(pack.pipeline, pack.stages) }, ...(pack.pipelines ?? []).map((p) => ({ id: p.id, def: make(p, p.stages) }))]
 }
 
+// A saved edit may still use an old name of the head agent (pack.head.aka), for example "Hady" or "Dr. Hady".
+// Every text in it is brought up to date, so renaming the head agent does not leave stale names in saved pipelines.
+function renameHead(value, head) {
+  const names = (head?.aka ?? []).filter(Boolean)
+  if (!names.length || !head?.name) return value
+  const any = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  const doctor = new RegExp(`\\bDr\\.? (?:${any})(?: Safa)?\\b`, 'g')
+  const plain = new RegExp(`\\b(?:${any})\\b`, 'g')
+  const walk = (v) => (typeof v === 'string' ? v.replace(doctor, `the ${head.name}`).replace(plain, head.name) : Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v)
+  return walk(value)
+}
+
 // Lays saved edits over a pack (changes and returns it).
 export function applyEdits(pack, edits) {
-  const all = edits?.pipelines ?? {}
+  const all = Object.fromEntries(Object.entries(edits?.pipelines ?? {}).map(([id, def]) => [id, renameHead(def, pack.head)]))
   pack.docs = pack.docs ?? {}
   pack.docs.auto = pack.docs.auto ?? {}
   for (const [id, def] of Object.entries(all)) {

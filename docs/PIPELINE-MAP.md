@@ -6,7 +6,7 @@ Each step lists who can do it (the least busy of several takes it), the document
 
 ## Corporate training sales
 
-B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need Mariana and Dr. Hady.
+B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need Mariana and the CEO.
 
 Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), Nour (Key Account Executive KSA), Meshal (Key Account Executive UAE).
 
@@ -62,7 +62,7 @@ Lead and approver: **Mariana**. Team: Leya (Marketing & Lead Generation), Omar (
 
 Training proposals for the corporate sales process: validate the TNA brief, outline with R&D and hold a trainer with Ramzi, draft, check the brand, then Mariana checks the margin. Handed back to the seller, never sent to the client directly.
 
-Lead and approver: **Hady**. Team: Hana (Training Proposals Manager).
+Lead and approver: **CEO**. Team: Hana (Training Proposals Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -78,7 +78,7 @@ Lead and approver: **Hady**. Team: Hana (Training Proposals Manager).
 
 The consultancy team behind the sales process: check the brief, co-design the solution and write the proposal, margin review by Mariana, then delivery and closeout once sales wins. Proposals go back to the seller, never straight to the client.
 
-Lead and approver: **Hady**. Team: Elias (Consultancy Manager).
+Lead and approver: **CEO**. Team: Elias (Consultancy Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -96,7 +96,7 @@ Lead and approver: **Hady**. Team: Elias (Consultancy Manager).
 
 Public programmes and certification cohorts: plan, launch pack, seats, logistics and delivery, certificates and the wrap-up.
 
-Lead and approver: **Hady**. Team: Leen (Public Training Program Manager), Rita (Partners Relationship Manager), Rima (Certification & Exams Coordinator).
+Lead and approver: **CEO**. Team: Leen (Public Training Program Manager), Rita (Partners Relationship Manager), Rima (Certification & Exams Coordinator).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -143,7 +143,7 @@ Lead and approver: **Mariana**. Team: Omar (Marketing Manager), Yara (Content Cr
 
 Invoices, payment follow-up and collections.
 
-Lead and approver: **Hady**. Team: Jad (Accounting Manager).
+Lead and approver: **CEO**. Team: Jad (Accounting Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -155,9 +155,9 @@ Lead and approver: **Hady**. Team: Jad (Accounting Manager).
 
 ## Trainers & HR
 
-Recruiting, vetting, onboarding and calibrating trainers, consultants and team members. Approving a trainer or consultant for live client work is Dr. Hady's decision.
+Recruiting, vetting, onboarding and calibrating trainers, consultants and team members. Approving a trainer or consultant for live client work is the CEO's decision.
 
-Lead and approver: **Hady**. Team: Ramzi (HR Manager).
+Lead and approver: **CEO**. Team: Ramzi (HR Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -172,7 +172,7 @@ Lead and approver: **Hady**. Team: Ramzi (HR Manager).
 
 Curriculum, materials and research requests.
 
-Lead and approver: **Hady**. Team: Mohammed (Research and Development Manager).
+Lead and approver: **CEO**. Team: Mohammed (Research and Development Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |

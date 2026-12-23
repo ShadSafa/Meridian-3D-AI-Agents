@@ -151,7 +151,7 @@ export async function coach(memberId, { auto = false } = {}) {
 }
 
 // The coach's own rounds. Only when there is business: someone with an open card, not visited in the last hour.
-// The tip is the free built-in one; asking for coaching by hand (or through Hady) still uses the AI.
+// The tip is the free built-in one; asking for coaching by hand (or through the head agent) still uses the AI.
 export function coachSomeone() {
   const pool = coachCandidates({ members: getState().members, deals: getState().deals, openStages: ALL_OPEN, now: Date.now() })
     .sort((a, b) => a.sales / a.target - b.sales / b.target)

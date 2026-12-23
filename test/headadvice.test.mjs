@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseAdvice, ruleAdvice } from '../src/hadyCore.js'
+import { parseAdvice, ruleAdvice } from '../src/headAdviceCore.js'
 
 const allowed = { 'rates.dayRate': 'Consultant day rate (For example USD 1,200 per day)', 'rates.tax': 'Tax or VAT (x)', 'meddpicc.champion': 'Champion (x)' }
 

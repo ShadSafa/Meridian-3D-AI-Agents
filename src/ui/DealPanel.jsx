@@ -5,7 +5,7 @@ import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, updateDeal } from '../crm'
 import { requestMove } from '../closeFlow'
-import { askHady, applySuggestions } from '../ai/hady'
+import { askHead, applySuggestions } from '../ai/headAdvice'
 import { MEDDPICC } from '../meddpicc'
 import { RATES } from '../rates'
 import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isOpen, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
@@ -203,24 +203,24 @@ function Overview({ deal, owner, now, emails, ask }) {
           </button>
         )}
         {isOpen(deal.stage) && (
-          <button type="button" className="btn soft" disabled={deal.hady?.thinking} onClick={() => askHady(deal.id)}>
+          <button type="button" className="btn soft" disabled={deal.headAdvice?.thinking} onClick={() => askHead(deal.id)}>
             <Icon name="sparkle" size={16} />
-            {deal.hady?.thinking ? `${PACK.head.name} is thinking…` : deal.hady?.summary ? `Ask ${PACK.head.name} again` : `Ask ${PACK.head.name}`}
+            {deal.headAdvice?.thinking ? `${PACK.head.name} is thinking…` : deal.headAdvice?.summary ? `Ask ${PACK.head.name} again` : `Ask ${PACK.head.name}`}
           </button>
         )}
       </div>
-      {deal.hady?.summary && <HadyGuidance deal={deal} />}
+      {deal.headAdvice?.summary && <HeadGuidance deal={deal} />}
     </div>
   )
 }
 
-// Hady's guidance on this card: what he sees, what to do next, and values he suggests for empty fields (applied only when you press Use).
-function HadyGuidance({ deal }) {
-  const h = deal.hady
+// The head agent's guidance on this card: what he sees, what to do next, and values he suggests for empty fields (applied only when you press Use).
+function HeadGuidance({ deal }) {
+  const h = deal.headAdvice
   const now = useNow(30000)
   const stale = h.stage && h.stage !== deal.stage
   return (
-    <section className={`dp-hady${stale ? ' stale' : ''}`} aria-label={`${PACK.head.name}'s guidance`}>
+    <section className={`dp-head${stale ? ' stale' : ''}`} aria-label={`${PACK.head.name}'s guidance`}>
       <small>
         {PACK.head.name}'s guidance · {timeAgo(h.at, now)}
         {h.builtIn ? ' · built-in (the AI was not available)' : ''}
@@ -235,7 +235,7 @@ function HadyGuidance({ deal }) {
         </ol>
       )}
       {h.suggest?.length > 0 && (
-        <div className="dp-hady-suggest">
+        <div className="dp-head-suggest">
           <b>Suggested values</b>
           <small>Starting points to check, not facts. Nothing is saved until you press Use.</small>
           <ul>

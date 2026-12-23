@@ -4,7 +4,7 @@ import { docContext } from './docContext'
 import { updateDeal } from '../crm'
 import { pipelineOfStage, stageOf, termsOf } from '../data/crm'
 import { agentExtra } from '../agentCfg'
-import { parseAdvice, ruleAdvice } from '../hadyCore'
+import { parseAdvice, ruleAdvice } from '../headAdviceCore'
 import { MEDDPICC, meddpiccLines, meddpiccMissing } from '../meddpicc'
 import { PACK, fill, packVars } from '../pack'
 import { RATES, ratesLines, ratesMissing } from '../rates'
@@ -96,23 +96,23 @@ async function adviceFor(deal, approval) {
   }
 }
 
-// "Ask Hady" on a card: guidance and suggested values, saved on the card.
-export async function askHady(dealId) {
+// "Ask The head agent" on a card: guidance and suggested values, saved on the card.
+export async function askHead(dealId) {
   const deal = getState().deals.find((d) => d.id === dealId)
   if (!deal) return null
-  setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? { ...d, hady: { ...(d.hady ?? {}), thinking: true } } : d)) }))
+  setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? { ...d, headAdvice: { ...(d.headAdvice ?? {}), thinking: true } } : d)) }))
   const advice = await adviceFor(deal)
-  setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? { ...d, hady: { ...advice, at: Date.now(), stage: deal.stage } } : d)) }))
+  setState((s) => ({ deals: s.deals.map((d) => (d.id === dealId ? { ...d, headAdvice: { ...advice, at: Date.now(), stage: deal.stage } } : d)) }))
   return advice
 }
 
-// Hady's view on one pending approval (a line under it): approve, hold, or just information.
+// The head agent's view on one pending approval (a line under it): approve, hold, or just information.
 export async function reviewApproval(approvalId) {
   const item = getState().approvals.find((a) => a.id === approvalId)
   const deal = item && getState().deals.find((d) => d.id === item.dealId)
   if (!deal) return
   const advice = await adviceFor(deal, item)
-  setState((s) => ({ approvals: s.approvals.map((a) => (a.id === approvalId ? { ...a, hady: { verdict: advice.verdict, summary: advice.summary, next: advice.next, builtIn: advice.builtIn } } : a)) }))
+  setState((s) => ({ approvals: s.approvals.map((a) => (a.id === approvalId ? { ...a, headAdvice: { verdict: advice.verdict, summary: advice.summary, next: advice.next, builtIn: advice.builtIn } } : a)) }))
 }
 
 // Puts suggested values on the card (only into fields that are still empty). `items` are entries of hady.suggest.
@@ -127,6 +127,6 @@ export function applySuggestions(dealId, items) {
   }
   if (!Object.keys(patch).length) return
   updateDeal(dealId, patch, `${PACK.head.name}'s suggestion, accepted`)
-  setState((st) => ({ deals: st.deals.map((d) => (d.id === dealId && d.hady ? { ...d, hady: { ...d.hady, suggest: (d.hady.suggest ?? []).filter((x) => !items.some((i) => i.field === x.field)) } } : d)) }))
+  setState((st) => ({ deals: st.deals.map((d) => (d.id === dealId && d.headAdvice ? { ...d, headAdvice: { ...d.headAdvice, suggest: (d.headAdvice.suggest ?? []).filter((x) => !items.some((i) => i.field === x.field)) } } : d)) }))
 }
 

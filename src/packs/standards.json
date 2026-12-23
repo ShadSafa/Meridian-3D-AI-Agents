@@ -56,8 +56,9 @@
   "headPrompt": "You are {head}, the {headRole}. You manage the {workers} and {coach} from your glass office.\nReply in the same language and style the user writes in (English or Arabic), in under 70 words.\nOnly call a tool when the user asks you to do something in the office.",
   "head": {
     "id": "head",
-    "name": "Hady",
-    "role": "AI Head of Training",
+    "name": "CEO",
+    "aka": ["Hady"],
+    "role": "AI Chief Executive",
     "look": {
       "skin": "#e0b08a",
       "color": "#202A44",
@@ -717,7 +718,7 @@
       "weight": 4,
       "job": {
         "title": "Aligning the commercials",
-        "prompt": "Commercials for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is open (price, cohort, dates, expenses, cancellation) and how to protect the daily rate by changing scope before cutting price. Any discount over 10% needs Mariana and Dr. Hady.",
+        "prompt": "Commercials for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is open (price, cohort, dates, expenses, cancellation) and how to protect the daily rate by changing scope before cutting price. Any discount over 10% needs Mariana and the CEO.",
         "fallback": "Aligning fee, cohort, expenses and cancellation terms; scope is adjusted before the rate; discounts over 10% go to Mariana."
       },
       "by": [
@@ -1002,7 +1003,7 @@
       "Nour",
       "Meshal"
     ],
-    "about": "B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need Mariana and Dr. Hady.",
+    "about": "B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need Mariana and the CEO.",
     "terms": {
       "course": true,
       "attendees": false,
@@ -1160,7 +1161,7 @@
           "weight": 4,
           "job": {
             "title": "Resolving objections",
-            "prompt": "Negotiation for {company}: \"{title}\". In ONE short sentence (max 24 words) say the open objections and how to de-risk (phased rollout, paid pilot, milestones) rather than cutting rates. Over 10% needs Mariana and Dr. Hady.",
+            "prompt": "Negotiation for {company}: \"{title}\". In ONE short sentence (max 24 words) say the open objections and how to de-risk (phased rollout, paid pilot, milestones) rather than cutting rates. Over 10% needs Mariana and the CEO.",
             "fallback": "Resolving objections by de-risking, not discounting; a mutual action plan is agreed."
           },
           "by": [
@@ -1358,7 +1359,7 @@
     {
       "id": "proposals",
       "name": "Training proposals",
-      "lead": "Hady",
+      "lead": "CEO",
       "team": [
         "Hana"
       ],
@@ -1459,7 +1460,7 @@
     {
       "id": "consultancy",
       "name": "Consultancy",
-      "lead": "Hady",
+      "lead": "CEO",
       "team": [
         "Elias"
       ],
@@ -1594,7 +1595,7 @@
     {
       "id": "events",
       "name": "Public training & events",
-      "lead": "Hady",
+      "lead": "CEO",
       "team": [
         "Leen",
         "Rita",
@@ -1924,7 +1925,7 @@
     {
       "id": "finance",
       "name": "Finance",
-      "lead": "Hady",
+      "lead": "CEO",
       "team": [
         "Jad"
       ],
@@ -1993,11 +1994,11 @@
     {
       "id": "trainers",
       "name": "Trainers & HR",
-      "lead": "Hady",
+      "lead": "CEO",
       "team": [
         "Ramzi"
       ],
-      "about": "Recruiting, vetting, onboarding and calibrating trainers, consultants and team members. Approving a trainer or consultant for live client work is Dr. Hady's decision.",
+      "about": "Recruiting, vetting, onboarding and calibrating trainers, consultants and team members. Approving a trainer or consultant for live client work is the CEO's decision.",
       "stages": [
         {
           "id": "Candidate sourced",
@@ -2074,7 +2075,7 @@
     {
       "id": "rnd",
       "name": "R&D",
-      "lead": "Hady",
+      "lead": "CEO",
       "team": [
         "Mohammed"
       ],
@@ -2879,7 +2880,7 @@
         },
         {
           "heading": "Payment schedule",
-          "fallback": "For example 50% on PO and 50% on completion. Any change needs Mariana, and Dr. Hady for strategic accounts."
+          "fallback": "For example 50% on PO and 50% on completion. Any change needs Mariana, and the CEO for strategic accounts."
         },
         {
           "heading": "Delivery dates",
@@ -2887,7 +2888,7 @@
         },
         {
           "heading": "Approvals",
-          "fallback": "Any discount above 10%, or different payment terms, requires Mariana and Dr. Hady Safa."
+          "fallback": "Any discount above 10%, or different payment terms, requires Mariana and the CEO."
         }
       ]
     },

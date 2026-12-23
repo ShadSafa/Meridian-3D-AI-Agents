@@ -73,7 +73,7 @@ function TrainerForm({ initial, onDone }) {
         </label>
         <label className="span-2">
           <span>Short bio</span>
-          <textarea rows={4} value={f.bio ?? ''} onChange={set('bio')} placeholder="Experience, sectors, certifications. The coach and Hady use this to pick trainers for a topic." />
+          <textarea rows={4} value={f.bio ?? ''} onChange={set('bio')} placeholder="Experience, sectors, certifications. The coach and the head agent use this to pick trainers for a topic." />
         </label>
         <label className="span-2 trainer-photo">
           <span>Photo (optional)</span>

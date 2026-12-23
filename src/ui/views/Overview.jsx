@@ -327,9 +327,9 @@ function WorkforceCard() {
                   {a.company}: {a.from} → {a.to}
                 </b>
                 <small>“{a.text}”</small>
-                {a.hady?.summary && (
-                  <small className={`hady-view ${a.hady.verdict}`} title={a.hady.next?.join(' · ')}>
-                    <b>{PACK.head.name}: {a.hady.verdict === 'approve' ? 'Approve' : a.hady.verdict === 'hold' ? 'Hold' : 'Note'}.</b> {a.hady.summary}
+                {a.headAdvice?.summary && (
+                  <small className={`head-view ${a.headAdvice.verdict}`} title={a.headAdvice.next?.join(' · ')}>
+                    <b>{PACK.head.name}: {a.headAdvice.verdict === 'approve' ? 'Approve' : a.headAdvice.verdict === 'hold' ? 'Hold' : 'Note'}.</b> {a.headAdvice.summary}
                   </small>
                 )}
               </span>

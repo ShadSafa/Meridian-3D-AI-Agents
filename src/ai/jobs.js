@@ -32,7 +32,7 @@ async function make(dealId, part) {
   }
 }
 
-// Hady calls each person in, one at a time so the office stays readable, then they work side by side.
+// The head agent calls each person in, one at a time so the office stays readable, then they work side by side.
 let queue = Promise.resolve()
 function brief(dealId, part) {
   const deal = dealOf(dealId)
@@ -99,7 +99,7 @@ export function resumeJobs() {
   for (const d of getState().deals) if (d.job?.status === 'running' && !running.has(d.id)) void runJob(d.id)
 }
 
-// Hady's answer to a request for several documents on one card. Returns what he says, or null if the card or kinds are unclear.
+// The head agent's answer to a request for several documents on one card. Returns what he says, or null if the card or kinds are unclear.
 export function startJob(deal, text) {
   const members = getState().members.filter((m) => m.active !== false)
   const parts = planJob({ text, members, ownerId: deal.ownerId, kinds: KINDS })

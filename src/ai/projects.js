@@ -228,7 +228,7 @@ async function doReview(dealId) {
   return 'The deck follows the brief. Handed to the owner for approval.'
 }
 
-// What Hady looks at when a member hands work in. A problem sends it back, once.
+// What The head agent looks at when a member hands work in. A problem sends it back, once.
 function verify(dealId, taskId) {
   const p = dealOf(dealId).project
   if (taskId.startsWith('topic-')) {
@@ -274,7 +274,7 @@ async function execute(dealId, task) {
   }
 }
 
-// Hady calls the person in and gives them the task, one at a time so the office stays readable.
+// The head agent calls the person in and gives them the task, one at a time so the office stays readable.
 let queue = Promise.resolve()
 function brief(dealId, task) {
   const deal = dealOf(dealId)
@@ -350,7 +350,7 @@ export function retryTask(dealId, taskId) {
 
 // ---------------------------------------------------------------- starting
 
-// Hady's answer to a brief. Opens the card, plans the tasks, and gets the team going. Returns what he says.
+// The head agent's answer to a brief. Opens the card, plans the tasks, and gets the team going. Returns what he says.
 export function startBriefProject(text) {
   const parsed = parseBrief(text)
   if (!parsed.client || !parsed.topics.length) {

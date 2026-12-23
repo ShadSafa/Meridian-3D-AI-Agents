@@ -1,10 +1,10 @@
-// Hady's advice on a card or an approval: reading the AI's answer safely, and the built-in answer used when the AI is offline.
+// The head agent's advice on a card or an approval: reading the AI's answer safely, and the built-in answer used when the AI is offline.
 // Plain data code (no browser or React) so it can be tested.
 
 const VERDICTS = ['approve', 'hold', 'info']
 const clean = (x, n) => String(x ?? '').replace(/\s+/g, ' ').trim().slice(0, n)
 
-// raw: the model's reply. allowed: { 'rates.dayRate': 'Consultant day rate', ... } the empty fields Hady may suggest a value for.
+// raw: the model's reply. allowed: { 'rates.dayRate': 'Consultant day rate', ... } the empty fields the head agent may suggest a value for.
 // Anything else in the reply is dropped, so a suggestion can only fill an empty field the card actually has.
 export function parseAdvice(raw, allowed = {}) {
   let data

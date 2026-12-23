@@ -109,13 +109,13 @@ test('a new pipeline can be blank or a copy, and is added after the shipped ones
   const pack = load()
   const all = pipelinesOf(pack)
   const taken = new Set(all.flatMap((p) => p.def.stages.map((s) => s.id)))
-  const blank = startPipeline('Partnerships', null, taken, 'Hady')
+  const blank = startPipeline('Partnerships', null, taken, 'CEO')
   assert.equal(blank.stages.map((s) => s.kind).join(), 'open,won,lost')
   assert.deepEqual(validate(blank, { names: new Set(pack.roster.map((m) => m.name)), otherIds: taken, otherNames: all.map((p) => p.def.name), kinds: {}, before: [] }), [])
   assert.match(validate(blank, { names: new Set(pack.roster.map((m) => m.name)), otherIds: taken, otherNames: ['partnerships'], kinds: {}, before: [] }).join(), /already has this name/)
 
   const src = all.find((p) => p.id === 'consultancy').def
-  const copy = startPipeline('Advisory', src, taken, 'Hady')
+  const copy = startPipeline('Advisory', src, taken, 'CEO')
   const ids = copy.stages.map((s) => s.id)
   assert.equal(new Set([...ids, ...taken]).size, ids.length + taken.size, 'no step id is shared with another pipeline')
   const waiting = copy.stages.find((s) => s.waits)
@@ -134,7 +134,7 @@ test('a new pipeline can be blank or a copy, and is added after the shipped ones
 test('editing a pipeline made in the app keeps it', () => {
   const pack = load()
   const taken = new Set(pipelinesOf(pack).flatMap((p) => p.def.stages.map((s) => s.id)))
-  const made = startPipeline('Partnerships', null, taken, 'Hady')
+  const made = startPipeline('Partnerships', null, taken, 'CEO')
   applyEdits(pack, { pipelines: { partnerships: made } })
   // the editor starts from what the pack holds, adds a step and saves
   const def = pipelinesOf(pack).find((p) => p.id === 'partnerships').def
@@ -148,4 +148,18 @@ test('editing a pipeline made in the app keeps it', () => {
   const old = load()
   applyEdits(old, { pipelines: { partnerships: def } })
   assert.equal(old.pipelines.at(-1).id, 'partnerships')
+})
+
+test('saved edits that still use the head agent\'s old name are brought up to date', () => {
+  const pack = load()
+  assert.equal(pack.head.name, 'CEO')
+  const def = pipelinesOf(pack).find((p) => p.id === 'finance').def
+  def.lead = 'Hady'
+  def.about = 'Approved by Dr. Hady Safa. Hady checks the margin; ask Dr. Hady.'
+  def.stages[0].job.fallback = 'Will be confirmed by Hady.'
+  applyEdits(pack, { pipelines: { finance: def } })
+  const p = pack.pipelines.find((x) => x.id === 'finance')
+  assert.equal(p.lead, 'CEO')
+  assert.equal(p.about, 'Approved by the CEO. CEO checks the margin; ask the CEO.')
+  assert.equal(p.stages[0].job.fallback, 'Will be confirmed by CEO.')
 })

@@ -4,8 +4,8 @@ A pack has one **main pipeline** (its top-level `stages`, described by `pipeline
 Each pipeline has its own stages, a head (`lead`), a `team` (names from the roster) and a short `about`.
 
 ```json
-"pipeline":  { "id": "accounts", "name": "Key accounts", "lead": "Mariana", "team": ["Karim", "Nour", "Meshal"], "about": "..." },
-"pipelines": [ { "id": "content", "name": "Content & social", "lead": "Mariana", "team": ["Omar", "Yara", "Rana"], "stages": [ ... ] } ]
+"pipeline":  { "id": "accounts", "name": "Key accounts", "lead": "Sales & Marketing Director", "team": ["Karim", "Nour", "Meshal"], "about": "..." },
+"pipelines": [ { "id": "content", "name": "Content & social", "lead": "Sales & Marketing Director", "team": ["Omar", "Yara", "Rana"], "stages": [ ... ] } ]
 ```
 
 Rules

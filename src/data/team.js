@@ -20,7 +20,7 @@ export const LAYOUT = {
     { x: 4.4, z: 3.9 },
     { x: 6.6, z: 3.9 },
     { x: 8.8, z: 3.9 },
-    // Three empty desks for future reps, in front of Jad, Mariana and Hana.
+    // Three empty desks for future reps, in front of Jad, the sales and marketing director and Hana.
     { x: -3.2, z: 3.9 },
     { x: -0.8, z: 3.9 },
     { x: 1.6, z: 3.9 },
@@ -63,4 +63,9 @@ export const MONTHS = Array.from({ length: 12 }, (_, i) => {
 export const CURRENT_MONTH = now.toLocaleString('en-US', { month: 'long' })
 
 // A saved workspace keeps its own team; people added to the pack since it was saved join it at the end.
-export const withNewRoster = (members) => [...members, ...SEED_MEMBERS.filter((m) => !members.some((x) => x.id === m.id))]
+// A rep renamed in the pack (roster entry with "aka") gets the new name in a workspace saved under the old one.
+const renamed = (m) => {
+  const now = PACK.roster.find((r) => r.id === m.id)
+  return now && now.name !== m.name && (now.aka ?? []).includes(m.name) ? { ...m, name: now.name } : m
+}
+export const withNewRoster = (members) => [...members.map(renamed), ...SEED_MEMBERS.filter((m) => !members.some((x) => x.id === m.id))]

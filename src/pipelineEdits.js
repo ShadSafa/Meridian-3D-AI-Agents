@@ -21,21 +21,31 @@ export function pipelinesOf(pack) {
   return [{ id: pack.pipeline.id, def: make(pack.pipeline, pack.stages) }, ...(pack.pipelines ?? []).map((p) => ({ id: p.id, def: make(p, p.stages) }))]
 }
 
-// A saved edit may still use an old name of the head agent (pack.head.aka), for example "Hady" or "Dr. Hady".
+// A saved edit may still use an old name of the head agent (pack.head.aka, for example "Hady" or "Dr. Hady") or of a rep (roster aka).
 // Every text in it is brought up to date, so renaming the head agent does not leave stale names in saved pipelines.
-function renameHead(value, head) {
-  const names = (head?.aka ?? []).filter(Boolean)
-  if (!names.length || !head?.name) return value
-  const any = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  const doctor = new RegExp(`\\bDr\\.? (?:${any})(?: Safa)?\\b`, 'g')
-  const plain = new RegExp(`\\b(?:${any})\\b`, 'g')
-  const walk = (v) => (typeof v === 'string' ? v.replace(doctor, `the ${head.name}`).replace(plain, head.name) : Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v)
+const esc = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+function renameKnown(value, pack) {
+  const head = pack.head
+  const people = (pack.roster ?? []).filter((m) => m.aka?.length)
+  if (!(head?.aka?.length || people.length)) return value
+  const heads = (head?.aka ?? []).filter(Boolean).map(esc).join('|')
+  const doctor = heads ? new RegExp(`\\bDr\\.? (?:${heads})(?: Safa)?\\b`, 'g') : null
+  const plain = heads ? new RegExp(`\\b(?:${heads})\\b`, 'g') : null
+  const alias = people.flatMap((m) => m.aka.map((a) => [a, m.name, new RegExp(`\\b${esc(a)}\\b`, 'g')]))
+  const text = (v) => {
+    for (const [a, name] of alias) if (v === a) return name // a whole value is a person's name (lead, team, by)
+    let out = v
+    if (doctor) out = out.replace(doctor, `the ${head.name}`).replace(plain, head.name)
+    for (const [, name, re] of alias) out = out.replace(re, `the ${name}`)
+    return out
+  }
+  const walk = (v) => (typeof v === 'string' ? text(v) : Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v)
   return walk(value)
 }
 
 // Lays saved edits over a pack (changes and returns it).
 export function applyEdits(pack, edits) {
-  const all = Object.fromEntries(Object.entries(edits?.pipelines ?? {}).map(([id, def]) => [id, renameHead(def, pack.head)]))
+  const all = Object.fromEntries(Object.entries(edits?.pipelines ?? {}).map(([id, def]) => [id, renameKnown(def, pack)]))
   pack.docs = pack.docs ?? {}
   pack.docs.auto = pack.docs.auto ?? {}
   for (const [id, def] of Object.entries(all)) {

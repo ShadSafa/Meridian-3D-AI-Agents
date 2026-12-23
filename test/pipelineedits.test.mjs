@@ -163,3 +163,20 @@ test('saved edits that still use the head agent\'s old name are brought up to da
   assert.equal(p.about, 'Approved by the CEO. CEO checks the margin; ask the CEO.')
   assert.equal(p.stages[0].job.fallback, 'Will be confirmed by CEO.')
 })
+
+test('saved edits that still use a renamed rep\'s old name follow the new name', () => {
+  const pack = load()
+  const boss = pack.roster.find((m) => m.aka?.includes('Mariana'))
+  assert.ok(boss, 'the sales director is renamed in the pack')
+  const def = pipelinesOf(pack).find((p) => p.id === 'finance').def
+  def.lead = 'Mariana'
+  def.team = ['Jad', 'Mariana']
+  def.stages[0].by = ['Mariana']
+  def.about = 'Over 10% needs Mariana and Hady.'
+  applyEdits(pack, { pipelines: { finance: def } })
+  const p = pack.pipelines.find((x) => x.id === 'finance')
+  assert.equal(p.lead, boss.name)
+  assert.deepEqual(p.team, ['Jad', boss.name])
+  assert.deepEqual(p.stages[0].by, [boss.name])
+  assert.equal(p.about, `Over 10% needs the ${boss.name} and CEO.`)
+})

@@ -57,7 +57,9 @@
   "head": {
     "id": "head",
     "name": "CEO",
-    "aka": ["Hady"],
+    "aka": [
+      "Hady"
+    ],
     "role": "AI Chief Executive",
     "look": {
       "skin": "#e0b08a",
@@ -298,7 +300,10 @@
     },
     {
       "id": "tala",
-      "name": "Mariana",
+      "name": "Sales & Marketing Director",
+      "aka": [
+        "Mariana"
+      ],
       "role": "Director of Sales and Marketing",
       "color": "#202A44",
       "skin": "#e0b08a",
@@ -718,8 +723,8 @@
       "weight": 4,
       "job": {
         "title": "Aligning the commercials",
-        "prompt": "Commercials for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is open (price, cohort, dates, expenses, cancellation) and how to protect the daily rate by changing scope before cutting price. Any discount over 10% needs Mariana and the CEO.",
-        "fallback": "Aligning fee, cohort, expenses and cancellation terms; scope is adjusted before the rate; discounts over 10% go to Mariana."
+        "prompt": "Commercials for {company}: \"{title}\". In ONE short sentence (max 24 words) say what is open (price, cohort, dates, expenses, cancellation) and how to protect the daily rate by changing scope before cutting price. Any discount over 10% needs the Sales & Marketing Director and the CEO.",
+        "fallback": "Aligning fee, cohort, expenses and cancellation terms; scope is adjusted before the rate; discounts over 10% go to the Sales & Marketing Director."
       },
       "by": [
         "Karim",
@@ -997,13 +1002,13 @@
   "pipeline": {
     "id": "accounts",
     "name": "Corporate training sales",
-    "lead": "Mariana",
+    "lead": "Sales & Marketing Director",
     "team": [
       "Karim",
       "Nour",
       "Meshal"
     ],
-    "about": "B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need Mariana and the CEO.",
+    "about": "B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need the Sales & Marketing Director and the CEO.",
     "terms": {
       "course": true,
       "attendees": false,
@@ -1019,7 +1024,7 @@
     {
       "id": "consultancy-sales",
       "name": "Consultancy sales",
-      "lead": "Mariana",
+      "lead": "Sales & Marketing Director",
       "team": [
         "Karim",
         "Nour",
@@ -1161,7 +1166,7 @@
           "weight": 4,
           "job": {
             "title": "Resolving objections",
-            "prompt": "Negotiation for {company}: \"{title}\". In ONE short sentence (max 24 words) say the open objections and how to de-risk (phased rollout, paid pilot, milestones) rather than cutting rates. Over 10% needs Mariana and the CEO.",
+            "prompt": "Negotiation for {company}: \"{title}\". In ONE short sentence (max 24 words) say the open objections and how to de-risk (phased rollout, paid pilot, milestones) rather than cutting rates. Over 10% needs the Sales & Marketing Director and the CEO.",
             "fallback": "Resolving objections by de-risking, not discounting; a mutual action plan is agreed."
           },
           "by": [
@@ -1249,7 +1254,7 @@
     {
       "id": "leads",
       "name": "Lead generation",
-      "lead": "Mariana",
+      "lead": "Sales & Marketing Director",
       "team": [
         "Leya",
         "Omar"
@@ -1363,7 +1368,7 @@
       "team": [
         "Hana"
       ],
-      "about": "Training proposals for the corporate sales process: validate the TNA brief, outline with R&D and hold a trainer with Ramzi, draft, check the brand, then Mariana checks the margin. Handed back to the seller, never sent to the client directly.",
+      "about": "Training proposals for the corporate sales process: validate the TNA brief, outline with R&D and hold a trainer with Ramzi, draft, check the brand, then the Sales & Marketing Director checks the margin. Handed back to the seller, never sent to the client directly.",
       "stages": [
         {
           "id": "Brief received",
@@ -1426,7 +1431,7 @@
             "fallback": "Checking trainer fee, travel and margin and the payment terms before the proposal is released."
           },
           "by": [
-            "Mariana"
+            "Sales & Marketing Director"
           ]
         },
         {
@@ -1464,7 +1469,7 @@
       "team": [
         "Elias"
       ],
-      "about": "The consultancy team behind the sales process: check the brief, co-design the solution and write the proposal, margin review by Mariana, then delivery and closeout once sales wins. Proposals go back to the seller, never straight to the client.",
+      "about": "The consultancy team behind the sales process: check the brief, co-design the solution and write the proposal, margin review by the Sales & Marketing Director, then delivery and closeout once sales wins. Proposals go back to the seller, never straight to the client.",
       "stages": [
         {
           "id": "Brief check",
@@ -1515,7 +1520,7 @@
             "fallback": "Margin review for {company}: rates on the card: {rates}."
           },
           "by": [
-            "Mariana"
+            "Sales & Marketing Director"
           ],
           "needsRates": true
         },
@@ -1732,7 +1737,7 @@
     {
       "id": "enrollments",
       "name": "Public enrollments",
-      "lead": "Mariana",
+      "lead": "Sales & Marketing Director",
       "team": [
         "Nourhane"
       ],
@@ -1829,7 +1834,7 @@
     {
       "id": "content",
       "name": "Content & social",
-      "lead": "Mariana",
+      "lead": "Sales & Marketing Director",
       "team": [
         "Omar",
         "Yara",
@@ -2880,7 +2885,7 @@
         },
         {
           "heading": "Payment schedule",
-          "fallback": "For example 50% on PO and 50% on completion. Any change needs Mariana, and the CEO for strategic accounts."
+          "fallback": "For example 50% on PO and 50% on completion. Any change needs the Sales & Marketing Director, and the CEO for strategic accounts."
         },
         {
           "heading": "Delivery dates",
@@ -2888,7 +2893,7 @@
         },
         {
           "heading": "Approvals",
-          "fallback": "Any discount above 10%, or different payment terms, requires Mariana and the CEO."
+          "fallback": "Any discount above 10%, or different payment terms, requires the Sales & Marketing Director and the CEO."
         }
       ]
     },

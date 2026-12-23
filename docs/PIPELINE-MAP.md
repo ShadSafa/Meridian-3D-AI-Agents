@@ -6,9 +6,9 @@ Each step lists who can do it (the least busy of several takes it), the document
 
 ## Corporate training sales
 
-B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need Mariana and the CEO.
+B2B corporate training, from prospecting to a signed LPO. Fewer than about six participants are routed to the public calendar. Proposals are written by Hana; trainers are locked by Ramzi; discounts over 10% need the Sales & Marketing Director and the CEO.
 
-Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), Nour (Key Account Executive KSA), Meshal (Key Account Executive UAE).
+Lead and approver: **Sales & Marketing Director**. Team: Karim (Key Accounts Executive Lebanon), Nour (Key Account Executive KSA), Meshal (Key Account Executive UAE).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -28,7 +28,7 @@ Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), No
 
 Consultancy opportunities from prospecting to a signed MSA and SOW: a screening gate, a diagnostic discovery (MEDDPICC), co-design with Elias, a live proposal presentation, negotiation without cutting rates, and a clean handoff. Proposals are never emailed blind.
 
-Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), Nour (Key Account Executive KSA), Meshal (Key Account Executive UAE).
+Lead and approver: **Sales & Marketing Director**. Team: Karim (Key Accounts Executive Lebanon), Nour (Key Account Executive KSA), Meshal (Key Account Executive UAE).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -48,7 +48,7 @@ Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), No
 
 Building lists, reaching out, scoring and routing leads: public training goes to Nourhane, consultancy and corporate training go to the key-account rep for the country.
 
-Lead and approver: **Mariana**. Team: Leya (Marketing & Lead Generation), Omar (Marketing Manager).
+Lead and approver: **Sales & Marketing Director**. Team: Leya (Marketing & Lead Generation), Omar (Marketing Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -60,7 +60,7 @@ Lead and approver: **Mariana**. Team: Leya (Marketing & Lead Generation), Omar (
 
 ## Training proposals
 
-Training proposals for the corporate sales process: validate the TNA brief, outline with R&D and hold a trainer with Ramzi, draft, check the brand, then Mariana checks the margin. Handed back to the seller, never sent to the client directly.
+Training proposals for the corporate sales process: validate the TNA brief, outline with R&D and hold a trainer with Ramzi, draft, check the brand, then the Sales & Marketing Director checks the margin. Handed back to the seller, never sent to the client directly.
 
 Lead and approver: **CEO**. Team: Hana (Training Proposals Manager).
 
@@ -70,13 +70,13 @@ Lead and approver: **CEO**. Team: Hana (Training Proposals Manager).
 | 2 | Outline & trainer hold: Outlining the programme | Hana (Training Proposals Manager) |  | none | none |  |
 | 3 | Drafting: Drafting the proposal | Hana (Training Proposals Manager) |  | none | Proposal (PPTX), needs approval | Moves the sales card on to its next step |
 | 4 | Quality check: Checking the proposal | Hana (Training Proposals Manager) |  | Proposal | Handoff summary (MD), internal |  |
-| 5 | Margin & terms check: Checking margin and terms | Mariana (Director of Sales and Marketing) |  | Proposal; Handoff summary | none |  |
+| 5 | Margin & terms check: Checking margin and terms | Sales & Marketing Director (Director of Sales and Marketing) |  | Proposal; Handoff summary | none |  |
 | 6 | Ready for sales (finished) | Hana (Training Proposals Manager) |  | Everything above, finished | none |  |
 | 7 | Dropped (closed) | Hana (Training Proposals Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
 ## Consultancy
 
-The consultancy team behind the sales process: check the brief, co-design the solution and write the proposal, margin review by Mariana, then delivery and closeout once sales wins. Proposals go back to the seller, never straight to the client.
+The consultancy team behind the sales process: check the brief, co-design the solution and write the proposal, margin review by the Sales & Marketing Director, then delivery and closeout once sales wins. Proposals go back to the seller, never straight to the client.
 
 Lead and approver: **CEO**. Team: Elias (Consultancy Manager).
 
@@ -85,7 +85,7 @@ Lead and approver: **CEO**. Team: Elias (Consultancy Manager).
 | 1 | Brief check: Checking the brief | Elias (Consultancy Manager) |  | Handoff note from "Solution co-design & value hypothesis" (Consultancy sales) | Consultancy brief check (MD), internal |  |
 | 2 | Solution co-design: Co-designing the solution | Elias (Consultancy Manager) |  | Consultancy brief check | Scope and approach brief (MD), needs approval |  |
 | 3 | Proposal drafting: Drafting the consultancy proposal | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief | Proposal (DOCX), needs approval | Moves the sales card on to its next step |
-| 4 | Margin review: Reviewing margin | Mariana (Director of Sales and Marketing) |  | Consultancy brief check; Scope and approach brief; Proposal | none |  |
+| 4 | Margin review: Reviewing margin | Sales & Marketing Director (Director of Sales and Marketing) |  | Consultancy brief check; Scope and approach brief; Proposal | none |  |
 | 5 | With sales | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief; Proposal | none | Waits for the sales card: won goes to "Delivery", lost goes to "Not won" |
 | 6 | Delivery: Running the project | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief; Proposal | Project charter (XLSX), internal; RAID log (XLSX), internal |  |
 | 7 | Closeout: Closing out the project | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief; Proposal; Project charter; RAID log | Closeout and handover pack (DOCX), needs approval |  |
@@ -113,7 +113,7 @@ Lead and approver: **CEO**. Team: Leen (Public Training Program Manager), Rita (
 
 Selling seats on public programmes: answer the inquiry, qualify it, register the participant, invoice, and hand the confirmed participant to the programme manager. Custom corporate needs go to the owning key-account rep.
 
-Lead and approver: **Mariana**. Team: Nourhane (Public Training Sales Executive).
+Lead and approver: **Sales & Marketing Director**. Team: Nourhane (Public Training Sales Executive).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
@@ -128,7 +128,7 @@ Lead and approver: **Mariana**. Team: Nourhane (Public Training Sales Executive)
 
 Campaign briefs, content packs and posts for the company channels. Nothing is published without approval.
 
-Lead and approver: **Mariana**. Team: Omar (Marketing Manager), Yara (Content Creator), Rana (Social Media Manager).
+Lead and approver: **Sales & Marketing Director**. Team: Omar (Marketing Manager), Yara (Content Creator), Rana (Social Media Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |

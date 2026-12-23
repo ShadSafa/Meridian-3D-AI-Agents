@@ -81,3 +81,12 @@ In the AI workforce panel, an approval with documents made at its step has a **R
 ## Rates (consultancy)
 
 Consultancy sales and Consultancy cards have a **Rates** block on the Details tab: consultant day rate, number of days, travel and expense terms, tax or VAT, and partner commission buffer (`src/rates.js`). Turn it on for another pipeline with "Has the rates fields". Leaving the Margin review step (`needsRates`) forward warns if the day rate, expenses or tax is empty. The margin review's AI task reads the rates from the card (`{rates}` in its prompt), and names what is missing instead of guessing or pointing at someone else. Rates and MEDDPICC answers are copied onto a card that a handoff opens.
+
+## Internal documents are Markdown
+
+Documents that stay inside the team (TNA intake, brief checks, scope and approach brief, discovery summary, kickoff and delivery handoffs, lead and participant handoffs, wrap-up report, content brief, candidate scorecard, onboarding checklist, course outline, handoff summary) are filed as **Markdown (.md)**, about 1 KB instead of about 90 KB. Client-facing ones stay Word, PDF or PowerPoint: proposal, executive summary, commercial schedule, champion one-pager, mutual action plan, fee statement, attendee list, closeout pack, cohort fact sheet, content pack, project charter and RAID log.
+
+- Markdown needs no document skill: any rep can write it.
+- They stay in the cabinet with approval, remarks, versions and the coach's check. Read them in the app; **Download** gives the `.md`, **As Word** makes a Word file from the text at that moment.
+- A rep's next task sees the latest Markdown documents on the card, and on the card that handed it over (`src/ai/docContext.js`), so a handoff carries its facts forward.
+- Per document type, the format can be changed in the pipeline editor (Markdown is the first choice for these types). Existing Word files are left as they are.

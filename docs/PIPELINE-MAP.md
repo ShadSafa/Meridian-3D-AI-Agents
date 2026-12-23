@@ -14,11 +14,11 @@ Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), No
 | - | - | - | - | - | - | - |
 | 1 | Targeting & prospecting: Finding the opening | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE); Rita (Partners Relationship Manager) | Ongoing, 5% | New card entered by a person | none |  |
 | 2 | Qualification & triage: Screening the opportunity | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 24 to 48 hours, 20% | none | none |  |
-| 3 | Training needs analysis (TNA): Running the needs analysis | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 3 to 7 business days, 35% | none | TNA intake form (DOCX), internal |  |
+| 3 | Training needs analysis (TNA): Running the needs analysis | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 3 to 7 business days, 35% | none | TNA intake form (MD), internal |  |
 | 4 | Programme scoping & trainer lock: Scoping with the proposals team | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 2 to 4 business days, 55% | TNA intake form | none | Opens "TNA brief check" in Training proposals for Hana |
 | 5 | Proposal & walkthrough: Presenting the proposal | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 2 to 5 business days, 70% | TNA intake form | Executive summary slide (PPTX), needs approval |  |
 | 6 | Commercial alignment & negotiation: Aligning the commercials | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 10 business days, 85% | TNA intake form; Executive summary slide | Commercial schedule (DOCX), needs approval |  |
-| 7 | Closing & delivery handoff: Closing and handing over | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 3 to 5 business days, 100% | TNA intake form; Executive summary slide; Commercial schedule | Delivery handoff (DOCX), internal |  |
+| 7 | Closing & delivery handoff: Closing and handing over | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 3 to 5 business days, 100% | TNA intake form; Executive summary slide; Commercial schedule | Delivery handoff (MD), internal |  |
 | 8 | Signed (LPO or contract) (finished) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 100% | Everything above, finished | none | Opens "Invoice due" in Finance for Jad |
 | 9 | Declined (closed) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) |  | The card, from any step, when it does not go ahead | none |  |
 | 10 | No decision (stalled) (closed) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) |  | The card, from any step, when it does not go ahead | none |  |
@@ -34,11 +34,11 @@ Lead and approver: **Mariana**. Team: Karim (Key Accounts Executive Lebanon), No
 | - | - | - | - | - | - | - |
 | 1 | Targeting & prospecting: Finding the opening | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE); Rita (Partners Relationship Manager) | Ongoing, 5% | New card entered by a person | none |  |
 | 2 | Qualification (screening gate): Screening the opportunity | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 48 hours from reply, 15% | none | none |  |
-| 3 | Diagnostic discovery: Running the discovery | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 2 weeks, 30% | none | Discovery summary (DOCX), needs approval |  |
+| 3 | Diagnostic discovery: Running the discovery | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 2 weeks, 30% | none | Discovery summary (MD), needs approval |  |
 | 4 | Solution co-design & value hypothesis: Co-designing the solution | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 2 weeks, 50% | Discovery summary | none | Opens "Brief check" in Consultancy for Elias |
 | 5 | Proposal & executive presentation: Presenting the proposal | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 7 business days, 65% | Discovery summary | Champion one-pager (PPTX), needs approval |  |
 | 6 | Negotiation & objection resolution: Resolving objections | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 3 weeks, 85% | Discovery summary; Champion one-pager | Mutual action plan (DOCX), needs approval |  |
-| 7 | Closing & delivery handoff: Closing and handing over | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 10 business days, 100% | Discovery summary; Champion one-pager; Mutual action plan | Kickoff handoff (DOCX), internal |  |
+| 7 | Closing & delivery handoff: Closing and handing over | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 10 business days, 100% | Discovery summary; Champion one-pager; Mutual action plan | Kickoff handoff (MD), internal |  |
 | 8 | Signed (MSA and SOW) (finished) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 100% | Everything above, finished | none | Opens "Invoice due" in Finance for Jad |
 | 9 | Declined (closed) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) |  | The card, from any step, when it does not go ahead | none |  |
 | 10 | No decision (stalled) (closed) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) |  | The card, from any step, when it does not go ahead | none |  |
@@ -54,7 +54,7 @@ Lead and approver: **Mariana**. Team: Leya (Marketing & Lead Generation), Omar (
 | - | - | - | - | - | - | - |
 | 1 | Lead found: Checking the lead | Leya (Marketing & Lead Generation); Omar (Marketing Manager) |  | Handoff note from "Not ready: back to nurture" (Consultancy sales) | none |  |
 | 2 | Outreach: Planning the outreach | Leya (Marketing & Lead Generation) |  | none | none |  |
-| 3 | Qualified: Scoring the lead | Leya (Marketing & Lead Generation) |  | none | Warm lead brief (DOCX), internal |  |
+| 3 | Qualified: Scoring the lead | Leya (Marketing & Lead Generation) |  | none | Warm lead brief (MD), internal |  |
 | 4 | Handed to sales (finished) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) |  | Everything above, finished | none | Opens "Inquiry" in Public enrollments for Nourhane (only for public); Opens "Qualification (screening gate)" in Consultancy sales for Karim, Nour, Meshal (only for consultancy); Opens "Qualification & triage" in Corporate training sales for Karim, Nour, Meshal |
 | 5 | Not a fit (closed) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -69,7 +69,7 @@ Lead and approver: **Hady**. Team: Hana (Training Proposals Manager).
 | 1 | TNA brief check: Checking the brief | Hana (Training Proposals Manager) |  | Handoff note from "Programme scoping & trainer lock" (Corporate training sales) | none |  |
 | 2 | Outline & trainer hold: Outlining the programme | Hana (Training Proposals Manager) |  | none | none |  |
 | 3 | Drafting: Drafting the proposal | Hana (Training Proposals Manager) |  | none | Proposal (PPTX), needs approval | Moves the sales card on to its next step |
-| 4 | Quality check: Checking the proposal | Hana (Training Proposals Manager) |  | Proposal | Handoff summary (DOCX), internal |  |
+| 4 | Quality check: Checking the proposal | Hana (Training Proposals Manager) |  | Proposal | Handoff summary (MD), internal |  |
 | 5 | Margin & terms check: Checking margin and terms | Mariana (Director of Sales and Marketing) |  | Proposal; Handoff summary | none |  |
 | 6 | Ready for sales (finished) | Hana (Training Proposals Manager) |  | Everything above, finished | none |  |
 | 7 | Dropped (closed) | Hana (Training Proposals Manager) |  | The card, from any step, when it does not go ahead | none |  |
@@ -82,8 +82,8 @@ Lead and approver: **Hady**. Team: Elias (Consultancy Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Brief check: Checking the brief | Elias (Consultancy Manager) |  | Handoff note from "Solution co-design & value hypothesis" (Consultancy sales) | Consultancy brief check (DOCX), internal |  |
-| 2 | Solution co-design: Co-designing the solution | Elias (Consultancy Manager) |  | Consultancy brief check | Scope and approach brief (DOCX), needs approval |  |
+| 1 | Brief check: Checking the brief | Elias (Consultancy Manager) |  | Handoff note from "Solution co-design & value hypothesis" (Consultancy sales) | Consultancy brief check (MD), internal |  |
+| 2 | Solution co-design: Co-designing the solution | Elias (Consultancy Manager) |  | Consultancy brief check | Scope and approach brief (MD), needs approval |  |
 | 3 | Proposal drafting: Drafting the consultancy proposal | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief | Proposal (DOCX), needs approval | Moves the sales card on to its next step |
 | 4 | Margin review: Reviewing margin | Mariana (Director of Sales and Marketing) |  | Consultancy brief check; Scope and approach brief; Proposal | none |  |
 | 5 | With sales | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief; Proposal | none | Waits for the sales card: won goes to "Delivery", lost goes to "Not won" |
@@ -105,7 +105,7 @@ Lead and approver: **Hady**. Team: Leen (Public Training Program Manager), Rita 
 | 3 | Registrations: Tracking registrations | Leen (Public Training Program Manager) |  | Cohort fact sheet | Attendee list (XLSX), internal |  |
 | 4 | Logistics & delivery: Running the programme | Leen (Public Training Program Manager) |  | Cohort fact sheet; Attendee list | none |  |
 | 5 | Certificates: Issuing certificates | Rima (Certification & Exams Coordinator) |  | Cohort fact sheet; Attendee list | none |  |
-| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) |  | Cohort fact sheet; Attendee list | Post-cohort wrap-up report (DOCX), internal |  |
+| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) |  | Cohort fact sheet; Attendee list | Post-cohort wrap-up report (MD), internal |  |
 | 7 | Completed (finished) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | Everything above, finished | none |  |
 | 8 | Cancelled (closed) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -119,7 +119,7 @@ Lead and approver: **Mariana**. Team: Nourhane (Public Training Sales Executive)
 | - | - | - | - | - | - | - |
 | 1 | Inquiry: Answering the inquiry | Nourhane (Public Training Sales Executive) |  | Handoff note from "Routed to public training" (Corporate training sales) | none |  |
 | 2 | Qualified: Qualifying the lead | Nourhane (Public Training Sales Executive) |  | none | none | Opens "TNA brief check" in Training proposals for Hana (only for group) |
-| 3 | Registered: Registering the participant | Nourhane (Public Training Sales Executive) |  | none | Participant handoff (DOCX), internal |  |
+| 3 | Registered: Registering the participant | Nourhane (Public Training Sales Executive) |  | none | Participant handoff (MD), internal |  |
 | 4 | Invoiced: Collecting payment | Nourhane (Public Training Sales Executive) |  | Participant handoff | Fee statement (PDF), needs approval |  |
 | 5 | Paid & handed to programme manager (finished) | Nourhane (Public Training Sales Executive) |  | Everything above, finished | none |  |
 | 6 | Not enrolled (closed) | Nourhane (Public Training Sales Executive) |  | The card, from any step, when it does not go ahead | none |  |
@@ -132,7 +132,7 @@ Lead and approver: **Mariana**. Team: Omar (Marketing Manager), Yara (Content Cr
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Brief: Writing the brief | Omar (Marketing Manager) |  | Handoff note from "Launch pack" (Public training & events) | Content brief (DOCX), internal |  |
+| 1 | Brief: Writing the brief | Omar (Marketing Manager) |  | Handoff note from "Launch pack" (Public training & events) | Content brief (MD), internal |  |
 | 2 | Creating: Creating the content | Yara (Content Creator) |  | Content brief | Content pack (DOCX), needs approval |  |
 | 3 | Review: Reviewing the content | Omar (Marketing Manager) |  | Content brief; Content pack | none |  |
 | 4 | Scheduled: Scheduling the post | Rana (Social Media Manager) |  | Content brief; Content pack | none |  |
@@ -162,8 +162,8 @@ Lead and approver: **Hady**. Team: Ramzi (HR Manager).
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
 | 1 | Sourced: Reviewing the candidate | Ramzi (HR Manager) |  | New card entered by a person | none |  |
-| 2 | Vetted: Vetting the candidate | Ramzi (HR Manager) |  | none | Candidate scorecard (DOCX), internal |  |
-| 3 | Onboarded: Onboarding | Ramzi (HR Manager) |  | Candidate scorecard | Onboarding checklist (DOCX), internal |  |
+| 2 | Vetted: Vetting the candidate | Ramzi (HR Manager) |  | none | Candidate scorecard (MD), internal |  |
+| 3 | Onboarded: Onboarding | Ramzi (HR Manager) |  | Candidate scorecard | Onboarding checklist (MD), internal |  |
 | 4 | Approved for delivery: Calibrating | Ramzi (HR Manager) |  | Candidate scorecard; Onboarding checklist | none |  |
 | 5 | Active (finished) | Ramzi (HR Manager) |  | Everything above, finished | none |  |
 | 6 | Not proceeding (closed) | Ramzi (HR Manager) |  | The card, from any step, when it does not go ahead | none |  |
@@ -178,7 +178,7 @@ Lead and approver: **Hady**. Team: Mohammed (Research and Development Manager).
 | - | - | - | - | - | - | - |
 | 1 | Request: Taking the request | Mohammed (Research and Development Manager) |  | New card entered by a person | none |  |
 | 2 | Research: Researching | Mohammed (Research and Development Manager) |  | none | none |  |
-| 3 | Drafting: Drafting the material | Mohammed (Research and Development Manager) |  | none | Course outline (DOCX), internal |  |
+| 3 | Drafting: Drafting the material | Mohammed (Research and Development Manager) |  | none | Course outline (MD), internal |  |
 | 4 | Review: Reviewing the material | Mohammed (Research and Development Manager) |  | Course outline | none |  |
 | 5 | Released (finished) | Mohammed (Research and Development Manager) |  | Everything above, finished | none |  |
 | 6 | Dropped (closed) | Mohammed (Research and Development Manager) |  | The card, from any step, when it does not go ahead | none |  |

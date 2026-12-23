@@ -1,5 +1,6 @@
 import { fmtMetric } from '../lib/stats'
 import { MIME } from './content'
+import { toMarkdown } from './markdown'
 import { renderFromTemplate } from './templates'
 import { docLogos, docTheme, registerPdfFonts } from './theme'
 
@@ -567,6 +568,8 @@ async function inlinePhotos(spec) {
 }
 
 export async function renderDocument(rawSpec, format, kind, template) {
+  // Markdown is plain text: no layout, no template, no fonts. Internal documents use it to stay small and readable by agents.
+  if (format === 'md') return new Blob([toMarkdown(withoutRemarks(rawSpec), fmtMetric)], { type: MIME.md })
   const templated = await renderFromTemplate(withoutRemarks(rawSpec), format, kind, template)
   if (templated) return templated
   const spec = await inlinePhotos(withoutRemarks(rawSpec))

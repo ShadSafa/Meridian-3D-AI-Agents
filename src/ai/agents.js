@@ -7,6 +7,7 @@ import { resumeProjects } from './projects'
 import { resumeJobs } from './jobs'
 import { bumpKpis } from '../kpis'
 import { ratesLines } from '../rates'
+import { docContext } from './docContext'
 import { isWorkable, paceGapMs, reviewLine } from '../coach'
 import { fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
@@ -76,7 +77,7 @@ export async function runAgentTask(repId, dealId) {
   if (!text && online()) {
     try {
       text = await llm(
-        fill(job.prompt, vars),
+        fill(job.prompt, vars) + (docContext(deal) ? `\n\nDocuments already on this card, to use as facts (do not invent anything they do not say):\n${docContext(deal)}` : ''),
         { temperature: rep.temperature ?? 0.8, num_predict: 70 },
         `${persona()}\nYou are ${rep.name}, ${rep.role}. ${agentStyle(rep, `${job.title} ${deal.stage} ${deal.title}`)}\n\nReply with just the sentence, no quotes.`,
         { context: false, priority: 0, model: rep.model || undefined, meta: { agent: 'rep', who: rep.name, job: 'deal', task: `${deal.company}: ${deal.title}`, activity: job.title } },

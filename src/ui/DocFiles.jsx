@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DOC_SKILLS, addRemark, approveFile, createDocument, downloadVersion, hasDocSkill, removeFile, removeRemark, sendBack, teachDocSkill } from '../docs/documents'
+import { DOC_SKILLS, addRemark, approveFile, createDocument, downloadAs, downloadVersion, hasDocSkill, removeFile, removeRemark, sendBack, teachDocSkill } from '../docs/documents'
 import DocPreview from './DocPreview'
 import { FORMATS, KINDS, kindFits } from '../docs/content'
 import { timeAgo } from '../lib/stats'
@@ -45,6 +45,11 @@ export function FileRow({ deal, file, showCard }) {
           <Icon name="download" size={15} />
           Download
         </button>
+        {file.format === 'md' && (
+          <button type="button" className="btn light" onClick={() => downloadAs(deal.id, file.id, 'docx')} disabled={busy} title="Makes a Word file from the text now">
+            As Word
+          </button>
+        )}
         <button type="button" className="btn soft" onClick={() => setOpen(!open)} aria-expanded={open}>
           Review{openRemarks.length ? ` (${openRemarks.length})` : ''}
         </button>

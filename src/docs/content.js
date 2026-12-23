@@ -15,9 +15,10 @@ import { getState } from '../store'
 //   { client?, kind?, title, subtitle, meta: [[label, value]], sections: [{ heading, paragraphs?, bullets?, table?: { head, rows, money? } }] }
 // The renderers (render.js) turn the same spec into PDF, PPTX, DOCX or XLSX.
 
-export const FORMATS = { pdf: 'PDF', pptx: 'PowerPoint', xlsx: 'Excel', docx: 'Word' }
-export const EXT = { pdf: 'pdf', pptx: 'pptx', xlsx: 'xlsx', docx: 'docx' }
+export const FORMATS = { md: 'Markdown', pdf: 'PDF', pptx: 'PowerPoint', xlsx: 'Excel', docx: 'Word' }
+export const EXT = { md: 'md', pdf: 'pdf', pptx: 'pptx', xlsx: 'xlsx', docx: 'docx' }
 export const MIME = {
+  md: 'text/markdown',
   pdf: 'application/pdf',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

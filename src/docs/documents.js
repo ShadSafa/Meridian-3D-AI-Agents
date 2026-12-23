@@ -18,7 +18,8 @@ import { renderDocument } from './render'
 // ---- skills: a rep can make a format if they have its skill ----
 // The four document abilities are built-in skills (see src/skills.js), switched on per agent in Config > Skills.
 export { DOC_SKILLS }
-export const hasDocSkill = hasBuiltin
+// Markdown needs no skill: any rep can write it.
+export const hasDocSkill = (member, format) => format === 'md' || hasBuiltin(member, format)
 export const teachDocSkill = (memberId, format) =>
   updateMember(memberId, (m) => (hasBuiltin(m, format) ? {} : { skills: [...(m.skills ?? []), builtinSkill(format)] }))
 
@@ -224,6 +225,20 @@ export async function downloadVersion(dealId, fileId, v) {
   if (!ver) return
   const ok = await downloadBlob(ver.blobId, ver.name)
   if (!ok) toast({ tone: 'info', title: 'File not found', body: 'The file is no longer on the server.' })
+}
+
+// A Markdown document made into a Word file at the moment it is downloaded (nothing extra is stored).
+export async function downloadAs(dealId, fileId, format) {
+  const file = getFile(dealId, fileId)
+  const deal = getState().deals.find((d) => d.id === dealId)
+  if (!file?.spec || !deal) return
+  const blob = await renderDocument(file.spec, format, file.kind, file.template)
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = fileName(deal, file.kind, file.version, format)
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 4000)
 }
 
 export function removeFile(dealId, fileId) {

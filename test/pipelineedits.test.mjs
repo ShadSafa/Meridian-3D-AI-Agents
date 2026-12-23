@@ -7,7 +7,7 @@ const load = () => JSON.parse(fs.readFileSync(new URL('../src/packs/standards.js
 const ctxFor = (pack, id, def) => ({
   names: new Set(pack.roster.map((m) => m.name)),
   otherIds: new Set(pipelinesOf(pack).filter((p) => p.id !== id).flatMap((p) => p.def.stages.map((s) => s.id))),
-  kinds: { proposal: { formats: ['pptx', 'docx', 'pdf'] }, 'handoff-summary': { formats: ['docx', 'pdf'] } },
+  kinds: { proposal: { formats: ['pptx', 'docx', 'pdf'] }, 'handoff-summary': { formats: ['md', 'docx', 'pdf'] } },
   cards: {},
   before: pipelinesOf(pack).find((p) => p.id === id).def.stages.map((s) => s.id),
   def,
@@ -16,7 +16,7 @@ const ctxFor = (pack, id, def) => ({
 test('unchanged pipelines validate', () => {
   const pack = load()
   for (const p of pipelinesOf(pack)) {
-    const kinds = Object.fromEntries(Object.keys(pack.docTemplates).concat(['proposal', 'invitation', 'attendees', 'statement', 'summary']).map((k) => [k, { formats: ['pdf', 'docx', 'xlsx', 'pptx'] }]))
+    const kinds = Object.fromEntries(Object.keys(pack.docTemplates).concat(['proposal', 'invitation', 'attendees', 'statement', 'summary']).map((k) => [k, { formats: ['md', 'pdf', 'docx', 'xlsx', 'pptx'] }]))
     assert.deepEqual(validate(p.def, { ...ctxFor(pack, p.id, p.def), kinds }), [], p.id)
   }
 })

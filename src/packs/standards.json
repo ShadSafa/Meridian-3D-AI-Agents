@@ -819,21 +819,21 @@
       "Lead qualified": [
         {
           "kind": "lead-brief",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
       "Quality check": [
         {
           "kind": "handoff-summary",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
       "Brief check": [
         {
           "kind": "consultancy-scoping",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
@@ -877,14 +877,14 @@
       "Wrap-up": [
         {
           "kind": "wrapup-report",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
       "Content brief": [
         {
           "kind": "content-brief",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
@@ -897,21 +897,21 @@
       "Candidate interviewed": [
         {
           "kind": "candidate-scorecard",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
       "Candidate onboarded": [
         {
           "kind": "onboarding-checklist",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
       "R&D drafting": [
         {
           "kind": "course-outline",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
@@ -924,7 +924,7 @@
       "Seat registered": [
         {
           "kind": "participant-handoff",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
@@ -937,7 +937,7 @@
       "Training needs analysis": [
         {
           "kind": "tna-intake",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
@@ -956,14 +956,14 @@
       "Training closing": [
         {
           "kind": "delivery-handoff",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
       "Diagnostic discovery": [
         {
           "kind": "discovery-summary",
-          "format": "docx"
+          "format": "md"
         }
       ],
       "Consultancy presentation": [
@@ -981,14 +981,14 @@
       "Consultancy closing": [
         {
           "kind": "kickoff-handoff",
-          "format": "docx",
+          "format": "md",
           "gate": false
         }
       ],
       "Solution design": [
         {
           "kind": "scope-approach-brief",
-          "format": "docx"
+          "format": "md"
         }
       ]
     }
@@ -2185,6 +2185,7 @@
       "label": "Warm lead brief",
       "title": "Warm Lead Brief",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2224,6 +2225,7 @@
       "label": "Discovery and scoping brief",
       "title": "Discovery and Scoping Brief",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2267,6 +2269,7 @@
       "label": "Handoff summary",
       "title": "Handoff Summary",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2301,6 +2304,7 @@
       "label": "Consultancy brief check",
       "title": "Consultancy Brief Check",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2547,6 +2551,7 @@
       "label": "Post-cohort wrap-up report",
       "title": "Post-Cohort Wrap-Up Report",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2576,6 +2581,7 @@
       "label": "Content brief",
       "title": "Content Brief",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2646,6 +2652,7 @@
       "label": "Candidate scorecard",
       "title": "Candidate Scorecard",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2683,6 +2690,7 @@
       "label": "Onboarding checklist",
       "title": "Onboarding Checklist",
       "formats": [
+        "md",
         "docx",
         "xlsx"
       ],
@@ -2712,6 +2720,7 @@
       "label": "Course outline",
       "title": "Course Outline and Facilitator Guide",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2748,6 +2757,7 @@
       "label": "Participant handoff",
       "title": "Participant Handoff to Programme Manager",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2777,6 +2787,7 @@
       "label": "TNA intake form",
       "title": "Training Needs Analysis: Intake Form",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2884,6 +2895,7 @@
       "label": "Delivery handoff",
       "title": "Delivery Handoff",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2925,6 +2937,7 @@
       "label": "Discovery summary",
       "title": "Diagnostic Discovery Summary",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -2962,6 +2975,7 @@
       "label": "Scope and approach brief",
       "title": "Scope and Approach Brief",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],
@@ -3045,6 +3059,7 @@
       "label": "Kickoff handoff",
       "title": "Kickoff Handoff to Delivery",
       "formats": [
+        "md",
         "docx",
         "pdf"
       ],

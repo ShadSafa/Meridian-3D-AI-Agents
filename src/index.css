@@ -5533,3 +5533,4 @@ input.narrow { width: 64px; }
 .doc-preview .dp-meta { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .approval .open-card { cursor: pointer; }
 .approval .open-card:hover b { text-decoration: underline; }
+.fmt-md { background: #5b6472; }

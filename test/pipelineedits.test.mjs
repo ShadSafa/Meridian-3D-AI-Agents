@@ -79,3 +79,28 @@ test('validation catches broken pipelines', () => {
 test('new step ids are unique', () => {
   assert.equal(newStep('Check', new Set(['Check'])).id, 'Check 2')
 })
+
+test('handoffs, waiting steps and words are checked and applied', () => {
+  const pack = load()
+  const base = () => pipelinesOf(pack).find((p) => p.id === 'proposals').def
+  let def = base()
+  def.stages[0].opens = [{ stage: 'Nowhere', by: ['Hana'] }]
+  assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /does not exist/)
+  def = base()
+  def.stages[0].opens = [{ stage: 'Invoice due', by: [] }]
+  assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /choose who takes the card/)
+  def = base()
+  def.stages[0].waits = true
+  assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /choose which step to go to/)
+  def = base()
+  def.terms = { ...def.terms, item: ' ' }
+  assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /what one card is called/)
+  def = base()
+  def.stages.find((s) => s.id === 'Proposal ready').opens = [{ stage: 'Invoice due', by: ['Jad'], titlePrefix: 'Invoice: ' }]
+  def.terms = { item: 'brief', items: 'briefs', valueLabel: null }
+  assert.deepEqual(validate(def, ctxFor(pack, 'proposals', def)), [])
+  applyEdits(pack, { pipelines: { proposals: def } })
+  const p = pack.pipelines.find((x) => x.id === 'proposals')
+  assert.equal(p.terms.item, 'brief')
+  assert.equal(p.stages.find((s) => s.id === 'Proposal ready').opens[0].by[0], 'Jad')
+})

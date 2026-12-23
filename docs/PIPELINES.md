@@ -52,3 +52,12 @@ Pipeline tab → **Edit** (admins; anyone on a single-user install). You can ren
 - The "Scoping" step opens a card for Hana (training) or Elias (consultancy). When that card reaches its drafting step (`advancesParent`), the sales card moves on to the proposal step. When the sale is signed, a mobilisation invoice card opens for Jad, and Elias's consultancy card goes on to delivery.
 - Cards saved under the old step names (Enquiry, Proposal, Planning...) are moved to the nearest new step (`stageRenames` in the pack).
 - When an AI rep closes a card without a win, it gives a reason from the same list people use, based only on what is on the card.
+
+## Pipeline editor, phase 2
+
+In Pipeline, Edit (admins only), each pipeline now also has:
+- **Words and fields on the cards**: what one card is called, the labels of the title, company and value fields, whether a value, course, attendees tab, emails tab, service or seat type is asked.
+- **Hands work to another pipeline** (on every step): add or remove handoffs, choose the step and who takes the card, a condition (always, by service, group seats), the country rep first, whether the value carries across, and a title prefix.
+- **Step flags**: move the card that asked for this one on to its next step, and a waiting step with where it goes when the sales card is won or closed.
+- **Timing**: target time and forecast weight per step.
+Saves are checked first (a handoff must point at a real step and a real person). The change log, earlier versions and reset to the original work as before.

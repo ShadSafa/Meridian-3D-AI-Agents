@@ -6,6 +6,8 @@ import { newStep, pipelinesOf, validate } from '../pipelineEdits'
 import { PACK } from '../pack'
 import { pipelineLog } from '../pipelineLoad'
 import { toast, useStore } from '../store'
+import PipelineWords from './PipelineWords'
+import StepRules from './StepRules'
 
 // Pipeline editor (phase 1): the steps of one pipeline, who can do each, its AI task, the documents it makes,
 // the order, and adding or removing steps. Saved on the server and applied when the page reloads.
@@ -169,7 +171,6 @@ export default function PipelineEditor({ pipeline }) {
                 </label>
               </>
             )}
-            {s.waits && <p className="muted">This step waits for another card. Its handoff rules can be changed in a later version.</p>}
             <h5>Documents made at this step</h5>
             {docs.map((d, k) => (
               <div key={k} className="pe-doc">
@@ -209,6 +210,18 @@ export default function PipelineEditor({ pipeline }) {
             <button type="button" className="btn ghost" onClick={() => setDocs(s.id, [...docs, { kind: kindsFor(pipeline.id)[0][0], format: kindsFor(pipeline.id)[0][1].formats[0], gate: true }])}>
               Add a document
             </button>
+            <StepRules step={s} ownPipelineId={pipeline.id} ownStages={def.stages} names={names} patch={(change) => patchStage(s.id, change)} />
+            <h5>Timing</h5>
+            <div className="pe-rule-row">
+              <label>
+                <span>Target time for this step (for example 2 to 4 business days)</span>
+                <input value={s.sla ?? ''} onChange={(e) => patchStage(s.id, { sla: e.target.value || undefined })} />
+              </label>
+              <label>
+                <span>Forecast weight (%)</span>
+                <input type="number" min="0" max="100" value={s.forecast ?? ''} onChange={(e) => patchStage(s.id, { forecast: e.target.value === '' ? undefined : Number(e.target.value) })} />
+              </label>
+            </div>
             {removable && (
               <div className="pe-danger">
                 <button type="button" className="btn ghost" onClick={() => remove(s)}>
@@ -246,6 +259,7 @@ export default function PipelineEditor({ pipeline }) {
           <textarea rows={3} value={def.about} onChange={(e) => setDef({ ...def, about: e.target.value })} />
         </label>
       </div>
+      <PipelineWords terms={def.terms} onChange={(terms) => setDef({ ...def, terms })} />
       <h5 className="pe-h">Pipeline team</h5>
       <div className="pe-who">
         {names.map((n) => (

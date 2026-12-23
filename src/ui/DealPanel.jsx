@@ -32,7 +32,7 @@ const tabsFor = (deal) => {
   const base = PACK.attendees && terms.attendees ? [TABS[0], ['attendees', 'Attendees'], ['documents', 'Documents'], ...TABS.slice(1)] : [TABS[0], ['documents', 'Documents'], ...TABS.slice(1)]
   return terms.email ? base : base.filter(([key]) => key !== 'emails')
 }
-const isMainDeal = (deal) => pipelineOfStage(deal.stage).id === PIPELINES[0].id
+const isMainDeal = (deal) => pipelineOfStage(deal.stage).id === PIPELINES[0].id && !pipelineOfStage(deal.stage).terms
 const DAY = 864e5
 
 // What taking a won deal back does to the owner's numbers.

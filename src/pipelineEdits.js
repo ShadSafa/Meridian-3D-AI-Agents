@@ -13,6 +13,7 @@ export function pipelinesOf(pack) {
     lead: p.lead ?? '',
     team: [...(p.team ?? [])],
     about: p.about ?? '',
+    terms: clone(p.terms ?? {}),
     stages: clone(stages),
     docs: Object.fromEntries(stages.filter((s) => auto[s.id]).map((s) => [s.id, clone(auto[s.id])])),
   })
@@ -31,7 +32,7 @@ export function applyEdits(pack, edits) {
     const oldStages = isMain ? pack.stages : target.stages
     for (const s of oldStages) delete pack.docs.auto[s.id]
     for (const [sid, list] of Object.entries(def.docs ?? {})) if (list?.length) pack.docs.auto[sid] = list
-    for (const k of ['name', 'lead', 'team', 'about']) if (def[k] !== undefined) target[k] = def[k]
+    for (const k of ['name', 'lead', 'team', 'about', 'terms']) if (def[k] !== undefined) target[k] = def[k]
     if (isMain) pack.stages = def.stages
     else target.stages = def.stages
   }
@@ -79,6 +80,19 @@ export function validate(def, ctx) {
       if (!ctx.kinds[d.kind]) out.push(`${s.label}: unknown document type ${d.kind}.`)
       else if (!ctx.kinds[d.kind].formats.includes(d.format)) out.push(`${s.label}: ${d.kind} cannot be made as ${d.format}.`)
     }
+  }
+  const own = new Set(ids)
+  const t = def.terms ?? {}
+  if ('item' in t && !String(t.item).trim()) out.push('Say what one card is called (for example "lead").')
+  if ('items' in t && !String(t.items).trim()) out.push('Say what several cards are called (for example "leads").')
+  if ('titleLabel' in t && !String(t.titleLabel).trim()) out.push('The title field needs a label.')
+  for (const s of def.stages) {
+    for (const o of [].concat(s.opens ?? [])) {
+      if (!ctx.otherIds.has(o.stage) && !own.has(o.stage)) out.push(`${s.label}: the handoff points at a step that does not exist (${o.stage}).`)
+      if (!(o.by?.length || o.byCountry || o.byPillar)) out.push(`${s.label}: choose who takes the card it hands over.`)
+      for (const n of o.by ?? []) if (!ctx.names.has(n)) out.push(`${s.label}: ${n} is not on the team.`)
+    }
+    if (s.waits) for (const k of ['onParentWon', 'onParentLost']) if (!own.has(s[k])) out.push(`${s.label}: choose which step to go to when the sales card is ${k === 'onParentWon' ? 'won' : 'closed'}.`)
   }
   for (const id of ctx.before ?? []) if (!ids.includes(id) && (ctx.cards?.[id] ?? 0) > 0) out.push(`Step "${id}" still has ${ctx.cards[id]} card(s). Move them first.`)
   return out

@@ -19,7 +19,7 @@ function DealForm({ stage, onDone }) {
   const [form, setForm] = useState({ title: '', courseId: '', company: '', value: '', country: '', pillar: '', seatType: '', ownerId: (startTeam.length ? leastBusy(startTeam) : members[0])?.id ?? '', stage })
   const line = pipelineOfStage(form.stage)
   const terms = termsOf(line)
-  const isMain = line.id === PIPELINES[0].id
+  const isMain = line.id === PIPELINES[0].id && !line.terms // a pack without words for the main pipeline keeps the classic form
   const valueLabel = isMain ? metric().valueLabel : terms.valueLabel
   const item = isMain ? PACK.terms.item : terms.item
   const pickPipeline = (e) => {

@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { draftEmail, openEmail } from '../ai/email'
 import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
-import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
+import { addDealNote, deleteDeal, deleteDealNote, updateDeal } from '../crm'
+import { requestMove } from '../closeFlow'
 import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
@@ -79,7 +80,7 @@ function Progress({ deal, now, owner, ask }) {
   const prev = closed ? line.open[line.open.length - 1] : line.open[openIdx - 1]
   const next = closed ? null : (line.open[openIdx + 1] ?? wonId)
   const go = (stage) => {
-    const move = () => moveDeal(deal.id, stage, 'You', { force: true })
+    const move = () => requestMove(deal.id, stage, { force: true })
     if (deal.stage !== WON || stage === WON) return move()
     ask({
       title: `Move ${deal.company} out of ${WON}?`,
@@ -109,7 +110,7 @@ function Progress({ deal, now, owner, ask }) {
       {lost && (
         <p className="dp-lost">
           <i /> This {PACK.terms.item} was marked <b>{lab(lostId)}</b>
-          {time[lostId] != null && ` ${span(time[lostId])} ago`}.
+          {time[lostId] != null && ` ${span(time[lostId])} ago`}.{deal.closeReason && <> Reason: <b>{deal.closeReason}</b>{deal.closeNote ? ` (${deal.closeNote})` : ''}.</>}
         </p>
       )}
       <div className="dp-move">
@@ -379,7 +380,7 @@ function Details({ deal, members, owner, ask }) {
 function Activity({ deal, emails, now }) {
   const rows = useMemo(() => {
     const list = (deal.history ?? []).map((h) => {
-      if (h.kind === 'stage') return { at: h.at, icon: 'arrow', tone: isWonStage(h.to) ? 'green' : isLostStage(h.to) ? 'red' : 'blue', title: `Moved to ${h.to}`, sub: `from ${h.from} · by ${h.by}` }
+      if (h.kind === 'stage') return { at: h.at, icon: 'arrow', tone: isWonStage(h.to) ? 'green' : isLostStage(h.to) ? 'red' : 'blue', title: `Moved to ${lab(h.to)}`, sub: `from ${lab(h.from)} · by ${h.by}${h.text ? ` · ${h.text}` : ''}` }
       if (h.kind === 'agent') return { at: h.at, icon: 'sparkle', tone: 'violet', title: h.title ?? 'Agent work', sub: `${h.by}: “${h.text}”` }
       if (h.kind === 'edit') return { at: h.at, icon: 'settings', tone: 'gray', title: h.text, sub: '' }
       return { at: h.at, icon: 'plus', tone: 'gray', title: `Added as ${h.to}`, sub: `by ${h.by}` }

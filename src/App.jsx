@@ -8,6 +8,7 @@ import { selectMember, setState, useStore } from './store'
 import AgentConfig from './ui/AgentConfig'
 import AgentMenu from './ui/AgentMenu'
 import DealModal from './ui/DealModal'
+import CloseReason from './ui/CloseReason'
 import DealPanel from './ui/DealPanel'
 import EmailModal from './ui/EmailModal'
 import Library from './ui/Library'
@@ -103,6 +104,7 @@ export default function App() {
       </div>
       <NovaDrawer />
       <DealModal />
+      <CloseReason />
       <DealPanel />
       <Library />
       <EmailModal />

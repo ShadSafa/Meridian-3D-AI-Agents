@@ -35,6 +35,7 @@ let state = {
   toasts: [],
   tab: 'overview',
   modal: null,
+  closing: null, // a card about to be closed, waiting for its reason (see closeFlow.js)
   panel: null,
   focusDeal: null,
   dealOpen: null, // id of the deal shown in the details panel

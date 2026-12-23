@@ -42,7 +42,10 @@ export function creditOwner(ownerId, delta) {
 // Applies a stage change and its side effects: a win credits the owner's
 // sales and makes their 3D character celebrate at the desk. `force` lets the
 // details panel reopen a closed deal, which also takes the credit back.
-export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
+// Why a card was closed is kept on the card (and cleared when it is reopened).
+const closeFields = (deal, stage, reason, note) => (isLostStage(stage) ? { closeReason: reason || undefined, closeNote: note || undefined, closedAt: Date.now() } : isLostStage(deal.stage) ? { closeReason: undefined, closeNote: undefined, closedAt: undefined } : {})
+
+export function moveDeal(id, stage, by = 'You', { force = false, reason = '', note = '' } = {}) {
   const s = getState()
   const deal = s.deals.find((d) => d.id === id)
   if (!deal || deal.stage === stage || (isClosedStage(deal.stage) && !force)) return
@@ -53,7 +56,7 @@ export function moveDeal(id, stage, by = 'You', { force = false } = {}) {
   notify({ type: 'task.move', id, stage, from: deal.stage }, by)
 
   setState((st) => ({
-    deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, stage, updatedAt: now, ...(stage === WON ? { winCredit: credit } : reopening ? { winCredit: undefined } : {}) }, { kind: 'stage', from: deal.stage, to: stage, by }) : d)),
+    deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, stage, updatedAt: now, ...(stage === WON ? { winCredit: credit } : reopening ? { winCredit: undefined } : {}), ...closeFields(deal, stage, reason, note) }, { kind: 'stage', from: deal.stage, to: stage, by, ...(isLostStage(stage) && reason ? { text: `Closed: ${reason}${note ? ` (${note})` : ''}` } : {}) }) : d)),
     members:
       stage === WON
         ? st.members.map((m) =>

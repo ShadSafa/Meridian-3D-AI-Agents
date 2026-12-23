@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { exportDealsCsv } from '../../crm'
-import { LOSTS, OPEN_STAGES, STAGES, WON } from '../../data/crm'
+import { LOSTS, OPEN_STAGES, STAGES, WON, isLostStage } from '../../data/crm'
 import { PACK } from '../../pack'
 import { MONTHS } from '../../data/team'
 import { barPath, hbarPath, niceMax } from '../../lib/chart'
@@ -123,6 +123,35 @@ function KpiScorecard({ members }) {
           )
         })}
       </div>
+    </Card>
+  )
+}
+
+// Why cards were closed (declined, cancelled...), across every pipeline, from the reasons people gave.
+function CloseReasons({ deals }) {
+  const closed = deals.filter((d) => isLostStage(d.stage))
+  const counts = {}
+  for (const d of closed) counts[d.closeReason || 'No reason recorded'] = (counts[d.closeReason || 'No reason recorded'] ?? 0) + 1
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([label, value]) => ({ label, value, note: `${pctOf(value, closed.length)}%`, highlight: false }))
+  const recent = closed.filter((d) => d.closeNote).sort((a, b) => (b.closedAt ?? 0) - (a.closedAt ?? 0)).slice(0, 5)
+  return (
+    <Card>
+      <div className="card-head">
+        <div>
+          <h3>Why cards were closed</h3>
+          <p>{closed.length} closed across all pipelines, by the reason given</p>
+        </div>
+      </div>
+      {rows.length ? <HBars rows={rows} format={(v) => String(v)} /> : <p className="muted">Nothing closed yet.</p>}
+      {recent.length > 0 && (
+        <ul className="cr-notes">
+          {recent.map((d) => (
+            <li key={d.id}>
+              <b>{d.company || d.title}</b>: {d.closeReason}. {d.closeNote}
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
   )
 }
@@ -261,6 +290,7 @@ export default function Reports() {
           </div>
           <Funnel deals={deals} />
         </Card>
+        <CloseReasons deals={deals} />
         <KpiScorecard members={members} />
       </div>
     </div>

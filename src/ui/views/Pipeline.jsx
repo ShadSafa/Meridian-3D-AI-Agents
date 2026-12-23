@@ -2,7 +2,8 @@ import { PACK } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
 import { PIPELINES, STAGE_LABEL, STAGE_TONE, WON, isClosedStage, isOpen, termsOf, termsOfStage } from '../../data/crm'
 import { openEmail } from '../../ai/email'
-import { exportDealsCsv, moveDeal } from '../../crm'
+import { exportDealsCsv } from '../../crm'
+import { requestMove } from '../../closeFlow'
 import { realizedOf } from '../../lib/attendees'
 import { fmtMetric, fmtMetricShort, pipelineStats, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
@@ -179,7 +180,7 @@ export default function Pipeline() {
             onDragLeave={() => setOver((o) => (o === col.stage ? null : o))}
             onDrop={(e) => {
               e.preventDefault()
-              moveDeal(e.dataTransfer.getData('text/plain'), col.stage)
+              requestMove(e.dataTransfer.getData('text/plain'), col.stage)
               setOver(null)
             }}
           >

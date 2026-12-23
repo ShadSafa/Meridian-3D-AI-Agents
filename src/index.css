@@ -5477,3 +5477,11 @@ input.narrow { width: 64px; }
 .pe-gate input { width: auto !important; }
 .pe-problems { margin: 0; padding: 10px 10px 10px 26px; border-radius: 10px; background: rgba(192,80,77,.15); color: inherit; }
 .pe-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* closing a card */
+.cr-form { display: grid; gap: 12px; }
+.cr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cr-chip { border: 1px solid rgba(128,128,128,.4); background: rgba(128,128,128,.1); color: inherit; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; }
+.cr-chip.on { background: var(--gold, #C5A059); color: #16203B; border-color: var(--gold, #C5A059); font-weight: 600; }
+.cr-form textarea { width: 100%; }
+.cr-notes { margin: 10px 0 0; padding-left: 18px; font-size: 13px; opacity: .85; }

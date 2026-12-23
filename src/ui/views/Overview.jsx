@@ -4,6 +4,7 @@ import { LOST, OPEN_STAGES, WON, isClosedStage } from '../../data/crm'
 import { approve } from '../../ai/agents'
 import { openEmail } from '../../ai/email'
 import { advanceDeal, exportDealsCsv, moveDeal } from '../../crm'
+import { requestMove } from '../../closeFlow'
 import { CURRENT_MONTH, MONTHS } from '../../data/team'
 import { fmtDate, fmtMetric, fmtMetricShort, fmtShort, kpiCatalog, kpiOf, monthlyCredits, pctOf, pipelineStats, rankedBy, revenueSeries, teamTotals, timeAgo } from '../../lib/stats'
 import { fmtKpi } from '../../agentCfg'
@@ -386,7 +387,7 @@ function RowMenu({ deal, onClose }) {
     <div className="menu" ref={ref}>
       {open && <button onClick={act(() => advanceDeal(deal.id))}>Move to next stage</button>}
       {open && <button onClick={act(() => moveDeal(deal.id, WON))}>Mark as {PACK.stages.find((x) => x.id === WON).label.toLowerCase()}</button>}
-      {open && <button onClick={act(() => moveDeal(deal.id, LOST))}>Mark as {PACK.stages.find((x) => x.id === LOST).label.toLowerCase()}</button>}
+      {open && <button onClick={act(() => requestMove(deal.id, LOST))}>Mark as {PACK.stages.find((x) => x.id === LOST).label.toLowerCase()}</button>}
       <button onClick={act(() => openEmail(deal.id))}>Open or write email</button>
       <button onClick={act(() => selectMember(deal.ownerId))}>Show rep on floor</button>
     </div>

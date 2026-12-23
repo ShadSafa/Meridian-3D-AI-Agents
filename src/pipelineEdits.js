@@ -9,6 +9,7 @@ const clone = (x) => JSON.parse(JSON.stringify(x))
 export function pipelinesOf(pack) {
   const auto = pack.docs?.auto ?? {}
   const make = (p, stages) => ({
+    ...(p.created ? { created: true } : {}),
     name: p.name ?? '',
     lead: p.lead ?? '',
     team: [...(p.team ?? [])],
@@ -29,7 +30,8 @@ export function applyEdits(pack, edits) {
     const isMain = id === pack.pipeline.id
     let target = isMain ? pack.pipeline : (pack.pipelines ?? []).find((p) => p.id === id)
     // a pipeline made in the app is added after the shipped ones
-    if (!target && def?.created && Array.isArray(def.stages) && def.stages.length) {
+    // (an edit for a pipeline the pack does not have is one made in the app, even if an earlier save lost its flag)
+    if (!target && def?.name && Array.isArray(def.stages) && def.stages.length) {
       pack.pipelines = pack.pipelines ?? []
       target = { id, name: def.name, created: true, stages: [] }
       pack.pipelines.push(target)

@@ -130,3 +130,22 @@ test('a new pipeline can be blank or a copy, and is added after the shipped ones
   assert.equal(made.stages.length, src.stages.length)
   assert.ok(Object.keys(pack.docs.auto).some((k) => ids.includes(k)))
 })
+
+test('editing a pipeline made in the app keeps it', () => {
+  const pack = load()
+  const taken = new Set(pipelinesOf(pack).flatMap((p) => p.def.stages.map((s) => s.id)))
+  const made = startPipeline('Partnerships', null, taken, 'Hady')
+  applyEdits(pack, { pipelines: { partnerships: made } })
+  // the editor starts from what the pack holds, adds a step and saves
+  const def = pipelinesOf(pack).find((p) => p.id === 'partnerships').def
+  assert.equal(def.created, true)
+  def.stages.splice(1, 0, newStep('Second step', taken))
+  const again = load()
+  applyEdits(again, { pipelines: { partnerships: def } })
+  assert.equal(again.pipelines.at(-1).stages.length, 4)
+  // a save made before this fix lost the flag: it is still found
+  delete def.created
+  const old = load()
+  applyEdits(old, { pipelines: { partnerships: def } })
+  assert.equal(old.pipelines.at(-1).id, 'partnerships')
+})

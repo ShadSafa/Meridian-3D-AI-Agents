@@ -243,7 +243,7 @@ export default function PipelineEditor({ pipeline }) {
         </label>
         <label className="span-2">
           <span>Description</span>
-          <input value={def.about} onChange={(e) => setDef({ ...def, about: e.target.value })} />
+          <textarea rows={3} value={def.about} onChange={(e) => setDef({ ...def, about: e.target.value })} />
         </label>
       </div>
       <h5 className="pe-h">Pipeline team</h5>

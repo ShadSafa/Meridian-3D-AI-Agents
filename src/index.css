@@ -5489,3 +5489,5 @@ input.narrow { width: 64px; }
 /* long pipelines (11 steps) scroll sideways instead of squeezing the step names */
 .board { min-width: 0; overflow-x: auto; grid-template-columns: repeat(var(--cols, 8), minmax(150px, 1fr)); }
 .board .stage-name { overflow-wrap: break-word; word-break: normal; hyphens: auto; }
+
+.pe textarea { resize: vertical; font: inherit; line-height: 1.4; }

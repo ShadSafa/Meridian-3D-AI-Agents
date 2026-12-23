@@ -1035,7 +1035,8 @@
         "course": false,
         "attendees": false,
         "pillar": false,
-        "meddpicc": true
+        "meddpicc": true,
+        "rates": true
       },
       "stages": [
         {
@@ -1509,12 +1510,13 @@
           "weight": 1,
           "job": {
             "title": "Reviewing margin",
-            "prompt": "Margin review for the consultancy proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say consultant day rates, travel and expense clauses, tax and any partner commission buffer.",
-            "fallback": "Checking consultant day rates, expenses, tax and any partner commission before the proposal is presented."
+            "prompt": "Margin review for the consultancy proposal for {company}: \"{title}\". Rates on the card: {rates}. In ONE short sentence (max 24 words) say the day rate, travel and expense terms, tax and partner commission buffer using ONLY the rates on the card. If any are missing, name them and say the seller or Elias must add them to the card; do not invent figures or say someone else will confirm them.",
+            "fallback": "Margin review for {company}: rates on the card: {rates}."
           },
           "by": [
             "Mariana"
-          ]
+          ],
+          "needsRates": true
         },
         {
           "id": "With sales",
@@ -1585,7 +1587,8 @@
         "companyLabel": "Client",
         "valueLabel": "Fee",
         "valueRequired": false,
-        "pillar": true
+        "pillar": true,
+        "rates": true
       }
     },
     {

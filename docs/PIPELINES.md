@@ -77,3 +77,7 @@ Pipelines with the "Has the MEDDPICC questions" word (Consultancy sales) show ei
 ## Reading a document before approving
 
 In the AI workforce panel, an approval with documents made at its step has a **Read** button. It shows the words of those documents (the same text as the downloaded file) under the approval, with a link to the cabinet to add remarks. The cabinet's **Review** panel shows the same text above the remarks box. Approve and reject work as before.
+
+## Rates (consultancy)
+
+Consultancy sales and Consultancy cards have a **Rates** block on the Details tab: consultant day rate, number of days, travel and expense terms, tax or VAT, and partner commission buffer (`src/rates.js`). Turn it on for another pipeline with "Has the rates fields". Leaving the Margin review step (`needsRates`) forward warns if the day rate, expenses or tax is empty. The margin review's AI task reads the rates from the card (`{rates}` in its prompt), and names what is missing instead of guessing or pointing at someone else. Rates and MEDDPICC answers are copied onto a card that a handoff opens.

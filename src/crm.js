@@ -145,7 +145,7 @@ export function routeCard(id, stage, by = 'You') {
     const who = (pillarPeople.length && leastBusy(pillarPeople)) || (rule.byCountry && countryOwner(deal.country)) || leastBusy(namedMembers(rule.by))
     if (target && who && !exists) {
       const title = `${rule.titlePrefix ?? ''}${deal.title}`
-      const child = addDeal({ title, company: deal.company, value: rule.keepValue === false ? 0 : deal.value, ownerId: who.id, stage: rule.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone, country: deal.country, pillar: deal.pillar, courseId: deal.courseId, trainers: deal.trainers }, 'import')
+      const child = addDeal({ title, company: deal.company, value: rule.keepValue === false ? 0 : deal.value, ownerId: who.id, stage: rule.stage, linkedFrom: id, contact: deal.contact, email: deal.email, phone: deal.phone, country: deal.country, pillar: deal.pillar, courseId: deal.courseId, trainers: deal.trainers, ...(deal.meddpicc ? { meddpicc: deal.meddpicc } : {}), ...(deal.rates ? { rates: deal.rates } : {}) }, 'import')
       // The new card starts with a handoff note: who sent it, from where, and what the sender last wrote.
       const sender = findMember(deal.ownerId)
       const last = deal.note || [...(deal.history ?? [])].reverse().find((h) => h.kind === 'agent')?.text || ''
@@ -199,7 +199,7 @@ export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGE
   return deal
 }
 
-const EDITABLE = { seatType: 'seat type', pillar: 'service', country: 'country', title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close', meddpicc: 'MEDDPICC answers' }
+const EDITABLE = { seatType: 'seat type', pillar: 'service', country: 'country', title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close', meddpicc: 'MEDDPICC answers', rates: 'rates' }
 
 // Saves edits from the details panel and records which fields changed.
 export function updateDeal(id, patch, by = 'You') {

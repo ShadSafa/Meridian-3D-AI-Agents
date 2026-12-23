@@ -6,6 +6,7 @@ import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, updateDeal } from '../crm'
 import { requestMove } from '../closeFlow'
 import { MEDDPICC } from '../meddpicc'
+import { RATES } from '../rates'
 import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
@@ -208,7 +209,7 @@ function Overview({ deal, owner, now, emails, ask }) {
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
-    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', seatType: deal.seatType ?? '', expectedClose: deal.expectedClose ?? '', meddpicc: deal.meddpicc ?? {} }),
+    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', seatType: deal.seatType ?? '', expectedClose: deal.expectedClose ?? '', meddpicc: deal.meddpicc ?? {}, rates: deal.rates ?? {} }),
     [deal],
   )
   const [form, setForm] = useState(initial)
@@ -267,6 +268,23 @@ function Details({ deal, members, owner, ask }) {
               </label>
             ))}
             <small className="muted">* needed before the card leaves the discovery step.</small>
+          </fieldset>
+        )}
+        {termsOf(pipelineOfStage(deal.stage)).rates && (
+          <fieldset className="dp-meddpicc">
+            <legend>
+              Rates · {RATES.filter((f) => String(form.rates?.[f.key] ?? '').trim()).length} of {RATES.length} entered
+            </legend>
+            {RATES.map((f) => (
+              <label key={f.key}>
+                <span>
+                  {f.label}
+                  {f.needed ? ' *' : ''}
+                </span>
+                <input placeholder={f.hint} value={form.rates?.[f.key] ?? ''} onChange={(e) => setForm((x) => ({ ...x, rates: { ...(x.rates ?? {}), [f.key]: e.target.value } }))} />
+              </label>
+            ))}
+            <small className="muted">* needed before the card leaves the margin review.</small>
           </fieldset>
         )}
         {termsOf(pipelineOfStage(deal.stage)).seatType && (

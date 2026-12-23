@@ -33,6 +33,7 @@ export const termsOf = (p) => ({
   course: false,
   attendees: false,
   meddpicc: false,
+  rates: false,
   email: true,
   ...(p?.terms ?? {}),
 })

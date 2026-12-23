@@ -6,6 +6,7 @@ import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
 import { resumeJobs } from './jobs'
 import { bumpKpis } from '../kpis'
+import { ratesLines } from '../rates'
 import { isWorkable, paceGapMs, reviewLine } from '../coach'
 import { fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
@@ -31,6 +32,7 @@ const dealVars = (d, extra = {}) => ({
   first: contactOf(d),
   stage: d.stage,
   attendees: attendeeSummary(d, fmtMetric) || 'No attendees recorded yet.',
+  rates: ratesLines(d).join('; ') || 'none entered yet',
   ...extra,
 })
 

@@ -6,7 +6,7 @@ import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
 import { resumeJobs } from './jobs'
 import { bumpKpis } from '../kpis'
-import { isWorkable, reviewLine } from '../coach'
+import { isWorkable, paceGapMs, reviewLine } from '../coach'
 import { fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
 import { walking } from '../scene/nav'
@@ -39,7 +39,7 @@ function pickDeal(rep, deals) {
   const { approvals } = getState()
   const now = Date.now()
   // Only cards worth a turn: nothing already waiting for your approval, nothing the AI worked on in the last hour.
-  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: ALL_OPEN, approvals, now }))
+  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: ALL_OPEN, approvals, now, gapMs: paceGapMs(getState().settings) }))
   // The KPI the agent is furthest behind on decides which deal it picks up first.
   const depth = (d) => pipelineOfStage(d.stage).open.indexOf(d.stage)
   const byStage = (a, b) => depth(b) - depth(a) || a.updatedAt - b.updatedAt
@@ -164,7 +164,7 @@ export function agentTick() {
   const idle = s.members
     .slice(0, FLOOR_SEATS)
     .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !m.filing && !walking.has(m.id))
-    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: ALL_OPEN, approvals: s.approvals, now })))
+    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: ALL_OPEN, approvals: s.approvals, now, gapMs: paceGapMs(s.settings) })))
   if (!idle.length) return
   runAgentTask(idle[Math.floor(Math.random() * idle.length)].id)
 }

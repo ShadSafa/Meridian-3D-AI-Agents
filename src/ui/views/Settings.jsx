@@ -220,6 +220,22 @@ export default function Settings() {
               onChange={(agentMode) => updateSettings({ agentMode })}
             />
           </div>
+          <div className="toggle-row">
+            <span>
+              <b>AI pace</b>
+              <small>How long a rep waits before working the same {PACK.terms.item} again. A card moves one step per turn, so a shorter wait moves cards faster and uses more AI.</small>
+            </span>
+            <Choice
+              options={[
+                ['5', '5 min'],
+                ['15', '15 min'],
+                ['30', '30 min'],
+                ['60', '1 hour'],
+              ]}
+              value={String(settings.aiPaceMinutes ?? 60)}
+              onChange={(v) => updateSettings({ aiPaceMinutes: Number(v) })}
+            />
+          </div>
           <label className="toggle-row">
             <span>
               <b>Demo activity</b>

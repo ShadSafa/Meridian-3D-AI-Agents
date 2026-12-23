@@ -56,7 +56,7 @@ test('the coaching log keeps the newest entries', () => {
   assert.equal(log[0].text, 't14')
 })
 
-import { coachCandidates, isWorkable, COACH_GAP_MS, WORK_GAP_MS } from '../src/coach.js'
+import { coachCandidates, isWorkable, paceGapMs, COACH_GAP_MS, WORK_GAP_MS } from '../src/coach.js'
 
 const OPEN = ['New', 'Proposal']
 test('the coach only visits people who have business, and not twice within an hour', () => {
@@ -77,4 +77,15 @@ test('a card is given to the AI only when it is open, not awaiting approval, and
   assert.equal(isWorkable({ id: '1', stage: 'New', history: [{ kind: 'agent', at: now - 1000 }] }, ctx), false)
   assert.equal(isWorkable({ id: '1', stage: 'New', history: [{ kind: 'agent', at: now - WORK_GAP_MS - 1 }] }, ctx), true)
   assert.equal(isWorkable({ id: '1', stage: 'New', history: [{ kind: 'edit', at: now - 1000 }] }, ctx), true)
+})
+
+test('AI pace shortens the wait before a card gets another turn', () => {
+  assert.equal(paceGapMs({}), WORK_GAP_MS)
+  assert.equal(paceGapMs({ aiPaceMinutes: 15 }), 15 * 60_000)
+  assert.equal(paceGapMs({ aiPaceMinutes: 500 }), WORK_GAP_MS)
+  const now = Date.now()
+  const deal = { id: '1', stage: 'New', history: [{ kind: 'agent', at: now - 20 * 60_000 }] }
+  const ctx = { openStages: ['New'], approvals: [], now }
+  assert.equal(isWorkable(deal, ctx), false)
+  assert.equal(isWorkable(deal, { ...ctx, gapMs: paceGapMs({ aiPaceMinutes: 15 }) }), true)
 })

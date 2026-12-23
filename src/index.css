@@ -5525,3 +5525,9 @@ input.narrow { width: 64px; }
 .df-review .doc-preview { max-height: 300px; overflow: auto; padding: 10px; margin-bottom: 8px; border-radius: 10px; background: var(--card); }
 .doc-preview, .doc-preview dd, .doc-preview td { overflow-wrap: anywhere; min-width: 0; }
 .doc-preview .dp-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+/* the reader must fit the narrow AI workforce panel */
+.approvals, .approval-wrap, .approval-doc, .doc-preview { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.approval-wrap { grid-template-columns: minmax(0, 1fr); }
+.approval-doc { overflow-x: hidden; overflow-y: auto; }
+.doc-preview table { table-layout: fixed; }
+.doc-preview .dp-meta { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }

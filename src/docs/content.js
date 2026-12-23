@@ -1,6 +1,7 @@
 import { llm, online, persona } from '../ai/nova'
 import { agentStyle } from '../ai/skills'
 import { PIPELINES, companyOf, emailOf, pipelineOfStage, stageOf } from '../data/crm'
+import { meddpiccLines } from '../meddpicc'
 import { fill } from '../pack'
 import { attendeeStats, attendeesCsv, dueOf, paidOf, payState, RSVP_LABEL } from '../lib/attendees'
 import { fmtMetric } from '../lib/stats'
@@ -192,7 +193,7 @@ async function fromTemplate(id, deal, owner) {
   let texts = sections.map((s) => fill(s.fallback ?? 'To be confirmed with the client.', vars))
   if (online()) {
     try {
-      const known = [`Company: ${f.company}`, `Subject: ${deal.title}`, deal.value ? `Value: ${fmtMetric(deal.value)}` : '', deal.country ? `Country: ${deal.country}` : '', deal.pillar && PACK.pillars?.[deal.pillar] ? `Service: ${PACK.pillars[deal.pillar]}` : '', f.contact ? `Contact: ${f.contact}` : '', `Stage: ${stage}`, deal.note ? `Latest update: ${deal.note}` : '', ...(deal.notes ?? []).slice(0, 3).map((n) => `Note: ${n.text}`)].filter(Boolean).join('\n')
+      const known = [`Company: ${f.company}`, `Subject: ${deal.title}`, deal.value ? `Value: ${fmtMetric(deal.value)}` : '', deal.country ? `Country: ${deal.country}` : '', deal.pillar && PACK.pillars?.[deal.pillar] ? `Service: ${PACK.pillars[deal.pillar]}` : '', f.contact ? `Contact: ${f.contact}` : '', `Stage: ${stage}`, deal.note ? `Latest update: ${deal.note}` : '', ...meddpiccLines(deal).map((l) => `MEDDPICC ${l}`), ...(deal.notes ?? []).slice(0, 3).map((n) => `Note: ${n.text}`)].filter(Boolean).join('\n')
       const ask = sections.map((s, i) => `${i + 1}. ${s.heading}${s.hint ? ` (${s.hint})` : ''}`).join('\n')
       const raw = await llm(
         `Write the sections of a "${t.title}" for ${brand}.\nFacts you may use:\n${known}\n\nSections:\n${ask}\n\nReply with ONLY JSON: {"sections": [${sections.map(() => '"text"').join(', ')}]} with exactly ${sections.length} strings, in order. Each is 1 to 3 short sentences in plain business English. Use only the facts above. Where a fact is missing write "To be confirmed". Never invent figures, fees, dates, client names or statistics. No placeholders in brackets, no emojis.`,

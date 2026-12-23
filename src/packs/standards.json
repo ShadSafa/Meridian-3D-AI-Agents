@@ -1034,7 +1034,8 @@
         "valueRequired": false,
         "course": false,
         "attendees": false,
-        "pillar": false
+        "pillar": false,
+        "meddpicc": true
       },
       "stages": [
         {
@@ -1103,7 +1104,8 @@
             "goal": "the one-page discovery summary email confirming their goals, pain points and the agreed next step in their own words",
             "subject": "Discovery summary: {title}",
             "body": "Dear {first},\n\nThank you for your time. As promised, here is a one-page summary of what we heard: your goals, the pain points and the agreed next step for \"{title}\".\n\nPlease let me know if anything should be corrected.\n\n{sign}"
-          }
+          },
+          "needsMeddpicc": true
         },
         {
           "id": "Solution co-design",

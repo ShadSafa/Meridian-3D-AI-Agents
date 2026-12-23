@@ -5,6 +5,7 @@ import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, updateDeal } from '../crm'
 import { requestMove } from '../closeFlow'
+import { MEDDPICC } from '../meddpicc'
 import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
@@ -207,7 +208,7 @@ function Overview({ deal, owner, now, emails, ask }) {
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
-    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', seatType: deal.seatType ?? '', expectedClose: deal.expectedClose ?? '' }),
+    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', seatType: deal.seatType ?? '', expectedClose: deal.expectedClose ?? '', meddpicc: deal.meddpicc ?? {} }),
     [deal],
   )
   const [form, setForm] = useState(initial)
@@ -251,6 +252,23 @@ function Details({ deal, members, owner, ask }) {
             ))}
           </select>
         </label>
+        {termsOf(pipelineOfStage(deal.stage)).meddpicc && (
+          <fieldset className="dp-meddpicc">
+            <legend>
+              MEDDPICC · {MEDDPICC.filter((f) => String(form.meddpicc?.[f.key] ?? '').trim()).length} of {MEDDPICC.length} answered
+            </legend>
+            {MEDDPICC.map((f) => (
+              <label key={f.key}>
+                <span>
+                  <b>{f.letter}</b> {f.label}
+                  {f.needed ? ' *' : ''}
+                </span>
+                <textarea rows={2} placeholder={f.hint} value={form.meddpicc?.[f.key] ?? ''} onChange={(e) => setForm((x) => ({ ...x, meddpicc: { ...(x.meddpicc ?? {}), [f.key]: e.target.value } }))} />
+              </label>
+            ))}
+            <small className="muted">* needed before the card leaves the discovery step.</small>
+          </fieldset>
+        )}
         {termsOf(pipelineOfStage(deal.stage)).seatType && (
           <label>
             <span>Seat type</span>

@@ -44,6 +44,7 @@ export default function PipelineWords({ terms, onChange }) {
         {tick('email', 'Has an Emails tab')}
         {PACK.pillars && tick('pillar', 'Ask which service it is (training, consultancy, public)')}
         {tick('seatType', 'Ask the seat type (individual or group)')}
+        {tick('meddpicc', 'Has the MEDDPICC questions (consultancy discovery)')}
       </div>
     </details>
   )

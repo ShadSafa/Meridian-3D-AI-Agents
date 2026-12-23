@@ -69,3 +69,7 @@ In Pipeline, the **+ New pipeline** tab (admins only) asks for a name and a star
 - A pipeline made in the app is saved in `data/pipelines.json` like other edits (`created: true`), with the same change log and earlier versions.
 - **Delete this pipeline** (instead of "Reset to the original") is only allowed when it has no cards and no other pipeline hands cards to it.
 - Names must be different from other pipelines. The shipped pipelines cannot be deleted, only edited.
+
+## MEDDPICC (consultancy discovery)
+
+Pipelines with the "Has the MEDDPICC questions" word (Consultancy sales) show eight boxes on the card's Details tab: Metrics, Economic buyer, Decision criteria, Decision process, Paper process, Identified pain, Champion, Competition. Leaving a step marked `needsMeddpicc` (Diagnostic discovery) moves forward only after a warning if the economic buyer, pain or champion is empty (the person can still go ahead). The answers are given to the AI when it writes the discovery summary and other documents. AI reps' moves still go through the approval gate and do not check these answers.

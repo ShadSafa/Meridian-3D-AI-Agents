@@ -1,13 +1,17 @@
 import { CURRENT_MONTH } from '../data/team'
 import { fmtMetric, fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '../lib/stats'
 import { walking } from '../scene/nav'
-import { findMember, getState, pushActivity, setNova, updateMember } from '../store'
+import { findMember, getState, pushActivity, setNova, setState, updateMember } from '../store'
 import { PACK, fill, packVars } from '../pack'
 import { agentExtra, kpiBrief } from '../agentCfg'
 import { agentStyle, dealJob } from './skills'
 import { llmChat } from './provider'
 import { ALL_OPEN, LOST, OPEN_STAGES, WON, isOpen } from '../data/crm'
 import { addLog, coachCandidates, findGaps, pairingLine } from '../coach'
+import { coachFocus } from '../coachFocus'
+import { pipelineOfStage, stageOf, termsOf } from '../data/crm'
+import { meddpiccMissing } from '../meddpicc'
+import { ratesMissing } from '../rates'
 
 // The shared persona prompt, from the office pack.
 export const persona = () => fill(PACK.persona, packVars({ brand: getState().settings.brand }))
@@ -107,13 +111,33 @@ function gapsFor(member) {
   })
 }
 
+// What the pack knows about a card, for the coach: its step, how far along its pipeline it is, and what is still empty.
+function cardInfo(d) {
+  const line = pipelineOfStage(d.stage)
+  const stage = stageOf(d.stage)
+  const i = line.open.indexOf(d.stage)
+  const t = termsOf(line)
+  const nextId = i === -1 ? null : (line.open[i + 1] ?? line.won)
+  return {
+    open: i !== -1,
+    label: stage?.label ?? d.stage,
+    pos: i === -1 ? 0 : i / Math.max(1, line.open.length),
+    waits: Boolean(stage?.waits),
+    nextLabel: nextId ? stageOf(nextId)?.label : '',
+    missing: [...(stage?.needsMeddpicc && t.meddpicc ? meddpiccMissing(d) : []), ...(stage?.needsRates && t.rates ? ratesMissing(d) : [])],
+  }
+}
+
+// The most useful things this rep could do now, from their own cards (best first).
+export const focusFor = (member) => coachFocus({ member, deals: getState().deals, info: cardInfo, money: fmtMetric })
+
 // `useAi` is false for the coach's own rounds: the built-in tip costs nothing. Only a coaching someone asked for uses the AI.
-async function coachingTip(member, gap, useAi) {
+async function coachingTip(member, gap, useAi, focus = []) {
   if (useAi && online()) {
     try {
       const coachCfg = agentExtra('coach')
       const tip = await llm(
-        `You are ${PACK.coach.name}, the coach robot. ${agentStyle('coach', `coaching ${member.role} ${member.name}`)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} ${member.skills?.some((x) => !x.builtin) ? `${member.name}'s skills: ${member.skills.filter((x) => !x.builtin).map((x) => x.name).join(', ')}. ` : ''}${gap ? `Skills gap: ${pairingLine(gap)} Mention that. ` : ''}Say ONE short, specific, motivating coaching tip directly to ${member.name} (max ${gap ? 34 : 22} words, English). No preamble, no quotes.`,
+        `You are ${PACK.coach.name}, the coach robot. ${agentStyle('coach', `coaching ${member.role} ${member.name}`)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} ${member.skills?.some((x) => !x.builtin) ? `${member.name}'s skills: ${member.skills.filter((x) => !x.builtin).map((x) => x.name).join(', ')}. ` : ''}${focus.length ? `What is true on ${member.name}'s own cards right now (best first):\n${focus.slice(0, 3).map((f) => `- ${f.text}`).join('\n')}\n` : ''}${gap ? `Skills gap: ${pairingLine(gap)} Mention that. ` : ''}Say ONE short, specific coaching tip directly to ${member.name} (max ${gap ? 40 : 30} words, English): name the card and the single next action, using ONLY the facts above. Do not invent figures or dates. No preamble, no quotes, no generic motivation.`,
         { temperature: coachCfg.temperature ?? 0.9, num_predict: gap ? 100 : 70 },
         persona(),
         { model: coachCfg.model || undefined, meta: { agent: 'coach', who: PACK.coach.name, job: 'coach', task: `Coaching ${member.name}`, activity: gap ? 'Coaching tip with a skills pairing' : 'Coaching tip' } },
@@ -123,7 +147,8 @@ async function coachingTip(member, gap, useAi) {
       // Gateway hiccup: fall back to the built-in coach below.
     }
   }
-  return `${fallbackTip(member)}${gap ? ` ${pairingLine(gap)}` : ''}`
+  // Free built-in tip: the most useful action on their own cards, or the general tip when nothing stands out.
+  return `${focus[0]?.text ?? fallbackTip(member)}${gap ? ` ${pairingLine(gap)}` : ''}`
 }
 
 // Every Nova flight bumps the session, so a stale coaching run never
@@ -137,13 +162,16 @@ export async function coach(memberId, { auto = false } = {}) {
   const mine = ++session
   setNova({ mode: 'guiding', targetId: memberId, bubble: null })
   const gap = gapsFor(member)[0]
-  const [tip] = await Promise.all([coachingTip(member, gap, !auto), sleep(2000)])
+  const focus = focusFor(member)
+  const [tip] = await Promise.all([coachingTip(member, gap, !auto, focus), sleep(2000)])
   if (mine !== session) return
   setNova({ bubble: tip })
   const at = Date.now()
   let coachLog = addLog(findMember(memberId)?.coachLog, { at, kind: 'tip', text: tip })
   if (gap) coachLog = addLog(coachLog, { at, kind: 'pairing', text: pairingLine(gap), mentorId: gap.mentorId, skill: gap.skill })
   updateMember(memberId, { guidedUntil: at + 45000, lastTip: tip, coachLog })
+  // The tip is also kept on the card it is about, so it shows there and the rep's AI sees it on its next turn.
+  if (focus[0]) setState((s) => ({ deals: s.deals.map((d) => (d.id === focus[0].dealId ? { ...d, coachTip: { text: focus[0].text, tip, at } } : d)) }))
   pushActivity({ type: 'coach', memberId, color: member.color, text: `${PACK.coach.name} coached ${member.name}`, detail: tip })
   await sleep(readTime(tip) + 1500)
   if (mine !== session) return

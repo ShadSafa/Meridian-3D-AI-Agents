@@ -192,6 +192,11 @@ function Overview({ deal, owner, now, emails, ask }) {
           <small>Latest agent note</small>“{deal.note}”
         </blockquote>
       )}
+      {deal.coachTip && isOpen(deal.stage) && (
+        <blockquote className="dp-note dp-coach">
+          <small>{PACK.coach.name}'s advice · {timeAgo(deal.coachTip.at, now)}</small>“{deal.coachTip.text}”
+        </blockquote>
+      )}
       <div className="dp-actions">
         <button type="button" className="btn soft" onClick={() => openEmail(deal.id)}>
           <Icon name="mail" size={16} />

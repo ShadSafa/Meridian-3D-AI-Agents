@@ -5546,3 +5546,4 @@ input.narrow { width: 64px; }
 .head-view.hold b { color: #b4540a; }
 .head-view.approve b { color: #1f9d55; }
 .dp-head-suggest > b, .dp-head-suggest > small { display: block; }
+.dp-coach { border-left-color: #2f9e8f; }

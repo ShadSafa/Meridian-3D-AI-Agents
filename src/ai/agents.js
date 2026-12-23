@@ -78,7 +78,7 @@ export async function runAgentTask(repId, dealId) {
   if (!text && online()) {
     try {
       text = await llm(
-        fill(job.prompt, vars) + (docContext(deal) ? `\n\nDocuments already on this card, to use as facts (do not invent anything they do not say):\n${docContext(deal)}` : ''),
+        fill(job.prompt, vars) + (deal.coachTip && Date.now() - deal.coachTip.at < 24 * 3600_000 ? `\n\nThe coach's advice for this card: ${deal.coachTip.text}` : '') + (docContext(deal) ? `\n\nDocuments already on this card, to use as facts (do not invent anything they do not say):\n${docContext(deal)}` : ''),
         { temperature: rep.temperature ?? 0.8, num_predict: 70 },
         `${persona()}\nYou are ${rep.name}, ${rep.role}. ${agentStyle(rep, `${job.title} ${deal.stage} ${deal.title}`)}\n\nReply with just the sentence, no quotes.`,
         { context: false, priority: 0, model: rep.model || undefined, meta: { agent: 'rep', who: rep.name, job: 'deal', task: `${deal.company}: ${deal.title}`, activity: job.title } },

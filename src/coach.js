@@ -127,7 +127,7 @@ export function coachCandidates({ members, deals, openStages, now }) {
 
 // Whether a rep's AI turn on this card is worth its tokens now. Not when the card is closed, when it is
 // waiting for your approval (that turn is already done), or when the AI worked on it in the last hour.
-// AI pace (Settings): how many minutes before the same card gets another turn. 60 unless set to 5, 10, 15, 30 or 60.
+// AI pace (Settings): how many minutes before the same card gets another turn. 60 unless set to 1 to 60.
 export const paceGapMs = (settings) => {
   const m = Math.round(Number(settings?.aiPaceMinutes))
   return (m >= 1 && m <= 60 ? m : 60) * 60 * 1000

@@ -227,6 +227,7 @@ export default function Settings() {
             </span>
             <Choice
               options={[
+                ['1', '1 min'],
                 ['5', '5 min'],
                 ['15', '15 min'],
                 ['30', '30 min'],

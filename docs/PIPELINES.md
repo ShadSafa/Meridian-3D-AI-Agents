@@ -73,3 +73,7 @@ In Pipeline, the **+ New pipeline** tab (admins only) asks for a name and a star
 ## MEDDPICC (consultancy discovery)
 
 Pipelines with the "Has the MEDDPICC questions" word (Consultancy sales) show eight boxes on the card's Details tab: Metrics, Economic buyer, Decision criteria, Decision process, Paper process, Identified pain, Champion, Competition. Leaving a step marked `needsMeddpicc` (Diagnostic discovery) moves forward only after a warning if the economic buyer, pain or champion is empty (the person can still go ahead). The answers are given to the AI when it writes the discovery summary and other documents. AI reps' moves still go through the approval gate and do not check these answers.
+
+## Reading a document before approving
+
+In the AI workforce panel, an approval with documents made at its step has a **Read** button. It shows the words of those documents (the same text as the downloaded file) under the approval, with a link to the cabinet to add remarks. The cabinet's **Review** panel shows the same text above the remarks box. Approve and reject work as before.

@@ -14,6 +14,8 @@ import { useAnimatedNumber } from '../../lib/useAnimatedNumber'
 import { useClickOutside } from '../../lib/useClickOutside'
 import { openModal, selectMember, setState, setTab, updateSettings, useStore } from '../../store'
 import { Avatar, Card, CompanyLogo, Delta, StagePill } from '../bits'
+import { docsAtStage } from '../../docs/documents'
+import { HeldDocs } from '../DocPreview'
 import Icon from '../Icon'
 import OfficeCard from '../OfficeCard'
 import RankBy from '../RankBy'
@@ -272,8 +274,10 @@ function WorkforceCard() {
   const log = useStore((s) => s.agentLog)
   const approvals = useStore((s) => s.approvals)
   const members = useStore((s) => s.members)
+  const deals = useStore((s) => s.deals)
   const now = useNow(10000)
   const rep = (id) => members.find((m) => m.id === id)
+  const [reading, setReading] = useState(null)
 
   return (
     <Card className="nova-card">
@@ -315,7 +319,8 @@ function WorkforceCard() {
             )}
           </div>
           {approvals.slice(0, 3).map((a) => (
-            <div key={a.id} className="approval">
+            <div key={a.id} className="approval-wrap">
+            <div className="approval">
               <Avatar name={rep(a.repId)?.name ?? '?'} color={rep(a.repId)?.color} size={26} />
               <span className="grow" title={a.text}>
                 <b>
@@ -323,9 +328,9 @@ function WorkforceCard() {
                 </b>
                 <small>“{a.text}”</small>
               </span>
-              {a.fileId && (
-                <button className="btn light sm" onClick={() => setState({ libraryOpen: true, libraryFolder: a.dealId })}>
-                  Review
+              {(a.fileId || docsAtStage(deals.find((d) => d.id === a.dealId), a.from).length > 0) && (
+                <button className="btn light sm" aria-expanded={reading === a.id} onClick={() => setReading(reading === a.id ? null : a.id)}>
+                  {reading === a.id ? 'Hide' : 'Read'}
                 </button>
               )}
               <button className="icon-btn sm" onClick={() => approve(a.id, true)} aria-label="Approve">
@@ -334,6 +339,15 @@ function WorkforceCard() {
               <button className="icon-btn sm" onClick={() => approve(a.id, false)} aria-label="Reject">
                 <Icon name="x" size={14} />
               </button>
+            </div>
+            {reading === a.id && (
+              <div className="approval-doc">
+                <HeldDocs dealId={a.dealId} from={a.from} />
+                <button className="btn light sm" onClick={() => setState({ libraryOpen: true, libraryFolder: a.dealId })}>
+                  Open in the cabinet to add remarks
+                </button>
+              </div>
+            )}
             </div>
           ))}
         </div>

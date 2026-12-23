@@ -235,4 +235,6 @@ export function removeFile(dealId, fileId) {
 }
 
 export const filesOf = (deals) => deals.flatMap((d) => (d.files ?? []).map((f) => ({ ...f, dealId: d.id })))
+// The documents made for a card at the step being approved: the held ones and any others filed there.
+export const docsAtStage = (deal, from) => (deal?.files ?? []).filter((f) => f.stage === from || heldFiles(deal).some((h) => h.id === f.id))
 export const needsReview = (f) => f.status === 'ready'

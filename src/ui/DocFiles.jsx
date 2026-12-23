@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DOC_SKILLS, addRemark, approveFile, createDocument, downloadVersion, hasDocSkill, removeFile, removeRemark, sendBack, teachDocSkill } from '../docs/documents'
+import DocPreview from './DocPreview'
 import { FORMATS, KINDS, kindFits } from '../docs/content'
 import { timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
@@ -64,7 +65,8 @@ export function FileRow({ deal, file, showCard }) {
               )}
             </div>
           )}
-          <p className="hint">Download it, read it, then write what needs fixing or adding. {rep?.name ?? 'The rep'} will make a new version.</p>
+          <DocPreview file={file} />
+          <p className="hint">Read it here or download it, then then write what needs fixing or adding. {rep?.name ?? 'The rep'} will make a new version.</p>
           {aiOffline && (
             <p className="hint ai-hint">
               The AI model is not connected, so {rep?.name ?? 'the rep'} can only add the course outline from the catalogue. For any other change,{' '}

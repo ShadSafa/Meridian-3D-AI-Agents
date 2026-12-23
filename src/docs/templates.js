@@ -10,8 +10,8 @@ export const templateFileFor = (kind, format) => {
 }
 
 // The finished file as a Blob when a template is bound to this kind, otherwise null (the app's own layout is used).
-export async function renderFromTemplate(spec, format, kind) {
-  const name = kind && templateFileFor(kind, format)
+export async function renderFromTemplate(spec, format, kind, chosen) {
+  const name = (chosen && chosen.toLowerCase().endsWith(`.${format}`) && chosen) || (kind && templateFileFor(kind, format))
   if (!name) return null
   try {
     const res = await apiFetch(`/api/templates/${encodeURIComponent(name)}`)

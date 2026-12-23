@@ -1,6 +1,6 @@
 import { PACK } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
-import { PIPELINES, STAGE_TONE, WON, isClosedStage, isOpen, termsOf, termsOfStage } from '../../data/crm'
+import { PIPELINES, STAGE_LABEL, STAGE_TONE, WON, isClosedStage, isOpen, termsOf, termsOfStage } from '../../data/crm'
 import { openEmail } from '../../ai/email'
 import { exportDealsCsv, moveDeal } from '../../crm'
 import { realizedOf } from '../../lib/attendees'
@@ -186,7 +186,7 @@ export default function Pipeline() {
             <header>
               <span className={`stage-name tone-${STAGE_TONE[col.stage]}`}>
                 <i />
-                {col.stage}
+                {STAGE_LABEL[col.stage] ?? col.stage}
               </span>
               <span className="count">{col.count}</span>
               <b>{fmtMetricShort(col.value)}</b>

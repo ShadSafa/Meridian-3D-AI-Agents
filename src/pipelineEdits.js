@@ -70,7 +70,7 @@ export function validate(def, ctx) {
   const count = (k) => def.stages.filter((s) => s.kind === k).length
   if (count('open') < 1) out.push('Keep at least one step in progress.')
   if (count('won') !== 1) out.push('There must be exactly one finished step.')
-  if (count('lost') !== 1) out.push('There must be exactly one closed step.')
+  if (count('lost') < 1) out.push('Keep at least one closed step (for example Declined).')
   for (const s of def.stages) {
     if (!String(s.label ?? '').trim()) out.push('Every step needs a name.')
     for (const n of s.by ?? []) if (!ctx.names.has(n)) out.push(`${s.label}: ${n} is not on the team.`)

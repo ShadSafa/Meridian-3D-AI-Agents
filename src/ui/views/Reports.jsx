@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react'
 import { exportDealsCsv } from '../../crm'
-import { LOST, OPEN_STAGES, STAGES, WON } from '../../data/crm'
+import { LOSTS, OPEN_STAGES, STAGES, WON } from '../../data/crm'
 import { PACK } from '../../pack'
 import { MONTHS } from '../../data/team'
 import { barPath, hbarPath, niceMax } from '../../lib/chart'
@@ -128,7 +128,7 @@ function KpiScorecard({ members }) {
 }
 
 function Funnel({ deals }) {
-  const reached = (idx) => deals.filter((d) => (d.stage === LOST ? OPEN_STAGES.length - 1 : STAGES.indexOf(d.stage)) >= idx).length
+  const reached = (idx) => deals.filter((d) => (LOSTS.includes(d.stage) ? OPEN_STAGES.length - 1 : STAGES.indexOf(d.stage)) >= idx).length
   const steps = [...OPEN_STAGES, WON].map((stage, i) => ({ stage, count: reached(i) }))
   const top = Math.max(1, steps[0].count)
   const W = 1240

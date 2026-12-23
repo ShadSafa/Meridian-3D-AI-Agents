@@ -1,6 +1,6 @@
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
-import { LOST, OPEN_STAGES, WON } from '../data/crm'
+import { LOSTS, OPEN_STAGES, WON } from '../data/crm'
 import { collectedOf, owedOf, realizedOf } from './attendees'
 import { PAST_REVENUE, PAST_TARGET } from '../data/team'
 let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
@@ -119,7 +119,7 @@ export function pipelineStats(deals) {
     (acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }),
     { count: 0, value: 0 },
   )
-  const lost = get(LOST)
+  const lost = LOSTS.reduce((acc, st) => ({ count: acc.count + get(st).count, value: acc.value + get(st).value }), { count: 0, value: 0 })
   // Money really received: attendee payments in offices that track them, else won values.
   const realized = (d) => realizedOf(d, WON, Boolean(PACK.attendees))
   const won = { count: get(WON).count, value: deals.filter((d) => d.stage === WON).reduce((s, d) => s + realized(d), 0) }

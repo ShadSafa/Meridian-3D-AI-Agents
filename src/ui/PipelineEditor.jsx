@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { PIPELINES } from '../data/crm'
 import { KINDS } from '../docs/content'
 import { apiJson } from '../lib/http'
@@ -19,6 +19,11 @@ export default function PipelineEditor({ pipeline }) {
   const [open, setOpen] = useState(null)
   const [busy, setBusy] = useState(false)
   const [problems, setProblems] = useState([])
+  const [templates, setTemplates] = useState([])
+  useEffect(() => {
+    apiJson('GET', '/api/templates').then((r) => setTemplates(r.templates ?? [])).catch(() => {})
+  }, [])
+  const versions = pipelineLog.versions[pipeline.id] ?? []
   const dirty = JSON.stringify(def) !== JSON.stringify(original)
   const names = PACK.roster.map((m) => m.name)
   const roleOf = (n) => PACK.roster.find((m) => m.name === n)?.role ?? ''
@@ -54,11 +59,18 @@ export default function PipelineEditor({ pipeline }) {
     setOpenSteps([...openSteps, step])
     setOpen(step.id)
   }
+  const addClosed = () => {
+    const taken = new Set([...otherIds, ...def.stages.map((x) => x.id)])
+    const label = newStep('Closed', taken)
+    setDef((d) => ({ ...d, stages: [...d.stages, { id: label.id, label: 'Closed (new reason)', tone: 'red', kind: 'lost', weight: 1 }] }))
+    setOpen(label.id)
+  }
   const remove = (s) => {
     const refs = refsTo(s.id)
     if (cards[s.id]) return toast({ tone: 'info', title: 'Cannot remove this step', body: `${cards[s.id]} card(s) are in "${s.label}". Move them first.` })
     if (refs.length) return toast({ tone: 'info', title: 'Cannot remove this step', body: `Another pipeline hands cards to it: ${refs.join(', ')}.` })
-    setOpenSteps(openSteps.filter((x) => x.id !== s.id))
+    if (s.kind === 'lost') setDef((d) => ({ ...d, stages: d.stages.filter((x) => x.id !== s.id) }))
+    else setOpenSteps(openSteps.filter((x) => x.id !== s.id))
     setDef((d) => {
       const docs = { ...d.docs }
       delete docs[s.id]
@@ -103,6 +115,7 @@ export default function PipelineEditor({ pipeline }) {
   const Step = ({ s, i }) => {
     const isOpen = open === s.id
     const fixed = s.kind !== 'open'
+    const removable = !fixed || (s.kind === 'lost' && def.stages.filter((x) => x.kind === 'lost').length > 1)
     const docs = def.docs?.[s.id] ?? []
     return (
       <div className={`pe-step ${s.kind}${isOpen ? ' on' : ''}`}>
@@ -167,13 +180,23 @@ export default function PipelineEditor({ pipeline }) {
                     </option>
                   ))}
                 </select>
-                <select value={d.format} onChange={(e) => setDocs(s.id, docs.map((x, n) => (n === k ? { ...x, format: e.target.value } : x)))}>
+                <select value={d.format} onChange={(e) => setDocs(s.id, docs.map((x, n) => (n === k ? { ...x, format: e.target.value, template: undefined } : x)))}>
                   {(KINDS[d.kind]?.formats ?? []).map((f) => (
                     <option key={f} value={f}>
                       {f.toUpperCase()}
                     </option>
                   ))}
                 </select>
+                {['pptx', 'docx'].includes(d.format) && (
+                  <select aria-label="Template" value={d.template ?? ''} onChange={(e) => setDocs(s.id, docs.map((x, n) => (n === k ? { ...x, template: e.target.value || undefined } : x)))}>
+                    <option value="">Template: the one set for this document type, or the app layout</option>
+                    {templates.filter((t) => t.type === d.format).map((t) => (
+                      <option key={t.name} value={t.name}>
+                        Template: {t.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <label className="pe-gate">
                   <input type="checkbox" checked={d.gate !== false} onChange={(e) => setDocs(s.id, docs.map((x, n) => (n === k ? { ...x, gate: e.target.checked } : x)))} />
                   Wait for my approval
@@ -186,7 +209,7 @@ export default function PipelineEditor({ pipeline }) {
             <button type="button" className="btn ghost" onClick={() => setDocs(s.id, [...docs, { kind: kindsFor(pipeline.id)[0][0], format: kindsFor(pipeline.id)[0][1].formats[0], gate: true }])}>
               Add a document
             </button>
-            {!fixed && (
+            {removable && (
               <div className="pe-danger">
                 <button type="button" className="btn ghost" onClick={() => remove(s)}>
                   Remove this step
@@ -242,12 +265,34 @@ export default function PipelineEditor({ pipeline }) {
       {ends.map((s) => (
         <Step key={s.id} s={s} i={def.stages.indexOf(s)} />
       ))}
+      <button type="button" className="btn light" onClick={addClosed}>
+        + Add another way to close (declined, cancelled, on hold…)
+      </button>
       {problems.length > 0 && (
         <ul className="pe-problems" role="alert">
           {problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
+      )}
+      {versions.length > 0 && (
+        <label className="pe-versions">
+          <span>Earlier saved versions (kept for the last {versions.length}). Pick one to load it, then save to use it.</span>
+          <select
+            value=""
+            onChange={(e) => {
+              const v = versions[Number(e.target.value)]
+              if (v) setDef(clone(v.def))
+            }}
+          >
+            <option value="">Load an earlier version…</option>
+            {versions.map((v, i) => (
+              <option key={v.at} value={i}>
+                {new Date(v.at).toLocaleString()} · {v.by} · {v.def.stages.length} steps
+              </option>
+            ))}
+          </select>
+        </label>
       )}
       <div className="pe-actions">
         <button type="button" className="btn dark" disabled={!dirty || busy} onClick={save}>
@@ -258,7 +303,7 @@ export default function PipelineEditor({ pipeline }) {
         </button>
         {edited && (
           <button type="button" className="btn ghost" disabled={busy} onClick={reset}>
-            Reset to the original steps
+            Reset to the original (as shipped)
           </button>
         )}
       </div>

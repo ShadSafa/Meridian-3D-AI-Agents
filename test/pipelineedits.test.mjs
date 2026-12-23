@@ -56,6 +56,9 @@ test('validation catches broken pipelines', () => {
   def.stages = def.stages.filter((s) => s.kind !== 'won')
   assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /one finished step/)
   def = base()
+  def.stages = def.stages.filter((s) => s.kind !== 'lost')
+  assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /at least one closed step/)
+  def = base()
   def.stages[0].by = ['Nobody']
   assert.match(validate(def, ctxFor(pack, 'proposals', def)).join(), /Nobody is not on the team/)
   def = base()

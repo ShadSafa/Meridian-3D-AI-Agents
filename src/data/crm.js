@@ -12,6 +12,7 @@ export const PIPELINES = [mainPipeline, ...(PACK.pipelines ?? []).filter((p) => 
   open: p.stages.filter((s) => s.kind === 'open').map((s) => s.id),
   won: p.stages.find((s) => s.kind === 'won')?.id,
   lost: p.stages.find((s) => s.kind === 'lost')?.id,
+  losts: p.stages.filter((s) => s.kind === 'lost').map((s) => s.id), // a pipeline can end in several ways (declined, cancelled, on hold...)
   ids: p.stages.map((s) => s.id),
 }))
 const stages = PIPELINES.flatMap((p) => p.stages)
@@ -43,14 +44,15 @@ export const OPEN_STAGES = mainP.open
 // The stage that credits the owner, and the stage for deals that fell through (main pipeline).
 export const WON = mainP.won
 export const LOST = mainP.lost
-export const CLOSED = [WON, LOST]
+export const LOSTS = mainP.losts
+export const CLOSED = [WON, ...LOSTS]
 export const ALL_STAGES = stages.map((s) => s.id)
 export const ALL_OPEN = PIPELINES.flatMap((p) => p.open)
-export const ALL_CLOSED = PIPELINES.flatMap((p) => [p.won, p.lost].filter(Boolean))
+export const ALL_CLOSED = PIPELINES.flatMap((p) => [p.won, ...p.losts].filter(Boolean))
 export const isOpen = (stage) => ALL_OPEN.includes(stage)
 export const isClosedStage = (stage) => ALL_CLOSED.includes(stage)
 export const isWonStage = (stage) => PIPELINES.some((p) => p.won === stage)
-export const isLostStage = (stage) => PIPELINES.some((p) => p.lost === stage)
+export const isLostStage = (stage) => PIPELINES.some((p) => p.losts.includes(stage))
 // The next open stage of a card's own pipeline, or its won stage after the last one.
 export const nextStage = (stage) => {
   const p = pipelineOfStage(stage)
@@ -127,7 +129,7 @@ const FAMILY = ['Haddad', 'Khoury', 'Nassar', 'Saab', 'Aoun', 'Barakat', 'Mansou
 const ATTENDEE_STAGES = ['Invitations', 'Registrations', 'Payment']
 function seedAttendees(rnd, deal) {
   const stageIdx = STAGES.indexOf(deal.stage)
-  if (stageIdx < STAGES.indexOf(ATTENDEE_STAGES[0]) || deal.stage === LOST) return deal
+  if (stageIdx < STAGES.indexOf(ATTENDEE_STAGES[0]) || LOSTS.includes(deal.stage)) return deal
   const count = 6 + Math.floor(rnd() * 8)
   const fee = Math.max(50, Math.round(deal.value / count / 10) * 10)
   const co = deal.company.toLowerCase().replace(/[^a-z0-9]/g, '')

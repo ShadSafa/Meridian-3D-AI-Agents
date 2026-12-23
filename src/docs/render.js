@@ -566,8 +566,8 @@ async function inlinePhotos(spec) {
   return { ...spec, sections }
 }
 
-export async function renderDocument(rawSpec, format, kind) {
-  const templated = await renderFromTemplate(withoutRemarks(rawSpec), format, kind)
+export async function renderDocument(rawSpec, format, kind, template) {
+  const templated = await renderFromTemplate(withoutRemarks(rawSpec), format, kind, template)
   if (templated) return templated
   const spec = await inlinePhotos(withoutRemarks(rawSpec))
   const t = docTheme()

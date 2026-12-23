@@ -4,7 +4,7 @@ import { draftEmail, openEmail } from '../ai/email'
 import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, moveDeal, updateDeal } from '../crm'
-import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage, termsOf } from '../data/crm'
+import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
@@ -64,12 +64,14 @@ function dwell(deal, now) {
 
 const dateTime = (at) => new Date(at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 
+const lab = (id) => stageOf(id)?.label ?? id
+
 function Progress({ deal, now, owner, ask }) {
   const line = pipelineOfStage(deal.stage)
   const STEPS = [...line.open, line.won]
   const wonId = line.won
-  const lostId = line.lost
-  const lost = deal.stage === lostId
+  const lost = line.losts.includes(deal.stage)
+  const lostId = lost ? deal.stage : line.lost
   const idx = lost ? -1 : STEPS.indexOf(deal.stage)
   const time = dwell(deal, now)
   const closed = isClosedStage(deal.stage)
@@ -95,9 +97,9 @@ function Progress({ deal, now, owner, ask }) {
           const isEnd = stage === wonId
           return (
             <li key={stage} className={`dp-step ${state}${isEnd ? ' end' : ''}`}>
-              <button type="button" onClick={() => go(stage)} disabled={stage === deal.stage} title={stage === deal.stage ? 'Current stage' : `Move to ${stage}`}>
+              <button type="button" onClick={() => go(stage)} disabled={stage === deal.stage} title={stage === deal.stage ? 'Current stage' : `Move to ${lab(stage)}`}>
                 <span className="dp-dot">{state === 'done' || (isEnd && state === 'current') ? <Icon name="check" size={13} /> : i + 1}</span>
-                <b>{stage}</b>
+                <b>{lab(stage)}</b>
                 <small>{time[stage] != null && (state !== 'todo' || lost) ? span(time[stage]) : state === 'current' ? 'now' : ''}</small>
               </button>
             </li>
@@ -106,7 +108,7 @@ function Progress({ deal, now, owner, ask }) {
       </ol>
       {lost && (
         <p className="dp-lost">
-          <i /> This {PACK.terms.item} was marked <b>{lostId}</b>
+          <i /> This {PACK.terms.item} was marked <b>{lab(lostId)}</b>
           {time[lostId] != null && ` ${span(time[lostId])} ago`}.
         </p>
       )}
@@ -116,18 +118,19 @@ function Progress({ deal, now, owner, ask }) {
             <span className="flip">
               <Icon name="arrow" size={15} />
             </span>
-            {closed ? `Reopen at ${prev}` : `Back to ${prev}`}
+            {closed ? `Reopen at ${lab(prev)}` : `Back to ${lab(prev)}`}
           </button>
         )}
         <span className="grow" />
-        {!closed && (
-          <button type="button" className="btn light danger" onClick={() => go(lostId)}>
-            Mark {lostId.toLowerCase()}
-          </button>
-        )}
+        {!closed &&
+          line.losts.map((id) => (
+            <button key={id} type="button" className="btn light danger" onClick={() => go(id)}>
+              Mark {(stageOf(id)?.label ?? id).toLowerCase()}
+            </button>
+          ))}
         {next && (
           <button type="button" className="btn dark" onClick={() => go(next)}>
-            {next === wonId ? `Mark ${wonId.toLowerCase()}` : `Advance to ${next}`}
+            {next === wonId ? `Mark ${lab(wonId).toLowerCase()}` : `Advance to ${lab(next)}`}
             <Icon name="arrow" size={15} />
           </button>
         )}

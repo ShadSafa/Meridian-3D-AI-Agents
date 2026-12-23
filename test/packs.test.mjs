@@ -37,7 +37,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     for (const p of [{ ...pack.pipeline, stages: pack.stages }, ...pack.pipelines]) {
       assert.ok(p.stages.filter((s) => s.kind === 'open').length >= 2, `${p.id} needs open stages`)
       assert.equal(p.stages.filter((s) => s.kind === 'won').length, 1, `${p.id} needs one won stage`)
-      assert.equal(p.stages.filter((s) => s.kind === 'lost').length, 1, `${p.id} needs one lost stage`)
+      assert.ok(p.stages.filter((s) => s.kind === 'lost').length >= 1, `${p.id} needs a lost stage`)
       for (const s of p.stages.filter((x) => x.kind === 'open' && !x.waits)) assert.ok(s.job?.prompt && s.job?.fallback, `${s.id} needs a job`)
       for (const n of p.team ?? []) assert.ok(names.has(n), `${p.id}: ${n} is not on the roster`)
     }

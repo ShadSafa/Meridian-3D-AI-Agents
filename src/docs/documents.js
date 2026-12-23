@@ -57,7 +57,7 @@ function addCourseFromOutline(deal, spec) {
   toast({ tone: 'info', title: 'New course in the catalogue', body: `${course.title} (draft from R&D)` })
 }
 
-export async function createDocument(dealId, { kind, format, by, stage, gate = false } = {}) {
+export async function createDocument(dealId, { kind, format, by, stage, gate = false, template } = {}) {
   const deal = getState().deals.find((d) => d.id === dealId)
   if (!deal || !KINDS[kind]) return null
   const rep = findMember(by ?? deal.ownerId)
@@ -66,7 +66,7 @@ export async function createDocument(dealId, { kind, format, by, stage, gate = f
   updateMember(rep.id, { working: { label: `Writing ${KINDS[kind].label.toLowerCase()}…`, dealId } })
   try {
     const spec = await buildSpec(kind, deal, rep)
-    const blob = await renderDocument(spec, format, kind)
+    const blob = await renderDocument(spec, format, kind, template)
     const id = uid()
     await putBlob(id, blob)
     await walkToCabinet(rep.id, dealId, 'Filing it in the cabinet…')
@@ -81,6 +81,7 @@ export async function createDocument(dealId, { kind, format, by, stage, gate = f
       status: 'ready',
       byId: rep.id,
       stage: stage ?? deal.stage,
+      template, // the template file this was made from, if the step names one
       gate, // a stage document: the card waits for your approval before the rep carries on
       createdAt: now,
       updatedAt: now,
@@ -111,7 +112,7 @@ export const heldFiles = (deal) => (deal.files ?? []).filter((f) => f.gate && f.
 
 export async function autoDocuments(rep, deal) {
   const wanted = PACK.docs?.auto?.[deal.stage] ?? []
-  for (const { kind, format, gate = true } of wanted) {
+  for (const { kind, format, gate = true, template } of wanted) {
     const fresh = getState().deals.find((d) => d.id === deal.id)
     if (!fresh) continue
     if ((fresh.files ?? []).some((f) => f.kind === kind && f.stage === deal.stage)) continue
@@ -125,7 +126,7 @@ export async function autoDocuments(rep, deal) {
       setState((s) => ({ deals: s.deals.map((d) => (d.id === deal.id ? addHistory(d, { kind: 'edit', text: `${rep.name} handed the ${format.toUpperCase()} to ${helper.name}, who can file it`, by: rep.name }) : d)) }))
       pushActivity({ type: 'email', dealId: deal.id, memberId: rep.id, color: rep.color, text: `${rep.name} handed a ${format.toUpperCase()} document for ${deal.company} to ${helper.name}` })
     }
-    await createDocument(deal.id, { kind, format, by: maker.id, stage: deal.stage, gate })
+    await createDocument(deal.id, { kind, format, by: maker.id, stage: deal.stage, gate, template })
   }
 }
 
@@ -182,7 +183,7 @@ export async function sendBack(dealId, fileId) {
       toast({ tone: 'info', title: `${rep?.name ?? 'The rep'} could not apply the remarks`, body: why })
       return
     }
-    const blob = await renderDocument(spec, file.format, file.kind)
+    const blob = await renderDocument(spec, file.format, file.kind, file.template)
     const version = file.version + 1
     const blobId = uid()
     await putBlob(blobId, blob)

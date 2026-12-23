@@ -5,9 +5,10 @@ import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
 import { addDealNote, deleteDeal, deleteDealNote, updateDeal } from '../crm'
 import { requestMove } from '../closeFlow'
+import { askHady, applySuggestions } from '../ai/hady'
 import { MEDDPICC } from '../meddpicc'
 import { RATES } from '../rates'
-import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
+import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isOpen, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
@@ -201,8 +202,63 @@ function Overview({ deal, owner, now, emails, ask }) {
             Write another
           </button>
         )}
+        {isOpen(deal.stage) && (
+          <button type="button" className="btn soft" disabled={deal.hady?.thinking} onClick={() => askHady(deal.id)}>
+            <Icon name="sparkle" size={16} />
+            {deal.hady?.thinking ? `${PACK.head.name} is thinking…` : deal.hady?.summary ? `Ask ${PACK.head.name} again` : `Ask ${PACK.head.name}`}
+          </button>
+        )}
       </div>
+      {deal.hady?.summary && <HadyGuidance deal={deal} />}
     </div>
+  )
+}
+
+// Hady's guidance on this card: what he sees, what to do next, and values he suggests for empty fields (applied only when you press Use).
+function HadyGuidance({ deal }) {
+  const h = deal.hady
+  const now = useNow(30000)
+  const stale = h.stage && h.stage !== deal.stage
+  return (
+    <section className={`dp-hady${stale ? ' stale' : ''}`} aria-label={`${PACK.head.name}'s guidance`}>
+      <small>
+        {PACK.head.name}'s guidance · {timeAgo(h.at, now)}
+        {h.builtIn ? ' · built-in (the AI was not available)' : ''}
+        {stale ? ' · written at an earlier step, ask again' : ''}
+      </small>
+      <p>{h.summary}</p>
+      {h.next?.length > 0 && (
+        <ol>
+          {h.next.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ol>
+      )}
+      {h.suggest?.length > 0 && (
+        <div className="dp-hady-suggest">
+          <b>Suggested values</b>
+          <small>Starting points to check, not facts. Nothing is saved until you press Use.</small>
+          <ul>
+            {h.suggest.map((s) => (
+              <li key={s.field}>
+                <span>
+                  <b>{s.label.replace(/ \(.*$/, '')}:</b> {s.value}
+                  {s.why && <em> · {s.why}</em>}
+                </span>
+                <button type="button" className="btn light sm" onClick={() => applySuggestions(deal.id, [s])}>
+                  Use
+                </button>
+              </li>
+            ))}
+          </ul>
+          {h.suggest.length > 1 && (
+            <button type="button" className="btn light sm" onClick={() => applySuggestions(deal.id, h.suggest)}>
+              Use all
+            </button>
+          )}
+        </div>
+      )}
+    </section>
   )
 }
 

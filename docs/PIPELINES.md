@@ -90,3 +90,9 @@ Documents that stay inside the team (TNA intake, brief checks, scope and approac
 - They stay in the cabinet with approval, remarks, versions and the coach's check. Read them in the app; **Download** gives the `.md`, **As Word** makes a Word file from the text at that moment.
 - A rep's next task sees the latest Markdown documents on the card, and on the card that handed it over (`src/ai/docContext.js`), so a handoff carries its facts forward.
 - Per document type, the format can be changed in the pipeline editor (Markdown is the first choice for these types). Existing Word files are left as they are.
+
+## Hady's guidance (approvals and cards)
+
+- **Hady's view on an approval:** when a rep's move or document waits for your approval, Hady adds a line under it: *Approve*, *Hold* (something needed is missing or wrong, and what) or *Note*. He reads the card, its notes and recent activity, the documents on it, the step's target time, the next step, and the MEDDPICC and rates gaps (`src/ai/hady.js`, `src/hadyCore.js`). Without the AI he gives a built-in line from the same gaps.
+- **Ask Hady** (card, Overview): guidance, up to three next actions, and **suggested values** for empty MEDDPICC and rates fields. Suggestions are starting points to check. Nothing is saved until you press **Use** (or **Use all**), and only empty fields are filled. For facts only the client can know, he writes "To confirm: " and the question to ask. The guidance is saved on the card and marked as written at an earlier step if the card has moved.
+- Hady only advises: no card moves, nothing is sent, and the approval step stays in force. Each answer is one AI call, counted in AI usage.

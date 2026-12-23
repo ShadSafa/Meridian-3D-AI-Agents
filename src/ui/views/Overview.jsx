@@ -327,6 +327,11 @@ function WorkforceCard() {
                   {a.company}: {a.from} → {a.to}
                 </b>
                 <small>“{a.text}”</small>
+                {a.hady?.summary && (
+                  <small className={`hady-view ${a.hady.verdict}`} title={a.hady.next?.join(' · ')}>
+                    <b>{PACK.head.name}: {a.hady.verdict === 'approve' ? 'Approve' : a.hady.verdict === 'hold' ? 'Hold' : 'Note'}.</b> {a.hady.summary}
+                  </small>
+                )}
               </span>
               {(a.fileId || docsAtStage(deals.find((d) => d.id === a.dealId), a.from).length > 0) && (
                 <button className="btn light sm" aria-expanded={reading === a.id} onClick={() => setReading(reading === a.id ? null : a.id)}>

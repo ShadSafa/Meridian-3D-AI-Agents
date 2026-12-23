@@ -5534,3 +5534,15 @@ input.narrow { width: 64px; }
 .approval .open-card { cursor: pointer; }
 .approval .open-card:hover b { text-decoration: underline; }
 .fmt-md { background: #5b6472; }
+
+.dp-hady { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(120, 90, 220, .1); display: grid; gap: 6px; text-align: left; }
+.dp-hady.stale { opacity: .7; }
+.dp-hady p { margin: 0; }
+.dp-hady ol { margin: 0; padding-left: 18px; }
+.dp-hady-suggest ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
+.dp-hady-suggest li { display: flex; gap: 8px; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 10px; background: var(--card); }
+.dp-hady-suggest li em { opacity: .65; font-style: normal; }
+.hady-view { display: block; margin-top: 3px; line-height: 1.35; white-space: normal; }
+.hady-view.hold b { color: #b4540a; }
+.hady-view.approve b { color: #1f9d55; }
+.dp-hady-suggest > b, .dp-hady-suggest > small { display: block; }

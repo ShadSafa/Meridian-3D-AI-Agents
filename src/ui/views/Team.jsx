@@ -199,6 +199,8 @@ export default function Team() {
 
       <Card className="trainers-section">
         <SkillCoverage />
+      </Card>
+      <Card className="trainers-section">
         <TrainerLibrary />
       </Card>
     </div>

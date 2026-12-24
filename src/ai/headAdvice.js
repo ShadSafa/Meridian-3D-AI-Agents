@@ -31,7 +31,9 @@ function factsOf(deal) {
   const i = line.open.indexOf(deal.stage)
   const nextId = i === -1 ? null : (line.open[i + 1] ?? line.won)
   const t = termsOf(line)
-  const missing = [...(stage?.needsMeddpicc && t.meddpicc ? meddpiccMissing(deal) : []), ...(stage?.needsRates && t.rates ? ratesMissing(deal) : [])]
+  // A fee statement with nothing to bill is not ready: the card has no value and no attendee fees.
+  const billsNothing = (PACK.docs?.auto?.[deal.stage] ?? []).some((d) => d.kind === 'statement') && !(Number(deal.value) > 0) && !(deal.attendees ?? []).some((a) => Number(a.fee ?? a.due) > 0)
+  const missing = [...(stage?.needsMeddpicc && t.meddpicc ? meddpiccMissing(deal) : []), ...(stage?.needsRates && t.rates ? ratesMissing(deal) : []), ...(billsNothing ? ['the amount to bill (the card value is $0)'] : [])]
   const entered = (deal.history ?? []).filter((h) => h.kind === 'stage').at(-1)?.at ?? deal.createdAt
   const dwell = Date.now() - entered
   return {

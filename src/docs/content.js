@@ -1,6 +1,6 @@
 import { llm, online, persona } from '../ai/nova'
 import { agentStyle } from '../ai/skills'
-import { PIPELINES, companyOf, emailOf, pipelineOfStage, stageOf } from '../data/crm'
+import { PIPELINES, companyOf, emailOf, isWonStage, pipelineOfStage, stageOf } from '../data/crm'
 import { meddpiccLines } from '../meddpicc'
 import { ratesLines } from '../rates'
 import { fill } from '../pack'
@@ -152,14 +152,21 @@ function builders(deal, owner) {
 
     async statement() {
       const rows = (deal.attendees ?? []).filter((a) => dueOf(a) > 0 || paidOf(a) > 0).map((a) => [a.name, dueOf(a), paidOf(a), Math.max(0, dueOf(a) - paidOf(a)), payState(a)])
+      // A card billed as one amount (a corporate or consultancy invoice) has no attendee fees: the card's value is the fee.
+      const flat = !rows.length && Number(deal.value) > 0
+      const paid = flat && isWonStage(deal.stage) ? Number(deal.value) : 0
+      const sum = flat ? { expected: Number(deal.value), collected: paid, outstanding: Number(deal.value) - paid } : s
       return {
         client: f.company,
         title: `Fee statement: ${deal.title}`,
         subtitle: f.company,
         meta: [['Reference', deal.id], ['Statement date', stamp()], ['Issued by', brand]],
         sections: [
-          { heading: 'Summary', table: { head: ['Measure', 'Amount'], rows: [['Fees due', s.expected], ['Received', s.collected], ['Outstanding', s.outstanding]], money: [1] } },
-          { heading: 'By attendee', table: { head: ['Attendee', 'Fee', 'Paid', 'Balance', 'Status'], rows: rows.length ? rows : [['No fees recorded yet', 0, 0, 0, '']], money: [1, 2, 3] } },
+          { heading: 'Summary', table: { head: ['Measure', 'Amount'], rows: [['Fees due', sum.expected], ['Received', sum.collected], ['Outstanding', sum.outstanding]], money: [1] } },
+          flat
+            ? { heading: 'Invoice', table: { head: ['Description', 'Amount'], rows: [[deal.title, Number(deal.value)]], money: [1] } }
+            : { heading: 'By attendee', table: { head: ['Attendee', 'Fee', 'Paid', 'Balance', 'Status'], rows: rows.length ? rows : [['No fees recorded yet', 0, 0, 0, '']], money: [1, 2, 3] } },
+          ...(!flat && !rows.length ? [{ heading: 'To confirm', paragraphs: ['There is no amount on this card and no attendee fees yet, so this statement shows zero. Add the fee before it is sent.'] }] : []),
           { heading: 'Payment', paragraphs: ['Please pay the outstanding balance by bank transfer or card, quoting the reference above. Contact us if your finance team needs a purchase order or tax details.'] },
         ],
       }

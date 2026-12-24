@@ -44,7 +44,7 @@ function pickDeal(rep, deals) {
   const { approvals } = getState()
   const now = Date.now()
   // Only cards worth a turn: nothing already waiting for your approval, nothing the AI worked on in the last hour.
-  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: ALL_OPEN, waitStages: [PIPELINES[0].open.at(-1)], approvals, now, gapMs: paceGapMs(getState().settings) }))
+  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: ALL_OPEN, waitStages: [PIPELINES[0].open.at(-1)], holds: holdsForChild, approvals, now, gapMs: paceGapMs(getState().settings) }))
   // The KPI the agent is furthest behind on decides which deal it picks up first.
   const depth = (d) => pipelineOfStage(d.stage).open.indexOf(d.stage)
   const byStage = (a, b) => depth(b) - depth(a) || a.updatedAt - b.updatedAt
@@ -103,6 +103,7 @@ export async function runAgentTask(repId, dealId) {
   // The last step of the selling pipeline is the client's answer, so a rep never decides it: the card waits
   // there until a person moves it to Signed or Declined (the other pipelines simply finish).
   if (idx === line.open.length - 1 && line.id === PIPELINES[0].id) to = null
+  if (to && holdsForChild(deal)) to = null // the cards this one opened are not finished yet
   if (idx === 0 && job.dropIf && new RegExp(`\\b(${job.dropIf})\\b`, 'i').test(text)) to = null
 
   // Closing without a win: the rep says why (from what is on the card), so Reports can count the reasons.
@@ -155,6 +156,13 @@ export function approve(id, accept) {
   if (accept) moveDeal(item.dealId, item.to, findMember(item.repId)?.name ?? 'rep', item.reason ? { reason: item.reason, note: item.note } : {})
 }
 
+// A step flagged "holdsForChild" keeps AI reps from moving the card on while a card it opened (the proposal, the scoping) is
+// still being worked. A person can still move it by hand.
+function holdsForChild(deal) {
+  if (!stageOf(deal.stage)?.holdsForChild) return false
+  return getState().deals.some((c) => c.linkedFrom === deal.id && ALL_OPEN.includes(c.stage) && !stageOf(c.stage)?.reports)
+}
+
 const MAX_WORKING = 2
 
 // Called on a timer: an idle rep picks up their next deal, with at most two
@@ -170,7 +178,7 @@ export function agentTick() {
   const idle = s.members
     .slice(0, FLOOR_SEATS)
     .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !m.filing && !walking.has(m.id))
-    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: ALL_OPEN, waitStages: [PIPELINES[0].open.at(-1)], approvals: s.approvals, now, gapMs: paceGapMs(s.settings) })))
+    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: ALL_OPEN, waitStages: [PIPELINES[0].open.at(-1)], holds: holdsForChild, approvals: s.approvals, now, gapMs: paceGapMs(s.settings) })))
   if (!idle.length) return
   runAgentTask(idle[Math.floor(Math.random() * idle.length)].id)
 }

@@ -85,6 +85,10 @@ export default function StepRules({ step, ownPipelineId, ownStages, names, patch
             When a card reaches this step, move the card that asked for it on to its next step
           </label>
           <label className="pe-gate">
+            <input type="checkbox" checked={step.holdsForChild === true} onChange={(e) => patch({ holdsForChild: e.target.checked || undefined })} />
+            AI reps wait here until the cards this one opened are finished (a person can still move it)
+          </label>
+          <label className="pe-gate">
             <input
               type="checkbox"
               checked={step.waits === true}

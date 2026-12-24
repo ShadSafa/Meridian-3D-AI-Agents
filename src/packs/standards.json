@@ -713,7 +713,8 @@
         "goal": "a short email booking the 20 minute live proposal walkthrough with the L&D lead and sponsoring manager (the proposal is shared on the call, not emailed blind)",
         "subject": "Proposal walkthrough: {title}",
         "body": "Dear {first},\n\nOur proposal for \"{title}\" is ready. I would like to walk you and your sponsoring manager through it in a 20 minute call, so we can answer questions and adjust anything straight away.\n\nWhich day suits you best this week?\n\n{sign}"
-      }
+      },
+      "holdsForChild": true
     },
     {
       "id": "Training negotiation",
@@ -1156,7 +1157,8 @@
             "Meshal"
           ],
           "sla": "5 to 7 business days",
-          "forecast": 65
+          "forecast": 65,
+          "holdsForChild": true
         },
         {
           "id": "Consultancy negotiation",

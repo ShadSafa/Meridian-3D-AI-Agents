@@ -132,10 +132,10 @@ export const paceGapMs = (settings) => {
   const m = Math.round(Number(settings?.aiPaceMinutes))
   return (m >= 1 && m <= 60 ? m : 60) * 60 * 1000
 }
-export function isWorkable(deal, { openStages, waitStages = [], approvals = [], now, gapMs = WORK_GAP_MS }) {
+export function isWorkable(deal, { openStages, waitStages = [], holds, approvals = [], now, gapMs = WORK_GAP_MS }) {
   if (!openStages.includes(deal.stage)) return false
   // A step that waits for a person (the client's answer) is worked once on arrival, then left alone.
-  if (waitStages.includes(deal.stage)) {
+  if (waitStages.includes(deal.stage) || holds?.(deal)) {
     const h = deal.history ?? []
     const arrived = h.findLastIndex((x) => x.kind === 'stage' || x.kind === 'created')
     return !h.slice(arrived + 1).some((x) => x.kind === 'agent')

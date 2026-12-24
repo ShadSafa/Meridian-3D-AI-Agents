@@ -98,3 +98,13 @@ test('a step that waits for a person is worked once, then left alone', () => {
   assert.equal(isWorkable({ id: '1', stage: 'Last', history: [{ kind: 'agent', at: 0 }, arrived] }, ctx), true)
   assert.equal(isWorkable({ id: '1', stage: 'Mid', history: [{ kind: 'agent', at: 1e9 - 10 }] }, ctx), false)
 })
+
+test('a step that holds for the cards it opened is worked once, until they are done', () => {
+  let open = true
+  const ctx = { openStages: ['Prop'], holds: () => open, now: 1e9, gapMs: 1000 }
+  const card = { id: '1', stage: 'Prop', history: [{ kind: 'stage', to: 'Prop', at: 1 }] }
+  assert.equal(isWorkable(card, ctx), true)
+  assert.equal(isWorkable({ ...card, history: [...card.history, { kind: 'agent', at: 2 }] }, ctx), false)
+  open = false
+  assert.equal(isWorkable({ ...card, history: [...card.history, { kind: 'agent', at: 2 }] }, ctx), true)
+})

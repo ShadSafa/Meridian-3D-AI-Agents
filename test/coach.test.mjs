@@ -89,3 +89,12 @@ test('AI pace shortens the wait before a card gets another turn', () => {
   assert.equal(isWorkable(deal, ctx), false)
   assert.equal(isWorkable(deal, { ...ctx, gapMs: paceGapMs({ aiPaceMinutes: 15 }) }), true)
 })
+
+test('a step that waits for a person is worked once, then left alone', () => {
+  const ctx = { openStages: ['Mid', 'Last'], waitStages: ['Last'], now: 1e9, gapMs: 1000 }
+  const arrived = { kind: 'stage', to: 'Last', at: 1 }
+  assert.equal(isWorkable({ id: '1', stage: 'Last', history: [arrived] }, ctx), true)
+  assert.equal(isWorkable({ id: '1', stage: 'Last', history: [arrived, { kind: 'agent', at: 2 }] }, ctx), false)
+  assert.equal(isWorkable({ id: '1', stage: 'Last', history: [{ kind: 'agent', at: 0 }, arrived] }, ctx), true)
+  assert.equal(isWorkable({ id: '1', stage: 'Mid', history: [{ kind: 'agent', at: 2 }] }, ctx), false)
+})

@@ -1,6 +1,6 @@
 import { FLOOR_SEATS } from '../config'
 import { moveDeal } from '../crm'
-import { ALL_OPEN, LOST, PIPELINES, WON, companyOf, isLostStage, pipelineOfStage, stageOf } from '../data/crm'
+import { ALL_OPEN, PIPELINES, companyOf, isLostStage, pipelineOfStage, stageOf } from '../data/crm'
 import { focusOf } from '../agentCfg'
 import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
@@ -44,7 +44,7 @@ function pickDeal(rep, deals) {
   const { approvals } = getState()
   const now = Date.now()
   // Only cards worth a turn: nothing already waiting for your approval, nothing the AI worked on in the last hour.
-  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: ALL_OPEN, approvals, now, gapMs: paceGapMs(getState().settings) }))
+  const mine = deals.filter((d) => d.ownerId === rep.id && !d.project && d.job?.status !== 'running' && !heldFiles(d).length && isWorkable(d, { openStages: ALL_OPEN, waitStages: [PIPELINES[0].open.at(-1)], approvals, now, gapMs: paceGapMs(getState().settings) }))
   // The KPI the agent is furthest behind on decides which deal it picks up first.
   const depth = (d) => pipelineOfStage(d.stage).open.indexOf(d.stage)
   const byStage = (a, b) => depth(b) - depth(a) || a.updatedAt - b.updatedAt
@@ -100,11 +100,9 @@ export async function runAgentTask(repId, dealId) {
   const line = pipelineOfStage(deal.stage)
   const idx = line.open.indexOf(deal.stage)
   let to = line.open[idx + 1] ?? line.won
-  // Only the main pipeline (selling) can be lost at the last step; the other pipelines finish.
-  if (idx === line.open.length - 1 && line.id === PIPELINES[0].id) {
-    const boost = Date.now() < rep.guidedUntil ? 0.15 : 0
-    to = Math.random() < 0.5 + rep.skill * 0.15 + boost ? WON : LOST
-  }
+  // The last step of the selling pipeline is the client's answer, so a rep never decides it: the card waits
+  // there until a person moves it to Signed or Declined (the other pipelines simply finish).
+  if (idx === line.open.length - 1 && line.id === PIPELINES[0].id) to = null
   if (idx === 0 && job.dropIf && new RegExp(`\\b(${job.dropIf})\\b`, 'i').test(text)) to = null
 
   // Closing without a win: the rep says why (from what is on the card), so Reports can count the reasons.
@@ -172,7 +170,7 @@ export function agentTick() {
   const idle = s.members
     .slice(0, FLOOR_SEATS)
     .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !m.filing && !walking.has(m.id))
-    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: ALL_OPEN, approvals: s.approvals, now, gapMs: paceGapMs(s.settings) })))
+    .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: ALL_OPEN, waitStages: [PIPELINES[0].open.at(-1)], approvals: s.approvals, now, gapMs: paceGapMs(s.settings) })))
   if (!idle.length) return
   runAgentTask(idle[Math.floor(Math.random() * idle.length)].id)
 }

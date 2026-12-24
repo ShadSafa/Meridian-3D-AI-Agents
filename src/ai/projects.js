@@ -61,6 +61,8 @@ const whyNoAi = () => {
 // If a web search is refused or fails, it tries once more without the search so the work still gets done.
 async function ask(rep, job, prompt, { tokens = 500, temperature = 0.4, web = 0, dealId, activity = '' } = {}) {
   askProblem = ''
+  // Right after the page loads the AI connection is still being checked: wait for the answer instead of giving up.
+  for (let i = 0; i < 40 && getState().ai.status === 'checking'; i++) await sleep(250)
   if (!online()) return null
   for (const search of web ? [web, 0] : [0]) {
     try {

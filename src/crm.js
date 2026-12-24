@@ -98,7 +98,8 @@ export function moveDeal(id, stage, by = 'You', { force = false, reason = '', no
 // Members named in a pipeline's team or a stage's "by" list, the least busy first.
 const namedMembers = (names = []) => {
   const want = names.map((n) => String(n).toLowerCase())
-  return getState().members.filter((m) => m.active !== false && want.includes(String(m.name).toLowerCase()))
+  // A rep still counts under the pack's name for the role even when you show another name on the office floor.
+  return getState().members.filter((m) => m.active !== false && [m.name, PACK.roster.find((r) => r.id === m.id)?.name].some((n) => want.includes(String(n).toLowerCase())))
 }
 export function leastBusy(candidates, exclude) {
   const s = getState()

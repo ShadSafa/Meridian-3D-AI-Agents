@@ -175,7 +175,7 @@ function AgentConfigForm({ config }) {
   const save = () => {
     if (isMember) {
       const rep = { ...draft, name: draft.name.trim() || `New ${PACK.terms.worker}`, target: Number(draft.target) || 0, accessory: draft.accessory || null }
-      setState((s) => ({ members: isNew ? [...s.members, rep] : s.members.map((m) => (m.id === rep.id ? { ...m, ...rep } : m)) }))
+      setState((s) => ({ members: isNew ? [...s.members, rep] : s.members.map((m) => (m.id === rep.id ? { ...m, ...rep, ...(rep.name !== m.name ? { nameKept: true } : {}) } : m)) }))
       toast({ tone: 'info', title: isNew ? `${rep.name} joined the team` : `${rep.name} updated` })
     } else {
       saveAgentOverride(kind, draft)

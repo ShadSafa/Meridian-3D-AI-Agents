@@ -66,6 +66,7 @@ export const CURRENT_MONTH = now.toLocaleString('en-US', { month: 'long' })
 // A rep renamed in the pack (roster entry with "aka") gets the new name in a workspace saved under the old one.
 const renamed = (m) => {
   const now = PACK.roster.find((r) => r.id === m.id)
-  return now && now.name !== m.name && (now.aka ?? []).includes(m.name) ? { ...m, name: now.name } : m
+  // Only the old default name is replaced, and only once: a name you typed yourself (nameKept) stays.
+  return now && !m.nameKept && !m.nameMigrated && now.name !== m.name && (now.aka ?? []).includes(m.name) ? { ...m, name: now.name, nameMigrated: true } : m
 }
 export const withNewRoster = (members) => [...members.map(renamed), ...SEED_MEMBERS.filter((m) => !members.some((x) => x.id === m.id))]

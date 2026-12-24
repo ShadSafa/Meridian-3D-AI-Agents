@@ -239,6 +239,16 @@ export default function Settings() {
           </div>
           <label className="toggle-row">
             <span>
+              <b>Partner commissions</b>
+              <small>Track the partner who referred a {PACK.terms.item}, the commission rate and when it is paid. {PACK.head.name} flags missing rates and commissions left unpaid after the client paid. Off for now.</small>
+            </span>
+            <span className="switch">
+              <input type="checkbox" checked={Boolean(settings.partnerCommissions)} onChange={(e) => updateSettings({ partnerCommissions: e.target.checked })} />
+              <span />
+            </span>
+          </label>
+          <label className="toggle-row">
+            <span>
               <b>Demo activity</b>
               <small>Simulated {PACK.terms.items} keep the floor busy. Turn off when using real data.</small>
             </span>

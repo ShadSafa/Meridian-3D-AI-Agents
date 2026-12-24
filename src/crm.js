@@ -200,7 +200,7 @@ export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGE
   return deal
 }
 
-const EDITABLE = { seatType: 'seat type', pillar: 'service', country: 'country', title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close', meddpicc: 'MEDDPICC answers', rates: 'rates' }
+const EDITABLE = { seatType: 'seat type', pillar: 'service', country: 'country', title: 'title', company: 'company', value: 'value', ownerId: 'owner', contact: 'contact', courseId: 'course', trainers: 'trainers', milestones: 'timeline', email: 'email', phone: 'phone', expectedClose: 'expected close', meddpicc: 'MEDDPICC answers', rates: 'rates', partner: 'partner', commissionRate: 'commission rate' }
 
 // Saves edits from the details panel and records which fields changed.
 export function updateDeal(id, patch, by = 'You') {
@@ -227,6 +227,11 @@ function transferCredit(deal, toId) {
       m.id === deal.ownerId ? { ...m, sales: Math.max(0, m.sales - amount) } : m.id === toId ? { ...m, sales: m.sales + amount } : m,
     ),
   }))
+}
+
+// Records that the partner's commission was paid (a note on the card; nothing is sent anywhere).
+export function markCommissionPaid(id, by = 'You') {
+  setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, commissionPaidAt: Date.now() }, { kind: 'edit', text: 'Partner commission marked as paid', by }) : d)) }))
 }
 
 export function addDealNote(id, text) {

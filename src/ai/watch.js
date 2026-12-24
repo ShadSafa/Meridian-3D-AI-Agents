@@ -4,6 +4,7 @@
 import { addDealNote, addHistory } from '../crm'
 import { SALES_PIPELINES, SALES_WON, STAGE_LABEL, isOpen, stageOf } from '../data/crm'
 import { briefing, stalledCards } from '../ceoWatch'
+import { commissionsOn, liveCommissionRows } from '../commissionsLive'
 import { fmtMetricShort } from '../lib/stats'
 import { PACK } from '../pack'
 import { findMember, getState, pushActivity, setState } from '../store'
@@ -19,6 +20,7 @@ export function watchTick(force = false) {
   const now = Date.now()
   if (!force && now - lastSweep < EVERY) return
   lastSweep = now
+  if (commissionsOn()) commissionSweep(now)
   for (const { deal, idle } of stalledNow(getState(), now).slice(0, MAX_PER_SWEEP)) {
     const label = STAGE_LABEL[deal.stage] ?? deal.stage
     const sla = stageOf(deal.stage)?.sla
@@ -30,12 +32,27 @@ export function watchTick(force = false) {
   }
 }
 
+// Partner commissions (only when turned on in Settings): a sale from a partner with no rate, or a commission still unpaid
+// after the client paid. Each card is flagged at most once every three days, with a note and an activity line.
+const commissionIssues = (s, now) => liveCommissionRows(s, now).filter((r) => r.status === 'missing' || r.late)
+
+function commissionSweep(now) {
+  for (const r of commissionIssues(getState(), now).filter((x) => !x.deal.commissionNudge || now - x.deal.commissionNudge.at > 3 * 86400_000).slice(0, 2)) {
+    const text = r.status === 'missing' ? `${r.partner} referred this sale but no commission rate is set. Add the rate before it is won.` : `The client paid ${Math.floor((now - r.since) / 86400_000)} days ago and ${r.partner}'s commission (${fmtMetricShort(r.amount)}) is still unpaid.`
+    setState((s) => ({ deals: s.deals.map((d) => (d.id === r.deal.id ? { ...d, commissionNudge: { at: now, text } } : d)) }))
+    addDealNote(r.deal.id, `${PACK.head.name}: ${text}`)
+    const owner = findMember(r.deal.ownerId)
+    pushActivity({ type: 'new', dealId: r.deal.id, memberId: r.deal.ownerId, color: owner?.color, text: `${PACK.head.name} flagged ${r.deal.company}: ${text}` })
+  }
+}
+
 export function morningBriefing(s = getState(), now = Date.now()) {
   return briefing({
     deals: s.deals,
     approvals: s.approvals,
     now,
     stalled: stalledNow(s, now),
+    extra: commissionIssues(s, now).slice(0, 3).map((r) => ({ tone: 'amber', dealId: r.deal.id, text: r.status === 'missing' ? `${r.deal.company}: partner ${r.partner} has no commission rate yet.` : `${r.deal.company}: ${r.partner}'s commission (${fmtMetricShort(r.amount)}) is still unpaid.` })),
     lastSteps: SALES_PIPELINES.map((p) => p.open.at(-1)),
     wonStages: SALES_WON,
     label: (d) => d.company,

@@ -6,7 +6,9 @@ import { MONTHS } from '../../data/team'
 import { barPath, hbarPath, niceMax } from '../../lib/chart'
 import { fmtKpi } from '../../agentCfg'
 import { fmtMetric, fmtMetricShort, fmtMoney, kpiCatalog, kpiOf, monthlyCredits, pctOf, pipelineStats, ranked, revenueSeries, teamTotals } from '../../lib/stats'
-import { useStore } from '../../store'
+import { getState, useStore } from '../../store'
+import { liveCommissionRows } from '../../commissionsLive'
+import { partnerTotals } from '../../commissions'
 import { Card } from '../bits'
 import Icon from '../Icon'
 import { metric } from '../../metrics'
@@ -128,6 +130,55 @@ function KpiScorecard({ members }) {
 }
 
 // How many cards each pipeline has in progress, finished and closed. Only the pipelines marked as sales add to the revenue totals.
+// Partner commissions, per partner (only when turned on in Settings).
+function PartnerCommissions() {
+  const deals = useStore((s) => s.deals)
+  const on = useStore((s) => Boolean(s.settings.partnerCommissions))
+  const rows = useMemo(() => (on ? liveCommissionRows({ ...getState(), deals }) : []), [on, deals])
+  const totals = partnerTotals(rows)
+  if (!on) return null
+  return (
+    <Card>
+      <div className="card-head">
+        <div>
+          <h3>Partner commissions</h3>
+          <p>Due once the client has paid. Nothing is paid from here: mark it paid on the card</p>
+        </div>
+      </div>
+      {totals.length === 0 ? (
+        <p className="empty-note">No {PACK.terms.item} has a partner yet. Add one in a card's details.</p>
+      ) : (
+        <table className="fp-table">
+          <thead>
+            <tr>
+              <th>Partner</th>
+              <th>Cards</th>
+              <th>If won</th>
+              <th>Waiting for client</th>
+              <th>Due</th>
+              <th>Paid</th>
+              <th>No rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {totals.map((t) => (
+              <tr key={t.partner}>
+                <td>{t.partner}</td>
+                <td>{t.cards}</td>
+                <td>{fmtMetricShort(t.open)}</td>
+                <td>{fmtMetricShort(t.hold)}</td>
+                <td>{fmtMetricShort(t.due)}</td>
+                <td>{fmtMetricShort(t.paid)}</td>
+                <td>{t.missing}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Card>
+  )
+}
+
 function FinishedByPipeline({ deals }) {
   const rows = PIPELINES.map((p, i) => {
     const mine = deals.filter((d) => p.ids.includes(d.stage))
@@ -331,6 +382,7 @@ export default function Reports() {
           <Funnel deals={deals} />
         </Card>
         <FinishedByPipeline deals={deals} />
+        <PartnerCommissions />
         <CloseReasons deals={deals} />
         <KpiScorecard members={members} />
       </div>

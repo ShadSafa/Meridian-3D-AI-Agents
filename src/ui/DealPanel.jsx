@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import { draftEmail, openEmail } from '../ai/email'
 import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
-import { addDealNote, deleteDeal, deleteDealNote, updateDeal } from '../crm'
+import { addDealNote, deleteDeal, deleteDealNote, markCommissionPaid, updateDeal } from '../crm'
+import { liveCommissionRows } from '../commissionsLive'
+import { fmtMetricShort } from '../lib/stats'
 import { requestMove } from '../closeFlow'
 import { askHead, applySuggestions } from '../ai/headAdvice'
 import { MEDDPICC } from '../meddpicc'
@@ -13,7 +15,7 @@ import { fmtMetric, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK, cap } from '../pack'
-import { closeDeal, setState, setTab, useStore } from '../store'
+import { closeDeal, getState, setState, setTab, useStore } from '../store'
 import { Avatar, CompanyLogo, StagePill } from './bits'
 import AttendeesTab from './AttendeesTab'
 import { DocumentsTab } from './DocFiles'
@@ -270,7 +272,7 @@ function HeadGuidance({ deal }) {
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
   const initial = useMemo(
-    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', seatType: deal.seatType ?? '', expectedClose: deal.expectedClose ?? '', meddpicc: deal.meddpicc ?? {}, rates: deal.rates ?? {} }),
+    () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', seatType: deal.seatType ?? '', expectedClose: deal.expectedClose ?? '', meddpicc: deal.meddpicc ?? {}, rates: deal.rates ?? {}, partner: deal.partner ?? '', commissionRate: deal.commissionRate ?? '' }),
     [deal],
   )
   const [form, setForm] = useState(initial)
@@ -279,6 +281,10 @@ function Details({ deal, members, owner, ask }) {
   const valid = form.title.trim() && (form.company.trim() || !termsOf(pipelineOfStage(deal.stage)).companyRequired) && Number(form.value || 0) >= 0 && form.ownerId
   const [confirm, setConfirm] = useState(false)
   const library = useStore((s) => s.settings.trainerLibrary) ?? []
+  const commissions = useStore((s) => Boolean(s.settings.partnerCommissions))
+  const allDeals = useStore((s) => s.deals)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const row = useMemo(() => (commissions ? liveCommissionRows(getState()).find((r) => r.deal.id === deal.id) : null), [commissions, allDeals, deal.id])
 
   return (
     <form
@@ -346,6 +352,30 @@ function Details({ deal, members, owner, ask }) {
               </label>
             ))}
             <small className="muted">* needed before the card leaves the margin review.</small>
+          </fieldset>
+        )}
+        {commissions && (
+          <fieldset className="dp-meddpicc">
+            <legend>Partner commission</legend>
+            <label>
+              <span>Partner who referred it</span>
+              <input value={form.partner ?? ''} onChange={set('partner')} placeholder="Leave empty if there is none" />
+            </label>
+            <label>
+              <span>Commission rate (%)</span>
+              <input value={form.commissionRate ?? ''} onChange={set('commissionRate')} placeholder="e.g. 10" />
+            </label>
+            {row && (
+              <small className="muted">
+                {fmtMetricShort(row.amount)} ·{' '}
+                {{ missing: 'rate needed', open: 'due once the sale is won and the client pays', hold: 'won, waiting for the client to pay', due: row.late ? 'client paid, commission overdue' : 'client paid, commission due', paid: 'paid' }[row.status]}
+              </small>
+            )}
+            {row && (row.status === 'due' || row.status === 'hold') && (
+              <button type="button" className="btn soft" onClick={() => markCommissionPaid(deal.id)}>
+                Mark commission paid
+              </button>
+            )}
           </fieldset>
         )}
         {termsOf(pipelineOfStage(deal.stage)).seatType && (

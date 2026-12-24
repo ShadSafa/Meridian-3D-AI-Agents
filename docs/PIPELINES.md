@@ -119,3 +119,13 @@ The **open totals** follow the same rule: Open pipeline, "Total N open" and the 
 **Stall watch.** Every ten minutes (in the open leader window) he looks for open cards that have sat longer than their step's time plus a day (a step with no time written down gets 7 days). The worst three get a note on the card, a line in the activity feed and a hint the owner's next AI turn reads. A card is nudged at most once every three days, and cards whose plan is running are skipped.
 
 **Morning briefing.** A bell in the dock opens it, and it opens by itself the first time you visit each day. It lists what waits for your approval, plans waiting for your answer, stuck cards, sales at the last step, wins and new cards in the last day. Click an item to open its card. Ask the CEO "good morning" or "brief me" to get the same list in chat.
+
+## Partner commissions (off by default)
+
+Turn it on in Settings ("Partner commissions"). While it is off nothing appears and nothing is checked. When on:
+
+- A card's Details tab gets **Partner who referred it** and **Commission rate (%)**. The commission is the card's value times the rate.
+- It is **due once the client has paid**: the Finance card opened from the won sale reaching "Collected". Before that it shows as "if won" or "waiting for the client".
+- **Mark commission paid** on the card records it. Nothing is paid or sent from the app.
+- Reports shows a Partner commissions table per partner (if won, waiting for the client, due, paid, cards with no rate).
+- The CEO's watch (same ten-minute sweep as stalled cards) flags a partner card with no rate and a commission still unpaid after 14 days (`commissionDays`), at most once every three days per card, with a note, an activity line and a line in the morning briefing.

@@ -626,8 +626,9 @@ function EmailsPanel() {
 function BriefingCard() {
   const deals = useStore((s) => s.deals)
   const approvals = useStore((s) => s.approvals)
+  const settings = useStore((s) => s.settings)
   const now = useNow(60000)
-  const b = useMemo(() => morningBriefing({ deals, approvals }, now), [deals, approvals, now])
+  const b = useMemo(() => morningBriefing({ deals, approvals, settings }, now), [deals, approvals, settings, now])
   return (
     <Card className="nova-card">
       <div className="card-head">

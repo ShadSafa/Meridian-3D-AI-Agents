@@ -47,22 +47,38 @@ const tell = (content) => pushChat({ role: 'assistant', content })
 
 const lean = (rep, job) => `You are ${rep.name}, ${rep.role} at ${getState().settings.brand}. ${agentStyle(rep, job)}`
 
+// Why the last AI call gave nothing, in words for the boss.
+let askProblem = ''
+const whyNoAi = () => {
+  const ai = getState().ai
+  if (ai.budget === 'stopped') return 'the monthly AI budget is used up and set to stop (Settings > AI usage)'
+  if (ai.status === 'checking') return 'the AI connection was still being checked'
+  if (ai.status !== 'online') return 'no AI provider is set up or reachable (Settings > AI provider, and the key in the server .env)'
+  return askProblem || 'the AI returned nothing'
+}
+
 // One AI call for a team member. Returns { text, sources, searched } or null when there is no AI.
+// If a web search is refused or fails, it tries once more without the search so the work still gets done.
 async function ask(rep, job, prompt, { tokens = 500, temperature = 0.4, web = 0, dealId, activity = '' } = {}) {
+  askProblem = ''
   if (!online()) return null
-  try {
-    const msg = await llmChat({
-      messages: [{ role: 'system', content: lean(rep, job) }, { role: 'user', content: prompt }],
-      options: { temperature, num_predict: tokens, ...(web ? { webSearch: web } : {}) },
-      priority: 0,
-      model: rep.model || undefined,
-      meta: { agent: 'rep', who: rep.name, job: 'deal', task: dealTitle(dealId), activity },
-    })
-    const text = String(msg.content ?? '').replace(/\*\*/g, '').trim()
-    return text ? { text, sources: msg.sources ?? [], searched: Boolean(msg.searched) } : null
-  } catch {
-    return null
+  for (const search of web ? [web, 0] : [0]) {
+    try {
+      const msg = await llmChat({
+        messages: [{ role: 'system', content: lean(rep, job) }, { role: 'user', content: prompt }],
+        options: { temperature, num_predict: tokens, ...(search ? { webSearch: search } : {}) },
+        priority: 0,
+        model: rep.model || undefined,
+        meta: { agent: 'rep', who: rep.name, job: 'deal', task: dealTitle(dealId), activity },
+      })
+      const text = String(msg.content ?? '').replace(/\*\*/g, '').trim()
+      if (text) return { text, sources: msg.sources ?? [], searched: Boolean(msg.searched) }
+      askProblem = 'the AI returned an empty answer'
+    } catch (err) {
+      askProblem = `${search ? 'the web search failed: ' : ''}${String(err?.message ?? err).slice(0, 160)}`
+    }
   }
+  return null
 }
 
 const dealTitle = (id) => {
@@ -85,8 +101,9 @@ async function doResearch(dealId, rep) {
     { tokens: 900, temperature: 0.2, web: 3, dealId, activity: `Proposal: researching ${brief.client}` },
   )
   if (!got) {
-    setData(dealId, { research: { mode: 'none', summary: '', sources: [], at: Date.now() } })
-    return 'The AI is not available, so there is no research.'
+    const why = whyNoAi()
+    setData(dealId, { research: { mode: 'none', summary: '', sources: [], reason: why, at: Date.now() } })
+    return `No research: ${why}.`
   }
   const mode = got.searched ? 'web' : 'model'
   setData(dealId, { research: { mode, summary: got.text, sources: got.sources, at: Date.now() } })

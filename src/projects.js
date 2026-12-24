@@ -340,7 +340,7 @@ export function checkSpec(spec, project) {
   if (!(data.fees && !data.fees.tbc)) notes.push('Fees are still “To be confirmed”.')
   if (!(data.trainers?.length)) notes.push('No trainers are named.')
   else if (data.trainerNote) notes.push(data.trainerNote)
-  if (data.research?.mode === 'none') notes.push('No research was possible (the AI was not available), so the deck is not tailored to the client.')
+  if (data.research?.mode === 'none') notes.push(`No research was possible${data.research.reason ? ` (${data.research.reason})` : ' (the AI was not available)'}, so the deck is not tailored to the client.`)
   else if (data.research?.mode === 'model') notes.push('The research did not use the web (online search was not available), so it comes from the AI’s general knowledge and is not verified.')
   return { problems, notes }
 }

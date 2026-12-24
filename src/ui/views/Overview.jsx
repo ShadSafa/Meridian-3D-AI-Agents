@@ -529,7 +529,7 @@ function DealsTable() {
                     <input type="checkbox" aria-label={`Select ${d.id}`} checked={checked.has(d.id)} onChange={() => toggle(d.id)} />
                   </td>
                   <td className="mono">{d.id}</td>
-                  <td>
+                  <td className="open-card" role="button" tabIndex={0} title="Open this card" onClick={() => (setTab('pipeline'), setState({ focusDeal: d.id }), openDeal(d.id))} onKeyDown={(e) => e.key === 'Enter' && (setTab('pipeline'), setState({ focusDeal: d.id }), openDeal(d.id))}>
                     <span className="deal-cell">
                       <CompanyLogo name={d.company} size={28} />
                       <span>

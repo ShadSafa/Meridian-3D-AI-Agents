@@ -5562,3 +5562,5 @@ input.narrow { width: 64px; }
 .brief-list .tone-amber i { color: #f59e0b; }
 .brief-list .tone-green i { color: #22c55e; }
 .brief-list .tone-blue i { color: #3b82f6; }
+.deals-table td.open-card, td.open-card { cursor: pointer; }
+td.open-card:hover b { text-decoration: underline; }

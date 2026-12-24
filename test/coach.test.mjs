@@ -96,5 +96,5 @@ test('a step that waits for a person is worked once, then left alone', () => {
   assert.equal(isWorkable({ id: '1', stage: 'Last', history: [arrived] }, ctx), true)
   assert.equal(isWorkable({ id: '1', stage: 'Last', history: [arrived, { kind: 'agent', at: 2 }] }, ctx), false)
   assert.equal(isWorkable({ id: '1', stage: 'Last', history: [{ kind: 'agent', at: 0 }, arrived] }, ctx), true)
-  assert.equal(isWorkable({ id: '1', stage: 'Mid', history: [{ kind: 'agent', at: 2 }] }, ctx), false)
+  assert.equal(isWorkable({ id: '1', stage: 'Mid', history: [{ kind: 'agent', at: 1e9 - 10 }] }, ctx), false)
 })

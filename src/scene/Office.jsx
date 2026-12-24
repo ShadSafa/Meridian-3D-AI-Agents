@@ -233,7 +233,7 @@ function NeonOffice({ c }) {
       <GlassWall from={[cabin.x0, cabin.z1]} to={[cabin.doorX - 0.45, cabin.z1]} />
       <GlassWall from={[cabin.doorX + 0.45, cabin.z1]} to={[x1, cabin.z1]} />
       <GlassWall from={[cabin.x0, z0]} to={[cabin.x0, cabin.z1]} />
-      <WallText text={`${PACK.head.name} · ${PACK.head.role.replace(/^AI /, "")}`} color={c.text} position={[7.6, 2.35, cabin.z1 + 0.03]} width={2.4} size={70} weight={700} />
+      <WallText text={PACK.head.role.replace(/^AI /, "").trim().toLowerCase() === PACK.head.name.trim().toLowerCase() ? PACK.head.name : `${PACK.head.name} · ${PACK.head.role.replace(/^AI /, "")}`} color={c.text} position={[7.6, 2.35, cabin.z1 + 0.03]} width={2.4} size={70} weight={700} />
       <ExecDesk position={[cabin.desk.x, 0, cabin.desk.z]} accent={accent} />
       <Chair position={[headSeat.x, 0, headSeat.z]} color={accent} scale={1.15} />
       <Bookshelf position={[9.45, 0, -4.2]} rotation={-Math.PI / 2} />

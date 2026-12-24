@@ -25,7 +25,8 @@ function initialDraft(config) {
   if (config.kind === 'member') return config.draft ?? { ...findMember(config.id) }
   const { agents } = getState().settings
   if (config.kind === 'head')
-    return { name: PACK.head.name, role: PACK.head.role, look: { ...PACK.head.look }, tone: '', instructions: '', model: '', temperature: 0.5, skills: starterSkills('head'), ...agents?.head }
+    // The card shows the name and role the office uses (an old saved default such as the previous head name is already replaced there).
+    return { look: { ...PACK.head.look }, tone: '', instructions: '', model: '', temperature: 0.5, skills: starterSkills('head'), ...agents?.head, name: PACK.head.name, role: PACK.head.role }
   return { name: PACK.coach.name, tone: '', instructions: '', model: '', temperature: 0.9, skills: starterSkills('coach'), ...agents?.coach }
 }
 
@@ -178,7 +179,8 @@ function AgentConfigForm({ config }) {
       setState((s) => ({ members: isNew ? [...s.members, rep] : s.members.map((m) => (m.id === rep.id ? { ...m, ...rep, ...(rep.name !== m.name ? { nameKept: true } : {}) } : m)) }))
       toast({ tone: 'info', title: isNew ? `${rep.name} joined the team` : `${rep.name} updated` })
     } else {
-      saveAgentOverride(kind, draft)
+      // Typing a name other than the pack's (even an old default such as the previous head name) means you want it kept.
+      saveAgentOverride(kind, kind === 'head' && draft.name?.trim() && draft.name.trim() !== PACK.head.name ? { ...draft, nameKept: true } : draft)
       toast({ tone: 'info', title: `${draft.name || (kind === 'head' ? PACK.head.name : PACK.coach.name)} updated` })
     }
     closeConfig()

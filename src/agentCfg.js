@@ -26,7 +26,7 @@ export function applyAgentOverrides(agents = {}) {
   base.coach ??= { name: PACK.coach.name }
   const h = { ...base.head, ...agents.head }
   // A name saved before the head agent was renamed (pack.head.aka) is the old default: use the pack's current name.
-  if ((PACK.head.aka ?? []).includes(h.name?.trim())) h.name = base.head.name
+  if (!h.nameKept && (PACK.head.aka ?? []).includes(h.name?.trim())) h.name = base.head.name
   const c = { ...base.coach, ...agents.coach }
   PACK.head.name = HEAD.name = h.name?.trim() || base.head.name
   PACK.head.role = HEAD.role = h.role?.trim() || base.head.role

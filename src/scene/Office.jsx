@@ -210,6 +210,7 @@ function Shell({ c, floor, dim }) {
 
 function Workstations() {
   const colors = useStore((s) => s.members.slice(0, FLOOR_SEATS).map((m) => m.color).join(','))
+  const items = useStore((s) => s.members.slice(0, FLOOR_SEATS).map((m) => m.deskItem || '-').join(',')).split(',')
   const list = colors.split(',')
   return Array.from({ length: FLOOR_SEATS }, (_, i) => {
     const desk = deskOf(i)
@@ -217,7 +218,7 @@ function Workstations() {
     const color = list[i] || '#d9d9de'
     return (
       <group key={i}>
-        <Desk position={[desk.x, 0, desk.z]} color={color} variant={i} />
+        <Desk position={[desk.x, 0, desk.z]} color={color} variant={i} item={items[i] === '-' ? '' : items[i]} />
         <Chair position={[seat.x, 0, seat.z]} yaw={seat.yaw} color={color} />
       </group>
     )
@@ -252,9 +253,10 @@ export default function Office() {
   const c = { ...PALETTE, ...wallColors(office.wall) }
   const accent = useAccent()
   const colors = useStore((s) => s.members.slice(0, FLOOR_SEATS).map((m) => m.color).join(','))
+  const deskItems = useStore((s) => s.members.slice(0, FLOOR_SEATS).map((m) => m.deskItem || '-').join(','))
   return (
     <>
-      <StaticBatch key={`${colors}|${accent}|${officeKey(office)}`}>
+      <StaticBatch key={`${colors}|${deskItems}|${accent}|${officeKey(office)}`}>
         <Shell c={c} floor={office.floor} dim={LIGHT_LEVELS[office.light].window} />
         <Workstations />
         {[...LAYOUT.deskX.flatMap((x) => LAYOUT.deskZ.map((z) => ({ x, z }))), ...LAYOUT.extraDesks].map(({ x, z }) => <PendantLamp key={`${x}${z}`} position={[x, 4.15, z - 0.2]} drop={H - 4.15} />)}

@@ -9,13 +9,17 @@ const HEAD = 0.3
 const onHead = (x, y, r = HEAD) => Math.sqrt(Math.max(0, r * r - x * x - y * y))
 const shade = (hex, k) => new THREE.Color(hex).multiplyScalar(k)
 
-function useMaterials({ skin, color, hairColor, hair }) {
+const ROBES = { thobe: '#f4f1ea', abaya: '#202026' }
+function useMaterials({ skin, color, hairColor, hair, outfit }) {
   const mats = useMemo(
     () => ({
+      scarf: new THREE.MeshStandardMaterial({ color: '#c8453b', roughness: 0.8 }),
+      gold: new THREE.MeshStandardMaterial({ color: '#e0b64a', roughness: 0.25, metalness: 0.7 }),
+      tie: new THREE.MeshStandardMaterial({ color, roughness: 0.4 }),
       skin: new THREE.MeshStandardMaterial({ color: skin, roughness: 0.5 }),
       skinShade: new THREE.MeshStandardMaterial({ color: shade(skin, 0.86), roughness: 0.5 }),
-      shirt: new THREE.MeshStandardMaterial({ color, roughness: 0.45 }),
-      shirtShade: new THREE.MeshStandardMaterial({ color: shade(color, 0.72), roughness: 0.5 }),
+      shirt: new THREE.MeshStandardMaterial({ color: ROBES[outfit] ?? color, roughness: 0.45 }),
+      shirtShade: new THREE.MeshStandardMaterial({ color: shade(ROBES[outfit] ?? color, 0.72), roughness: 0.5 }),
       hair: new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.55, side: THREE.DoubleSide }),
       brow: new THREE.MeshStandardMaterial({ color: hair === 'hijab' ? '#3a2416' : hairColor, roughness: 0.6 }),
       pants: new THREE.MeshStandardMaterial({ color: '#2d3346', roughness: 0.7 }),
@@ -31,7 +35,7 @@ function useMaterials({ skin, color, hairColor, hair }) {
       gear: new THREE.MeshStandardMaterial({ color: '#23263a', roughness: 0.35, metalness: 0.4 }),
       accent: new THREE.MeshStandardMaterial({ color, roughness: 0.35 }),
     }),
-    [skin, color, hairColor, hair],
+    [skin, color, hairColor, hair, outfit],
   )
   useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats])
   return mats
@@ -160,6 +164,49 @@ function Hair({ style, mat, accentMat, capped }) {
           {[...CURLS, ...SIDE_CURLS].map(([x, y, z], i) => (
             <mesh key={i} material={mat} position={[x * 0.3, y * 0.3 + 0.03, z * 0.3 - 0.02]}>
               <sphereGeometry args={[0.092, 12, 10]} />
+            </mesh>
+          ))}
+        </>
+      )
+    case 'bald':
+      return null
+    case 'ponytail':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Fringe kind="side" mat={mat} />
+          <mesh material={accentMat} position={[0, 0.08, -0.3]} rotation-x={Math.PI / 2}>
+            <torusGeometry args={[0.04, 0.014, 8, 16]} />
+          </mesh>
+          <mesh material={mat} position={[0, -0.06, -0.34]} rotation-x={-0.25}>
+            <capsuleGeometry args={[0.07, 0.3, 6, 12]} />
+          </mesh>
+        </>
+      )
+    case 'afro':
+      return (
+        <>
+          <mesh material={mat} position={[0, 0.07, -0.04]}>
+            <sphereGeometry args={[0.42, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
+          </mesh>
+          <mesh material={mat} position={[0, 0.06, -0.1]} scale={[1, 0.9, 0.85]}>
+            <sphereGeometry args={[0.4, 24, 16]} />
+          </mesh>
+        </>
+      )
+    case 'braids':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Fringe kind="parted" mat={mat} />
+          {[-0.2, -0.1, 0.0, 0.1, 0.2].map((x, i) => (
+            <mesh key={x} material={mat} position={[x, -0.2 - (i % 2) * 0.04, -0.2 + Math.abs(x) * 0.2]} rotation-x={0.05}>
+              <capsuleGeometry args={[0.032, 0.36 - (i % 2) * 0.06, 4, 8]} />
+            </mesh>
+          ))}
+          {[-1, 1].map((side) => (
+            <mesh key={side} material={mat} position={[side * 0.27, -0.14, 0.05]}>
+              <capsuleGeometry args={[0.03, 0.3, 4, 8]} />
             </mesh>
           ))}
         </>
@@ -336,7 +383,118 @@ function Face({ mats, eyesRef, browsRef, smileRef, mouthRef, lashes, ears }) {
   )
 }
 
+// Facial hair, on the lower face, below the mouth so the smile still shows.
+function Beard({ kind, mat }) {
+  if (kind === 'moustache')
+    return [-1, 1].map((side) => (
+      <mesh key={side} material={mat} position={[side * 0.042, -0.1, onHead(side * 0.042, -0.1) + 0.004]} rotation={[0.2, 0, side * -1.85]}>
+        <capsuleGeometry args={[0.014, 0.06, 3, 8]} />
+      </mesh>
+    ))
+  if (kind === 'goatee')
+    return (
+      <mesh material={mat} position={[0, -0.215, onHead(0, -0.215) - 0.005]} scale={[1, 1.1, 0.7]}>
+        <sphereGeometry args={[0.045, 12, 10]} />
+      </mesh>
+    )
+  if (kind === 'beard')
+    return (
+      <>
+        <mesh material={mat}>
+          <sphereGeometry args={[0.306, 28, 14, Math.PI / 2 - 1.25, 2.5, Math.PI * 0.7, Math.PI * 0.2]} />
+        </mesh>
+        <mesh material={mat} position={[0, -0.0, 0]}>
+          <sphereGeometry args={[0.304, 28, 10, Math.PI / 2 - 1.55, 0.5, Math.PI * 0.45, Math.PI * 0.3]} />
+        </mesh>
+        <mesh material={mat} position={[0, 0, 0]}>
+          <sphereGeometry args={[0.304, 28, 10, Math.PI / 2 + 1.05, 0.5, Math.PI * 0.45, Math.PI * 0.3]} />
+        </mesh>
+      </>
+    )
+  return null
+}
+
+// Small things a rep can wear together: earrings, a watch, a name badge on a lanyard, a scarf.
+function HeadExtras({ extras, mats }) {
+  if (!extras.includes('earrings')) return null
+  return [-1, 1].map((side) => (
+    <mesh key={side} material={mats.gold} position={[side * 0.29, -0.1, 0.01]}>
+      <sphereGeometry args={[0.022, 10, 10]} />
+    </mesh>
+  ))
+}
+function BodyExtras({ extras, mats }) {
+  return (
+    <>
+      {extras.includes('badge') && (
+        <>
+          {[-1, 1].map((side) => (
+            <mesh key={side} material={mats.accent} position={[side * 0.045, 0.72, 0.15]} rotation={[-0.25, 0, side * 0.3]}>
+              <boxGeometry args={[0.012, 0.2, 0.006]} />
+            </mesh>
+          ))}
+          <mesh material={mats.white} position={[0, 0.55, 0.176]} rotation-x={-0.1}>
+            <boxGeometry args={[0.1, 0.13, 0.008]} />
+          </mesh>
+          <mesh material={mats.accent} position={[0, 0.585, 0.182]} rotation-x={-0.1}>
+            <boxGeometry args={[0.1, 0.035, 0.004]} />
+          </mesh>
+        </>
+      )}
+      {extras.includes('scarf') && (
+        <>
+          <mesh material={mats.scarf} position={[0, 0.77, 0.01]} rotation-x={Math.PI / 2}>
+            <torusGeometry args={[0.105, 0.045, 10, 24]} />
+          </mesh>
+          <mesh material={mats.scarf} position={[0.07, 0.64, 0.17]} rotation-x={-0.15}>
+            <boxGeometry args={[0.07, 0.24, 0.02]} />
+          </mesh>
+        </>
+      )}
+    </>
+  )
+}
+
 function Outfit({ kind, mats }) {
+  if (kind === 'suit') {
+    return (
+      <>
+        <Outfit kind="blazer" mats={mats} />
+        <mesh material={mats.tie} position={[0, 0.745, 0.158]}>
+          <sphereGeometry args={[0.02, 10, 10]} />
+        </mesh>
+        <mesh material={mats.tie} position={[0, 0.65, 0.172]} rotation-x={-0.1}>
+          <boxGeometry args={[0.034, 0.15, 0.01]} />
+        </mesh>
+      </>
+    )
+  }
+  if (kind === 'polo') {
+    return (
+      <>
+        {[-1, 1].map((side) => (
+          <mesh key={side} material={mats.shirtShade} position={[side * 0.055, 0.76, 0.14]} rotation={[-0.45, 0, side * 0.7]}>
+            <boxGeometry args={[0.07, 0.04, 0.012]} />
+          </mesh>
+        ))}
+        <mesh material={mats.shirtShade} position={[0, 0.69, 0.168]}>
+          <boxGeometry args={[0.024, 0.13, 0.01]} />
+        </mesh>
+        {[0.72, 0.67].map((y) => (
+          <mesh key={y} material={mats.white} position={[0, y, 0.175]}>
+            <sphereGeometry args={[0.009, 8, 8]} />
+          </mesh>
+        ))}
+      </>
+    )
+  }
+  if (kind === 'thobe' || kind === 'abaya') {
+    return (
+      <mesh material={mats.shirt} position={[0, 0.37, 0]} castShadow>
+        <cylinderGeometry args={[0.178, 0.25, 0.74, 28]} />
+      </mesh>
+    )
+  }
   if (kind === 'blazer') {
     return (
       <>
@@ -400,6 +558,8 @@ const LASHES = new Set(['bun', 'long', 'bob', 'hijab'])
 // facing +z. The joints are exposed through `ref` so poses can drive them.
 function Chibi({ look, ref, ...props }) {
   const mats = useMaterials(look)
+  const extras = look.extras ?? []
+  const extrasKey = extras.join()
   const legL = useRef()
   const legR = useRef()
   const body = useRef()
@@ -426,7 +586,7 @@ function Chibi({ look, ref, ...props }) {
     const skip = (o) => moving.has(o)
     const undo = [body, head, eyes, brows, armL, armR].map((r) => batchMeshes(r.current, { skip: (o) => o !== r.current && skip(o) }))
     return () => undo.forEach((fn) => fn())
-  }, [mats, look.hair, look.accessory, look.outfit])
+  }, [mats, look.hair, look.accessory, look.outfit, look.beard, extrasKey])
   const cuffMat = look.outfit === 'blazer' ? mats.white : mats.shirtShade
 
   return (
@@ -459,6 +619,7 @@ function Chibi({ look, ref, ...props }) {
           <cylinderGeometry args={[0.07, 0.075, 0.1, 14]} />
         </mesh>
         <Outfit kind={look.outfit} mats={mats} />
+        <BodyExtras extras={extras} mats={mats} />
 
         {[-1, 1].map((side) => (
           <group key={side} ref={side < 0 ? armL : armR} position={[side * 0.215, 0.73, 0]}>
@@ -553,6 +714,8 @@ function Chibi({ look, ref, ...props }) {
           />
           <Hair style={look.hair} mat={mats.hair} accentMat={mats.accent} capped={look.accessory === 'cap'} />
           <Accessory kind={look.accessory} hair={look.hair} mats={mats} />
+          <Beard kind={look.beard} mat={mats.hair} />
+          <HeadExtras extras={extras} mats={mats} />
         </group>
       </group>
     </group>

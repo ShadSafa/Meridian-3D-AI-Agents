@@ -135,3 +135,7 @@ Turn it on in Settings ("Partner commissions"). While it is off nothing appears 
 ## Office look (Settings > Office look)
 
 Floor (light wood, dark wood, concrete, carpet), walls (five tints), lighting (daylight, warm evening, night), a seasonal dressing (none, Ramadan lanterns, National Day bunting in the accent colours, Christmas tree and lights) and decor pieces (rugs, framed posters, more plants). Saved in `settings.office`; the options are in `src/officeLook.js` and the 3D pieces in `src/scene/Decor.jsx`. Reset puts everything back to the default look.
+
+## Rep looks
+
+The Look tab of a rep's config card has quick looks (Classic, Creative, Executive, Gulf formal, Abaya, Casual) and a Randomize button, plus: more hair (ponytail, afro, braids, bald), facial hair (moustache, goatee, full beard), more outfits (polo, suit and tie, thobe, abaya), extras you can combine (earrings, watch, name badge, scarf) and a desk item (plant, mug, photo frame, flag, headphones). Options live in `src/data/looks.js` and the 3D pieces in `src/scene/Chibi.jsx` and `src/scene/Furniture.jsx`. A rep saved before these options existed keeps their look.

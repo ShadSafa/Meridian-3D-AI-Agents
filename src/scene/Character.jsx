@@ -103,8 +103,9 @@ export default function Character({ member, index }) {
   const now = useNow(1000)
   const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { nova }, now)
 
-  const { skin, color, hair, hairColor, accessory, outfit, cigarette, smokeType } = member
-  const look = useMemo(() => ({ skin, color, hair, hairColor, accessory, outfit, cigarette, smokeType }), [skin, color, hair, hairColor, accessory, outfit, cigarette, smokeType])
+  const { skin, color, hair, hairColor, accessory, outfit, cigarette, smokeType, beard } = member
+  const extrasKey = (member.extras ?? []).join()
+  const look = useMemo(() => ({ skin, color, hair, hairColor, accessory, outfit, cigarette, smokeType, beard, extras: extrasKey ? extrasKey.split(',') : [] }), [skin, color, hair, hairColor, accessory, outfit, cigarette, smokeType, beard, extrasKey])
 
   useLayoutEffect(() => {
     const g = group.current

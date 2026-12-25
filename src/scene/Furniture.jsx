@@ -78,9 +78,86 @@ export function Plant({ position, scale = 1 }) {
   )
 }
 
-export function Desk({ position, color, variant }) {
+// A small personal item on the left corner of a desk.
+function DeskItem({ kind, color }) {
+  if (kind === 'plant')
+    return (
+      <>
+        <mesh position={[0, 0.05, 0]}>
+          <cylinderGeometry args={[0.05, 0.04, 0.1, 14]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0.14, 0]}>
+          <icosahedronGeometry args={[0.07, 1]} />
+          <meshStandardMaterial color="#3f9a55" roughness={0.7} flatShading />
+        </mesh>
+      </>
+    )
+  if (kind === 'mug')
+    return (
+      <>
+        <mesh position={[0, 0.05, 0]}>
+          <cylinderGeometry args={[0.04, 0.04, 0.1, 16]} />
+          <meshStandardMaterial color={color} roughness={0.4} />
+        </mesh>
+        <mesh position={[0.05, 0.05, 0]} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[0.025, 0.007, 6, 12]} />
+          <meshStandardMaterial color={color} roughness={0.4} />
+        </mesh>
+      </>
+    )
+  if (kind === 'frame')
+    return (
+      <group rotation-y={0.4}>
+        <mesh position={[0, 0.07, 0]}>
+          <boxGeometry args={[0.15, 0.12, 0.015]} />
+          <meshStandardMaterial color="#2A2A2E" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0.07, 0.009]}>
+          <planeGeometry args={[0.12, 0.09]} />
+          <meshStandardMaterial color={color} roughness={0.8} />
+        </mesh>
+      </group>
+    )
+  if (kind === 'flag')
+    return (
+      <>
+        <mesh position={[0, 0.1, 0]}>
+          <cylinderGeometry args={[0.004, 0.004, 0.2, 6]} />
+          <meshStandardMaterial color="#2A2A2E" />
+        </mesh>
+        <mesh position={[0.05, 0.17, 0]}>
+          <boxGeometry args={[0.1, 0.06, 0.004]} />
+          <meshStandardMaterial color={color} roughness={0.7} />
+        </mesh>
+      </>
+    )
+  if (kind === 'headphones')
+    return (
+      <>
+        <mesh position={[0, 0.07, 0]}>
+          <torusGeometry args={[0.055, 0.008, 8, 20, Math.PI]} />
+          <meshStandardMaterial color="#23263a" roughness={0.4} />
+        </mesh>
+        {[-1, 1].map((x) => (
+          <mesh key={x} position={[x * 0.055, 0.07, 0]} rotation-z={Math.PI / 2}>
+            <cylinderGeometry args={[0.03, 0.03, 0.025, 14]} />
+            <meshStandardMaterial color={color} roughness={0.4} />
+          </mesh>
+        ))}
+      </>
+    )
+  return null
+}
+
+export function Desk({ position, color, variant, item }) {
   return (
     <group position={position}>
+      {item && (
+        <group position={[-0.58, 0.55, 0.12]}>
+          <DeskItem kind={item} color={color} />
+        </group>
+      )}
       <mesh position={[0, 0.525, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.5, 0.05, 0.7]} />
         <meshStandardMaterial color="#ffffff" roughness={0.3} />

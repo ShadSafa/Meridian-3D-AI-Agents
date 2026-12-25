@@ -5565,3 +5565,4 @@ input.narrow { width: 64px; }
 .deals-table td.open-card, td.open-card { cursor: pointer; }
 td.open-card:hover b { text-decoration: underline; }
 .choice-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.look-presets { display: flex; flex-wrap: wrap; gap: 6px; }

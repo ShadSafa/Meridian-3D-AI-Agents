@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TONES, newKpi, presetFor, sourcesFor } from '../agentCfg'
-import { ACCESSORIES, HAIR_COLORS, HAIR_STYLES, OUTFITS, SHIRT_COLORS, SKIN_TONES } from '../data/looks'
+import { ACCESSORIES, BEARDS, DESK_ITEMS, EXTRAS, HAIR_COLORS, HAIR_STYLES, LOOK_PRESETS, OUTFITS, SHIRT_COLORS, SKIN_TONES, randomLook } from '../data/looks'
 import { PACK, cap } from '../pack'
 import { closeConfig, findMember, getState, saveAgentOverride, setState, toast, useStore } from '../store'
 import { fmtMetric } from '../lib/stats'
@@ -168,6 +168,8 @@ function AgentConfigForm({ config }) {
   const setLook = (key) => (value) => setDraft((d) => ({ ...d, look: { ...d.look, [key]: value } }))
   const isNew = isMember && !getState().members.some((m) => m.id === draft.id)
   const look = isMember ? draft : draft.look ?? {}
+  // Applies a whole look at once (a preset or a random one), keeping the name, role and team colour unless the preset sets a colour.
+  const applyLook = (patch) => (isMember ? setDraft((d) => ({ ...d, ...patch })) : setDraft((d) => ({ ...d, look: { ...d.look, ...patch } })))
   const setLookKey = isMember ? set : setLook
 
   const title = isNew ? `Add a ${PACK.terms.worker}` : `Configure ${draft.name || 'agent'}`
@@ -262,6 +264,19 @@ function AgentConfigForm({ config }) {
 
           {tab === 'look' && (
             <>
+              <div className="field">
+                <span>Quick looks</span>
+                <div className="look-presets">
+                  {LOOK_PRESETS.map(([label, preset]) => (
+                    <button key={label} type="button" className="btn soft" onClick={() => applyLook(preset)}>
+                      {label}
+                    </button>
+                  ))}
+                  <button type="button" className="btn ghost" onClick={() => applyLook(randomLook())}>
+                    <Icon name="sparkle" size={14} /> Randomize
+                  </button>
+                </div>
+              </div>
               {isMember && (
                 <div className="field">
                   <span>Team colour</span>
@@ -325,6 +340,29 @@ function AgentConfigForm({ config }) {
                 <span>Accessory</span>
                 <Choice options={ACCESSORIES} value={look.accessory} onChange={(v) => setLookKey('accessory')(v || null)} />
               </div>
+              {look.hair !== 'hijab' && (
+                <div className="field">
+                  <span>Facial hair</span>
+                  <Choice options={BEARDS} value={look.beard ?? ''} onChange={setLookKey('beard')} />
+                </div>
+              )}
+              <div className="field">
+                <span>Extras</span>
+                <div className="choice-checks">
+                  {EXTRAS.map(([k, l]) => (
+                    <label key={k} className="pe-gate">
+                      <input type="checkbox" checked={(look.extras ?? []).includes(k)} onChange={(e) => setLookKey('extras')(e.target.checked ? [...(look.extras ?? []), k] : (look.extras ?? []).filter((x) => x !== k))} />
+                      {l}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              {isMember && (
+                <div className="field">
+                  <span>Desk item</span>
+                  <Choice options={DESK_ITEMS} value={look.deskItem ?? ''} onChange={setLookKey('deskItem')} />
+                </div>
+              )}
             </>
           )}
 

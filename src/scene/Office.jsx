@@ -280,7 +280,7 @@ export default function Office() {
       <SwayingPlant position={[-9.3, 0, 5.9]} scale={1} seed={2} />
       <SwayingPlant position={[3.6, 0, -5.95]} scale={1} seed={3} />
       <SwayingPlant position={[9.4, 0, 5.9]} scale={1} seed={4} />
-      <SwayingPlant position={[3.4, 0, 5.9]} scale={0.85} seed={5} />
+      {office.season !== 'christmas' && <SwayingPlant position={[3.4, 0, 5.9]} scale={0.85} seed={5} />}
       {/* Faces the same way as the sofa, towards the camera. */}
       <FilingCabinet position={[CABINET.x, 0, CABINET.z]} rotation={CABINET.yaw} />
     </>

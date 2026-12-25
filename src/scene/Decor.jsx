@@ -184,7 +184,7 @@ export function Season({ kind }) {
   if (kind === 'christmas')
     return (
       <>
-        <Tree position={[-9, 0, 3.2]} />
+        <Tree position={[3.4, 0, 5.6]} />
         <FairyLights from={[-W / 2 + 0.3, -D / 2 + 0.3]} to={[W / 2 - 0.3, -D / 2 + 0.3]} y={H - 0.6} />
         <FairyLights from={[-W / 2 + 0.25, -D / 2 + 0.6]} to={[-W / 2 + 0.25, D / 2 - 0.6]} y={H - 0.6} />
       </>

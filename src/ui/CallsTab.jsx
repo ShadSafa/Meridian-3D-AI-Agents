@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { OUTCOMES, OUTCOME_LABEL, isOnCall, minutesLeft } from '../calls'
-import { endCall, logCall } from '../crm'
+import { deleteCall, endCall, logCall } from '../crm'
 import { timeAgo } from '../lib/stats'
 import { findMember, useStore } from '../store'
 import Icon from './Icon'
@@ -77,7 +77,12 @@ export default function CallsTab({ deal, now }) {
                 <b>{OUTCOME_LABEL[c.outcome]}</b> · {c.minutes} min · {findMember(c.by)?.name ?? 'Someone'}
                 {c.note ? `. ${c.note}` : ''}
               </p>
-              <small>{timeAgo(c.at, now)}</small>
+              <small>
+                {timeAgo(c.at, now)}
+                <button type="button" aria-label="Delete this call log" title="Delete this call log" onClick={() => deleteCall(deal.id, c.id)}>
+                  ✕ Delete
+                </button>
+              </small>
             </li>
           ))}
         </ul>

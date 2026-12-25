@@ -270,6 +270,18 @@ export function logCall(id, { by, minutes, outcome, note, live = false }, who = 
   return call
 }
 
+// Removes a logged call (a mistake): the rep's call count and any "calls" KPI go back down.
+export function deleteCall(id, callId, who = 'You') {
+  const deal = getState().deals.find((d) => d.id === id)
+  const call = deal?.calls?.find((c) => c.id === callId)
+  if (!call) return
+  setState((s) => ({
+    deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, calls: d.calls.filter((c) => c.id !== callId) }, { kind: 'edit', text: `Call log removed (${OUTCOME_LABEL[call.outcome]}, ${call.minutes} min)`, by: who }) : d)),
+    members: s.members.map((m) => (m.id === call.by ? { ...m, calls: Math.max(0, (m.calls ?? 0) - 1) } : m)),
+  }))
+  bumpKpis(call.by, 'calls', -1)
+}
+
 // Ends a live call early.
 export function endCall(memberId) {
   setState((s) => ({ members: s.members.map((m) => (m.id === memberId ? { ...m, task: 'typing', callUntil: 0 } : m)) }))

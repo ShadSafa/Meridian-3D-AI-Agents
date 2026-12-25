@@ -2,9 +2,9 @@
 // Nothing here is sent outside. A nudge is a note on the card, a line in the activity feed and a hint the
 // owner's next AI turn reads.
 import { addDealNote, addHistory } from '../crm'
-import { SALES_PIPELINES, SALES_WON, STAGE_LABEL, isOpen, stageOf } from '../data/crm'
+import { SALES_OPEN, SALES_PIPELINES, SALES_WON, STAGE_LABEL, isOpen, stageOf } from '../data/crm'
 import { availability, isOnCall, minutesLeft } from '../calls'
-import { briefing, stalledCards } from '../ceoWatch'
+import { briefing, duplicateSales, stalledCards } from '../ceoWatch'
 import { commissionsOn, liveCommissionRows } from '../commissionsLive'
 import { fmtMetricShort } from '../lib/stats'
 import { PACK } from '../pack'
@@ -56,13 +56,17 @@ export function whoIsOnCall(s = getState(), now = Date.now()) {
   return [{ tone: 'blue', info: true, text: `On a call now: ${on.map((m) => `${m.name} (${minutesLeft(m, now)} min left)`).join(', ')}. ${free.length} free.` }]
 }
 
+// Two or more sale cards for the same client and amount: probably one order entered twice, and the totals count both.
+const duplicateItems = (s) =>
+  duplicateSales(s.deals, [...SALES_OPEN, ...SALES_WON]).slice(0, 3).map((g) => ({ tone: 'amber', dealId: g[0].id, text: `${g[0].company} has ${g.length} sale cards for ${fmtMetricShort(g[0].value)} (${g.map((d) => d.id).join(', ')}). If it is one deal, delete the extras: the totals count each card.` }))
+
 export function morningBriefing(s = getState(), now = Date.now()) {
   return briefing({
     deals: s.deals,
     approvals: s.approvals,
     now,
     stalled: stalledNow(s, now),
-    extra: [...whoIsOnCall(s, now), ...commissionIssues(s, now).slice(0, 3).map((r) => ({ tone: 'amber', dealId: r.deal.id, text: r.status === 'missing' ? `${r.deal.company}: partner ${r.partner} has no commission rate yet.` : `${r.deal.company}: ${r.partner}'s commission (${fmtMetricShort(r.amount)}) is still unpaid.` }))],
+    extra: [...whoIsOnCall(s, now), ...duplicateItems(s), ...commissionIssues(s, now).slice(0, 3).map((r) => ({ tone: 'amber', dealId: r.deal.id, text: r.status === 'missing' ? `${r.deal.company}: partner ${r.partner} has no commission rate yet.` : `${r.deal.company}: ${r.partner}'s commission (${fmtMetricShort(r.amount)}) is still unpaid.` }))],
     lastSteps: SALES_PIPELINES.map((p) => p.open.at(-1)),
     wonStages: SALES_WON,
     label: (d) => d.company,

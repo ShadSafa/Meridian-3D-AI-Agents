@@ -152,3 +152,7 @@ Ticking **on the call now** marks the rep busy for those minutes (`member.callUn
 - The Team list and rep card say "On a call · N min left", and the morning briefing lists who is on a call and how many are free.
 
 Reports has a "Calls, last 7 days" table (calls, answered, meetings agreed, minutes per rep). In a demo office the calls are still faked at random; in a real one a rep shows as on the phone only when a live call is logged, and the Desk activity choice in the rep config is hidden. Code: `src/calls.js` (pure), `logCall`/`endCall` in `src/crm.js`.
+
+## The same order twice
+
+An order to the CEO for a client and amount that already has a sale card (open or signed, same client name loosely matched, same budget) does not open a second card; the CEO says which card it is. Two sale cards for the same client and amount that already exist are flagged in the morning briefing ("delete the extras: the totals count each card"). Deleting a sale card now offers to delete the cards it opened (proposal, invoice, ...) with it, and takes back what they credited. Code: `clientKey/sameSale/duplicateSales` in `src/ceoWatch.js`, `linkedCards` and `deleteDeal(..., { withLinked })` in `src/crm.js`.

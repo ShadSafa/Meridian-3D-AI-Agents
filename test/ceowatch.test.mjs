@@ -30,3 +30,20 @@ test('briefing counts what needs the boss', () => {
   assert.ok(b.items.some((i) => i.dealId === 's'))
   assert.match(briefing({ deals: [], approvals: [], now, stalled: [], lastSteps: [], wonStages: [] }).headline, /Nothing/)
 })
+
+import { clientKey, duplicateSales, sameSale } from '../src/ceoWatch.js'
+
+test('the same client name is matched loosely, and the same order twice is a duplicate', () => {
+  assert.equal(clientKey('Al Futaim Group'), clientKey('al futaim, group '))
+  const st = ['Open', 'Signed']
+  const deals = [
+    { id: 'A', company: 'Al Futaim Group', value: 120000, stage: 'Signed' },
+    { id: 'B', company: 'Al Futaim group', value: 120000, stage: 'Open' },
+    { id: 'C', company: 'Al Futaim Group', value: 120000, stage: 'Open', linkedFrom: 'A' },
+    { id: 'D', company: 'Al Jaidah', value: 40000, stage: 'Open' },
+    { id: 'E', company: 'Al Futaim Group', value: 5000, stage: 'Open' },
+  ]
+  assert.deepEqual(duplicateSales(deals, st).map((g) => g.map((d) => d.id)), [['A', 'B']])
+  assert.equal(sameSale(deals, { client: 'AL FUTAIM GROUP', budget: 120000, stages: st })?.id, 'A')
+  assert.equal(sameSale(deals, { client: 'Al Jaidah', budget: 90000, stages: st }), undefined)
+})

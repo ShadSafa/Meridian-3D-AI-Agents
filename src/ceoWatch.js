@@ -45,3 +45,31 @@ export function briefing({ deals, approvals, now, stalled, lastSteps, wonStages,
   const headline = urgent ? `${urgent} thing${urgent === 1 ? '' : 's'} need${urgent === 1 ? 's' : ''} you today.` : 'Nothing is stuck and nothing is waiting for you.'
   return { headline, items }
 }
+
+// ---- the same sale entered twice ----
+// A client name compared loosely: case, punctuation and a trailing "group/ltd/llc..." do not matter.
+export const clientKey = (name) =>
+  String(name ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w && !['group', 'co', 'company', 'ltd', 'llc', 'inc', 'the'].includes(w))
+    .join('')
+
+// The existing sale card (not a card another card opened, not lost) for this client at this amount, if any.
+export function sameSale(deals, { client, budget, stages }) {
+  const key = clientKey(client)
+  if (!key) return undefined
+  return deals.find((d) => !d.linkedFrom && stages.includes(d.stage) && clientKey(d.company) === key && Number(d.value) === Number(budget || 0))
+}
+
+// Groups of two or more sale cards for the same client and amount, e.g. an order given twice: [[card, card], ...].
+export function duplicateSales(deals, stages) {
+  const groups = new Map()
+  for (const d of deals) {
+    if (d.linkedFrom || !stages.includes(d.stage) || !(Number(d.value) > 0)) continue
+    const k = `${clientKey(d.company)}|${Number(d.value)}`
+    groups.set(k, [...(groups.get(k) ?? []), d])
+  }
+  return [...groups.values()].filter((g) => g.length > 1 && clientKey(g[0].company))
+}

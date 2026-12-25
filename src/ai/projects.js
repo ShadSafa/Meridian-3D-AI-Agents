@@ -15,7 +15,8 @@
 // nothing is sent to the client. The state lives on the card (deal.project), so it
 // is saved and shared like the rest of the workspace.
 import { addDeal, addDealNote, countryOwner, leastBusy, moveDeal, teamOf, updateDeal } from '../crm'
-import { PIPELINES, pipelineOf, stageOf } from '../data/crm'
+import { PIPELINES, SALES_OPEN, SALES_WON, STAGE_LABEL, pipelineOf, stageOf } from '../data/crm'
+import { sameSale } from '../ceoWatch'
 import { parseOrder, pickTopics, splitFees } from '../orders'
 import { createDocument } from '../docs/documents'
 import { allCourses } from '../library'
@@ -444,6 +445,9 @@ export async function startOrder(text) {
   const members = getState().members.filter((m) => m.active !== false)
   if (!members.length) return 'There is nobody on the team to give the work to.'
   const consultancy = order.kind === 'consultancy'
+  // The same order twice must not make a second sale: the totals would count it again.
+  const dup = sameSale(getState().deals, { client: order.client, budget: order.budget, stages: [...SALES_OPEN, ...SALES_WON] })
+  if (dup) return `I already have this one: ${dup.id}, ${dup.company}${dup.value ? ` for $${dup.value.toLocaleString('en-US')}` : ''}, at "${STAGE_LABEL[dup.stage] ?? dup.stage}" with ${findMember(dup.ownerId)?.name ?? 'its owner'}. I did not open a second card, so nothing is counted twice. If it is a different deal for the same client, change the budget or the name in your order and I will start it.`
   const line = PIPELINES.find((p) => p.id === (consultancy ? 'consultancy-sales' : PIPELINES[0].id)) ?? PIPELINES[0]
   const team = teamOf(line.id)
   const covered = countryOwner(order.country)

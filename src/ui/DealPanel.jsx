@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { draftEmail, openEmail } from '../ai/email'
 import CoursePicker from './CoursePicker'
 import ListEditor from './ListEditor'
-import { addDealNote, deleteDeal, deleteDealNote, markCommissionPaid, updateDeal } from '../crm'
+import { addDealNote, deleteDeal, linkedCards, deleteDealNote, markCommissionPaid, updateDeal } from '../crm'
 import { liveCommissionRows } from '../commissionsLive'
 import { fmtMetricShort } from '../lib/stats'
 import { requestMove } from '../closeFlow'
@@ -479,20 +479,22 @@ function Details({ deal, members, owner, ask }) {
           type="button"
           className={`btn light danger${confirm ? ' armed' : ''}`}
           onClick={() => {
-            if (isSalesWon(deal.stage)) {
+            const kids = linkedCards(deal.id)
+            if (isSalesWon(deal.stage) || kids.length) {
+              const names = kids.map((k) => k.id).join(', ')
               ask({
                 title: `Delete ${deal.company}?`,
-                body: `${creditNote(deal, owner, 'Deleting it')} The ${PACK.terms.item}, its emails and its notes are removed and this can't be undone.`,
-                confirm: `Delete ${PACK.terms.item}`,
+                body: `${isSalesWon(deal.stage) ? `${creditNote(deal, owner, 'Deleting it')} ` : ''}${kids.length ? `The ${kids.length} card${kids.length === 1 ? '' : 's'} it opened (${names}) ${kids.length === 1 ? 'goes' : 'go'} with it. ` : ''}The ${PACK.terms.item}, its emails and its notes are removed and this can't be undone.`,
+                confirm: kids.length ? `Delete with ${kids.length} linked` : `Delete ${PACK.terms.item}`,
                 danger: true,
-                run: () => deleteDeal(deal.id),
+                run: () => deleteDeal(deal.id, 'You', { withLinked: true }),
               })
             } else if (confirm) deleteDeal(deal.id)
             else setConfirm(true)
           }}
           onBlur={() => setConfirm(false)}
         >
-          {confirm && !isSalesWon(deal.stage) ? 'Click again to delete' : `Delete ${PACK.terms.item}`}
+          {confirm && !isSalesWon(deal.stage) && !linkedCards(deal.id).length ? 'Click again to delete' : `Delete ${PACK.terms.item}`}
         </button>
         <span className="grow" />
         <button type="button" className="btn light" disabled={!dirty} onClick={() => setForm(initial)}>

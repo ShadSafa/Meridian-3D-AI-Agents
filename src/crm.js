@@ -298,19 +298,31 @@ export function deleteDealNote(id, noteId) {
   setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? { ...d, notes: (d.notes ?? []).filter((n) => n.id !== noteId) } : d)) }))
 }
 
-export function deleteDeal(id, by = 'You') {
+// Every card that was opened from this one, and the ones those opened, so a wrong sale can go with its proposal and invoice.
+export function linkedCards(id, deals = getState().deals) {
+  const out = []
+  const walk = (parent) => deals.filter((d) => d.linkedFrom === parent).forEach((d) => !out.some((x) => x.id === d.id) && (out.push(d), walk(d.id)))
+  walk(id)
+  return out
+}
+
+export function deleteDeal(id, by = 'You', { withLinked = false } = {}) {
   const deal = getState().deals.find((d) => d.id === id)
   if (!deal) return
-  notify({ type: 'task.delete', id }, by)
-  for (const f of deal.files ?? []) for (const v of f.versions) deleteBlob(v.blobId)
+  const gone = [deal, ...(withLinked ? linkedCards(id) : [])]
+  for (const d of gone) {
+    notify({ type: 'task.delete', id: d.id }, by)
+    for (const f of d.files ?? []) for (const v of f.versions) deleteBlob(v.blobId)
+  }
+  const ids = new Set(gone.map((d) => d.id))
   setState((s) => ({
-    deals: s.deals.filter((d) => d.id !== id),
-    approvals: s.approvals.filter((a) => a.dealId !== id),
-    emails: s.emails.filter((e) => e.dealId !== id),
-    dealOpen: s.dealOpen === id ? null : s.dealOpen,
-    members: uncredit(s.members, deal, true),
+    deals: s.deals.filter((d) => !ids.has(d.id)),
+    approvals: s.approvals.filter((a) => !ids.has(a.dealId)),
+    emails: s.emails.filter((e) => !ids.has(e.dealId)),
+    dealOpen: ids.has(s.dealOpen) ? null : s.dealOpen,
+    members: gone.reduce((ms, d) => uncredit(ms, d, true), s.members),
   }))
-  toast({ tone: 'info', title: 'Deal deleted', body: `${deal.company} · ${deal.title}` })
+  toast({ tone: 'info', title: gone.length > 1 ? `${gone.length} cards deleted` : 'Deal deleted', body: `${deal.company} · ${deal.title}` })
 }
 
 export function exportDealsCsv(deals, members) {

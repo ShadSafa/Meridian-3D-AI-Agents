@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 // Decor pieces and seasonal dressing for the office (see src/officeLook.js). Plain shapes, no assets.
 import { LAYOUT } from '../data/team'
 import { SwayingPlant } from './Ambient'
@@ -114,6 +115,30 @@ function Bunting({ from, to, y, colors }) {
   )
 }
 
+// A flat five-pointed star, glowing, facing the room.
+const STAR_SHAPE = (() => {
+  const sh = new THREE.Shape()
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 0.1 : 0.24
+    const a = Math.PI / 2 + (i * Math.PI) / 5
+    const x = Math.cos(a) * r
+    const y = Math.sin(a) * r
+    if (i === 0) sh.moveTo(x, y)
+    else sh.lineTo(x, y)
+  }
+  sh.closePath()
+  return sh
+})()
+
+function TreeStar({ position }) {
+  return (
+    <mesh position={position}>
+      <extrudeGeometry args={[STAR_SHAPE, { depth: 0.06, bevelEnabled: false }]} />
+      <meshStandardMaterial color="#ffd54a" emissive="#ffb300" emissiveIntensity={1} />
+    </mesh>
+  )
+}
+
 function Tree({ position }) {
   return (
     <group position={position}>
@@ -127,10 +152,7 @@ function Tree({ position }) {
           <meshStandardMaterial color={i % 2 ? '#2f8f4e' : '#237a40'} roughness={0.8} flatShading />
         </mesh>
       ))}
-      <mesh position={[0, 2.15, 0]}>
-        <octahedronGeometry args={[0.13]} />
-        <meshStandardMaterial color="#ffd54a" emissive="#ffb300" emissiveIntensity={0.8} />
-      </mesh>
+      <TreeStar position={[0, 2.12, 0]} />
       {[
         [0.35, 0.65, 0.3, '#e5484d'],
         [-0.3, 0.95, 0.25, '#ffd54a'],

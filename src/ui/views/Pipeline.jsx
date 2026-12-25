@@ -5,7 +5,7 @@ import { openEmail } from '../../ai/email'
 import { exportDealsCsv } from '../../crm'
 import { requestMove } from '../../closeFlow'
 import { realizedOf } from '../../lib/attendees'
-import { fmtMetric, fmtMetricShort, pipelineStats, timeAgo } from '../../lib/stats'
+import { fmtMetric, fmtMetricShort, holdersOf, pipelineStats, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openDeal, openModal, setState, useStore } from '../../store'
 import { Avatar, CompanyLogo } from '../bits'
@@ -98,13 +98,15 @@ export default function Pipeline() {
     }
   }, [focusDeal, pid, mode])
 
+  // Cards another sales card opened show their amount but are not added to the column totals.
+  const { parents } = useMemo(() => holdersOf(deals), [deals])
   const columns = useMemo(() => {
     const mine = owner === 'all' ? lineDeals : lineDeals.filter((d) => d.ownerId === owner)
     return line.ids.map((stage) => {
       const list = mine.filter((d) => d.stage === stage).sort((a, b) => b.updatedAt - a.updatedAt)
-      return { stage, list: isClosedStage(stage) ? list.slice(0, 8) : list, count: list.length, value: list.reduce((s, d) => s + (stage === WON ? realizedOf(d, WON, Boolean(PACK.attendees)) : d.value), 0) }
+      return { stage, list: isClosedStage(stage) ? list.slice(0, 8) : list, count: list.length, value: list.filter((d) => !parents.has(d.id)).reduce((s, d) => s + (stage === WON ? realizedOf(d, WON, Boolean(PACK.attendees)) : d.value), 0) }
     })
-  }, [lineDeals, owner, line])
+  }, [lineDeals, owner, line, parents])
 
   return (
     <div className="view">

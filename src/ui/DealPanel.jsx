@@ -11,7 +11,7 @@ import { askHead, applySuggestions } from '../ai/headAdvice'
 import { MEDDPICC } from '../meddpicc'
 import { RATES } from '../rates'
 import { PIPELINES, WON, companyOf, emailOf, isClosedStage, isLostStage, isOpen, isSalesWon, isWonStage, pipelineOfStage, stageOf, termsOf } from '../data/crm'
-import { fmtMetric, timeAgo } from '../lib/stats'
+import { fmtMetric, holdersOf, timeAgo } from '../lib/stats'
 import { useNow } from '../lib/useNow'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK, cap } from '../pack'
@@ -618,6 +618,7 @@ function Panel({ id }) {
   const [confirm, setConfirm] = useState(null)
   const members = useStore((s) => s.members)
   const allEmails = useStore((s) => s.emails)
+  const allDeals = useStore((s) => s.deals)
   const emailOpen = useStore((s) => s.emailOpen)
   const target = usePortalTarget()
   const now = useNow(10000)
@@ -634,6 +635,7 @@ function Panel({ id }) {
 
   if (!id || !deal) return null
   const owner = members.find((m) => m.id === deal.ownerId)
+  const countedOn = holdersOf(allDeals).parents.get(deal.id)
   const emails = allEmails.filter((e) => e.dealId === deal.id)
   const counts = { emails: emails.length, notes: (deal.notes ?? []).length, attendees: (deal.attendees ?? []).length, documents: (deal.files ?? []).length }
 
@@ -659,6 +661,12 @@ function Panel({ id }) {
           </div>
         </header>
 
+        {countedOn && (
+          <p className="dp-note">
+            <small>Same deal as {countedOn}</small>
+            This card's amount is counted on {countedOn}, so it is not added to the totals or to anyone's sales again.
+          </p>
+        )}
         <div className="segmented small cfg-tabs" role="tablist">
           {(deal.project ? [tabsFor(deal)[0], ['project', 'Project'], ...tabsFor(deal).slice(1)] : tabsFor(deal)).map(([key, label]) => (
             <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>

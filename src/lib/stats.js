@@ -2,6 +2,7 @@ import { isOnCall, minutesLeft } from '../calls'
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
 import { SALES_LOSTS, SALES_OPEN, SALES_WON, isSalesWon } from '../data/crm'
+import { amountHolders } from '../amounts'
 import { collectedOf, owedOf, realizedOf } from './attendees'
 import { PAST_REVENUE, PAST_TARGET } from '../data/team'
 let money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
@@ -108,7 +109,13 @@ export function seeded(seed) {
   }
 }
 
-export function pipelineStats(deals) {
+// Which cards hold their deal's amount (see src/amounts.js): a card opened by a sales card is not counted again.
+const isSalesStage = (st) => SALES_OPEN.includes(st) || SALES_WON.includes(st) || SALES_LOSTS.includes(st)
+export const holdersOf = (deals) => amountHolders(deals, isSalesStage)
+
+export function pipelineStats(allDeals) {
+  const { holders } = holdersOf(allDeals)
+  const deals = allDeals.filter((d) => !isSalesStage(d.stage) || holders.has(d.id))
   const byStage = {}
   for (const d of deals) {
     byStage[d.stage] ??= { count: 0, value: 0 }
@@ -126,7 +133,7 @@ export function pipelineStats(deals) {
   // Money really received: attendee payments in offices that track them, else won values.
   const realized = (d) => realizedOf(d, d.stage, Boolean(PACK.attendees))
   const won = { count: SALES_WON.reduce((n, st) => n + get(st).count, 0), value: deals.filter((d) => isSalesWon(d.stage)).reduce((s, d) => s + realized(d), 0) }
-  const collected = deals.reduce((s, d) => s + realized(d), 0)
+  const collected = allDeals.reduce((s, d) => s + realized(d), 0)
   const outstanding = PACK.attendees ? deals.filter((d) => SALES_OPEN.includes(d.stage) || isSalesWon(d.stage)).reduce((s, d) => s + owedOf(d), 0) : 0
   return { get, open, won, lost, collected, outstanding, winRate: pctOf(won.count, won.count + lost.count) }
 }
@@ -154,6 +161,7 @@ export const initials = (name) =>
 // the months always add up to what the leaderboard shows.
 export function monthlyCredits(deals, now = new Date()) {
   const out = {}
+  const { holders } = holdersOf(deals)
   const add = (at, amount) => {
     if (!(amount > 0) || !at) return
     const d = new Date(at)
@@ -162,7 +170,7 @@ export function monthlyCredits(deals, now = new Date()) {
   }
   for (const d of deals) {
     for (const a of d.attendees ?? []) for (const p of a.payments ?? []) if (p.credited !== false) add(p.at, Number(p.amount))
-    if (isSalesWon(d.stage)) add([...(d.history ?? [])].reverse().find((h) => h.kind === 'stage' && h.to === d.stage)?.at ?? d.updatedAt, d.winCredit ?? d.value)
+    if (isSalesWon(d.stage) && holders.has(d.id)) add([...(d.history ?? [])].reverse().find((h) => h.kind === 'stage' && h.to === d.stage)?.at ?? d.updatedAt, d.winCredit ?? d.value)
   }
   return out
 }

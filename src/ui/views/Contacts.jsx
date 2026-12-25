@@ -4,7 +4,7 @@ import { COMPANIES, OPEN_STAGES, companyOf, emailOf, isClosedStage, isSalesWon }
 import { syncContacts } from '../../crm'
 import { EMPTY_CONTACT, cleanContact, saveContact, seedContacts } from '../../contacts'
 import { collectedOf, realizedOf } from '../../lib/attendees'
-import { fmtMetric, timeAgo } from '../../lib/stats'
+import { fmtMetric, holdersOf, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openModal, setState, useStore } from '../../store'
 import { Avatar, Card, CompanyLogo } from '../bits'
@@ -34,9 +34,9 @@ export default function Contacts() {
   }, [saved, deals])
   const store = (list) => setState((st) => ({ settings: { ...st.settings, contacts: list } }))
 
-  const contacts = useMemo(
-    () =>
-      (saved ?? []).map((c) => {
+  const contacts = useMemo(() => {
+    const { parents } = holdersOf(deals)
+    return (saved ?? []).map((c) => {
         const mine = deals.filter((d) => d.company.toLowerCase() === c.name.toLowerCase())
         const won = mine.filter((d) => isSalesWon(d.stage))
         const open = mine.filter((d) => !isClosedStage(d.stage))
@@ -48,14 +48,13 @@ export default function Contacts() {
           color: companyOf(c.name).color,
           status: won.length || paid > 0 ? 'Customer' : open.some((d) => d.stage !== OPEN_STAGES[0]) ? 'Prospect' : 'Lead',
           value: paid,
-          openValue: open.reduce((s, d) => s + (PACK.attendees ? Math.max(0, d.value - collectedOf(d)) : d.value), 0),
+          openValue: open.filter((d) => !parents.has(d.id)).reduce((s, d) => s + (PACK.attendees ? Math.max(0, d.value - collectedOf(d)) : d.value), 0),
           deals: mine.length,
           owner: members.find((m) => m.id === (c.ownerId || latest?.ownerId)),
           lastAt: latest?.updatedAt,
         }
-      }),
-    [deals, members, saved],
-  )
+    })
+  }, [deals, members, saved])
 
   const q = query.trim().toLowerCase()
   const rows = contacts

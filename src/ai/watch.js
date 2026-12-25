@@ -1,12 +1,12 @@
 // The head agent's watch: cards that sit too long get a nudge, and the morning briefing is built from live data.
 // Nothing here is sent outside. A nudge is a note on the card, a line in the activity feed and a hint the
 // owner's next AI turn reads.
-import { addDealNote, addHistory } from '../crm'
+import { addDealNote, addHistory, fixChildCredits } from '../crm'
 import { SALES_OPEN, SALES_PIPELINES, SALES_WON, STAGE_LABEL, isOpen, stageOf } from '../data/crm'
 import { availability, isOnCall, minutesLeft } from '../calls'
 import { briefing, duplicateSales, stalledCards } from '../ceoWatch'
 import { commissionsOn, liveCommissionRows } from '../commissionsLive'
-import { fmtMetricShort } from '../lib/stats'
+import { fmtMetricShort, holdersOf } from '../lib/stats'
 import { PACK } from '../pack'
 import { findMember, getState, pushActivity, setState } from '../store'
 
@@ -21,6 +21,7 @@ export function watchTick(force = false) {
   const now = Date.now()
   if (!force && now - lastSweep < EVERY) return
   lastSweep = now
+  fixChildCredits()
   if (commissionsOn()) commissionSweep(now)
   // Someone on a call is not interrupted: their cards wait for the next sweep.
   const free = stalledNow(getState(), now).filter((x) => !isOnCall(findMember(x.deal.ownerId), now))
@@ -69,6 +70,7 @@ export function morningBriefing(s = getState(), now = Date.now()) {
     extra: [...whoIsOnCall(s, now), ...duplicateItems(s), ...commissionIssues(s, now).slice(0, 3).map((r) => ({ tone: 'amber', dealId: r.deal.id, text: r.status === 'missing' ? `${r.deal.company}: partner ${r.partner} has no commission rate yet.` : `${r.deal.company}: ${r.partner}'s commission (${fmtMetricShort(r.amount)}) is still unpaid.` }))],
     lastSteps: SALES_PIPELINES.map((p) => p.open.at(-1)),
     wonStages: SALES_WON,
+    counts: (d) => holdersOf(s.deals).holders.has(d.id),
     label: (d) => d.company,
     money: fmtMetricShort,
   })

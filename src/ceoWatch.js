@@ -25,7 +25,7 @@ export function stalledCards({ deals, isOpen, slaOf, now, fallbackDays = 7, quie
 }
 
 // The morning briefing as plain facts: { headline, items: [{ tone, text, dealId? }] }.
-export function briefing({ deals, approvals, now, stalled, lastSteps, wonStages, extra = [], label = (d) => d.company, money = (n) => `$${n}` }) {
+export function briefing({ deals, approvals, now, stalled, lastSteps, wonStages, extra = [], counts = () => true, label = (d) => d.company, money = (n) => `$${n}` }) {
   const since = now - DAY
   const items = []
   if (approvals.length) items.push({ tone: 'amber', text: `${approvals.length} thing${approvals.length === 1 ? '' : 's'} waiting for your approval.`, panel: 'workforce' })
@@ -35,9 +35,9 @@ export function briefing({ deals, approvals, now, stalled, lastSteps, wonStages,
   if (stalled.length) items.push({ tone: 'red', text: `${stalled.length} card${stalled.length === 1 ? ' is' : 's are'} stuck past ${stalled.length === 1 ? 'its' : 'their'} step's time.` })
   for (const x of top) items.push({ tone: 'red', text: `${label(x.deal)}: ${x.idle} days with no movement (${x.over + 1 > 1 ? `${x.over} over` : 'at the limit'}).`, dealId: x.deal.id })
   items.push(...extra)
-  const closing = deals.filter((d) => lastSteps.includes(d.stage))
+  const closing = deals.filter((d) => lastSteps.includes(d.stage) && counts(d))
   if (closing.length) items.push({ tone: 'green', text: `${closing.length} sale${closing.length === 1 ? '' : 's'} at the last step, worth ${money(closing.reduce((n, d) => n + d.value, 0))}.` })
-  const won = deals.filter((d) => (d.history ?? []).some((h) => h.kind === 'stage' && h.at > since && wonStages.includes(h.to)))
+  const won = deals.filter((d) => counts(d) && (d.history ?? []).some((h) => h.kind === 'stage' && h.at > since && wonStages.includes(h.to)))
   if (won.length) items.push({ tone: 'green', text: `Won in the last day: ${won.map(label).join(', ')}.` })
   const fresh = deals.filter((d) => d.createdAt > since)
   if (fresh.length) items.push({ tone: 'blue', text: `${fresh.length} new card${fresh.length === 1 ? '' : 's'} in the last day.` })

@@ -156,3 +156,7 @@ Reports has a "Calls, last 7 days" table (calls, answered, meetings agreed, minu
 ## The same order twice
 
 An order to the CEO for a client and amount that already has a sale card (open or signed, same client name loosely matched, same budget) does not open a second card; the CEO says which card it is. Two sale cards for the same client and amount that already exist are flagged in the morning briefing ("delete the extras: the totals count each card"). Deleting a sale card now offers to delete the cards it opened (proposal, invoice, ...) with it, and takes back what they credited. Code: `clientKey/sameSale/duplicateSales` in `src/ceoWatch.js`, `linkedCards` and `deleteDeal(..., { withLinked })` in `src/crm.js`.
+
+## One deal, one amount
+
+A sale card holds the deal's amount. A card that another card opened (`linkedFrom`) is the same deal's next step: when a sales card sits under another sales card, in any pipeline, its value is shown but is not added to the open or won totals, the pipeline column totals, the Contacts figures, the monthly credits or the owner's sales and deal count, and winning it credits nothing. The card says "Same deal as PR-xxxx". Cards that are not in a sales pipeline (proposals, finance, content...) were never summed. A one-off repair (`fixChildCredits`, run by the CEO's sweep) takes back credit that such cards already gave. Code: `src/amounts.js`, `holdersOf` in `src/lib/stats.js`.

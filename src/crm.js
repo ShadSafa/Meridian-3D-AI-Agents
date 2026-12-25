@@ -2,7 +2,7 @@ import { ALL_OPEN, OPEN_STAGES, PIPELINES, isClosedStage, isLostStage, isSalesWo
 import { PACK, cap } from './pack'
 import { addMissingContacts } from './contacts'
 import { OUTCOME_LABEL, isOnCall, makeCall } from './calls'
-import { fmtMetric } from './lib/stats'
+import { fmtMetric, holdersOf } from './lib/stats'
 import { applyKpi } from './agentCfg'
 import { notify } from './adapters/outbox'
 import { deleteBlob } from './docs/blobs'
@@ -54,7 +54,9 @@ export function moveDeal(id, stage, by = 'You', { force = false, reason = '', no
   const now = Date.now()
   const owner = findMember(deal.ownerId)
   const reopening = isSalesWon(deal.stage) && !isSalesWon(stage)
-  const credit = isSalesWon(stage) ? (paysByAttendees(deal) ? 0 : deal.value) : 0
+  // A sale card that another sales card opened is the same deal: it credits nothing a second time.
+  const counted = isSalesWon(stage) && holdersOf(s.deals.map((d) => (d.id === id ? { ...d, stage } : d))).holders.has(id)
+  const credit = counted ? (paysByAttendees(deal) ? 0 : deal.value) : 0
   notify({ type: 'task.move', id, stage, from: deal.stage }, by)
 
   setState((st) => ({
@@ -63,7 +65,7 @@ export function moveDeal(id, stage, by = 'You', { force = false, reason = '', no
       isSalesWon(stage)
         ? st.members.map((m) =>
             m.id === deal.ownerId
-              ? { ...m, sales: m.sales + credit, deals: m.deals + 1, celebrateUntil: now + 2800, lastDeal: { amount: paysByAttendees(deal) ? creditedPayments(deal) || deal.value : deal.value, at: now } }
+              ? { ...m, sales: m.sales + credit, deals: m.deals + (counted ? 1 : 0), celebrateUntil: now + 2800, lastDeal: { amount: paysByAttendees(deal) ? creditedPayments(deal) || deal.value : deal.value, at: now } }
               : m,
           )
         : reopening
@@ -75,7 +77,7 @@ export function moveDeal(id, stage, by = 'You', { force = false, reason = '', no
   followParent(id, stage, by)
 
   // KPIs that track wins, revenue and forward moves follow the move.
-  if (isSalesWon(stage)) {
+  if (counted) {
     bumpKpis(deal.ownerId, 'won', 1)
     bumpKpis(deal.ownerId, 'revenue', credit)
   }
@@ -268,6 +270,20 @@ export function logCall(id, { by, minutes, outcome, note, live = false }, who = 
   bumpKpis(call.by, 'calls', 1)
   pushActivity({ type: 'new', dealId: id, memberId: call.by, color: rep?.color, text: `${rep?.name ?? who} ${live ? 'is on a call with' : 'called'} ${deal.company}: ${OUTCOME_LABEL[call.outcome]}` })
   return call
+}
+
+// One-off tidy: a won sale card that another sales card opened credited its amount a second time. Take that back
+// (the owner's sales and deal count), leave the card as it is, and say so in its history. Safe to run again.
+export function fixChildCredits() {
+  const s = getState()
+  const { holders } = holdersOf(s.deals)
+  const bad = s.deals.filter((d) => isSalesWon(d.stage) && !holders.has(d.id) && winCreditOf(d) > 0)
+  if (!bad.length) return 0
+  setState((st) => ({
+    deals: st.deals.map((d) => (bad.some((b) => b.id === d.id) ? addHistory({ ...d, winCredit: 0 }, { kind: 'edit', text: `Amount not counted again: this card belongs to a deal already counted`, by: 'System' }) : d)),
+    members: bad.reduce((ms, d) => ms.map((m) => (m.id === d.ownerId ? applyKpi(applyKpi({ ...m, sales: Math.max(0, m.sales - winCreditOf(d)), deals: Math.max(0, m.deals - 1) }, 'won', -1), 'revenue', -winCreditOf(d)) : m)), st.members),
+  }))
+  return bad.length
 }
 
 // Removes a logged call (a mistake): the rep's call count and any "calls" KPI go back down.

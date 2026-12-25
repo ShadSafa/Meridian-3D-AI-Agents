@@ -41,7 +41,7 @@ export function briefing({ deals, approvals, now, stalled, lastSteps, wonStages,
   if (won.length) items.push({ tone: 'green', text: `Won in the last day: ${won.map(label).join(', ')}.` })
   const fresh = deals.filter((d) => d.createdAt > since)
   if (fresh.length) items.push({ tone: 'blue', text: `${fresh.length} new card${fresh.length === 1 ? '' : 's'} in the last day.` })
-  const urgent = approvals.length + waiting.length + stalled.length + extra.length
+  const urgent = approvals.length + waiting.length + stalled.length + extra.filter((x) => !x.info).length
   const headline = urgent ? `${urgent} thing${urgent === 1 ? '' : 's'} need${urgent === 1 ? 's' : ''} you today.` : 'Nothing is stuck and nothing is waiting for you.'
   return { headline, items }
 }

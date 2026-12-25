@@ -164,6 +164,7 @@ function AgentConfigForm({ config }) {
   const [pose, setPose] = useState(() => (isMember && config.id && getState().members.find((m) => m.id === config.id)?.smoker !== false ? 'smokeStand' : 'wave'))
   const models = useStore((s) => s.ai.models)
   const defaultModel = useStore((s) => s.ai.model)
+  const demo = useStore((s) => Boolean(s.settings.demo))
   const set = (key) => (value) => setDraft((d) => ({ ...d, [key]: value }))
   const setLook = (key) => (value) => setDraft((d) => ({ ...d, look: { ...d.look, [key]: value } }))
   const isNew = isMember && !getState().members.some((m) => m.id === draft.id)
@@ -246,14 +247,18 @@ function AgentConfigForm({ config }) {
               {isMember && (
                 <div className="field span-all">
                   <span>Desk activity</span>
-                  <Choice
-                    options={[
-                      ['typing', 'Working at the desk'],
-                      ['calling', 'On the phone'],
-                    ]}
-                    value={draft.task}
-                    onChange={set('task')}
-                  />
+                  {demo ? (
+                    <Choice
+                      options={[
+                        ['typing', 'Working at the desk'],
+                        ['calling', 'On the phone'],
+                      ]}
+                      value={draft.task}
+                      onChange={set('task')}
+                    />
+                  ) : (
+                    <small className="muted">Shown automatically: on the phone while a call is logged as live on a card (Calls tab), at the desk otherwise.</small>
+                  )}
                 </div>
               )}
             </div>

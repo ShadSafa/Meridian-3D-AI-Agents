@@ -1,3 +1,4 @@
+import { isOnCall } from '../calls'
 import { CURRENT_MONTH } from '../data/team'
 import { fmtMetric, fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '../lib/stats'
 import { walking } from '../scene/nav'
@@ -47,7 +48,7 @@ export function pipelineLine(deals) {
 export function teamSnapshot(state = getState()) {
   const t = teamTotals(state.members)
   const rows = ranked(state.members).map(
-    (m, i) => `${i + 1}. ${m.name} (${m.role}): ${fmtMetric(m.sales)} of ${fmtMetric(m.target)} target (${pctOf(m.sales, m.target)}%), ${m.deals} ${PACK.terms.items}, ${m.calls} calls`,
+    (m, i) => `${i + 1}. ${m.name} (${m.role}): ${fmtMetric(m.sales)} of ${fmtMetric(m.target)} target (${pctOf(m.sales, m.target)}%), ${m.deals} ${PACK.terms.items}, ${m.calls} calls${isOnCall(m) ? ', on a call now' : ''}`,
   )
   const behind = [...state.members]
     .sort((a, b) => a.sales / a.target - b.sales / b.target)

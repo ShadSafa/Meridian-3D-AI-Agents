@@ -108,3 +108,10 @@ test('a step that holds for the cards it opened is worked once, until they are d
   open = false
   assert.equal(isWorkable({ ...card, history: [...card.history, { kind: 'agent', at: 2 }] }, ctx), true)
 })
+
+test('the coach does not visit someone who is on a call', () => {
+  const crew = [{ id: "a", callUntil: 20_000_000 }, { id: "b" }]
+  const deals = [{ stage: 'Open', ownerId: 'a' }, { stage: 'Open', ownerId: 'b' }]
+  const got = coachCandidates({ members: crew, deals, openStages: ['Open'], now: 10_000_000 })
+  assert.deepEqual(got.map((m) => m.id), ['b'])
+})

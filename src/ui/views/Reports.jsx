@@ -9,6 +9,7 @@ import { fmtMetric, fmtMetricShort, fmtMoney, kpiCatalog, kpiOf, monthlyCredits,
 import { getState, useStore } from '../../store'
 import { liveCommissionRows } from '../../commissionsLive'
 import { partnerTotals } from '../../commissions'
+import { callStats } from '../../calls'
 import { Card } from '../bits'
 import Icon from '../Icon'
 import { metric } from '../../metrics'
@@ -131,6 +132,50 @@ function KpiScorecard({ members }) {
 
 // How many cards each pipeline has in progress, finished and closed. Only the pipelines marked as sales add to the revenue totals.
 // Partner commissions, per partner (only when turned on in Settings).
+// Calls logged on cards in the last 7 days, per rep.
+function CallActivity({ deals, members }) {
+  const [since] = useState(() => Date.now() - 7 * 86400_000)
+  const rows = callStats(deals, members, since)
+  return (
+    <Card>
+      <div className="card-head">
+        <div>
+          <h3>Calls, last 7 days</h3>
+          <p>Logged on cards. "Answered" means a person picked up</p>
+        </div>
+      </div>
+      {rows.length === 0 ? (
+        <p className="empty-note">No calls logged yet. Log one from the Calls tab of a card.</p>
+      ) : (
+        <table className="fp-table">
+          <thead>
+            <tr>
+              <th>Rep</th>
+              <th>Calls</th>
+              <th>Answered</th>
+              <th>Meetings agreed</th>
+              <th>Minutes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.member.id}>
+                <td>{r.member.name}</td>
+                <td>{r.made}</td>
+                <td>
+                  {r.answered} ({r.rate}%)
+                </td>
+                <td>{r.meetings}</td>
+                <td>{r.minutes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Card>
+  )
+}
+
 function PartnerCommissions() {
   const deals = useStore((s) => s.deals)
   const on = useStore((s) => Boolean(s.settings.partnerCommissions))
@@ -382,6 +427,7 @@ export default function Reports() {
           <Funnel deals={deals} />
         </Card>
         <FinishedByPipeline deals={deals} />
+        <CallActivity deals={deals} members={members} />
         <PartnerCommissions />
         <CloseReasons deals={deals} />
         <KpiScorecard members={members} />

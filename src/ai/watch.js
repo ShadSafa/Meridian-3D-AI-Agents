@@ -3,6 +3,7 @@
 // owner's next AI turn reads.
 import { addDealNote, addHistory } from '../crm'
 import { SALES_PIPELINES, SALES_WON, STAGE_LABEL, isOpen, stageOf } from '../data/crm'
+import { availability, isOnCall, minutesLeft } from '../calls'
 import { briefing, stalledCards } from '../ceoWatch'
 import { commissionsOn, liveCommissionRows } from '../commissionsLive'
 import { fmtMetricShort } from '../lib/stats'
@@ -21,7 +22,9 @@ export function watchTick(force = false) {
   if (!force && now - lastSweep < EVERY) return
   lastSweep = now
   if (commissionsOn()) commissionSweep(now)
-  for (const { deal, idle } of stalledNow(getState(), now).slice(0, MAX_PER_SWEEP)) {
+  // Someone on a call is not interrupted: their cards wait for the next sweep.
+  const free = stalledNow(getState(), now).filter((x) => !isOnCall(findMember(x.deal.ownerId), now))
+  for (const { deal, idle } of free.slice(0, MAX_PER_SWEEP)) {
     const label = STAGE_LABEL[deal.stage] ?? deal.stage
     const sla = stageOf(deal.stage)?.sla
     const text = `This card has sat ${idle} days at "${label}"${sla && !/ongoing/i.test(sla) ? ` (usual: ${sla})` : ''}. What is stopping it? Move it on, or say what you need.`
@@ -46,13 +49,20 @@ function commissionSweep(now) {
   }
 }
 
+// Who is on a call right now, for the briefing and the head's answers. Empty when nobody is.
+export function whoIsOnCall(s = getState(), now = Date.now()) {
+  const { on, free } = availability(s.members, now)
+  if (!on.length) return []
+  return [{ tone: 'blue', info: true, text: `On a call now: ${on.map((m) => `${m.name} (${minutesLeft(m, now)} min left)`).join(', ')}. ${free.length} free.` }]
+}
+
 export function morningBriefing(s = getState(), now = Date.now()) {
   return briefing({
     deals: s.deals,
     approvals: s.approvals,
     now,
     stalled: stalledNow(s, now),
-    extra: commissionIssues(s, now).slice(0, 3).map((r) => ({ tone: 'amber', dealId: r.deal.id, text: r.status === 'missing' ? `${r.deal.company}: partner ${r.partner} has no commission rate yet.` : `${r.deal.company}: ${r.partner}'s commission (${fmtMetricShort(r.amount)}) is still unpaid.` })),
+    extra: [...whoIsOnCall(s, now), ...commissionIssues(s, now).slice(0, 3).map((r) => ({ tone: 'amber', dealId: r.deal.id, text: r.status === 'missing' ? `${r.deal.company}: partner ${r.partner} has no commission rate yet.` : `${r.deal.company}: ${r.partner}'s commission (${fmtMetricShort(r.amount)}) is still unpaid.` }))],
     lastSteps: SALES_PIPELINES.map((p) => p.open.at(-1)),
     wonStages: SALES_WON,
     label: (d) => d.company,

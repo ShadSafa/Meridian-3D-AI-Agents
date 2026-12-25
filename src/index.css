@@ -5573,3 +5573,10 @@ input.narrow { width: 64px; }
 td.open-card:hover b { text-decoration: underline; }
 .choice-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .look-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---- Calls tab on a card ---- */
+.call-form { display: grid; grid-template-columns: 1fr 110px; gap: 10px; margin-bottom: 10px; }
+.call-form .field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.call-form .span-2 { grid-column: 1 / -1; }
+.call-form select, .call-form input { padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); font: inherit; font-size: 14px; background: var(--card); color: var(--ink); }
+.call-live { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 13.5px; }

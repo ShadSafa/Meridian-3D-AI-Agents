@@ -118,11 +118,11 @@ export const addLog = (log = [], entry, max = 12) => [entry, ...log].slice(0, ma
 export const COACH_GAP_MS = 60 * 60 * 1000 // the coach visits the same person at most once an hour on his own
 export const WORK_GAP_MS = 60 * 60 * 1000 // a card is not given to the AI again within an hour of its last turn
 
-// Who the coach may visit unasked: people with at least one open card, not visited in the last hour.
+// Who the coach may visit unasked: people with at least one open card, not visited in the last hour, not on a call.
 // With no open cards at all, nobody: there is nothing to coach about.
 export function coachCandidates({ members, deals, openStages, now }) {
   const busy = new Set(deals.filter((d) => openStages.includes(d.stage) && d.ownerId).map((d) => d.ownerId))
-  return members.filter((m) => m.active !== false && busy.has(m.id) && (m.guidedUntil ?? 0) < now - COACH_GAP_MS)
+  return members.filter((m) => m.active !== false && busy.has(m.id) && (m.callUntil ?? 0) <= now && (m.guidedUntil ?? 0) < now - COACH_GAP_MS)
 }
 
 // Whether a rep's AI turn on this card is worth its tokens now. Not when the card is closed, when it is

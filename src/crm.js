@@ -1,6 +1,7 @@
 import { ALL_OPEN, OPEN_STAGES, PIPELINES, isClosedStage, isLostStage, isSalesWon, isWonStage, nextDealId, nextStage, pipelineOfStage, stageOf } from './data/crm'
 import { PACK, cap } from './pack'
 import { addMissingContacts } from './contacts'
+import { OUTCOME_LABEL, isOnCall, makeCall } from './calls'
 import { fmtMetric } from './lib/stats'
 import { applyKpi } from './agentCfg'
 import { notify } from './adapters/outbox'
@@ -106,7 +107,9 @@ export function leastBusy(candidates, exclude) {
   const s = getState()
   const load = (m) => s.deals.filter((d) => d.ownerId === m.id && ALL_OPEN.includes(d.stage)).length
   const pool = candidates.filter((m) => m.id !== exclude)
-  return [...(pool.length ? pool : candidates)].sort((a, b) => load(a) - load(b) || a.name.localeCompare(b.name))[0]
+  const now = Date.now()
+  // Someone at their desk beats someone on a call; then the lighter load.
+  return [...(pool.length ? pool : candidates)].sort((a, b) => Number(isOnCall(a, now)) - Number(isOnCall(b, now)) || load(a) - load(b) || a.name.localeCompare(b.name))[0]
 }
 // The rep who covers a country (pack.countries: country -> name), or undefined when it is empty or not listed.
 export const countryOwner = (country) => {
@@ -247,6 +250,29 @@ function transferCredit(deal, toId) {
 // Records that the partner's commission was paid (a note on the card; nothing is sent anywhere).
 export function markCommissionPaid(id, by = 'You') {
   setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, commissionPaidAt: Date.now() }, { kind: 'edit', text: 'Partner commission marked as paid', by }) : d)) }))
+}
+
+// Logs a call on a card: a line in its history, the rep's call count (and any "calls" KPI) goes up, and with
+// `live` the rep shows as on the call, and so busy, for that many minutes. A call is movement, so the stall
+// watch counts it. Nothing is dialled.
+export function logCall(id, { by, minutes, outcome, note, live = false }, who = 'You') {
+  const deal = getState().deals.find((d) => d.id === id)
+  if (!deal) return undefined
+  const call = makeCall({ id: nextId(), at: Date.now(), by: by || deal.ownerId, minutes, outcome, note })
+  const rep = findMember(call.by)
+  const text = `Call ${call.minutes} min${rep ? ` by ${rep.name}` : ''}: ${OUTCOME_LABEL[call.outcome]}${call.note ? ` (${call.note.slice(0, 80)})` : ''}`
+  setState((s) => ({
+    deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, calls: [call, ...(d.calls ?? [])], updatedAt: call.at }, { kind: 'edit', text, by: who }) : d)),
+    members: s.members.map((m) => (m.id === call.by ? { ...m, calls: (m.calls ?? 0) + 1, ...(live ? { task: 'calling', callUntil: call.at + call.minutes * 60_000 } : {}) } : m)),
+  }))
+  bumpKpis(call.by, 'calls', 1)
+  pushActivity({ type: 'new', dealId: id, memberId: call.by, color: rep?.color, text: `${rep?.name ?? who} ${live ? 'is on a call with' : 'called'} ${deal.company}: ${OUTCOME_LABEL[call.outcome]}` })
+  return call
+}
+
+// Ends a live call early.
+export function endCall(memberId) {
+  setState((s) => ({ members: s.members.map((m) => (m.id === memberId ? { ...m, task: 'typing', callUntil: 0 } : m)) }))
 }
 
 export function addDealNote(id, text) {

@@ -141,3 +141,14 @@ Floor (light wood, dark wood, concrete, carpet), walls (five tints), lighting (d
 The Look tab of a rep's config card has quick looks (Classic, Creative, Executive, Gulf formal, Abaya, Casual) and a Randomize button, plus: more hair (ponytail, afro, braids, bald), facial hair (moustache, goatee, full beard), more outfits (polo, suit and tie, thobe, abaya), extras you can combine (earrings, watch, name badge, scarf) and a desk item (plant, mug, photo frame, flag, headphones). Options live in `src/data/looks.js` and the 3D pieces in `src/scene/Chibi.jsx` and `src/scene/Furniture.jsx`. A rep saved before these options existed keeps their look.
 
 **Country and the contact book.** A step for the sellers (Karim, Nour, Meshal) keeps a card with the seller who covers its country (`pack.countries`), so a KSA card stays with Nour as it moves from step to step; with no country, or a country nobody covers, the least busy seller takes it. Every client company on a card also gets an entry in the Contacts list (with the card's contact, email, phone and country), and a blank field on an existing entry is filled from the card. This covers cards the CEO opens, imports and cards added by hand.
+
+## Call logging and availability
+
+A card has a **Calls** tab: who called, how many minutes, what came of it (spoke to them, meeting agreed, call back, voicemail, no answer, not interested) and a note. Logging a call adds a line to the card's history and activity feed, counts as movement for the stall watch, and raises the rep's call count (and any KPI sourced from "Calls logged"). Nothing is dialled.
+
+Ticking **on the call now** marks the rep busy for those minutes (`member.callUntil`; "End call" on the tab frees them early). While someone is busy:
+
+- AI reps do not start a new step, the CEO's stall watch skips their cards until the next sweep, Compass does not visit them, and new cards go to a free colleague first (a card kept by country stays with its country owner).
+- The Team list and rep card say "On a call · N min left", and the morning briefing lists who is on a call and how many are free.
+
+Reports has a "Calls, last 7 days" table (calls, answered, meetings agreed, minutes per rep). In a demo office the calls are still faked at random; in a real one a rep shows as on the phone only when a live call is logged, and the Desk activity choice in the rep config is hidden. Code: `src/calls.js` (pure), `logCall`/`endCall` in `src/crm.js`.

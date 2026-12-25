@@ -18,6 +18,7 @@ import { PACK, cap } from '../pack'
 import { closeDeal, getState, setState, setTab, useStore } from '../store'
 import { Avatar, CompanyLogo, StagePill } from './bits'
 import AttendeesTab from './AttendeesTab'
+import CallsTab from './CallsTab'
 import { DocumentsTab } from './DocFiles'
 import ProjectTab from './ProjectTab'
 import Icon from './Icon'
@@ -29,6 +30,7 @@ const TABS = [
   ['details', 'Details'],
   ['activity', 'Activity'],
   ['emails', 'Emails'],
+  ['calls', 'Calls'],
   ['notes', 'Notes'],
 ]
 // Training and event offices (pack flag "attendees") also track who is coming and who has paid.
@@ -671,6 +673,7 @@ function Panel({ id }) {
         {tab === 'emails' && <Emails deal={deal} emails={emails} now={now} />}
         {tab === 'attendees' && PACK.attendees && termsOf(pipelineOfStage(deal.stage)).attendees && <AttendeesTab deal={deal} />}
         {tab === 'documents' && <DocumentsTab deal={deal} />}
+        {tab === 'calls' && <CallsTab deal={deal} now={now} />}
         {tab === 'notes' && <Notes deal={deal} now={now} />}
 
         {confirm && (

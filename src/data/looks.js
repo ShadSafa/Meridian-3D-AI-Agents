@@ -40,6 +40,7 @@ export function makeMember(partial = {}) {
     temperature: partial.temperature ?? 0.8,
     celebrateUntil: 0,
     guidedUntil: 0,
+    callUntil: 0,
     lastDeal: null,
     lastTip: null,
   }

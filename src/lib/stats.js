@@ -1,3 +1,4 @@
+import { isOnCall, minutesLeft } from '../calls'
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
 import { SALES_LOSTS, SALES_OPEN, SALES_WON, isSalesWon } from '../data/crm'
@@ -80,6 +81,7 @@ export function statusOf(member, { nova }, now) {
   if (now < member.celebrateUntil) return { label: `${cap(PACK.terms.item)} closed!`, tone: 'win' }
   if (nova.mode === 'guiding' && nova.targetId === member.id) return { label: `${PACK.coach.name} coaching`, tone: 'ai' }
   if (now < member.guidedUntil) return { label: `Boosted by ${PACK.coach.name}`, tone: 'ai' }
+  if (isOnCall(member, now)) return { label: `On a call · ${minutesLeft(member, now)} min left`, tone: 'call' }
   return member.task === 'calling' ? { label: 'On a call', tone: 'call' } : { label: 'Working', tone: 'work' }
 }
 

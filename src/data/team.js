@@ -43,6 +43,7 @@ export const SEED_MEMBERS = PACK.roster.map((m) => seedSkills({
   task: m.accessory === 'headset' ? 'calling' : 'typing',
   celebrateUntil: 0,
   guidedUntil: 0,
+  callUntil: 0,
   lastDeal: null,
   lastTip: null,
   bubble: null,

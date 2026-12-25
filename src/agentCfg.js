@@ -62,6 +62,7 @@ export const newKpi = (k = {}) => ({ id: `k${Date.now().toString(36)}${kpiSeq++}
 export const KPI_SOURCES = [
   ['worked', 'Deals the agent works', 'number'],
   ['emails', 'Emails drafted', 'number'],
+  ['calls', 'Calls logged', 'number'],
   ['advanced', 'Deals moved forward', 'number'],
   ['won', 'Deals won', 'number'],
   ['revenue', 'Revenue won', 'money'],

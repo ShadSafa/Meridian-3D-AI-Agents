@@ -10,6 +10,7 @@ import { bumpKpis } from '../kpis'
 import { ratesLines } from '../rates'
 import { docContext } from './docContext'
 import { reviewApproval } from './headAdvice'
+import { isOnCall } from '../calls'
 import { isWorkable, paceGapMs, reviewLine } from '../coach'
 import { PACK, fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
@@ -177,7 +178,7 @@ export function agentTick() {
   const now = Date.now()
   const idle = s.members
     .slice(0, FLOOR_SEATS)
-    .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !m.filing && !walking.has(m.id))
+    .filter((m) => m.active !== false && !m.working && !m.bubble && !m.visiting && !m.coffee && !m.lounge && !m.filing && !walking.has(m.id) && !isOnCall(m, now))
     .filter((m) => s.deals.some((d) => d.ownerId === m.id && !d.project && d.job?.status !== 'running' && isWorkable(d, { openStages: ALL_OPEN, waitStages: [PIPELINES[0].open.at(-1)], holds: holdsForChild, approvals: s.approvals, now, gapMs: paceGapMs(s.settings) })))
   if (!idle.length) return
   runAgentTask(idle[Math.floor(Math.random() * idle.length)].id)

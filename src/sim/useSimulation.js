@@ -19,10 +19,14 @@ function step() {
 
   const members = s.members.map((m) => {
     let next = m
-    if (Math.random() < 0.12) {
+    // A call that was logged ends when its time is up.
+    if (m.callUntil && m.callUntil <= now) next = { ...next, callUntil: 0, task: 'typing' }
+    // The demo office fakes calls so it looks alive; a real one shows a call only when one is logged.
+    if (s.settings.demo && !next.callUntil && Math.random() < 0.12) {
       const callShare = m.accessory === 'headset' ? 0.7 : 0.3
       next = { ...next, task: Math.random() < callShare ? 'calling' : 'typing' }
     }
+    if (!s.settings.demo && !next.callUntil && next.task === 'calling') next = { ...next, task: 'typing' }
     if (s.settings.demo && next.task === 'calling' && Math.random() < 0.3) next = { ...next, calls: next.calls + 1 }
     return next
   })

@@ -39,3 +39,23 @@ export const cleanContact = (f) => ({
 
 // Adds a new contact or replaces the one with the same id.
 export const saveContact = (list, c) => (list.some((x) => x.id === c.id) ? list.map((x) => (x.id === c.id ? c : x)) : [...list, c])
+
+// The book with every company on `deals` in it. A company that is missing is added with the card's details; an entry
+// with a blank contact, email, phone or country takes it from the card. Returns the same list when nothing changed.
+export function addMissingContacts(list, deals) {
+  let out = list
+  for (const d of deals) {
+    const name = String(d.company ?? '').trim()
+    if (!name) continue
+    const at = out.findIndex((c) => lower(c.name) === lower(name))
+    if (at < 0) {
+      out = [...out, { ...EMPTY_CONTACT, id: uid(), name, contact: d.contact ?? '', email: d.email ?? '', phone: d.phone ?? '', country: d.country ?? '' }]
+      continue
+    }
+    const c = out[at]
+    const fill = { contact: d.contact, email: d.email, phone: d.phone, country: d.country }
+    const patch = Object.fromEntries(Object.entries(fill).filter(([k, v]) => v && !String(c[k] ?? '').trim()))
+    if (Object.keys(patch).length) out = out.map((x, i) => (i === at ? { ...x, ...patch } : x))
+  }
+  return out
+}

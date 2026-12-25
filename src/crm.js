@@ -1,5 +1,6 @@
 import { ALL_OPEN, OPEN_STAGES, PIPELINES, isClosedStage, isLostStage, isSalesWon, isWonStage, nextDealId, nextStage, pipelineOfStage, stageOf } from './data/crm'
 import { PACK, cap } from './pack'
+import { addMissingContacts } from './contacts'
 import { fmtMetric } from './lib/stats'
 import { applyKpi } from './agentCfg'
 import { notify } from './adapters/outbox'
@@ -130,7 +131,10 @@ export function routeCard(id, stage, by = 'You') {
   const def = stageOf(stage)
   if (!deal || !def) return
   if (def.by?.length) {
-    const who = leastBusy(namedMembers(def.by))
+    // A step for the sellers keeps the card with the seller who covers its country; otherwise the least busy takes it.
+    const pool = namedMembers(def.by)
+    const local = countryOwner(deal.country)
+    const who = local && pool.some((m) => m.id === local.id) ? local : leastBusy(pool)
     if (who && who.id !== deal.ownerId) {
       setState((st) => ({ deals: st.deals.map((d) => (d.id === id ? addHistory({ ...d, ownerId: who.id }, { kind: 'edit', text: `Handed to ${who.name} for ${def.label}`, by }) : d)) }))
     }
@@ -189,11 +193,21 @@ export function advanceDeal(id, by) {
   if (to) moveDeal(id, to, by)
 }
 
+// Keeps the contact book in step with the cards: a client company on a card gets a contact entry, and an entry
+// with blanks takes the contact, email, phone and country from the card. Only once the book has been opened.
+export function syncContacts(deals) {
+  const list = getState().settings.contacts
+  if (!Array.isArray(list)) return
+  const next = addMissingContacts(list, deals)
+  if (next !== list) setState((s) => ({ settings: { ...s.settings, contacts: next } }))
+}
+
 export function addDeal({ id, title, company, value, ownerId, stage = OPEN_STAGES[0], ...extra }, by = 'You') {
   const now = Date.now()
   const deal = { ...extra, id: id ?? nextDealId(), title, company, value: Number(value) || 0, stage, ownerId, createdAt: now, updatedAt: now, history: [{ at: now, kind: 'created', to: stage, by }] }
   const owner = findMember(ownerId)
   setState((s) => ({ deals: [deal, ...s.deals] }))
+  syncContacts([deal])
   notify({ type: 'task.create', task: { id: deal.id, title, company, value: deal.value, stage, ownerId } }, by)
   if (by !== 'import') pushActivity({ type: 'new', dealId: deal.id, memberId: ownerId, color: owner?.color, text: `${by === 'You' ? 'You added' : `${owner?.name} added`} ${company} as a new ${PACK.terms.item}` })
   if (by === 'You') toast({ tone: 'info', title: 'Deal created', body: `${company} · ${title}` })
@@ -213,6 +227,7 @@ export function updateDeal(id, patch, by = 'You') {
   notify({ type: 'task.update', id, patch: Object.fromEntries(changed.map((k) => [k, next[k]])) }, by)
   if (next.ownerId && next.ownerId !== deal.ownerId) transferCredit(deal, next.ownerId)
   const text = `${by} edited ${changed.map((k) => EDITABLE[k]).join(', ')}`
+  queueMicrotask(() => syncContacts(getState().deals.filter((d) => d.id === id)))
   setState((s) => ({
     deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, ...next, updatedAt: Date.now() }, { kind: 'edit', text, by }) : d)),
   }))

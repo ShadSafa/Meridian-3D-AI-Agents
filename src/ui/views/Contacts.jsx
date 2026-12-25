@@ -1,6 +1,7 @@
 import { PACK, cap } from '../../pack'
 import { useEffect, useMemo, useState } from 'react'
 import { COMPANIES, OPEN_STAGES, companyOf, emailOf, isClosedStage, isSalesWon } from '../../data/crm'
+import { syncContacts } from '../../crm'
 import { EMPTY_CONTACT, cleanContact, saveContact, seedContacts } from '../../contacts'
 import { collectedOf, realizedOf } from '../../lib/attendees'
 import { fmtMetric, timeAgo } from '../../lib/stats'
@@ -27,6 +28,10 @@ export default function Contacts() {
   useEffect(() => {
     if (saved === undefined) setState((st) => ({ settings: { ...st.settings, contacts: seedContacts({ companies: COMPANIES, deals: st.deals, emailOf }) } }))
   }, [saved])
+  // Companies on cards that are not in the book yet (cards made by the CEO, imports) are added.
+  useEffect(() => {
+    if (saved !== undefined) syncContacts(deals)
+  }, [saved, deals])
   const store = (list) => setState((st) => ({ settings: { ...st.settings, contacts: list } }))
 
   const contacts = useMemo(

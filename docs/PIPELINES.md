@@ -131,3 +131,7 @@ Turn it on in Settings ("Partner commissions"). While it is off nothing appears 
 - The CEO's watch (same ten-minute sweep as stalled cards) flags a partner card with no rate and a commission still unpaid after 14 days (`commissionDays`), at most once every three days per card, with a note, an activity line and a line in the morning briefing.
 
 **Waiting for what a card opened.** A step flagged "AI reps wait here until the cards this one opened are finished" (`holdsForChild`; Training proposal and Consultancy presentation in the Standards pack) is worked by the rep once on arrival, and then the card stays put while the proposal or scoping card it opened is still open. When that card reaches its finished step (or is dropped) the rep carries on. A person can always move the card by hand. At the last step of the main selling pipeline the rep never decides won or lost: that is always a person's move.
+
+## Office look (Settings > Office look)
+
+Floor (light wood, dark wood, concrete, carpet), walls (five tints), lighting (daylight, warm evening, night), a seasonal dressing (none, Ramadan lanterns, National Day bunting in the accent colours, Christmas tree and lights) and decor pieces (rugs, framed posters, more plants). Saved in `settings.office`; the options are in `src/officeLook.js` and the 3D pieces in `src/scene/Decor.jsx`. Reset puts everything back to the default look.

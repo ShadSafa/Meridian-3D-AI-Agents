@@ -12,7 +12,9 @@ import StaticBatch from './StaticBatch'
 import { CoffeeSteam, SwayingPlant } from './Ambient'
 import FilingCabinet from './FilingCabinet'
 import { CABINET, deskOf, deskSeat, headSeat } from './nav'
-import { brandText, canvasTexture, skylineTexture, UI_FONT, woodTexture } from './textures'
+import { brandText, canvasTexture, floorTexture, skylineTexture, UI_FONT } from './textures'
+import { DecorPieces, Season } from './Decor'
+import { FLOOR_TONES, LIGHT_LEVELS, officeKey, officeOf, wallColors } from '../officeLook'
 import {
   Bookshelf,
   Chair,
@@ -33,14 +35,15 @@ const { w: W, d: D } = LAYOUT.floor
 const H = LAYOUT.wallHeight
 const { cabin } = LAYOUT
 
-function Window({ position, seed }) {
+function Window({ position, seed, dim = 1 }) {
+  const tint = `#${Math.round(255 * dim).toString(16).padStart(2, '0').repeat(3)}`
   const texture = useMemo(() => skylineTexture(seed), [seed])
   useEffect(() => () => texture.dispose(), [texture])
   return (
     <group position={position} rotation-y={Math.PI / 2}>
       <mesh>
         <planeGeometry args={[3, 2.6]} />
-        <meshBasicMaterial map={texture} />
+        <meshBasicMaterial map={texture} color={tint} />
       </mesh>
       {[
         [0, 1.33, 3.16, 0.07],
@@ -151,29 +154,30 @@ function CommandScreen() {
   )
 }
 
-function WoodFloor() {
+function WoodFloor({ floor }) {
+  const spec = FLOOR_TONES[floor] ?? FLOOR_TONES.wood
   const texture = useMemo(() => {
-    const t = woodTexture()
+    const t = floorTexture(spec)
     t.repeat.set(W / 2.4, D / 2.4)
     return t
-  }, [])
+  }, [spec])
   useEffect(() => () => texture.dispose(), [texture])
   return (
     <mesh rotation-x={-Math.PI / 2} position-y={0.001} receiveShadow>
       <planeGeometry args={[W, D]} />
-      <meshStandardMaterial map={texture} roughness={0.62} metalness={0.02} />
+      <meshStandardMaterial map={texture} roughness={spec.roughness} metalness={0.02} />
     </mesh>
   )
 }
 
-function Shell({ c }) {
+function Shell({ c, floor, dim }) {
   return (
     <>
       <mesh position={[0, -0.1, 0]} receiveShadow>
         <boxGeometry args={[W, 0.2, D]} />
         <meshStandardMaterial color="#a57c57" roughness={0.7} />
       </mesh>
-      <WoodFloor />
+      <WoodFloor floor={floor} />
 
       <mesh position={[0, H / 2, -D / 2 - 0.1]} receiveShadow>
         <boxGeometry args={[W + 0.4, H, 0.2]} />
@@ -196,8 +200,8 @@ function Shell({ c }) {
         <meshStandardMaterial color={c.trim} roughness={0.6} />
       </mesh>
 
-      <Window position={[-W / 2 + 0.02, 2.5, -3.9]} seed={3} />
-      <Window position={[-W / 2 + 0.02, 2.5, 3.3]} seed={7} />
+      <Window position={[-W / 2 + 0.02, 2.5, -3.9]} seed={3} dim={dim} />
+      <Window position={[-W / 2 + 0.02, 2.5, 3.3]} seed={7} dim={dim} />
       <Brand c={c} />
       <WallText text={PACK.wallTagline} color={c.muted} position={[-W / 2 + 0.03, 2.3, -0.3]} rotation={[0, Math.PI / 2, 0]} width={3.2} size={64} weight={600} />
     </>
@@ -244,13 +248,14 @@ function NeonOffice({ c }) {
 }
 
 export default function Office() {
-  const c = PALETTE
+  const office = officeOf({ office: useStore((s) => s.settings.office) })
+  const c = { ...PALETTE, ...wallColors(office.wall) }
   const accent = useAccent()
   const colors = useStore((s) => s.members.slice(0, FLOOR_SEATS).map((m) => m.color).join(','))
   return (
     <>
-      <StaticBatch key={`${colors}|${accent}`}>
-        <Shell c={c} />
+      <StaticBatch key={`${colors}|${accent}|${officeKey(office)}`}>
+        <Shell c={c} floor={office.floor} dim={LIGHT_LEVELS[office.light].window} />
         <Workstations />
         {[...LAYOUT.deskX.flatMap((x) => LAYOUT.deskZ.map((z) => ({ x, z }))), ...LAYOUT.extraDesks].map(({ x, z }) => <PendantLamp key={`${x}${z}`} position={[x, 4.15, z - 0.2]} drop={H - 4.15} />)}
         <NeonOffice c={c} />
@@ -267,6 +272,8 @@ export default function Office() {
         <WaterCooler position={[-W / 2 + 0.45, 0, -1]} />
       </StaticBatch>
 
+      <DecorPieces decor={office.decor} />
+      <Season kind={office.season} />
       <WallClock position={[2.2, 3.3, -D / 2 + 0.02]} ink="#2A2A2E" />
       <CoffeeSteam position={[-W / 2 + 0.4, 1.52, 2.05]} />
       <SwayingPlant position={[-9.3, 0, -5.9]} scale={1.1} />

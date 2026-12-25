@@ -70,9 +70,28 @@ export function brandText(text, { ink, accent, size = 170 }) {
 }
 
 // Warm oak floorboards with staggered joints and soft grain, drawn once.
-export function woodTexture() {
+// A floor texture for any floor choice (see src/officeLook.js): wood boards, or a speckled concrete or carpet.
+export function floorTexture(spec) {
+  if (spec.tones) return woodTexture(spec)
+  const texture = canvasTexture(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = spec.base
+    ctx.fillRect(0, 0, w, h)
+    let s = 5
+    const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
+    for (let i = 0; i < 5200; i++) {
+      ctx.globalAlpha = 0.25 + rnd() * 0.3
+      ctx.fillStyle = spec.speck[i % spec.speck.length]
+      ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3)
+    }
+    ctx.globalAlpha = 1
+  })
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+  return texture
+}
+
+export function woodTexture(spec = {}) {
   const texture = canvasTexture(1024, 1024, (ctx, w, h) => {
-    const tones = ['#c9a37c', '#c09670', '#d1ad86', '#bb8f69', '#c6a07a', '#cda882']
+    const tones = spec.tones ?? ['#c9a37c', '#c09670', '#d1ad86', '#bb8f69', '#c6a07a', '#cda882']
     const rows = 8
     const rowH = h / rows
     let s = 11
@@ -85,7 +104,7 @@ export function woodTexture() {
         ctx.fillRect(x, r * rowH, len, rowH)
         ctx.globalAlpha = 0.08
         for (let g = 0; g < 9; g++) {
-          ctx.strokeStyle = rnd() > 0.5 ? '#7a5435' : '#f3dcc0'
+          ctx.strokeStyle = rnd() > 0.5 ? (spec.grain ?? '#7a5435') : (spec.tones ? '#f3dcc0' : '#f3dcc0')
           ctx.lineWidth = 1 + rnd() * 2
           ctx.beginPath()
           const gy = r * rowH + 6 + rnd() * (rowH - 12)
@@ -94,7 +113,7 @@ export function woodTexture() {
           ctx.stroke()
         }
         ctx.globalAlpha = 0.35
-        ctx.fillStyle = '#6b4a30'
+        ctx.fillStyle = spec.edge ?? '#6b4a30'
         ctx.fillRect(x, r * rowH, 2, rowH)
         ctx.globalAlpha = 1
         x += len

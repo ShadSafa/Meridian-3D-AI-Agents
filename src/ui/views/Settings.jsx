@@ -14,6 +14,7 @@ import AiUsageCard from '../AiUsageCard'
 import SkillManager from '../SkillManager'
 import { session } from '../../session'
 import { Choice, Swatches } from '../controls'
+import { DECOR, DEFAULT_OFFICE, FLOORS, LIGHTS, SEASONS, WALLS, officeOf } from '../../officeLook'
 import Icon from '../Icon'
 
 const ACCENTS = ['#F26B3A', '#2F6FEB', '#1FA971', '#7B61FF', '#E5484D', '#0EA5E9', '#2A2A2E']
@@ -26,6 +27,49 @@ const CURRENCIES = [
   ['AED', 'en-AE'],
   ['SAR', 'en-SA'],
 ]
+
+// How the 3D office looks: floor, walls, decor, a seasonal dressing and the lighting mood.
+function OfficeLookCard() {
+  const settings = useStore((s) => s.settings)
+  const o = officeOf(settings)
+  const set = (patch) => updateSettings({ office: { ...o, ...patch } })
+  const row = (label, children) => (
+    <div className="field">
+      <span>{label}</span>
+      {children}
+    </div>
+  )
+  return (
+    <Card>
+      <div className="card-head">
+        <div>
+          <h3>Office look</h3>
+          <p>How the 3D office looks. Changes show on the floor straight away</p>
+        </div>
+        <button className="btn ghost" onClick={() => updateSettings({ office: DEFAULT_OFFICE })}>
+          Reset
+        </button>
+      </div>
+      <div className="form-grid">
+        {row('Floor', <Choice options={FLOORS} value={o.floor} onChange={(floor) => set({ floor })} />)}
+        {row('Walls', <Choice options={WALLS.map(([k, l]) => [k, l])} value={o.wall} onChange={(wall) => set({ wall })} />)}
+        {row('Lighting', <Choice options={LIGHTS} value={o.light} onChange={(light) => set({ light })} />)}
+        {row('Seasonal dressing', <Choice options={SEASONS} value={o.season} onChange={(season) => set({ season })} />)}
+        {row(
+          'Decor',
+          <div className="choice-checks">
+            {DECOR.map(([k, l]) => (
+              <label key={k} className="pe-gate">
+                <input type="checkbox" checked={Boolean(o.decor[k])} onChange={(e) => set({ decor: { ...o.decor, [k]: e.target.checked } })} />
+                {l}
+              </label>
+            ))}
+          </div>,
+        )}
+      </div>
+    </Card>
+  )
+}
 
 export default function Settings() {
   const settings = useStore((s) => s.settings)
@@ -100,6 +144,7 @@ export default function Settings() {
             </div>
           </div>
         </Card>
+          <OfficeLookCard />
           <IntegrationsCard />
           <TemplatesCard />
           <HubspotCard />

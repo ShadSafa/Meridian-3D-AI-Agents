@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { Environment, Lightformer } from '@react-three/drei'
 import { FLOOR_SEATS } from '../config'
 import { useStore } from '../store'
+import { LIGHT_LEVELS, officeOf } from '../officeLook'
 import CameraRig from './CameraRig'
 import Character from './Character'
 import Head from './Head'
@@ -18,14 +19,16 @@ function Team() {
 }
 
 export default function Scene() {
+  const L = LIGHT_LEVELS[officeOf({ office: useStore((s) => s.settings.office) }).light]
   return (
     <>
-      <ambientLight intensity={0.5} />
-      <hemisphereLight args={['#ffffff', '#e6e6ea', 0.8]} />
+      <ambientLight intensity={L.ambient} />
+      <hemisphereLight args={[L.sky[0], L.sky[1], L.hemi]} />
       <directionalLight
         castShadow
+        color={L.sunColor}
         position={[9, 16, 10]}
-        intensity={1.8}
+        intensity={L.sun}
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-12}
         shadow-camera-right={12}
@@ -35,7 +38,7 @@ export default function Scene() {
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       />
-      <Environment resolution={512} frames={1} environmentIntensity={0.5}>
+      <Environment resolution={512} frames={1} environmentIntensity={L.env}>
         <Lightformer form="rect" intensity={1.5} position={[0, 7, 0]} rotation-x={Math.PI / 2} scale={[22, 14, 1]} />
         <Lightformer form="rect" intensity={1.2} position={[-11, 3, 5]} rotation-y={Math.PI / 2} scale={[10, 4, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#ffe2d6" position={[11, 3, -5]} rotation-y={-Math.PI / 2} scale={[10, 4, 1]} />

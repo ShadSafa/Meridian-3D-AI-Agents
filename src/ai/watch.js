@@ -1,7 +1,7 @@
 // The head agent's watch: cards that sit too long get a nudge, and the morning briefing is built from live data.
 // Nothing here is sent outside. A nudge is a note on the card, a line in the activity feed and a hint the
 // owner's next AI turn reads.
-import { addDealNote, addHistory, fixChildCredits } from '../crm'
+import { addDealNote, addHistory, fixChildCredits, recountSales } from '../crm'
 import { SALES_OPEN, SALES_PIPELINES, SALES_WON, STAGE_LABEL, isOpen, stageOf } from '../data/crm'
 import { availability, isOnCall, minutesLeft } from '../calls'
 import { briefing, duplicateSales, stalledCards } from '../ceoWatch'
@@ -22,6 +22,8 @@ export function watchTick(force = false) {
   if (!force && now - lastSweep < EVERY) return
   lastSweep = now
   fixChildCredits()
+  // Once, in a real (not demo) office: bring each rep's total back in line with the cards that exist.
+  if (!getState().settings.demo && !getState().settings.salesRecounted) recountSales()
   if (commissionsOn()) commissionSweep(now)
   // Someone on a call is not interrupted: their cards wait for the next sweep.
   const free = stalledNow(getState(), now).filter((x) => !isOnCall(findMember(x.deal.ownerId), now))

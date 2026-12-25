@@ -2,6 +2,8 @@ import { useRef } from 'react'
 import { PACK, cap } from '../../pack'
 import { limitOf } from '../../jobs'
 import { setState, toast, updateSettings, useStore } from '../../store'
+import { recountSales } from '../../crm'
+import { fmtMetric } from '../../lib/stats'
 import { exportWorkspace, importDealsCsv, importWorkspace, resetDemo, startEmpty } from '../../workspace'
 import { Card } from '../bits'
 import AccessCard from '../AccessCard'
@@ -178,6 +180,18 @@ export default function Settings() {
                 <Icon name="plus" size={20} />
                 <b>Start empty</b>
                 <small>Clear demo data and add your own team</small>
+              </button>
+              <button
+                className="data-tile"
+                onClick={() => {
+                  if (!window.confirm('Set every rep\'s sales and deal count from the won cards that exist now? Figures typed by hand are replaced.')) return
+                  const r = recountSales()
+                  toast({ tone: 'info', title: 'Sales recalculated', body: `Team total ${fmtMetric(r.was)} → ${fmtMetric(r.now)}` })
+                }}
+              >
+                <Icon name="reset" size={20} />
+                <b>Recalculate sales</b>
+                <small>Match each rep's total to the won {PACK.terms.items} that exist</small>
               </button>
               <button className="data-tile" onClick={resetDemo}>
                 <Icon name="reset" size={20} />

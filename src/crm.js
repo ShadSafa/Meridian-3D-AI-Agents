@@ -286,6 +286,34 @@ export function fixChildCredits() {
   return bad.length
 }
 
+// Sets every rep's sales and deal count from the cards that stand today: the won amounts of the cards that hold
+// them plus the attendee payments credited to them. Clears figures left behind by cards that were deleted or
+// moved around. A figure typed by hand in a rep's config is replaced too. Returns what each total was and is now.
+export function recountSales() {
+  const s = getState()
+  const { holders } = holdersOf(s.deals)
+  const sales = {}
+  const wins = {}
+  for (const d of s.deals) {
+    if (isSalesWon(d.stage) && holders.has(d.id)) {
+      sales[d.ownerId] = (sales[d.ownerId] ?? 0) + winCreditOf(d)
+      wins[d.ownerId] = (wins[d.ownerId] ?? 0) + 1
+    }
+    sales[d.ownerId] = (sales[d.ownerId] ?? 0) + creditedPayments(d)
+  }
+  const was = s.members.reduce((n, m) => n + m.sales, 0)
+  setState((st) => ({
+    members: st.members.map((m) => {
+      const to = sales[m.id] ?? 0
+      const count = wins[m.id] ?? 0
+      const next = applyKpi(applyKpi({ ...m, sales: to, deals: count }, 'revenue', to - m.sales), 'won', count - m.deals)
+      return count ? next : { ...next, lastDeal: null }
+    }),
+    settings: { ...st.settings, salesRecounted: true },
+  }))
+  return { was, now: Object.values(sales).reduce((n, v) => n + v, 0) }
+}
+
 // Removes a logged call (a mistake): the rep's call count and any "calls" KPI go back down.
 export function deleteCall(id, callId, who = 'You') {
   const deal = getState().deals.find((d) => d.id === id)

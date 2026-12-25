@@ -160,3 +160,5 @@ An order to the CEO for a client and amount that already has a sale card (open o
 ## One deal, one amount
 
 A sale card holds the deal's amount. A card that another card opened (`linkedFrom`) is the same deal's next step: when a sales card sits under another sales card, in any pipeline, its value is shown but is not added to the open or won totals, the pipeline column totals, the Contacts figures, the monthly credits or the owner's sales and deal count, and winning it credits nothing. The card says "Same deal as PR-xxxx". Cards that are not in a sales pipeline (proposals, finance, content...) were never summed. A one-off repair (`fixChildCredits`, run by the CEO's sweep) takes back credit that such cards already gave. Code: `src/amounts.js`, `holdersOf` in `src/lib/stats.js`.
+
+Each rep's sales and deal count are kept as running totals. **Settings > Data > Recalculate sales** sets them again from the won cards that exist (plus credited attendee payments), which clears figures left behind by deleted or moved cards. In a real (not demo) office this also runs once by itself. Code: `recountSales` in `src/crm.js`.

@@ -1929,6 +1929,26 @@
         "valueLabel": null,
         "companyRequired": false,
         "email": false
+      },
+      "intake": {
+        "label": "campaign",
+        "words": [
+          "campaign",
+          "social media",
+          "linkedin",
+          "instagram",
+          "facebook",
+          "tiktok",
+          "youtube",
+          "newsletter",
+          "content calendar",
+          "carousel",
+          "video script",
+          "blog",
+          "marketing plan",
+          "posts"
+        ],
+        "contact": "Sales & Marketing Director"
       }
     },
     {
@@ -2079,6 +2099,18 @@
         "companyLabel": "Source (optional)",
         "valueLabel": null,
         "companyRequired": false
+      },
+      "intake": {
+        "label": "trainer candidate",
+        "words": [
+          "recruit a trainer",
+          "new trainer",
+          "trainer candidate",
+          "hire a trainer",
+          "onboard a trainer",
+          "vet a trainer"
+        ],
+        "contact": "HR Manager"
       }
     },
     {
@@ -2161,6 +2193,20 @@
         "valueLabel": null,
         "companyRequired": false,
         "email": false
+      },
+      "intake": {
+        "label": "R&D request",
+        "words": [
+          "curriculum",
+          "course outline",
+          "training manual",
+          "manual",
+          "framework",
+          "research request",
+          "training material",
+          "programme outline"
+        ],
+        "contact": "Sales & Marketing Director"
       }
     }
   ],

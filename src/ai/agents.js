@@ -1,6 +1,6 @@
 import { FLOOR_SEATS } from '../config'
 import { moveDeal } from '../crm'
-import { ALL_OPEN, PIPELINES, companyOf, isLostStage, pipelineOfStage, stageOf } from '../data/crm'
+import { ALL_OPEN, PIPELINES, companyOf, pipelineOf, isLostStage, pipelineOfStage, stageOf } from '../data/crm'
 import { focusOf } from '../agentCfg'
 import { agentStyle } from './skills'
 import { resumeProjects } from './projects'
@@ -11,6 +11,7 @@ import { ratesLines } from '../rates'
 import { docContext } from './docContext'
 import { reviewApproval } from './headAdvice'
 import { isOnCall } from '../calls'
+import { workLine } from '../pipelineGuide'
 import { isWorkable, paceGapMs, reviewLine } from '../coach'
 import { PACK, fill } from '../pack'
 import { fmtMetric } from '../lib/stats'
@@ -82,7 +83,7 @@ export async function runAgentTask(repId, dealId) {
       text = await llm(
         fill(job.prompt, vars) + (deal.coachTip && Date.now() - deal.coachTip.at < 24 * 3600_000 ? `\n\nThe coach's advice for this card: ${deal.coachTip.text}` : '') + (deal.ceoNudge && Date.now() - deal.ceoNudge.at < 3 * 86400_000 ? `\n\n${PACK.head.name} flagged this card as stuck: ${deal.ceoNudge.text}` : '') + (docContext(deal) ? `\n\nDocuments already on this card, to use as facts (do not invent anything they do not say):\n${docContext(deal)}` : ''),
         { temperature: rep.temperature ?? 0.8, num_predict: 70 },
-        `${persona()}\nYou are ${rep.name}, ${rep.role}. ${agentStyle(rep, `${job.title} ${deal.stage} ${deal.title}`)}\n\nReply with just the sentence, no quotes.`,
+        `${persona()}\nYou are ${rep.name}, ${rep.role}. ${workLine(pipelineOf(deal))}\n${agentStyle(rep, `${job.title} ${deal.stage} ${deal.title}`)}\n\nReply with just the sentence, no quotes.`,
         { context: false, priority: 0, model: rep.model || undefined, meta: { agent: 'rep', who: rep.name, job: 'deal', task: `${deal.company}: ${deal.title}`, activity: job.title } },
       )
     } catch {

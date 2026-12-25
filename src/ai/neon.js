@@ -4,12 +4,14 @@ import { createDocument } from '../docs/documents'
 import { bestColleague, coverage, documentHelper, formatFromText, gapReport, kindFromText, kindsFromText } from '../handoff'
 import { startJob } from './jobs'
 import { metric } from '../metrics'
-import { ALL_STAGES as STAGES, DEAL_TITLES, isOpen } from '../data/crm'
+import { ALL_STAGES as STAGES, DEAL_TITLES, PIPELINES, isOpen } from '../data/crm'
 import { fmtMetric, ranked } from '../lib/stats'
 import { walking } from '../scene/nav'
 import { findMember, getState, pushChat, setHead, setState, updateMember } from '../store'
 import { runAgentTask } from './agents'
 import { startBriefProject, startOrder } from './projects'
+import { intakeFor, startIntake } from './intake'
+import { guideOf } from '../pipelineGuide'
 import { briefingText } from './watch'
 import { looksLikeOrder } from '../orders'
 import { draftEmail } from './email'
@@ -22,7 +24,7 @@ import { PANELS, PANEL_WORDS } from '../ui/panels'
 
 // The head agent's name and role come from the office pack (and the Agent Config popup).
 const { item, items, worker } = PACK.terms
-const headSystem = (job = '') => `${persona()}\n${fill(PACK.headPrompt, packVars())}\n${agentStyle('head', job)}`
+const headSystem = (job = '') => `${persona()}\n${fill(PACK.headPrompt, packVars())}\nThe pipelines you run, and what work each does (give every request to the one that does that work, not only sales):\n${guideOf(PIPELINES)}\n${agentStyle('head', job)}`
 
 const TOOLS = [
   ['coach_member', `Send ${PACK.coach.name} to coach one ${worker}.`, { name: `First name of the ${worker}` }],
@@ -225,6 +227,10 @@ export async function askNeon(text) {
     } else if (looksLikeOrder(text, { countries: PACK.countries, aliases: PACK.countryAliases })) {
       // An order is planned and handed out by the head agent whether or not the AI is on.
       reply = await startOrder(text)
+      isOffline = false
+    } else if (!/\b(proposal|deck|pptx)\b/i.test(text) && intakeFor(text)) {
+      // A campaign, an R&D request, a trainer to recruit: opened as a card in the pipeline that does that work.
+      reply = startIntake(text)
       isOffline = false
     } else if (looksLikeBrief(text)) {
       // A brief is planned and handed out, whether or not the AI is on: parsing it needs no model.

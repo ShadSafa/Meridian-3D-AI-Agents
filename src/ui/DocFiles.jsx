@@ -7,6 +7,7 @@ import { useNow } from '../lib/useNow'
 import { openDeal, setState, setTab, useStore } from '../store'
 import { PACK } from '../pack'
 import Icon from './Icon'
+import Attachments from './Attachments'
 
 const STATUS = { ready: ['Ready for your review', 'amber'], changes: ['Sent back', 'violet'], revising: ['Rep is revising…', 'violet'], approved: ['Approved', 'green'] }
 const size = (n) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`)
@@ -212,10 +213,12 @@ function JobStatus({ job }) {
 
 export function DocumentsTab({ deal }) {
   const files = deal.files ?? []
+  const now = useNow(30000)
   return (
     <div className="dp-pane">
       <JobStatus job={deal.job} />
       <NewDocument deal={deal} />
+      <Attachments deal={deal} now={now} />
       {files.length === 0 ? (
         <p className="dp-empty">No documents for this {`card`} yet. They are filed in the cabinet in the office.</p>
       ) : (

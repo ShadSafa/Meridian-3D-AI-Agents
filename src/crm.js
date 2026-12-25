@@ -5,7 +5,7 @@ import { OUTCOME_LABEL, isOnCall, makeCall } from './calls'
 import { fmtMetric, holdersOf } from './lib/stats'
 import { applyKpi } from './agentCfg'
 import { notify } from './adapters/outbox'
-import { deleteBlob } from './docs/blobs'
+import { deleteBlob, putBlob } from './docs/blobs'
 import { bumpKpis } from './kpis'
 import { findMember, getState, nextId, pushActivity, setState, toast } from './store'
 
@@ -331,6 +331,27 @@ export function endCall(memberId) {
   setState((s) => ({ members: s.members.map((m) => (m.id === memberId ? { ...m, task: 'typing', callUntil: 0 } : m)) }))
 }
 
+// Pictures, videos, audio and PDFs a person attaches to a card (a campaign's artwork, a recording...). They are
+// stored like documents, next to them, and shown inline. The reps write briefs, scripts and shot lists; they do
+// not make pictures, video or audio themselves.
+export const MAX_ATTACHMENT = 25_000_000
+export const attachmentKind = (type, name = '') => (/^image\//.test(type) ? 'image' : /^video\//.test(type) ? 'video' : /^audio\//.test(type) ? 'audio' : /pdf/.test(type) || /\.pdf$/i.test(name) ? 'pdf' : 'file')
+export async function addAttachment(id, file, by = 'You') {
+  if (file.size > MAX_ATTACHMENT) {
+    toast({ tone: 'info', title: 'File too large', body: `${file.name} is over ${Math.round(MAX_ATTACHMENT / 1e6)} MB.` })
+    return null
+  }
+  const blobId = `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+  await putBlob(blobId, file)
+  const att = { id: blobId, name: file.name, type: file.type, kind: attachmentKind(file.type, file.name), size: file.size, at: Date.now(), by }
+  setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? addHistory({ ...d, attachments: [...(d.attachments ?? []), att] }, { kind: 'edit', text: `Attached ${file.name}`, by }) : d)) }))
+  return att
+}
+export function removeAttachment(id, attId) {
+  deleteBlob(attId)
+  setState((s) => ({ deals: s.deals.map((d) => (d.id === id ? { ...d, attachments: (d.attachments ?? []).filter((a) => a.id !== attId) } : d)) }))
+}
+
 export function addDealNote(id, text) {
   const body = text.trim()
   if (!body) return
@@ -357,6 +378,7 @@ export function deleteDeal(id, by = 'You', { withLinked = false } = {}) {
   for (const d of gone) {
     notify({ type: 'task.delete', id: d.id }, by)
     for (const f of d.files ?? []) for (const v of f.versions) deleteBlob(v.blobId)
+    for (const a of d.attachments ?? []) deleteBlob(a.id)
   }
   const ids = new Set(gone.map((d) => d.id))
   setState((s) => ({

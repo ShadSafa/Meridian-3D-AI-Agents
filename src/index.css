@@ -5580,3 +5580,15 @@ td.open-card:hover b { text-decoration: underline; }
 .call-form .span-2 { grid-column: 1 / -1; }
 .call-form select, .call-form input { padding: 9px 11px; border-radius: 12px; border: 1px solid var(--line); font: inherit; font-size: 14px; background: var(--card); color: var(--ink); }
 .call-live { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 13.5px; }
+
+/* ---- Attachments on a card ---- */
+.att { margin: 12px 0; }
+.att .hint { color: var(--muted); font-size: 12px; align-self: center; }
+.att-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.att-list li { padding: 10px; border-radius: 14px; background: var(--soft); }
+.att-media { display: block; max-width: 100%; max-height: 240px; border-radius: 10px; margin-bottom: 8px; background: #000; }
+.att-audio { width: 100%; margin-bottom: 8px; }
+.att-row { display: flex; align-items: center; gap: 8px; }
+.att-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.att-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+.att-row small { color: var(--muted); font-size: 12px; }

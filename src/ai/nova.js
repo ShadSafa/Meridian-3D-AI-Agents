@@ -10,7 +10,8 @@ import { llmChat } from './provider'
 import { ALL_OPEN, LOST, OPEN_STAGES, WON, isOpen } from '../data/crm'
 import { addLog, coachCandidates, findGaps, pairingLine } from '../coach'
 import { coachFocus } from '../coachFocus'
-import { pipelineOfStage, stageOf, termsOf } from '../data/crm'
+import { pipelineOf, pipelineOfStage, stageOf, termsOf } from '../data/crm'
+import { workOf } from '../pipelineGuide'
 import { meddpiccMissing } from '../meddpicc'
 import { ratesMissing } from '../rates'
 
@@ -138,7 +139,7 @@ async function coachingTip(member, gap, useAi, focus = []) {
     try {
       const coachCfg = agentExtra('coach')
       const tip = await llm(
-        `You are ${PACK.coach.name}, the coach robot. ${agentStyle('coach', `coaching ${member.role} ${member.name}`)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} ${member.skills?.some((x) => !x.builtin) ? `${member.name}'s skills: ${member.skills.filter((x) => !x.builtin).map((x) => x.name).join(', ')}. ` : ''}${focus.length ? `What is true on ${member.name}'s own cards right now (best first):\n${focus.slice(0, 3).map((f) => `- ${f.text}`).join('\n')}\n` : ''}${gap ? `Skills gap: ${pairingLine(gap)} Mention that. ` : ''}Say ONE short, specific coaching tip directly to ${member.name} (max ${gap ? 40 : 30} words, English): name the card and the single next action, using ONLY the facts above. Do not invent figures or dates. No preamble, no quotes, no generic motivation.`,
+        `You are ${PACK.coach.name}, the coach robot. ${agentStyle('coach', `coaching ${member.role} ${member.name}`)} You just flew over to ${member.name}'s desk. ${kpiBrief(member, fmtMoney)} ${(() => { const w = workOf(getState().deals, member.id, pipelineOf, isOpen); return w.length ? `The work on ${member.name}'s cards (coach in these terms, not as a seller unless it is a sale): ${w.join(' ')} ` : '' })()}${member.skills?.some((x) => !x.builtin) ? `${member.name}'s skills: ${member.skills.filter((x) => !x.builtin).map((x) => x.name).join(', ')}. ` : ''}${focus.length ? `What is true on ${member.name}'s own cards right now (best first):\n${focus.slice(0, 3).map((f) => `- ${f.text}`).join('\n')}\n` : ''}${gap ? `Skills gap: ${pairingLine(gap)} Mention that. ` : ''}Say ONE short, specific coaching tip directly to ${member.name} (max ${gap ? 40 : 30} words, English): name the card and the single next action, using ONLY the facts above. Do not invent figures or dates. No preamble, no quotes, no generic motivation.`,
         { temperature: coachCfg.temperature ?? 0.9, num_predict: gap ? 100 : 70 },
         persona(),
         { model: coachCfg.model || undefined, meta: { agent: 'coach', who: PACK.coach.name, job: 'coach', task: `Coaching ${member.name}`, activity: gap ? 'Coaching tip with a skills pairing' : 'Coaching tip' } },

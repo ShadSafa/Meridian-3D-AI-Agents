@@ -933,6 +933,10 @@
           "kind": "participant-handoff",
           "format": "md",
           "gate": false
+        },
+        {
+          "kind": "registration-confirmation",
+          "format": "md"
         }
       ],
       "Seat invoiced": [
@@ -995,6 +999,18 @@
       "Solution design": [
         {
           "kind": "scope-approach-brief",
+          "format": "md"
+        }
+      ],
+      "Payment overdue": [
+        {
+          "kind": "payment-reminder",
+          "format": "md"
+        }
+      ],
+      "Lead outreach": [
+        {
+          "kind": "outreach-messages",
           "format": "md"
         }
       ]
@@ -1274,7 +1290,8 @@
             "title": "Checking the lead",
             "prompt": "A possible lead: {company}, \"{title}\". In ONE short sentence (max 24 words) say who the buyer is, the trigger, and whether it is public training, corporate training or consultancy.",
             "fallback": "Reviewing {company} against our ideal customer profile and checking the buying trigger for \"{titleLower}\"."
-          }
+          },
+          "sla": "1 to 2 business days"
         },
         {
           "id": "Lead outreach",
@@ -1289,7 +1306,8 @@
           },
           "by": [
             "Leya"
-          ]
+          ],
+          "sla": "3 to 5 business days"
         },
         {
           "id": "Lead qualified",
@@ -1304,7 +1322,8 @@
           },
           "by": [
             "Leya"
-          ]
+          ],
+          "sla": "1 to 2 business days"
         },
         {
           "id": "Handed to sales",
@@ -1362,6 +1381,26 @@
         "valueLabel": "Estimated value",
         "valueRequired": false,
         "pillar": true
+      },
+      "intake": {
+        "label": "lead list",
+        "words": [
+          "leads",
+          "lead list",
+          "prospects",
+          "prospect list",
+          "hr directors",
+          "decision makers",
+          "outreach",
+          "build a list"
+        ],
+        "strong": [
+          "lead list",
+          "find leads",
+          "prospect list",
+          "build a list of"
+        ],
+        "contact": "Sales & Marketing Director"
       }
     },
     {
@@ -1383,7 +1422,8 @@
             "title": "Checking the brief",
             "prompt": "A TNA brief for {company}: \"{title}\". In ONE short sentence (max 24 words) say whether the performance gap, audience, success measure, format, language and dates are all given, and what to ask the seller.",
             "fallback": "Checking the TNA brief from {company} and asking the seller about anything missing."
-          }
+          },
+          "sla": "1 business day"
         },
         {
           "id": "Outline",
@@ -1395,7 +1435,8 @@
             "title": "Outlining the programme",
             "prompt": "Outline for {company}: \"{title}\". In ONE short sentence (max 24 words) say the standard or custom outline (with R&D) and the trainer Ramzi should hold, with a backup for flagship accounts.",
             "fallback": "Outlining \"{titleLower}\" with R&D and asking Ramzi to hold a qualified trainer."
-          }
+          },
+          "sla": "2 to 3 business days"
         },
         {
           "id": "Drafting",
@@ -1408,7 +1449,8 @@
             "prompt": "Drafting the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say what the proposal covers, with two options if possible. Fees only from the approved price, never invented.",
             "fallback": "Drafting the proposal for {company} with objectives, curriculum, trainer, logistics and two investment options."
           },
-          "advancesParent": true
+          "advancesParent": true,
+          "sla": "2 to 5 business days"
         },
         {
           "id": "Quality check",
@@ -1420,7 +1462,8 @@
             "title": "Checking the proposal",
             "prompt": "Quality check for the proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say the brand check (navy and gold, no placeholders) and what goes in the handoff summary.",
             "fallback": "Checking the proposal for {company} for brand, placeholders and facts, then writing the handoff summary."
-          }
+          },
+          "sla": "1 business day"
         },
         {
           "id": "Margin check",
@@ -1435,7 +1478,8 @@
           },
           "by": [
             "Sales & Marketing Director"
-          ]
+          ],
+          "sla": "1 business day"
         },
         {
           "id": "Proposal ready",
@@ -1484,7 +1528,8 @@
             "title": "Checking the brief",
             "prompt": "A consultancy brief for {company}: \"{title}\". In ONE short sentence (max 24 words) say whether industry, headcount, scope, KPIs, timeline and budget bracket are given, and what to send back to the seller.",
             "fallback": "Checking the consultancy brief from {company} and listing what the seller must clarify."
-          }
+          },
+          "sla": "1 to 2 business days"
         },
         {
           "id": "Solution design",
@@ -1496,7 +1541,8 @@
             "title": "Co-designing the solution",
             "prompt": "Co-design for {company}: \"{title}\". In ONE short sentence (max 24 words) say the phased pillars, governance (steering committee and working group), RACI and a ballpark fee range for the champion.",
             "fallback": "Drafting the concept: phased pillars, governance, timeline and a ballpark fee range."
-          }
+          },
+          "sla": "3 to 5 business days"
         },
         {
           "id": "Scoping",
@@ -1509,7 +1555,8 @@
             "prompt": "Consultancy proposal for {company}: \"{title}\". In ONE short sentence (max 24 words) say the diagnostic context, phases, governance and the approach. Fees only from the approved price.",
             "fallback": "Drafting the consultancy proposal for {company} with phases, workplan and governance."
           },
-          "advancesParent": true
+          "advancesParent": true,
+          "sla": "3 to 5 business days"
         },
         {
           "id": "Margin review",
@@ -1525,7 +1572,8 @@
           "by": [
             "Sales & Marketing Director"
           ],
-          "needsRates": true
+          "needsRates": true,
+          "sla": "1 to 2 business days"
         },
         {
           "id": "With sales",
@@ -1539,7 +1587,8 @@
           "onParentLost": "Consultancy dropped",
           "by": [
             "Elias"
-          ]
+          ],
+          "sla": "3 to 5 business days"
         },
         {
           "id": "Consultancy delivery",
@@ -1554,7 +1603,8 @@
           },
           "by": [
             "Elias"
-          ]
+          ],
+          "sla": "Ongoing"
         },
         {
           "id": "Consultancy sign-off",
@@ -1569,7 +1619,8 @@
           },
           "by": [
             "Elias"
-          ]
+          ],
+          "sla": "5 business days"
         },
         {
           "id": "Consultancy done",
@@ -1624,7 +1675,8 @@
           },
           "by": [
             "Leen"
-          ]
+          ],
+          "sla": "3 to 5 business days"
         },
         {
           "id": "Launch pack",
@@ -1647,7 +1699,8 @@
             ],
             "titlePrefix": "Launch campaign: ",
             "keepValue": false
-          }
+          },
+          "sla": "2 business days"
         },
         {
           "id": "Seats selling",
@@ -1662,7 +1715,8 @@
           },
           "by": [
             "Leen"
-          ]
+          ],
+          "sla": "Ongoing"
         },
         {
           "id": "Programme delivery",
@@ -1677,7 +1731,8 @@
           },
           "by": [
             "Leen"
-          ]
+          ],
+          "sla": "Ongoing"
         },
         {
           "id": "Certification",
@@ -1692,7 +1747,8 @@
           },
           "by": [
             "Rima"
-          ]
+          ],
+          "sla": "5 business days"
         },
         {
           "id": "Wrap-up",
@@ -1707,7 +1763,8 @@
           },
           "by": [
             "Leen"
-          ]
+          ],
+          "sla": "5 business days"
         },
         {
           "id": "Programme done",
@@ -1735,6 +1792,23 @@
         "course": true,
         "attendees": true,
         "pillar": false
+      },
+      "intake": {
+        "label": "public cohort",
+        "words": [
+          "public cohort",
+          "public programme",
+          "public program",
+          "open a cohort",
+          "open enrolment",
+          "open enrollment",
+          "seats"
+        ],
+        "strong": [
+          "public cohort",
+          "open a cohort"
+        ],
+        "contact": "Public Training Program Manager"
       }
     },
     {
@@ -1768,7 +1842,8 @@
             "title": "Answering the inquiry",
             "prompt": "Public programme inquiry from {company}: \"{title}\". In ONE short sentence (max 24 words) say which programme fits, the next cohort and published price to share. Never offer a discount.",
             "fallback": "Answering the inquiry about \"{titleLower}\" with programme details and the published price."
-          }
+          },
+          "sla": "24 hours"
         },
         {
           "id": "Seat qualified",
@@ -1792,7 +1867,8 @@
               ],
               "titlePrefix": "Group proposal: "
             }
-          ]
+          ],
+          "sla": "2 business days"
         },
         {
           "id": "Seat registered",
@@ -1804,7 +1880,8 @@
             "title": "Registering the participant",
             "prompt": "Register for \"{title}\". In ONE short sentence (max 24 words) say the registration status and any special requirements to pass to the programme manager.",
             "fallback": "Registering the participant for \"{titleLower}\" and preparing the handoff to the programme manager."
-          }
+          },
+          "sla": "2 business days"
         },
         {
           "id": "Seat invoiced",
@@ -1816,7 +1893,8 @@
             "title": "Collecting payment",
             "prompt": "Payment for \"{title}\". In ONE short sentence (max 24 words) say the invoice status and what is pending before the cohort starts. Never confirm a seat as paid without checking.",
             "fallback": "Invoice sent for \"{titleLower}\"; following up payment before the cohort starts."
-          }
+          },
+          "sla": "7 days"
         },
         {
           "id": "Seat enrolled",
@@ -1859,7 +1937,8 @@
           },
           "by": [
             "Omar"
-          ]
+          ],
+          "sla": "1 to 2 business days"
         },
         {
           "id": "Content creation",
@@ -1874,7 +1953,8 @@
           },
           "by": [
             "Yara"
-          ]
+          ],
+          "sla": "2 to 4 business days"
         },
         {
           "id": "Content review",
@@ -1889,7 +1969,8 @@
           },
           "by": [
             "Omar"
-          ]
+          ],
+          "sla": "1 to 2 business days"
         },
         {
           "id": "Content scheduled",
@@ -1904,7 +1985,8 @@
           },
           "by": [
             "Rana"
-          ]
+          ],
+          "sla": "1 to 2 business days"
         },
         {
           "id": "Content published",
@@ -1948,7 +2030,10 @@
           "marketing plan",
           "posts"
         ],
-        "contact": "Sales & Marketing Director"
+        "contact": "Sales & Marketing Director",
+        "strong": [
+          "campaign"
+        ]
       }
     },
     {
@@ -1970,7 +2055,8 @@
             "title": "Preparing the invoice",
             "prompt": "Invoice for {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say the amount, the due date and any PO or VAT detail needed.",
             "fallback": "Preparing the invoice of {value} for {company}."
-          }
+          },
+          "sla": "2 business days"
         },
         {
           "id": "Invoice sent",
@@ -1982,7 +2068,8 @@
             "title": "Following the invoice",
             "prompt": "Invoice sent to {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say the status and the next follow-up date.",
             "fallback": "Following up the invoice of {value} with {company}."
-          }
+          },
+          "sla": "7 days"
         },
         {
           "id": "Payment overdue",
@@ -1994,7 +2081,8 @@
             "title": "Chasing the payment",
             "prompt": "Overdue payment from {company}: \"{title}\", {value}. In ONE short sentence (max 24 words) say the amount outstanding and the next collection step.",
             "fallback": "Chasing the overdue payment from {company}."
-          }
+          },
+          "sla": "3 business days"
         },
         {
           "id": "Payment collected",
@@ -2018,6 +2106,21 @@
         "companyLabel": "Client",
         "valueLabel": "Amount",
         "valueRequired": true
+      },
+      "intake": {
+        "label": "invoice",
+        "words": [
+          "invoice",
+          "instalment",
+          "installment",
+          "payment reminder",
+          "collect payment",
+          "bill"
+        ],
+        "strong": [
+          "invoice"
+        ],
+        "client": "external"
       }
     },
     {
@@ -2039,7 +2142,8 @@
             "title": "Reviewing the candidate",
             "prompt": "Candidate: \"{title}\". In ONE short sentence (max 24 words) say the profile, the fit for Standards and the next step.",
             "fallback": "Reviewing the profile for \"{titleLower}\"."
-          }
+          },
+          "sla": "5 business days"
         },
         {
           "id": "Candidate interviewed",
@@ -2051,7 +2155,8 @@
             "title": "Vetting the candidate",
             "prompt": "Vetting of \"{title}\". In ONE short sentence (max 24 words) say delivery track record, languages, certifications and the mock-delivery result.",
             "fallback": "Vetting \"{titleLower}\": track record, languages, certifications and a mock delivery."
-          }
+          },
+          "sla": "5 business days"
         },
         {
           "id": "Candidate onboarded",
@@ -2063,7 +2168,8 @@
             "title": "Onboarding",
             "prompt": "Onboarding \"{title}\". In ONE short sentence (max 24 words) say contract, tools and first sessions.",
             "fallback": "Preparing the contract and onboarding for \"{titleLower}\"."
-          }
+          },
+          "sla": "7 days"
         },
         {
           "id": "Candidate calibrated",
@@ -2075,7 +2181,8 @@
             "title": "Calibrating",
             "prompt": "Calibration of \"{title}\". In ONE short sentence (max 24 words) say the calibration result with R&D and the first assignment.",
             "fallback": "Calibrating \"{titleLower}\" with R&D before the first programme."
-          }
+          },
+          "sla": "7 days"
         },
         {
           "id": "Candidate active",
@@ -2110,7 +2217,13 @@
           "onboard a trainer",
           "vet a trainer"
         ],
-        "contact": "HR Manager"
+        "contact": "HR Manager",
+        "strong": [
+          "new trainer",
+          "find a trainer",
+          "recruit a trainer",
+          "hire a trainer"
+        ]
       }
     },
     {
@@ -2132,7 +2245,8 @@
             "title": "Taking the request",
             "prompt": "R&D request: \"{title}\". In ONE short sentence (max 24 words) say what is needed, for which programme and the deadline.",
             "fallback": "Taking the R&D request \"{titleLower}\"."
-          }
+          },
+          "sla": "2 business days"
         },
         {
           "id": "R&D research",
@@ -2144,7 +2258,8 @@
             "title": "Researching",
             "prompt": "Research for \"{title}\". In ONE short sentence (max 24 words) say the sources and main findings.",
             "fallback": "Researching \"{titleLower}\" with regional sources."
-          }
+          },
+          "sla": "3 to 5 business days"
         },
         {
           "id": "R&D drafting",
@@ -2156,7 +2271,8 @@
             "title": "Drafting the material",
             "prompt": "Drafting for \"{title}\". In ONE short sentence (max 24 words) say what is being written (outline, manual or framework).",
             "fallback": "Drafting the material for \"{titleLower}\"."
-          }
+          },
+          "sla": "5 to 7 business days"
         },
         {
           "id": "R&D review",
@@ -2168,7 +2284,8 @@
             "title": "Reviewing the material",
             "prompt": "Reviewing \"{title}\". In ONE short sentence (max 24 words) say quality, accuracy and local relevance.",
             "fallback": "Reviewing \"{titleLower}\" for accuracy and relevance."
-          }
+          },
+          "sla": "2 to 3 business days"
         },
         {
           "id": "R&D released",
@@ -2206,7 +2323,13 @@
           "training material",
           "programme outline"
         ],
-        "contact": "Sales & Marketing Director"
+        "contact": "Sales & Marketing Director",
+        "strong": [
+          "curriculum",
+          "draft a course",
+          "research and draft",
+          "course outline"
+        ]
       }
     }
   ],
@@ -3142,6 +3265,102 @@
         {
           "heading": "Win or loss reason",
           "fallback": "Logged in the CRM and shared with marketing."
+        }
+      ]
+    },
+    "payment-reminder": {
+      "label": "Payment reminder",
+      "title": "Payment Reminder",
+      "formats": [
+        "md",
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "finance"
+      ],
+      "sections": [
+        {
+          "heading": "Invoice details",
+          "fallback": "Invoice for {company}: {title}, {value}."
+        },
+        {
+          "heading": "Reminder",
+          "fallback": "A polite reminder that the payment is now due or overdue.",
+          "hint": "a short, polite reminder in two sentences, no threats"
+        },
+        {
+          "heading": "How to pay",
+          "fallback": "Payment details as on the invoice. Please quote the invoice number."
+        },
+        {
+          "heading": "Next step",
+          "fallback": "Please confirm the payment date, or tell us if anything is blocking it.",
+          "hint": "the next step and a date to reply by"
+        }
+      ]
+    },
+    "outreach-messages": {
+      "label": "Outreach messages",
+      "title": "Outreach Messages",
+      "formats": [
+        "md",
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "leads"
+      ],
+      "sections": [
+        {
+          "heading": "Opening message in English",
+          "fallback": "To be written from the lead brief. No prices.",
+          "hint": "3 to 4 sentences, one hook tied to the buying trigger, no prices"
+        },
+        {
+          "heading": "Opening message in Arabic",
+          "fallback": "To be written. Unvoweled, no emojis.",
+          "hint": "the same message in Arabic, unvoweled, no emojis"
+        },
+        {
+          "heading": "Follow-up after 3 days",
+          "fallback": "A short follow-up that adds one new reason to reply.",
+          "hint": "2 sentences"
+        },
+        {
+          "heading": "Channel and timing",
+          "fallback": "Email, LinkedIn or WhatsApp, to be chosen from the lead brief.",
+          "hint": "channel, best day and time"
+        }
+      ]
+    },
+    "registration-confirmation": {
+      "label": "Registration confirmation",
+      "title": "Registration Confirmation",
+      "formats": [
+        "md",
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "enrollments"
+      ],
+      "sections": [
+        {
+          "heading": "Your registration",
+          "fallback": "Programme: {title}. Name as it will appear on the certificate to be confirmed."
+        },
+        {
+          "heading": "Cohort details",
+          "fallback": "Dates, city or online link, and timings to be confirmed."
+        },
+        {
+          "heading": "Payment",
+          "fallback": "Payment status and the invoice reference to be confirmed. A seat is held once payment is received."
+        },
+        {
+          "heading": "Before you come",
+          "fallback": "Joining instructions and what to bring will follow."
         }
       ]
     }

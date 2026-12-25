@@ -52,9 +52,9 @@ Lead and approver: **Sales & Marketing Director**. Team: Leya (Marketing & Lead 
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Lead found: Checking the lead | Leya (Marketing & Lead Generation); Omar (Marketing Manager) |  | Handoff note from "Not ready: back to nurture" (Consultancy sales) | none |  |
-| 2 | Outreach: Planning the outreach | Leya (Marketing & Lead Generation) |  | none | none |  |
-| 3 | Qualified: Scoring the lead | Leya (Marketing & Lead Generation) |  | none | Warm lead brief (MD), internal |  |
+| 1 | Lead found: Checking the lead | Leya (Marketing & Lead Generation); Omar (Marketing Manager) | 1 to 2 business days | Handoff note from "Not ready: back to nurture" (Consultancy sales) | none |  |
+| 2 | Outreach: Planning the outreach | Leya (Marketing & Lead Generation) | 3 to 5 business days | none | Outreach messages (MD), needs approval |  |
+| 3 | Qualified: Scoring the lead | Leya (Marketing & Lead Generation) | 1 to 2 business days | Outreach messages | Warm lead brief (MD), internal |  |
 | 4 | Handed to sales (finished) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) |  | Everything above, finished | none | Opens "Inquiry" in Public enrollments for Nourhane (only for public); Opens "Qualification (screening gate)" in Consultancy sales for Karim, Nour, Meshal (only for consultancy); Opens "Qualification & triage" in Corporate training sales for Karim, Nour, Meshal |
 | 5 | Not a fit (closed) | Leya (Marketing & Lead Generation); Omar (Marketing Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -66,11 +66,11 @@ Lead and approver: **CEO**. Team: Hana (Training Proposals Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | TNA brief check: Checking the brief | Hana (Training Proposals Manager) |  | Handoff note from "Programme scoping & trainer lock" (Corporate training sales) | none |  |
-| 2 | Outline & trainer hold: Outlining the programme | Hana (Training Proposals Manager) |  | none | none |  |
-| 3 | Drafting: Drafting the proposal | Hana (Training Proposals Manager) |  | none | Proposal (PPTX), needs approval | Moves the sales card on to its next step |
-| 4 | Quality check: Checking the proposal | Hana (Training Proposals Manager) |  | Proposal | Handoff summary (MD), internal |  |
-| 5 | Margin & terms check: Checking margin and terms | Sales & Marketing Director (Director of Sales and Marketing) |  | Proposal; Handoff summary | none |  |
+| 1 | TNA brief check: Checking the brief | Hana (Training Proposals Manager) | 1 business day | Handoff note from "Programme scoping & trainer lock" (Corporate training sales) | none |  |
+| 2 | Outline & trainer hold: Outlining the programme | Hana (Training Proposals Manager) | 2 to 3 business days | none | none |  |
+| 3 | Drafting: Drafting the proposal | Hana (Training Proposals Manager) | 2 to 5 business days | none | Proposal (PPTX), needs approval | Moves the sales card on to its next step |
+| 4 | Quality check: Checking the proposal | Hana (Training Proposals Manager) | 1 business day | Proposal | Handoff summary (MD), internal |  |
+| 5 | Margin & terms check: Checking margin and terms | Sales & Marketing Director (Director of Sales and Marketing) | 1 business day | Proposal; Handoff summary | none |  |
 | 6 | Ready for sales (finished) | Hana (Training Proposals Manager) |  | Everything above, finished | none |  |
 | 7 | Dropped (closed) | Hana (Training Proposals Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -82,13 +82,13 @@ Lead and approver: **CEO**. Team: Elias (Consultancy Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Brief check: Checking the brief | Elias (Consultancy Manager) |  | Handoff note from "Solution co-design & value hypothesis" (Consultancy sales) | Consultancy brief check (MD), internal |  |
-| 2 | Solution co-design: Co-designing the solution | Elias (Consultancy Manager) |  | Consultancy brief check | Scope and approach brief (MD), needs approval |  |
-| 3 | Proposal drafting: Drafting the consultancy proposal | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief | Proposal (DOCX), needs approval | Moves the sales card on to its next step |
-| 4 | Margin review: Reviewing margin | Sales & Marketing Director (Director of Sales and Marketing) |  | Consultancy brief check; Scope and approach brief; Proposal | none |  |
-| 5 | With sales | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief; Proposal | none | Waits for the sales card: won goes to "Delivery", lost goes to "Not won" |
-| 6 | Delivery: Running the project | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief; Proposal | Project charter (XLSX), internal; RAID log (XLSX), internal |  |
-| 7 | Closeout: Closing out the project | Elias (Consultancy Manager) |  | Consultancy brief check; Scope and approach brief; Proposal; Project charter; RAID log | Closeout and handover pack (DOCX), needs approval |  |
+| 1 | Brief check: Checking the brief | Elias (Consultancy Manager) | 1 to 2 business days | Handoff note from "Solution co-design & value hypothesis" (Consultancy sales) | Consultancy brief check (MD), internal |  |
+| 2 | Solution co-design: Co-designing the solution | Elias (Consultancy Manager) | 3 to 5 business days | Consultancy brief check | Scope and approach brief (MD), needs approval |  |
+| 3 | Proposal drafting: Drafting the consultancy proposal | Elias (Consultancy Manager) | 3 to 5 business days | Consultancy brief check; Scope and approach brief | Proposal (DOCX), needs approval | Moves the sales card on to its next step |
+| 4 | Margin review: Reviewing margin | Sales & Marketing Director (Director of Sales and Marketing) | 1 to 2 business days | Consultancy brief check; Scope and approach brief; Proposal | none |  |
+| 5 | With sales | Elias (Consultancy Manager) | 3 to 5 business days | Consultancy brief check; Scope and approach brief; Proposal | none | Waits for the sales card: won goes to "Delivery", lost goes to "Not won" |
+| 6 | Delivery: Running the project | Elias (Consultancy Manager) | Ongoing | Consultancy brief check; Scope and approach brief; Proposal | Project charter (XLSX), internal; RAID log (XLSX), internal |  |
+| 7 | Closeout: Closing out the project | Elias (Consultancy Manager) | 5 business days | Consultancy brief check; Scope and approach brief; Proposal; Project charter; RAID log | Closeout and handover pack (DOCX), needs approval |  |
 | 8 | Closed out (finished) | Elias (Consultancy Manager) |  | Everything above, finished | none |  |
 | 9 | Not won (closed) | Elias (Consultancy Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -100,12 +100,12 @@ Lead and approver: **CEO**. Team: Leen (Public Training Program Manager), Rita (
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Planned: Planning the cohort | Leen (Public Training Program Manager) |  | New card entered by a person | none |  |
-| 2 | Launch pack: Handing over the launch pack | Leen (Public Training Program Manager) |  | none | Cohort fact sheet (PDF), needs approval | Opens "Brief" in Content & social for Omar |
-| 3 | Registrations: Tracking registrations | Leen (Public Training Program Manager) |  | Cohort fact sheet | Attendee list (XLSX), internal |  |
-| 4 | Logistics & delivery: Running the programme | Leen (Public Training Program Manager) |  | Cohort fact sheet; Attendee list | none |  |
-| 5 | Certificates: Issuing certificates | Rima (Certification & Exams Coordinator) |  | Cohort fact sheet; Attendee list | none |  |
-| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) |  | Cohort fact sheet; Attendee list | Post-cohort wrap-up report (MD), internal |  |
+| 1 | Planned: Planning the cohort | Leen (Public Training Program Manager) | 3 to 5 business days | New card entered by a person | none |  |
+| 2 | Launch pack: Handing over the launch pack | Leen (Public Training Program Manager) | 2 business days | none | Cohort fact sheet (PDF), needs approval | Opens "Brief" in Content & social for Omar |
+| 3 | Registrations: Tracking registrations | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet | Attendee list (XLSX), internal |  |
+| 4 | Logistics & delivery: Running the programme | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet; Attendee list | none |  |
+| 5 | Certificates: Issuing certificates | Rima (Certification & Exams Coordinator) | 5 business days | Cohort fact sheet; Attendee list | none |  |
+| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) | 5 business days | Cohort fact sheet; Attendee list | Post-cohort wrap-up report (MD), internal |  |
 | 7 | Completed (finished) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | Everything above, finished | none |  |
 | 8 | Cancelled (closed) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -117,10 +117,10 @@ Lead and approver: **Sales & Marketing Director**. Team: Nourhane (Public Traini
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Inquiry: Answering the inquiry | Nourhane (Public Training Sales Executive) |  | Handoff note from "Routed to public training" (Corporate training sales) | none |  |
-| 2 | Qualified: Qualifying the lead | Nourhane (Public Training Sales Executive) |  | none | none | Opens "TNA brief check" in Training proposals for Hana (only for group) |
-| 3 | Registered: Registering the participant | Nourhane (Public Training Sales Executive) |  | none | Participant handoff (MD), internal |  |
-| 4 | Invoiced: Collecting payment | Nourhane (Public Training Sales Executive) |  | Participant handoff | Fee statement (PDF), needs approval |  |
+| 1 | Inquiry: Answering the inquiry | Nourhane (Public Training Sales Executive) | 24 hours | Handoff note from "Routed to public training" (Corporate training sales) | none |  |
+| 2 | Qualified: Qualifying the lead | Nourhane (Public Training Sales Executive) | 2 business days | none | none | Opens "TNA brief check" in Training proposals for Hana (only for group) |
+| 3 | Registered: Registering the participant | Nourhane (Public Training Sales Executive) | 2 business days | none | Participant handoff (MD), internal; Registration confirmation (MD), needs approval |  |
+| 4 | Invoiced: Collecting payment | Nourhane (Public Training Sales Executive) | 7 days | Participant handoff; Registration confirmation | Fee statement (PDF), needs approval |  |
 | 5 | Paid & handed to programme manager (finished) | Nourhane (Public Training Sales Executive) |  | Everything above, finished | none |  |
 | 6 | Not enrolled (closed) | Nourhane (Public Training Sales Executive) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -132,10 +132,10 @@ Lead and approver: **Sales & Marketing Director**. Team: Omar (Marketing Manager
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Brief: Writing the brief | Omar (Marketing Manager) |  | Handoff note from "Launch pack" (Public training & events) | Content brief (MD), internal |  |
-| 2 | Creating: Creating the content | Yara (Content Creator) |  | Content brief | Content pack (DOCX), needs approval |  |
-| 3 | Review: Reviewing the content | Omar (Marketing Manager) |  | Content brief; Content pack | none |  |
-| 4 | Scheduled: Scheduling the post | Rana (Social Media Manager) |  | Content brief; Content pack | none |  |
+| 1 | Brief: Writing the brief | Omar (Marketing Manager) | 1 to 2 business days | Handoff note from "Launch pack" (Public training & events) | Content brief (MD), internal |  |
+| 2 | Creating: Creating the content | Yara (Content Creator) | 2 to 4 business days | Content brief | Content pack (DOCX), needs approval |  |
+| 3 | Review: Reviewing the content | Omar (Marketing Manager) | 1 to 2 business days | Content brief; Content pack | none |  |
+| 4 | Scheduled: Scheduling the post | Rana (Social Media Manager) | 1 to 2 business days | Content brief; Content pack | none |  |
 | 5 | Published (finished) | Omar (Marketing Manager); Yara (Content Creator); Rana (Social Media Manager) |  | Everything above, finished | none |  |
 | 6 | Dropped (closed) | Omar (Marketing Manager); Yara (Content Creator); Rana (Social Media Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -147,9 +147,9 @@ Lead and approver: **CEO**. Team: Jad (Accounting Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Invoice due: Preparing the invoice | Jad (Accounting Manager) |  | Handoff note from "Signed (LPO or contract)" (Corporate training sales) | Fee statement (PDF), needs approval |  |
-| 2 | Invoice sent: Following the invoice | Jad (Accounting Manager) |  | Fee statement | none |  |
-| 3 | Overdue: Chasing the payment | Jad (Accounting Manager) |  | Fee statement | none |  |
+| 1 | Invoice due: Preparing the invoice | Jad (Accounting Manager) | 2 business days | Handoff note from "Signed (LPO or contract)" (Corporate training sales) | Fee statement (PDF), needs approval |  |
+| 2 | Invoice sent: Following the invoice | Jad (Accounting Manager) | 7 days | Fee statement | none |  |
+| 3 | Overdue: Chasing the payment | Jad (Accounting Manager) | 3 business days | Fee statement | Payment reminder (MD), needs approval |  |
 | 4 | Collected (finished) | Jad (Accounting Manager) |  | Everything above, finished | none |  |
 | 5 | Written off (closed) | Jad (Accounting Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -161,10 +161,10 @@ Lead and approver: **CEO**. Team: Ramzi (HR Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Sourced: Reviewing the candidate | Ramzi (HR Manager) |  | New card entered by a person | none |  |
-| 2 | Vetted: Vetting the candidate | Ramzi (HR Manager) |  | none | Candidate scorecard (MD), internal |  |
-| 3 | Onboarded: Onboarding | Ramzi (HR Manager) |  | Candidate scorecard | Onboarding checklist (MD), internal |  |
-| 4 | Approved for delivery: Calibrating | Ramzi (HR Manager) |  | Candidate scorecard; Onboarding checklist | none |  |
+| 1 | Sourced: Reviewing the candidate | Ramzi (HR Manager) | 5 business days | New card entered by a person | none |  |
+| 2 | Vetted: Vetting the candidate | Ramzi (HR Manager) | 5 business days | none | Candidate scorecard (MD), internal |  |
+| 3 | Onboarded: Onboarding | Ramzi (HR Manager) | 7 days | Candidate scorecard | Onboarding checklist (MD), internal |  |
+| 4 | Approved for delivery: Calibrating | Ramzi (HR Manager) | 7 days | Candidate scorecard; Onboarding checklist | none |  |
 | 5 | Active (finished) | Ramzi (HR Manager) |  | Everything above, finished | none |  |
 | 6 | Not proceeding (closed) | Ramzi (HR Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -176,10 +176,10 @@ Lead and approver: **CEO**. Team: Mohammed (Research and Development Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Request: Taking the request | Mohammed (Research and Development Manager) |  | New card entered by a person | none |  |
-| 2 | Research: Researching | Mohammed (Research and Development Manager) |  | none | none |  |
-| 3 | Drafting: Drafting the material | Mohammed (Research and Development Manager) |  | none | Course outline (MD), internal |  |
-| 4 | Review: Reviewing the material | Mohammed (Research and Development Manager) |  | Course outline | none |  |
+| 1 | Request: Taking the request | Mohammed (Research and Development Manager) | 2 business days | New card entered by a person | none |  |
+| 2 | Research: Researching | Mohammed (Research and Development Manager) | 3 to 5 business days | none | none |  |
+| 3 | Drafting: Drafting the material | Mohammed (Research and Development Manager) | 5 to 7 business days | none | Course outline (MD), internal |  |
+| 4 | Review: Reviewing the material | Mohammed (Research and Development Manager) | 2 to 3 business days | Course outline | none |  |
 | 5 | Released (finished) | Mohammed (Research and Development Manager) |  | Everything above, finished | none |  |
 | 6 | Dropped (closed) | Mohammed (Research and Development Manager) |  | The card, from any step, when it does not go ahead | none |  |
 

@@ -32,27 +32,55 @@ export function subjectIn(text) {
   return m ? m[1].trim().replace(/\s+/g, ' ').slice(0, 70) : ''
 }
 
-// Which pipeline takes this request: the one whose intake words appear most, or null when none clearly does.
-// Needs a whole word or phrase; a single weak hit is enough only for a word like "campaign".
+const has = (text, w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text)
+
+// Which pipeline takes this request: the one whose words appear most, or null when none clearly does.
+// One "strong" word (campaign, invoice, find a trainer...) is enough; otherwise two ordinary words are needed.
 export function classify(text, pipelines) {
   const t = String(text)
   let best = null
   for (const p of pipelines) {
-    if (!p.intake?.words?.length) continue
-    const hits = p.intake.words.filter((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(t))
-    if (!hits.length) continue
-    const score = hits.length + (hits.some((w) => /campaign/.test(w)) ? 1 : 0)
-    if (score >= 2 && (!best || score > best.score)) best = { pipeline: p, score, hits }
+    const it = p.intake
+    if (!it) continue
+    const hits = (it.words ?? []).filter((w) => has(t, w))
+    const strong = (it.strong ?? []).filter((w) => has(t, w))
+    if (!strong.length && hits.length < 2) continue
+    const score = hits.length + strong.length * 2
+    if (!best || score > best.score) best = { pipeline: p, score, hits: [...hits, ...strong] }
   }
   return best
 }
 
-// { title, channels, period, subject, label } for the card.
+// "Invoice Al Futaim for the first instalment" -> "Al Futaim"; a name in quotes wins.
+export function clientIn(text) {
+  const q = String(text).match(/["“]([^"”]{2,60})["”]/)
+  if (q) return q[1].trim()
+  const m = String(text).match(/\b(?:[Ii]nvoice|[Bb]ill|[Ff]or|[Tt]o)\s+((?:[A-Z][A-Za-z0-9&'.-]*)(?:\s+(?:[A-Z][A-Za-z0-9&'.-]*|of|&))*)/)
+  const name = m?.[1]?.trim() ?? ''
+  return /^(The|A|An|Standards|Please|Q[1-4])$/i.test(name) ? '' : name
+}
+
+// "$12,500", "12.5k USD", "40000 usd" -> 12500, 12500, 40000; 0 when there is no amount.
+export function amountIn(text) {
+  const m = String(text).match(/(?:\$|usd\s*)\s*(\d[\d,]*(?:\.\d+)?)\s*(k\b)?|(\d[\d,]*(?:\.\d+)?)\s*(k\b|usd\b|dollars?\b)/i)
+  if (!m) return 0
+  const n = Number(String(m[1] ?? m[3]).replace(/,/g, ''))
+  return Math.round(/k/i.test(m[2] ?? m[4] ?? '') && !/usd|dollar/i.test(m[4] ?? '') ? n * 1000 : n)
+}
+
+// "in Dubai in March" -> "Dubai".
+export const cityIn = (text) => String(text).match(/\bin\s+([A-Z][a-z]{2,}(?:\s[A-Z][a-z]+)?)/)?.[1] ?? ''
+
+// { title, channels, period, subject, label, client, amount, city } for the card.
 export function readRequest(text, pipeline) {
   const channels = channelsIn(text)
   const period = periodIn(text)
   const subject = subjectIn(text)
+  const client = pipeline.intake?.client === 'external' ? clientIn(text) : ''
+  const amount = amountIn(text)
+  const city = cityIn(text)
   const label = /campaign/i.test(text) ? (channels.length ? 'Social media campaign' : 'Campaign') : cap(pipeline.intake?.label ?? 'request')
-  const title = `${label}${subject ? `: ${subject}` : ''}${period ? `, ${period}` : ''}${channels.length ? ` (${channels.join(', ')})` : ''}`
-  return { title: title.slice(0, 140), channels, period, subject, label }
+  const what = subject || (pipeline.id === 'finance' ? String(text).match(/\b(?:for|of)\s+(?:the\s+)?(.+?)[.,;]?$/i)?.[1] : '') || ''
+  const title = `${label}${what ? `: ${what.slice(0, 70)}` : ''}${city && pipeline.id === 'events' ? `, ${city}` : ''}${period ? `, ${period}` : ''}${channels.length ? ` (${channels.join(', ')})` : ''}`
+  return { title: title.slice(0, 140), channels, period, subject, label, client, amount, city }
 }

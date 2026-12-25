@@ -23,7 +23,6 @@ import {
   Desk,
   ExecDesk,
   GlassWall,
-  PendantLamp,
   Plant,
   Sofa,
   WallClock,
@@ -259,7 +258,6 @@ export default function Office() {
       <StaticBatch key={`${colors}|${deskItems}|${accent}|${officeKey(office)}`}>
         <Shell c={c} floor={office.floor} dim={LIGHT_LEVELS[office.light].window} />
         <Workstations />
-        {[...LAYOUT.deskX.flatMap((x) => LAYOUT.deskZ.map((z) => ({ x, z }))), ...LAYOUT.extraDesks].map(({ x, z }) => <PendantLamp key={`${x}${z}`} position={[x, 4.15, z - 0.2]} drop={H - 4.15} />)}
         <NeonOffice c={c} />
 
         <group position={[-7.4, 0, 4.2]}>

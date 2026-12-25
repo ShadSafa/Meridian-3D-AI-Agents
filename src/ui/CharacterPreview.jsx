@@ -25,7 +25,7 @@ export default function CharacterPreview({ member, pose = 'wave' }) {
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [0, 1.05, 2.7], fov: 32 }}
+      camera={{ position: [0, 1.05, 2.9], fov: 34 }}
       onCreated={({ gl }) => {
         gl.toneMapping = NeutralToneMapping
       }}

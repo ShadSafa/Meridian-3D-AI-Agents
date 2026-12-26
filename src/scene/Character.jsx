@@ -4,6 +4,7 @@ import { Html } from '@react-three/drei'
 import Chibi from './Chibi'
 import { useAccent } from './materials'
 import { applyPose, blink } from './poses'
+import { isOnCall } from '../calls'
 import { MathUtils } from 'three'
 import { SOFA_SEAT_HEIGHT, claimSofa, dampAngle, placeOf, positions, releaseSofa, route, walking } from './nav'
 import { getState, openAgentMenu, selectMember, updateMember, useStore } from '../store'
@@ -101,6 +102,7 @@ export default function Character({ member, index }) {
   const selected = useStore((s) => s.selectedId === member.id)
   const nova = useStore((s) => s.nova)
   const now = useNow(1000)
+  const icon = isOnCall(member, now) ? '☎' : member.working ? '✦' : member.coffee ? '☕' : member.filing ? '▤' : member.lounge ? '☾' : null
   const status = member.working ? { label: member.working.label, tone: 'ai' } : statusOf(member, { nova }, now)
 
   const { skin, color, hair, hairColor, accessory, outfit, cigarette, smokeType, beard } = member
@@ -227,7 +229,7 @@ export default function Character({ member, index }) {
             <SpeechBody text={member.bubble} who={member.name} />
           ) : (
             <div className={`tag tone-${status.tone}${selected ? ' is-selected' : ''}`} style={{ '--c': member.color }}>
-              <i />
+              <i className={icon ? 'ico' : undefined}>{icon}</i>
               <b>{member.name}</b>
               <span>{member.working ? member.working.label : fmtMetricShort(member.sales)}</span>
             </div>

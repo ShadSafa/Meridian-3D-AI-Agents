@@ -2818,6 +2818,22 @@ dd {
   background: var(--c);
 }
 
+.tag i.ico {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--c);
+}
+
+.tag.is-selected i.ico,
+.tag.tone-win i.ico {
+  color: #fff;
+}
+
 .tag span {
   color: #8b8b90;
   font-weight: 600;

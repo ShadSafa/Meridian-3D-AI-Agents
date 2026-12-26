@@ -194,6 +194,23 @@ export function Desk({ position, color, variant, item }) {
         </group>
       </group>
 
+      {/* A notebook with a pen, and sticky notes on the panel */}
+      <group position={[0.3, 0.55, -0.2]} rotation-y={0.12 + (variant % 3) * 0.1}>
+        <mesh position={[0, 0.008, 0]}>
+          <boxGeometry args={[0.15, 0.016, 0.2]} />
+          <meshStandardMaterial color={variant % 2 ? '#2d3346' : '#f4efe4'} roughness={0.7} />
+        </mesh>
+        <mesh position={[0.07, 0.02, 0]} rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.005, 0.005, 0.14, 8]} />
+          <meshStandardMaterial color={color} roughness={0.4} />
+        </mesh>
+      </group>
+      {[0, 1, 2].map((i) => (
+        <mesh key={`sticky-${i}`} position={[-0.45 + ((variant + i * 2) % 5) * 0.22, 0.41 + (i % 2) * 0.05, 0.283]} rotation-z={(i - 1) * 0.12}>
+          <boxGeometry args={[0.05, 0.05, 0.004]} />
+          <meshStandardMaterial color={['#ffe066', '#ff9ecd', '#8fe3c0'][(variant + i) % 3]} roughness={0.8} />
+        </mesh>
+      ))}
       <group position={[0.56, 0.55, 0.08]}>
         <mesh position={[0, 0.05, 0]}>
           <cylinderGeometry args={[0.045, 0.04, 0.1, 16]} />

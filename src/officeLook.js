@@ -30,6 +30,7 @@ export const SEASONS = [
 ]
 
 export const LIGHTS = [
+  ['auto', 'Follow the clock'],
   ['day', 'Daylight'],
   ['evening', 'Warm evening'],
   ['night', 'Night'],
@@ -40,6 +41,9 @@ export const LIGHT_LEVELS = {
   evening: { ambient: 0.4, hemi: 0.55, sun: 1.2, sunColor: '#ffb27a', env: 0.35, sky: ['#ffe2cc', '#d9b9a0'], window: 0.8 },
   night: { ambient: 0.22, hemi: 0.3, sun: 0.35, sunColor: '#9db4ff', env: 0.15, sky: ['#8ea0d8', '#2a2f4a'], window: 0.35 },
 }
+
+// 'auto' follows the clock: daylight 07:00-17:00, a warm evening until 20:00, night after that.
+export const resolveLight = (light, hour) => (light !== 'auto' ? light : hour >= 7 && hour < 17 ? 'day' : hour >= 17 && hour < 20 ? 'evening' : 'night')
 
 export const DECOR = [
   ['rugs', 'Rugs'],

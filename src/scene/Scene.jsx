@@ -6,6 +6,7 @@ import { LIGHT_LEVELS, officeOf } from '../officeLook'
 import CameraRig from './CameraRig'
 import Character from './Character'
 import Head from './Head'
+import { useLightMood } from './useLightMood'
 import Nova from './Nova'
 import Office from './Office'
 import WallScreen from './WallScreen'
@@ -20,7 +21,7 @@ function Team() {
 
 export default function Scene() {
   const look = officeOf({ office: useStore((s) => s.settings.office) })
-  const L = LIGHT_LEVELS[look.light]
+  const L = LIGHT_LEVELS[useLightMood(look.light)]
   return (
     <>
       <ambientLight intensity={L.ambient} />

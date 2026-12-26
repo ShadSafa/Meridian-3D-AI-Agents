@@ -160,7 +160,7 @@ const SEAT_HIP = 0.34
 export function applyPose(rig, name, t, dt) {
   if (!rig?.body) return
   const p = POSES[name](t)
-  const k = 12
+  const k = name === 'walk' ? 12 : 8 // softer, so sitting down and standing up ease in and out
   if (rig.root) {
     // Humanoid: bend the knees and elbows, and lower the hips onto the seat when sitting.
     const sitting = p.legs[0] < -0.9
@@ -244,6 +244,18 @@ function alive(rig, name, p, u, dt) {
     rig.__eyeY ??= rig.eyes.position.y
     rig.eyes.position.x = damp(rig.eyes.position.x, gx, 14, dt)
     rig.eyes.position.y = damp(rig.eyes.position.y, rig.__eyeY + gy, 14, dt)
+  }
+  if (rig.fingers) {
+    // Typing: each finger taps on its own beat; at rest the fingers curl a little.
+    const typing = name === 'type'
+    const burst = Math.min(1, Math.max(0, 0.5 + Math.sin(u * 0.9) * 1.2))
+    rig.fingers.forEach((hand, side) =>
+      hand.forEach((f, i) => {
+        if (!f) return
+        const tap = typing ? Math.max(0, Math.sin(u * (15 + i * 2.1 + side * 1.3) + i * 1.9)) * 0.55 * burst : 0
+        f.rotation.x = damp(f.rotation.x, 0.1 + tap, 25, dt)
+      }),
+    )
   }
   if (rig.smile && rig.mouthOpen && TALKING.has(name)) {
     // Speech: the mouth opens and closes in an uneven rhythm.

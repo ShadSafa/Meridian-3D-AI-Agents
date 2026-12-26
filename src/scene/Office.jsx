@@ -9,6 +9,7 @@ import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
 import { PALETTE, useAccent } from './materials'
 import StaticBatch from './StaticBatch'
+import { useLightMood } from './useLightMood'
 import { CoffeeSteam, SwayingPlant } from './Ambient'
 import FilingCabinet from './FilingCabinet'
 import { CABINET, deskOf, deskSeat, headSeat } from './nav'
@@ -250,6 +251,7 @@ function NeonOffice({ c }) {
 
 export default function Office() {
   const office = officeOf({ office: useStore((s) => s.settings.office) })
+  const mood = useLightMood(office.light)
   const c = { ...PALETTE, ...wallColors(office.wall) }
   const accent = useAccent()
   const colors = useStore((s) => s.members.slice(0, FLOOR_SEATS).map((m) => m.color).join(','))
@@ -257,7 +259,7 @@ export default function Office() {
   return (
     <>
       <StaticBatch key={`${colors}|${deskItems}|${accent}|${officeKey(office)}`}>
-        <Shell c={c} floor={office.floor} dim={LIGHT_LEVELS[office.light].window} />
+        <Shell c={c} floor={office.floor} dim={LIGHT_LEVELS[mood].window} />
         <Workstations />
         <NeonOffice c={c} />
 

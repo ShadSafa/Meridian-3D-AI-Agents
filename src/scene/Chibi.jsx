@@ -38,16 +38,18 @@ const TORSO = new THREE.LatheGeometry(
 )
 
 // Palm, four fingers and a thumb, so hands read as hands.
-function Hand({ side, mat }) {
+function Hand({ side, mat, fingers }) {
   return (
     <group position={[0, -0.255, 0]}>
       <mesh material={mat} scale={[1, 1.05, 0.78]}>
         <sphereGeometry args={[0.05, 14, 12]} />
       </mesh>
       {[-0.027, -0.009, 0.009, 0.027].map((x, i) => (
-        <mesh key={x} material={mat} position={[x, -0.062 - (i === 1 || i === 2 ? 0.006 : 0), 0.002]}>
-          <capsuleGeometry args={[0.0125, 0.034, 3, 8]} />
-        </mesh>
+        <group key={x} ref={(g) => { fingers.current[i] = g }} position={[x, -0.04, 0.002]}>
+          <mesh material={mat} position={[0, -0.022 - (i === 1 || i === 2 ? 0.006 : 0), 0]}>
+            <capsuleGeometry args={[0.0125, 0.034, 3, 8]} />
+          </mesh>
+        </group>
       ))}
       <mesh material={mat} position={[-side * 0.05, -0.022, 0.016]} rotation={[0, 0, side * 0.6]}>
         <capsuleGeometry args={[0.0145, 0.03, 3, 8]} />
@@ -792,6 +794,8 @@ function Chibi({ look, ref, ...props }) {
   const kneeR = useRef()
   const foreL = useRef()
   const foreR = useRef()
+  const fingL = useRef([])
+  const fingR = useRef([])
   const body = useRef()
   const armL = useRef()
   const armR = useRef()
@@ -806,13 +810,14 @@ function Chibi({ look, ref, ...props }) {
   const mouthOpen = useRef()
   useImperativeHandle(ref, () => {
     const parts = { legL, legR, body, armL, armR, phone, cup, cig, smoke, head, eyes, brows, smile, mouthOpen, root, kneeL, kneeR, foreL, foreR }
-    return Object.fromEntries(Object.entries(parts).map(([k, r]) => [k, r.current]))
+    return { ...Object.fromEntries(Object.entries(parts).map(([k, r]) => [k, r.current])), fingers: [fingL.current, fingR.current] }
   })
 
   // Merge the meshes that move together (one draw call per material per
   // joint) while keeping every animated joint separate.
   useLayoutEffect(() => {
     const moving = new Set([armL, armR, head, eyes, brows, smile, mouthOpen, phone, cup, cig, smoke, foreL, foreR].map((r) => r.current))
+    ;[...fingL.current, ...fingR.current].forEach((g) => g && moving.add(g))
     const skip = (o) => moving.has(o)
     const undo = [body, head, eyes, brows, armL, armR].map((r) => batchMeshes(r.current, { skip: (o) => o !== r.current && skip(o) }))
     return () => undo.forEach((fn) => fn())
@@ -963,7 +968,7 @@ function Chibi({ look, ref, ...props }) {
                 <sphereGeometry args={[0.058, 14, 12]} />
               </mesh>
             )}
-            {refined ? <Hand side={side} mat={mats.skin} /> : (
+            {refined ? <Hand side={side} mat={mats.skin} fingers={side < 0 ? fingL : fingR} /> : (
               <mesh material={mats.skin} position={[0, -0.265, 0]}>
                 <sphereGeometry args={[0.062, 14, 12]} />
               </mesh>

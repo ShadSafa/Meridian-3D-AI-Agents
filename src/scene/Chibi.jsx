@@ -189,19 +189,47 @@ function Ghutra({ mat, agal }) {
   )
 }
 
-// A swept fringe with a side part: a long lock on one side, a shorter one on the other, so the hairline is not a straight line.
-function Sweep({ mat, side = 1, depth = 1.05 }) {
-  const part = 0.4 // where the parting sits, in radians from the front
-  return (
-    <group rotation-x={-0.3} scale={[side, 1, 1]}>
-      <mesh material={mat}>
-        <sphereGeometry args={[0.313, 32, 14, Math.PI / 2 - 1.2, 1.2 + part, 0.15, depth]} />
-      </mesh>
-      <mesh material={mat}>
-        <sphereGeometry args={[0.311, 32, 14, Math.PI / 2 + part, 1.2 - part, 0.15, depth * 0.72]} />
-      </mesh>
-    </group>
-  )
+// One smooth hair cap whose lower edge follows the hairline: high on the forehead (slanting to one side for a swept
+// fringe), then dropping to just above the ears at the sides and the back. No separate flaps, so no seams.
+const SCALPS = new Map()
+function scalpGeometry(side) {
+  if (SCALPS.has(side)) return SCALPS.get(side)
+  const R = 0.312
+  const A = 56
+  const T = 14
+  const smooth = (e0, e1, x) => {
+    const k = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)))
+    return k * k * (3 - 2 * k)
+  }
+  const pos = []
+  const idx = []
+  for (let i = 0; i <= A; i++) {
+    const a = (i / A) * Math.PI * 2
+    const sa = a > Math.PI ? a - Math.PI * 2 : a // angle from the front, -pi..pi
+    const away = smooth(0.35, 1.7, Math.abs(sa))
+    let edge = 1.02 + (1.46 - 1.02) * away
+    edge += side * 0.16 * Math.max(-1, Math.min(1, sa / 0.55)) * (1 - away) // the swept side hangs lower
+    for (let j = 0; j <= T; j++) {
+      const th = (j / T) * edge
+      pos.push(R * Math.sin(th) * Math.sin(a), R * Math.cos(th), R * Math.sin(th) * Math.cos(a))
+    }
+  }
+  for (let i = 0; i < A; i++)
+    for (let j = 0; j < T; j++) {
+      const a = i * (T + 1) + j
+      const b = (i + 1) * (T + 1) + j
+      idx.push(a, a + 1, b, b, a + 1, b + 1)
+    }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  SCALPS.set(side, g)
+  return g
+}
+
+function Scalp({ mat, side = 1 }) {
+  return <mesh material={mat} geometry={scalpGeometry(side >= 0 ? 1 : -1)} castShadow />
 }
 
 // Hair falling round the back and sides of the head (open at the front), narrowing a little towards the ends.
@@ -298,8 +326,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     case 'bun':
       return (
         <>
-          <Cap mat={mat} />
-          <Sweep mat={mat} side={-1} />
+          <Scalp mat={mat} side={-1} />
           <mesh material={mat} position={[0, 0.3, -0.13]}>
             <sphereGeometry args={[0.13, 20, 16]} />
           </mesh>
@@ -311,8 +338,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     case 'lowbun':
       return (
         <>
-          <Cap mat={mat} />
-          <Sweep mat={mat} side={-1} depth={1.1} />
+          <Scalp mat={mat} side={-1} />
           <Curtain mat={mat} len={0.18} y={-0.05} open={1.65} bottom={0.315} />
           <mesh material={mat} position={[0, -0.03, -0.33]} scale={[1.1, 1, 0.9]}>
             <sphereGeometry args={[0.125, 20, 16]} />
@@ -325,23 +351,21 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     case 'long':
       return (
         <>
-          <Cap mat={mat} />
-          <Sweep mat={mat} side={1} />
+          <Scalp mat={mat} side={1} />
           <Curtain mat={mat} len={0.66} y={-0.28} bottom={0.275} open={0.9} />
           {[-1, 1].map((side) => (
-            <Lock key={side} mat={mat} r0={0.068} r1={0.04} pts={[[side * 0.27, 0.1, 0.05], [side * 0.3, -0.1, 0.08], [side * 0.31, -0.28, 0.1], [side * 0.26, -0.54, 0.15]]} />
+            <Lock key={side} mat={mat} r0={0.068} r1={0.04} pts={[[side * 0.25, 0.09, 0.04], [side * 0.3, -0.1, 0.08], [side * 0.31, -0.28, 0.1], [side * 0.26, -0.54, 0.15]]} />
           ))}
         </>
       )
     case 'waves':
       return (
         <>
-          <Cap mat={mat} />
-          <Sweep mat={mat} side={-1} />
+          <Scalp mat={mat} side={-1} />
           <Curtain mat={mat} len={0.66} y={-0.28} top={0.33} bottom={0.3} open={0.9} />
           {[-1, 1].map((side) => (
             <group key={side}>
-              <Lock mat={mat} r0={0.07} r1={0.042} pts={[[side * 0.27, 0.1, 0.05], [side * 0.3, -0.04, 0.08], [side * 0.33, -0.18, 0.12], [side * 0.27, -0.33, 0.1], [side * 0.33, -0.48, 0.15], [side * 0.28, -0.58, 0.14]]} />
+              <Lock mat={mat} r0={0.07} r1={0.042} pts={[[side * 0.25, 0.09, 0.04], [side * 0.3, -0.04, 0.08], [side * 0.33, -0.18, 0.12], [side * 0.27, -0.33, 0.1], [side * 0.33, -0.48, 0.15], [side * 0.28, -0.58, 0.14]]} />
               <Lock mat={mat} r0={0.04} r1={0.032} pts={[[side * 0.23, -0.1, 0.19], [side * 0.28, -0.26, 0.2], [side * 0.22, -0.4, 0.2], [side * 0.27, -0.52, 0.21]]} />
             </group>
           ))}
@@ -350,19 +374,17 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     case 'bob':
       return (
         <>
-          <Cap mat={mat} />
-          <Sweep mat={mat} side={1} />
+          <Scalp mat={mat} side={1} />
           <Curtain mat={mat} len={0.34} y={-0.12} top={0.33} bottom={0.3} open={0.82} />
           {[-1, 1].map((side) => (
-            <Lock key={side} mat={mat} r0={0.07} r1={0.045} pts={[[side * 0.27, 0.1, 0.05], [side * 0.29, -0.03, 0.08], [side * 0.3, -0.13, 0.12], [side * 0.26, -0.27, 0.15]]} />
+            <Lock key={side} mat={mat} r0={0.07} r1={0.045} pts={[[side * 0.25, 0.09, 0.04], [side * 0.29, -0.03, 0.08], [side * 0.3, -0.13, 0.12], [side * 0.26, -0.27, 0.15]]} />
           ))}
         </>
       )
     case 'pixie':
       return (
         <>
-          <Cap mat={mat} />
-          <Sweep mat={mat} side={1} depth={1.12} />
+          <Scalp mat={mat} side={1} />
           {[-1, 1].map((side) => (
             <mesh key={side} material={mat} position={[side * 0.275, -0.01, 0.05]} rotation-z={side * 0.15}>
               <capsuleGeometry args={[0.028, 0.08, 4, 8]} />
@@ -376,8 +398,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     case 'sidebraid':
       return (
         <>
-          <Cap mat={mat} />
-          <Sweep mat={mat} side={-1} />
+          <Scalp mat={mat} side={-1} />
           <Curtain mat={mat} len={0.18} y={-0.05} open={1.65} bottom={0.315} />
           <Plait mat={mat} tie={accentMat} pts={[[0.2, -0.04, -0.22], [0.31, -0.2, -0.06], [0.29, -0.4, 0.1], [0.25, -0.58, 0.16]]} />
         </>
@@ -385,8 +406,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     case 'ponytail':
       return (
         <>
-          <Cap mat={mat} />
-          <Sweep mat={mat} side={1} />
+          <Scalp mat={mat} side={1} />
           <mesh material={accentMat} position={[0, 0.1, -0.29]} rotation-x={Math.PI / 2 - 0.5}>
             <torusGeometry args={[0.045, 0.014, 8, 16]} />
           </mesh>
@@ -411,11 +431,13 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     case 'afro':
       return (
         <>
-          <mesh material={mat} position={[0, 0.08, -0.06]}>
-            <sphereGeometry args={[0.385, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.43]} />
-          </mesh>
-          <mesh material={mat} position={[0, 0.06, -0.1]} scale={[1, 0.9, 0.85]}>
-            <sphereGeometry args={[0.36, 24, 16]} />
+          <Scalp mat={mat} side={1} />
+          {/* a round puff round the sides and back, open over the face, with a rounded top */}
+          <group position={[0, 0.05, -0.03]}>
+            <Wrap radius={0.39} opening={0.85} depth={Math.PI * 0.68} mat={mat} />
+          </group>
+          <mesh material={mat} position={[0, 0.02, -0.04]}>
+            <sphereGeometry args={[0.35, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.4]} />
           </mesh>
         </>
       )
@@ -454,8 +476,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     default:
       return (
         <>
-          <Cap mat={mat} />
-          {!capped && <Sweep mat={mat} side={1} depth={0.98} />}
+          {capped ? <Cap mat={mat} /> : <Scalp mat={mat} side={1} />}
           {[-1, 1].map((side) => (
             <mesh key={side} material={mat} position={[side * 0.28, -0.01, 0.06]} rotation-z={side * 0.06}>
               <capsuleGeometry args={[0.024, 0.08, 4, 8]} />

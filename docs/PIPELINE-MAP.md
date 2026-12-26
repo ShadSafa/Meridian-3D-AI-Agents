@@ -89,7 +89,7 @@ Lead and approver: **CEO**. Team: Elias (Consultancy Manager).
 | 5 | With sales | Elias (Consultancy Manager) | 3 to 5 business days | Consultancy brief check; Scope and approach brief; Proposal | none | Waits for the sales card: won goes to "Delivery", lost goes to "Not won" |
 | 6 | Delivery: Running the project | Elias (Consultancy Manager) | Ongoing | Consultancy brief check; Scope and approach brief; Proposal | Project charter (XLSX), internal; RAID log (XLSX), internal; Weekly status report (DOCX), needs approval; Change request form (DOCX), needs approval |  |
 | 7 | Closeout: Closing out the project | Elias (Consultancy Manager) | 5 business days | Consultancy brief check; Scope and approach brief; Proposal; Project charter; RAID log; Weekly status report; Change request form | Closeout and handover pack (DOCX), needs approval; Final report to the client (DOCX), needs approval |  |
-| 8 | Closed out (finished) | Elias (Consultancy Manager) |  | Everything above, finished | none |  |
+| 8 | Closed out (finished) | Elias (Consultancy Manager) |  | Everything above, finished | Testimonial or case study request (MD), needs approval |  |
 | 9 | Not won (closed) | Elias (Consultancy Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
 ## Public training & events
@@ -105,7 +105,7 @@ Lead and approver: **CEO**. Team: Leen (Public Training Program Manager), Rita (
 | 3 | Registrations: Tracking registrations | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet; Programme flyer; Invitation | Attendee list (XLSX), internal |  |
 | 4 | Logistics & delivery: Running the programme | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet; Programme flyer; Invitation; Attendee list | Attendance sheet (PDF), internal; Participant evaluation form (DOCX), needs approval |  |
 | 5 | Certificates: Issuing certificates | Rima (Certification & Exams Coordinator) | 5 business days | Cohort fact sheet; Programme flyer; Invitation; Attendee list; Attendance sheet; Participant evaluation form | Certificate of completion (PDF), needs approval |  |
-| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) | 5 business days | Cohort fact sheet; Programme flyer; Invitation; Attendee list; Attendance sheet; Participant evaluation form; Certificate of completion | Post-cohort wrap-up report (MD), internal |  |
+| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) | 5 business days | Cohort fact sheet; Programme flyer; Invitation; Attendee list; Attendance sheet; Participant evaluation form; Certificate of completion | Post-cohort wrap-up report (MD), internal; Testimonial or case study request (MD), needs approval |  |
 | 7 | Completed (finished) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | Everything above, finished | none |  |
 | 8 | Cancelled (closed) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -134,8 +134,8 @@ Lead and approver: **Sales & Marketing Director**. Team: Omar (Marketing Manager
 | - | - | - | - | - | - | - |
 | 1 | Brief: Writing the brief | Omar (Marketing Manager) | 1 to 2 business days | Handoff note from "Launch pack" (Public training & events) | Content brief (MD), internal |  |
 | 2 | Creating: Creating the content | Yara (Content Creator) | 2 to 4 business days | Content brief | Content pack (DOCX), needs approval |  |
-| 3 | Review: Reviewing the content | Omar (Marketing Manager) | 1 to 2 business days | Content brief; Content pack | none |  |
-| 4 | Scheduled: Scheduling the post | Rana (Social Media Manager) | 1 to 2 business days | Content brief; Content pack | none |  |
+| 3 | Review: Reviewing the content | Omar (Marketing Manager) | 1 to 2 business days | Content brief; Content pack | Social post approval sheet (MD), internal |  |
+| 4 | Scheduled: Scheduling the post | Rana (Social Media Manager) | 1 to 2 business days | Content brief; Content pack; Social post approval sheet | Content calendar (XLSX), internal |  |
 | 5 | Published (finished) | Omar (Marketing Manager); Yara (Content Creator); Rana (Social Media Manager) |  | Everything above, finished | none |  |
 | 6 | Dropped (closed) | Omar (Marketing Manager); Yara (Content Creator); Rana (Social Media Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -151,7 +151,7 @@ Lead and approver: **CEO**. Team: Jad (Accounting Manager).
 | 2 | Invoice sent: Following the invoice | Jad (Accounting Manager) | 7 days | Invoice | none |  |
 | 3 | Overdue: Chasing the payment | Jad (Accounting Manager) | 3 business days | Invoice | Payment reminder (MD), needs approval |  |
 | 4 | Collected (finished) | Jad (Accounting Manager) |  | Everything above, finished | Payment receipt (PDF), needs approval |  |
-| 5 | Written off (closed) | Jad (Accounting Manager) |  | The card, from any step, when it does not go ahead | none |  |
+| 5 | Written off (closed) | Jad (Accounting Manager) |  | The card, from any step, when it does not go ahead | Credit note (PDF), needs approval |  |
 
 ## Trainers & HR
 
@@ -164,8 +164,8 @@ Lead and approver: **CEO**. Team: Ramzi (HR Manager).
 | 1 | Sourced: Reviewing the candidate | Ramzi (HR Manager) | 5 business days | New card entered by a person | none |  |
 | 2 | Vetted: Vetting the candidate | Ramzi (HR Manager) | 5 business days | none | Candidate scorecard (MD), internal; Mutual non-disclosure agreement (DOCX), needs approval |  |
 | 3 | Onboarded: Onboarding | Ramzi (HR Manager) | 7 days | Candidate scorecard; Mutual non-disclosure agreement | Onboarding checklist (MD), internal; Trainer services agreement (DOCX), needs approval |  |
-| 4 | Approved for delivery: Calibrating | Ramzi (HR Manager) | 7 days | Candidate scorecard; Mutual non-disclosure agreement; Onboarding checklist; Trainer services agreement | none |  |
-| 5 | Active (finished) | Ramzi (HR Manager) |  | Everything above, finished | none |  |
+| 4 | Approved for delivery: Calibrating | Ramzi (HR Manager) | 7 days | Candidate scorecard; Mutual non-disclosure agreement; Onboarding checklist; Trainer services agreement | Trainer welcome pack (DOCX), needs approval |  |
+| 5 | Active (finished) | Ramzi (HR Manager) |  | Everything above, finished | Trainer rate card (XLSX), internal |  |
 | 6 | Not proceeding (closed) | Ramzi (HR Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
 ## R&D
@@ -179,7 +179,7 @@ Lead and approver: **CEO**. Team: Mohammed (Research and Development Manager).
 | 1 | Request: Taking the request | Mohammed (Research and Development Manager) | 2 business days | New card entered by a person | none |  |
 | 2 | Research: Researching | Mohammed (Research and Development Manager) | 3 to 5 business days | none | none |  |
 | 3 | Drafting: Drafting the material | Mohammed (Research and Development Manager) | 5 to 7 business days | none | Course outline (MD), internal |  |
-| 4 | Review: Reviewing the material | Mohammed (Research and Development Manager) | 2 to 3 business days | Course outline | none |  |
-| 5 | Released (finished) | Mohammed (Research and Development Manager) |  | Everything above, finished | none |  |
+| 4 | Review: Reviewing the material | Mohammed (Research and Development Manager) | 2 to 3 business days | Course outline | Pilot feedback form (DOCX), needs approval |  |
+| 5 | Released (finished) | Mohammed (Research and Development Manager) |  | Everything above, finished | Course release note (MD), internal |  |
 | 6 | Dropped (closed) | Mohammed (Research and Development Manager) |  | The card, from any step, when it does not go ahead | none |  |
 

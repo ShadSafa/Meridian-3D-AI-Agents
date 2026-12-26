@@ -906,6 +906,10 @@
           "kind": "wrapup-report",
           "format": "md",
           "gate": false
+        },
+        {
+          "kind": "testimonial-request",
+          "format": "md"
         }
       ],
       "Content brief": [
@@ -1087,6 +1091,58 @@
         {
           "kind": "payment-receipt",
           "format": "pdf"
+        }
+      ],
+      "Payment written off": [
+        {
+          "kind": "credit-note",
+          "format": "pdf"
+        }
+      ],
+      "Content scheduled": [
+        {
+          "kind": "content-calendar",
+          "format": "xlsx",
+          "gate": false
+        }
+      ],
+      "Content review": [
+        {
+          "kind": "post-approval-sheet",
+          "format": "md",
+          "gate": false
+        }
+      ],
+      "Candidate calibrated": [
+        {
+          "kind": "trainer-welcome-pack",
+          "format": "docx"
+        }
+      ],
+      "Candidate active": [
+        {
+          "kind": "rate-card",
+          "format": "xlsx",
+          "gate": false
+        }
+      ],
+      "R&D review": [
+        {
+          "kind": "pilot-feedback-form",
+          "format": "docx"
+        }
+      ],
+      "R&D released": [
+        {
+          "kind": "release-note",
+          "format": "md",
+          "gate": false
+        }
+      ],
+      "Consultancy done": [
+        {
+          "kind": "testimonial-request",
+          "format": "md"
         }
       ]
     }
@@ -4582,6 +4638,638 @@
           "heading": "How to register",
           "fixed": true,
           "fallback": "Contact {owner} at {brand} to reserve a seat. Places are limited."
+        }
+      ]
+    },
+    "credit-note": {
+      "label": "Credit note",
+      "title": "Credit Note",
+      "formats": [
+        "pdf",
+        "docx"
+      ],
+      "pipelines": [
+        "finance",
+        "accounts",
+        "consultancy-sales",
+        "enrollments",
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Credit note details",
+          "fixed": true,
+          "fallback": "Credit note reference: {reference}. Date: {date}. Issued by: {brand}. Original invoice reference: to be confirmed."
+        },
+        {
+          "heading": "Credit to",
+          "fixed": true,
+          "fallback": "{company}. Attention: {contact}. Country: {country}."
+        },
+        {
+          "heading": "Reason and amount",
+          "fixed": true,
+          "fallback": "This credit note reduces the amount owed on the invoice above.",
+          "table": {
+            "head": [
+              "Description",
+              "Amount"
+            ],
+            "rows": [
+              [
+                "{title}: credit",
+                "To be confirmed"
+              ],
+              [
+                "Taxes",
+                "To be confirmed"
+              ],
+              [
+                "Total credited",
+                "To be confirmed"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Reason for the credit",
+          "fixed": true,
+          "fallback": "State the reason, for example a cancellation, a discount agreed or an invoicing error: to be confirmed."
+        },
+        {
+          "heading": "Approval",
+          "fixed": true,
+          "fallback": "A credit note needs approval from the Sales & Marketing Director before it is sent. Approved by: ____________. Date: ____________."
+        }
+      ]
+    },
+    "final-notice": {
+      "label": "Final payment notice",
+      "title": "Final Payment Notice",
+      "formats": [
+        "docx",
+        "pdf",
+        "md"
+      ],
+      "pipelines": [
+        "finance"
+      ],
+      "sections": [
+        {
+          "heading": "Invoice",
+          "fixed": true,
+          "fallback": "Invoice for {company}: {title}, {value}. Reference: {reference}. Issued by {brand}."
+        },
+        {
+          "heading": "Notice",
+          "fallback": "This invoice is still unpaid after our earlier reminders. Please arrange payment now, or contact us if there is a problem.",
+          "hint": "two calm, firm sentences: payment is still outstanding after earlier reminders; no threats, no legal claims"
+        },
+        {
+          "heading": "How to pay",
+          "fixed": true,
+          "fallback": "Payment details are as on the invoice. Please quote the invoice reference."
+        },
+        {
+          "heading": "What happens next",
+          "fallback": "If we do not hear from you by the date below, we will have to review the account with our management. To be confirmed.",
+          "hint": "a clear date to reply by and the next step, without legal threats"
+        },
+        {
+          "heading": "Contact",
+          "fixed": true,
+          "fallback": "Please reply to {owner} at {brand}. If you have already paid, please send the payment date and we will update our records."
+        }
+      ]
+    },
+    "meeting-minutes": {
+      "label": "Meeting minutes",
+      "title": "Meeting Minutes",
+      "formats": [
+        "docx",
+        "pdf",
+        "md"
+      ],
+      "pipelines": [
+        "accounts",
+        "consultancy-sales",
+        "consultancy",
+        "events",
+        "proposals"
+      ],
+      "sections": [
+        {
+          "heading": "Meeting",
+          "fixed": true,
+          "fallback": "Client: {company}. Subject: {title}. Date: {date}. Led by: {owner}. Attendees: {contact} and to be confirmed."
+        },
+        {
+          "heading": "Discussion",
+          "fallback": "To be confirmed.",
+          "hint": "the main points discussed, from the facts only"
+        },
+        {
+          "heading": "Decisions",
+          "fixed": true,
+          "fallback": "Decisions made in the meeting: ____________."
+        },
+        {
+          "heading": "Actions",
+          "fixed": true,
+          "fallback": "Who does what by when.",
+          "table": {
+            "head": [
+              "Action",
+              "Owner",
+              "Due date"
+            ],
+            "rows": [
+              [
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                ""
+              ],
+              [
+                "",
+                "",
+                ""
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Next meeting",
+          "fixed": true,
+          "fallback": "Date and agenda: to be confirmed."
+        }
+      ]
+    },
+    "meeting-follow-up": {
+      "label": "Follow-up email after a meeting",
+      "title": "Follow-up Email",
+      "formats": [
+        "md",
+        "docx"
+      ],
+      "pipelines": [
+        "accounts",
+        "consultancy-sales",
+        "consultancy",
+        "events",
+        "leads",
+        "proposals"
+      ],
+      "sections": [
+        {
+          "heading": "Thank you",
+          "fallback": "Thank you for your time today. It was a useful conversation about \"{title}\".",
+          "hint": "one warm sentence thanking {contact} for the meeting"
+        },
+        {
+          "heading": "What we agreed",
+          "fallback": "To be confirmed.",
+          "hint": "the agreed points, from the facts only"
+        },
+        {
+          "heading": "Next steps",
+          "fallback": "We will confirm the next steps shortly. To be confirmed.",
+          "hint": "the next step, who does it and a date"
+        },
+        {
+          "heading": "Sign-off",
+          "fixed": true,
+          "fallback": "Kind regards, {owner}, {brand}."
+        }
+      ]
+    },
+    "content-calendar": {
+      "label": "Content calendar",
+      "title": "Content Calendar",
+      "formats": [
+        "xlsx",
+        "pdf",
+        "docx"
+      ],
+      "pipelines": [
+        "content"
+      ],
+      "sections": [
+        {
+          "heading": "Month and focus",
+          "fixed": true,
+          "fallback": "Brand: {brand}. Theme: {title}. Month: to be confirmed."
+        },
+        {
+          "heading": "Posting plan",
+          "fixed": true,
+          "fallback": "One row per post.",
+          "table": {
+            "head": [
+              "Date",
+              "Platform",
+              "Topic",
+              "Format",
+              "Owner",
+              "Status"
+            ],
+            "rows": [
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "Planned"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "Planned"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "Planned"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "Planned"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "Planned"
+              ],
+              [
+                "",
+                "",
+                "",
+                "",
+                "",
+                "Planned"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Notes",
+          "fixed": true,
+          "fallback": "Key dates, events or campaigns to plan around: ____________."
+        }
+      ]
+    },
+    "post-approval-sheet": {
+      "label": "Social post approval sheet",
+      "title": "Social Post Approval Sheet",
+      "formats": [
+        "docx",
+        "pdf",
+        "md"
+      ],
+      "pipelines": [
+        "content"
+      ],
+      "sections": [
+        {
+          "heading": "Post",
+          "fixed": true,
+          "fallback": "Brand: {brand}. Topic: {title}. Prepared by: {owner}. Date: {date}."
+        },
+        {
+          "heading": "Platform and date",
+          "fixed": true,
+          "fallback": "Platform, planned date and time: to be confirmed."
+        },
+        {
+          "heading": "Final text",
+          "fixed": true,
+          "fallback": "Paste the final copy and note the image or video here: ____________."
+        },
+        {
+          "heading": "Checks",
+          "fixed": true,
+          "fallback": "Tick each check before approval.",
+          "table": {
+            "head": [
+              "Check",
+              "Done"
+            ],
+            "rows": [
+              [
+                "Facts and numbers are correct",
+                ""
+              ],
+              [
+                "No client name or data is shown without permission",
+                ""
+              ],
+              [
+                "Tone matches the brand voice",
+                ""
+              ],
+              [
+                "Links and hashtags work",
+                ""
+              ],
+              [
+                "Spelling and grammar checked",
+                ""
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Approval",
+          "fixed": true,
+          "fallback": "Approved by: ____________. Date: ____________. Nothing is posted until it is approved."
+        }
+      ]
+    },
+    "trainer-welcome-pack": {
+      "label": "Trainer welcome pack",
+      "title": "Trainer Welcome Pack",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "trainers"
+      ],
+      "sections": [
+        {
+          "heading": "Welcome",
+          "fixed": true,
+          "fallback": "Welcome to {brand}, {company}. We are glad to have you in our trainer community. This pack tells you how we work."
+        },
+        {
+          "heading": "How assignments work",
+          "fixed": true,
+          "fallback": "We contact you with the programme, client, date, place and hours. You confirm in writing. Then the programme manager shares the content and the facilitation guide."
+        },
+        {
+          "heading": "Our standards",
+          "fixed": true,
+          "fallback": "Prepare well, start and finish on time, use the approved materials, keep client and participant information private, and treat everyone with respect."
+        },
+        {
+          "heading": "Getting paid",
+          "fixed": true,
+          "fallback": "Send your invoice and the signed attendance sheet after each assignment. Payment follows the terms in your trainer agreement (to be confirmed)."
+        },
+        {
+          "heading": "Your main contact",
+          "fixed": true,
+          "fallback": "Your contact is {owner} at {brand}. Reach out early if anything is unclear or an assignment needs to change."
+        }
+      ]
+    },
+    "rate-card": {
+      "label": "Trainer rate card",
+      "title": "Trainer Rate Card",
+      "formats": [
+        "xlsx",
+        "pdf",
+        "docx"
+      ],
+      "pipelines": [
+        "trainers"
+      ],
+      "sections": [
+        {
+          "heading": "Trainer",
+          "fixed": true,
+          "fallback": "Trainer: {company}. Date: {date}. Agreed by: {owner}."
+        },
+        {
+          "heading": "Rates",
+          "fixed": true,
+          "fallback": "Fill in the agreed rates. Amounts are not set automatically.",
+          "table": {
+            "head": [
+              "Programme type",
+              "Unit",
+              "Rate",
+              "Currency",
+              "Notes"
+            ],
+            "rows": [
+              [
+                "Public programme",
+                "Per day",
+                "To be confirmed",
+                "",
+                ""
+              ],
+              [
+                "Corporate programme",
+                "Per day",
+                "To be confirmed",
+                "",
+                ""
+              ],
+              [
+                "Online session",
+                "Per hour",
+                "To be confirmed",
+                "",
+                ""
+              ],
+              [
+                "Preparation or content work",
+                "Per day",
+                "To be confirmed",
+                "",
+                ""
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Terms",
+          "fixed": true,
+          "fallback": "Travel, accommodation and cancellation terms follow the trainer agreement (to be confirmed)."
+        }
+      ]
+    },
+    "pilot-feedback-form": {
+      "label": "Pilot feedback form",
+      "title": "Pilot Feedback Form",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "rnd"
+      ],
+      "sections": [
+        {
+          "heading": "About this pilot",
+          "fixed": true,
+          "fallback": "Course: {title}. Thank you for trying this new course. Your feedback decides what changes before release. Name is optional."
+        },
+        {
+          "heading": "Rate the course",
+          "fixed": true,
+          "fallback": "Rate each item from 1 (poor) to 5 (excellent).",
+          "table": {
+            "head": [
+              "Item",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "rows": [
+              [
+                "The objectives were clear",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "The content matched the objectives",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "The exercises worked in practice",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "The timing was realistic",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "I could apply this at work",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "What worked well?",
+          "fixed": true,
+          "fallback": "________________________________________________"
+        },
+        {
+          "heading": "What was confusing or missing?",
+          "fixed": true,
+          "fallback": "________________________________________________"
+        },
+        {
+          "heading": "What would you change before release?",
+          "fixed": true,
+          "fallback": "________________________________________________"
+        }
+      ]
+    },
+    "release-note": {
+      "label": "Course release note",
+      "title": "Course Release Note",
+      "formats": [
+        "md",
+        "docx"
+      ],
+      "pipelines": [
+        "rnd"
+      ],
+      "sections": [
+        {
+          "heading": "Release",
+          "fixed": true,
+          "fallback": "Course: {title}. Released: {date}. Released by: {owner}."
+        },
+        {
+          "heading": "What is new",
+          "fallback": "To be confirmed.",
+          "hint": "what this course covers and who it is for, from the facts only"
+        },
+        {
+          "heading": "Changes since the pilot",
+          "fallback": "To be confirmed.",
+          "hint": "what changed after the pilot feedback"
+        },
+        {
+          "heading": "Materials and owner",
+          "fixed": true,
+          "fallback": "Where the facilitation guide and materials are kept, and who owns updates: to be confirmed."
+        },
+        {
+          "heading": "Who to tell",
+          "fixed": true,
+          "fallback": "Share with sales, the programme managers and trainers so it can be offered to clients."
+        }
+      ]
+    },
+    "testimonial-request": {
+      "label": "Testimonial or case study request",
+      "title": "Testimonial Request",
+      "formats": [
+        "md",
+        "docx"
+      ],
+      "pipelines": [
+        "events",
+        "consultancy",
+        "accounts",
+        "consultancy-sales"
+      ],
+      "sections": [
+        {
+          "heading": "Thank you",
+          "fallback": "Thank you for working with {brand} on \"{title}\". It was a pleasure to support {company}.",
+          "hint": "one warm sentence thanking {contact}"
+        },
+        {
+          "heading": "The request",
+          "fallback": "We would be grateful if you could share a short testimonial, two or three sentences, about your experience. With your permission we could also write a short case study.",
+          "hint": "a polite, short request for a testimonial and, with permission, a case study"
+        },
+        {
+          "heading": "What we would use",
+          "fixed": true,
+          "fallback": "We would use your words on our website and in proposals only with your written approval of the exact text and of how your company is named."
+        },
+        {
+          "heading": "How to reply",
+          "fixed": true,
+          "fallback": "Simply reply to {owner} at {brand}. Thank you."
         }
       ]
     }

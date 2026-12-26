@@ -206,3 +206,7 @@ Drafted starting points, always for review: **Training services agreement** (Tra
 ## Delivery templates (Tier 2)
 
 **Attendance sheet** (internal) and **Participant evaluation form** (Programme delivery), **Joining instructions** (Seat enrolled), **Payment receipt** (Payment collected), **Weekly status report** and **Change request form** (Consultancy delivery), **Final report to the client** (Consultancy sign-off), and a **Programme flyer** plus the built-in **Invitation** (Launch pack). Forms and tables are fixed; the narrative ones (status report, final report, flyer) are written by the AI from the card's facts only, with "To be confirmed" where a fact is missing. Attendance sheets and evaluation forms are one blank form per programme, not one per attendee.
+
+## Extra templates (Tier 3)
+
+Made automatically: **Credit note** (Payment written off), **Content calendar** and **Social post approval sheet** (Content scheduled, Content review; internal), **Trainer welcome pack** (Candidate calibrated), **Trainer rate card** (Candidate active; internal), **Pilot feedback form** (R&D review), **Course release note** (R&D released; internal), **Testimonial or case study request** (Wrap-up, Consultancy done). Available from a card's new-document menu but not made automatically: **Final payment notice** (Finance), **Meeting minutes** and **Follow-up email after a meeting** (sales, consultancy, events, proposals). The credit note, rate card and calendar leave amounts and dates blank for you to fill in.

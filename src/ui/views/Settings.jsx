@@ -16,7 +16,7 @@ import AiUsageCard from '../AiUsageCard'
 import SkillManager from '../SkillManager'
 import { session } from '../../session'
 import { Choice, Swatches } from '../controls'
-import { DECOR, DEFAULT_OFFICE, FLOORS, LIGHTS, SEASONS, WALLS, officeOf } from '../../officeLook'
+import { DECOR, DEFAULT_OFFICE, FLOORS, LIGHTS, QUALITY, SEASONS, WALLS, officeOf } from '../../officeLook'
 import Icon from '../Icon'
 
 const ACCENTS = ['#F26B3A', '#2F6FEB', '#1FA971', '#7B61FF', '#E5484D', '#0EA5E9', '#2A2A2E']
@@ -53,6 +53,7 @@ function OfficeLookCard() {
         </button>
       </div>
       <div className="form-grid">
+        {row('Picture quality', <Choice options={QUALITY} value={o.quality} onChange={(quality) => set({ quality })} />)}
         {row('Floor', <Choice options={FLOORS} value={o.floor} onChange={(floor) => set({ floor })} />)}
         {row('Walls', <Choice options={WALLS.map(([k, l]) => [k, l])} value={o.wall} onChange={(wall) => set({ wall })} />)}
         {row('Lighting', <Choice options={LIGHTS} value={o.light} onChange={(light) => set({ light })} />)}

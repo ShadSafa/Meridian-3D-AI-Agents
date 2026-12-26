@@ -16,9 +16,12 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "docx": "^9.16.2",
     "exceljs": "^4.4.0",
     "jspdf": "^4.2.1",
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
     "pptxgenjs": "^4.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

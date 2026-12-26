@@ -164,7 +164,8 @@ function WoodFloor({ floor }) {
   return (
     <mesh rotation-x={-Math.PI / 2} position-y={0.001} receiveShadow>
       <planeGeometry args={[W, D]} />
-      <meshStandardMaterial map={texture} roughness={spec.roughness} metalness={0.02} />
+      {/* The board joints and grain read as a faint relief, and a thin gloss catches the window light. */}
+      <meshPhysicalMaterial map={texture} bumpMap={texture} bumpScale={spec.tones ? 1.1 : 0.5} roughness={spec.roughness} metalness={0.02} clearcoat={spec.tones ? 0.28 : 0} clearcoatRoughness={0.45} />
     </mesh>
   )
 }

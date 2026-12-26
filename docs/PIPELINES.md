@@ -182,3 +182,7 @@ Every step of every pipeline now has a time limit (`sla`), so the CEO's stall wa
 Besides the hijab, a rep can wear a **ghutra** (white, or any colour picked in the cloth colour swatches) or a **red shemagh** (red and white check), both held by the black double ring (agal), with the cloth falling past the ears to the shoulders. Choose them under Hair in the character studio; "Gulf traditional" is a quick look (thobe, ghutra, beard). Ears and hair are hidden under a cover. Code: `Ghutra` in `src/scene/Chibi.jsx`, `COVERS` in `src/data/lookOptions.js`.
 
 Each rep has a **Gender** (Profile tab: Not set, Male, Female), set by you and never guessed. It narrows the look choices: a ghutra, shemagh, thobe and facial hair for men; a hijab and abaya for women; Randomize respects it. A packs's roster can also carry `"gender"` per rep.
+
+## Picture quality
+
+Settings > Office look > **Picture quality**: **High** (default) adds soft contact shadows where things meet (ambient occlusion), a faint glow on very bright lights and colour grading with a light vignette; **Standard** skips them and is lighter on the graphics card. Wooden floors also show their board joints as a faint relief with a thin gloss. Code: `src/scene/Effects.jsx` (`@react-three/postprocessing`, `n8ao`), `QUALITY` in `src/officeLook.js`.

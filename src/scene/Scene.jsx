@@ -5,6 +5,7 @@ import { useStore } from '../store'
 import { LIGHT_LEVELS, officeOf } from '../officeLook'
 import CameraRig from './CameraRig'
 import Character from './Character'
+import Effects from './Effects'
 import Head from './Head'
 import Nova from './Nova'
 import Office from './Office'
@@ -19,7 +20,8 @@ function Team() {
 }
 
 export default function Scene() {
-  const L = LIGHT_LEVELS[officeOf({ office: useStore((s) => s.settings.office) }).light]
+  const look = officeOf({ office: useStore((s) => s.settings.office) })
+  const L = LIGHT_LEVELS[look.light]
   return (
     <>
       <ambientLight intensity={L.ambient} />
@@ -51,6 +53,7 @@ export default function Scene() {
       <Head />
       <Nova />
       <CameraRig />
+      {look.quality === 'high' && <Effects />}
     </>
   )
 }

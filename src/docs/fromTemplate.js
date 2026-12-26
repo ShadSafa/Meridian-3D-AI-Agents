@@ -118,6 +118,32 @@ const kindOfSection = (sec) => {
   if (sec.bullets?.length && !sec.paragraphs?.length) return 'cards'
   return 'text'
 }
+// "Objectives" and "Outline" sections (bullets only) go on the blue course page, the two side by side when they follow
+// each other. Their title is the topic named before the last dash ("Topic 1: Leadership - Outline" -> "Topic 1: Leadership").
+const LIST = /^(.*?)[\s:–—-]*\b(objectives?|outline)\s*$/i
+function mergeLists(sections) {
+  const out = []
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i]
+    const m = !sec.course && !sec.table && !sec.paragraphs?.length && sec.bullets?.length ? sec.heading.match(LIST) : null
+    if (!m) {
+      out.push(sec)
+      continue
+    }
+    const course = { title: m[1].trim() || sec.heading, objectives: [], outlines: [] }
+    const put = (x, mm) => (/^objective/i.test(mm[2]) ? course.objectives : course.outlines).push(...x.bullets)
+    put(sec, m)
+    const nx = sections[i + 1]
+    const mn = nx && !nx.course && !nx.table && !nx.paragraphs?.length && nx.bullets?.length ? nx.heading.match(LIST) : null
+    if (mn && /^objective/i.test(mn[2]) !== /^objective/i.test(m[2]) && mn[1].trim().toLowerCase() === m[1].trim().toLowerCase()) {
+      put(nx, mn)
+      i++
+    }
+    if (!m[1].trim()) course.title = course.objectives.length && course.outlines.length ? 'Objectives and Outline' : sec.heading
+    out.push({ heading: course.title, course })
+  }
+  return out
+}
 const chunks = (list, n) => (list.length ? Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n)) : [[]])
 const lines = (items, mark = '') => items.map((x) => `${mark}${x}`).join('\n')
 
@@ -128,6 +154,9 @@ function dropUnused(xml, group, count) {
     return n && Number(n) > count ? '' : block
   })
 }
+
+// The course page's Objectives or Outline card is taken out when that list is empty.
+const dropCourse = (xml, part, count) => (count ? xml : xml.replace(/<p:sp>[\s\S]*?<\/p:sp>/g, (b) => (b.includes(`name="course-${part}-`) ? '' : b)))
 
 // A table slide: the row that holds {{cell_N}} is repeated for every row; columns past the table's width are removed.
 function fillTable(xml, table) {
@@ -167,7 +196,6 @@ async function fillPptx(zip, spec, vars) {
     const rel = presRels.match(new RegExp(`<Relationship\\b[^>]*Id="${rid}"[^>]*/>`))?.[0]
     return { tag, rid, path: `ppt/${rel?.match(/Target="([^"]+)"/)?.[1]}` }
   }).filter((x) => zip.file(x.path))
-  const sections = spec.sections ?? []
   let nextNum = Math.max(...slidePaths.map(numOf)) + 1
   let nextId = Math.max(...idList.map((t) => Number(t.match(/\bid="(\d+)"/)?.[1] ?? 0)), 255) + 1
   let rels = presRels
@@ -179,6 +207,7 @@ async function fillPptx(zip, spec, vars) {
     entries.push({ ...o, xml, kind })
     if (kind && !model[kind]) model[kind] = entries[entries.length - 1]
   }
+  const sections = model.course ? mergeLists(spec.sections ?? []) : spec.sections ?? []
   const firstBody = entries.findIndex((e) => e.kind)
   const finalTags = []
   const addSlide = async (entry, xml, extra = {}) => {
@@ -212,7 +241,7 @@ async function fillPptx(zip, spec, vars) {
     else if (kind === 'course') {
       const c = sec.course
       const meta = [c.category, c.days ? `${c.days} day${c.days === 1 ? '' : 's'}${c.hours ? ` · ${c.hours} hours` : ''}` : ''].filter(Boolean).join('   ·   ')
-      made.push({ kind, vars: { ...vars, ...base, course_title: c.title, course_meta: meta, course_intro: c.introduction ?? '', course_objectives: lines(c.objectives ?? [], '– '), course_outline: lines(c.outlines ?? [], '– ') }, tweak: (x) => x })
+      made.push({ kind, vars: { ...vars, ...base, course_title: c.title, course_meta: meta, course_intro: c.introduction ?? '', course_objectives: lines(c.objectives ?? [], '– '), course_outline: lines(c.outlines ?? [], '– ') }, tweak: (x) => dropCourse(dropCourse(x, 'obj', c.objectives?.length), 'out', c.outlines?.length) })
     } else if (kind === 'trainers')
       chunks(sec.trainers, 3).forEach((g, n) => {
         const v = { ...vars, ...base, section_title: title(n) }

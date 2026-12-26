@@ -87,11 +87,11 @@ async function build() {
   logoAt(course, 10.8, 0.62, 1.9)
   rule(course, 0.82, 1.35, 2.6)
   box(course, '{{course_meta}}', { x: 0.82, y: 1.45, w: 11.5, h: 0.3, bold: true, fontSize: 11, color: GOLD, ...H })
-  box(course, '{{course_intro}}', { x: 0.82, y: 1.9, w: 11.8, h: 1.25, valign: 'top', fontSize: 12, color: 'FFFFFF', fit: 'shrink', ...B })
-  for (const [x, w, head, tok] of [[0.82, 4.75, 'Objectives', 'course_objectives'], [5.8, 6.9, 'Outline', 'course_outline']]) {
-    course.addShape('roundRect', { x, y: 3.3, w, h: 3.65, fill: { color: CARD }, line: { color: GOLD, width: 1 }, rectRadius: 0.06 })
-    box(course, head, { x: x + 0.2, y: 3.42, w: w - 0.4, h: 0.3, bold: true, fontSize: 14, color: GOLD, ...H })
-    box(course, `{{${tok}}}`, { x: x + 0.2, y: 3.8, w: w - 0.4, h: 3.0, valign: 'top', fontSize: 11, color: 'FFFFFF', fit: 'shrink', paraSpaceAfter: 3, ...B })
+  box(course, '{{course_intro}}', { x: 0.82, y: 1.9, w: 11.8, h: 0.75, valign: 'top', fontSize: 12, color: 'FFFFFF', fit: 'shrink', ...B })
+  for (const [x, w, head, tok, nm] of [[0.82, 4.75, 'Objectives', 'course_objectives', 'obj'], [5.8, 6.9, 'Outline', 'course_outline', 'out']]) {
+    course.addShape('roundRect', { x, y: 2.8, w, h: 4.15, fill: { color: CARD }, line: { color: GOLD, width: 1 }, rectRadius: 0.06, objectName: `course-${nm}-card` })
+    box(course, head, { x: x + 0.2, y: 2.92, w: w - 0.4, h: 0.3, bold: true, fontSize: 15, color: GOLD, objectName: `course-${nm}-head`, ...H })
+    box(course, `{{${tok}}}`, { x: x + 0.2, y: 3.35, w: w - 0.4, h: 3.45, valign: 'top', fontSize: 14, color: 'FFFFFF', fit: 'shrink', paraSpaceAfter: 3, objectName: `course-${nm}-list`, ...B })
   }
   note(course, FOOT)
 

@@ -164,7 +164,9 @@ test('the proposal deck makes a slide of the right kind for cards, a course, tra
     ...sample,
     sections: [
       { heading: 'Summary', paragraphs: ['A short summary.'] },
-      { heading: 'Outline', bullets: ['One', 'Two', 'Three'] },
+      { heading: 'Key points', bullets: ['One', 'Two', 'Three'] },
+      { heading: 'Topic 2 - Objectives', bullets: ['Aim high'] },
+      { heading: 'Topic 2 - Outline', bullets: ['Part A', 'Part B'] },
       { heading: 'Topic 1', course: { title: 'Leadership Essentials', days: 2, introduction: 'An intro.', objectives: ['Lead well'], outlines: ['Basics', 'Practice'] } },
       { heading: 'Trainers', trainers: [{ name: 'Rania Chehayeb', role: 'Trainer', photo }, { name: 'Ahmed Rashad' }, { name: 'Feras Banna' }, { name: 'Fourth Person' }] },
       { heading: 'Timeline', milestones: [{ label: 'Kick-off', date: '10 Jan' }, { label: 'Workshop', date: '20 Jan' }] },
@@ -175,14 +177,16 @@ test('the proposal deck makes a slide of the right kind for cards, a course, tra
   const z = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('proposal.pptx', STARTERS)), 'pptx', spec))
   const slides = Object.keys(z.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))
   // cover, summary, cards, course, two trainer slides, timeline, fees, table, closing
-  assert.equal(slides.length, 10)
+  assert.equal(slides.length, 11) // Topic 2's objectives and outline share one blue page
   const xmls = await Promise.all(slides.map((n) => z.file(n).async('string')))
   const all = xmls.join('').replace(/<[^>]+>/g, ' ')
   for (const word of ['Leadership Essentials', 'Lead well', 'Rania Chehayeb', 'Fourth Person', 'RC', 'Kick-off', '$40,000', 'Per attendee', 'Sales', 'Trainers (continued)']) assert.ok(all.includes(word), `${word} is missing`)
   assert.doesNotMatch(all, /\{\{/)
   for (const x of xmls) assert.ok(balanced(x))
   // three cards for three bullets; a trainer without a photo has no picture; the table has only its two columns
-  const cards = xmls.find((x) => x.includes('Outline') && x.includes('card-1'))
+  const blue = xmls.find((x) => x.includes('Part B'))
+  assert.ok(blue.includes('Aim high') && blue.includes('Topic 2'))
+  const cards = xmls.find((x) => x.includes('card-1') && x.includes('Three'))
   assert.ok(cards.includes('card-3') && !cards.includes('card-4'))
   const second = xmls.find((x) => x.includes('Fourth Person'))
   assert.ok(!second.includes('trainer-2-name'))

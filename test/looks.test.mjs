@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ACCESSORIES, BEARDS, DESK_ITEMS, EXTRAS, HAIR_STYLES, LOOK_PRESETS, OUTFITS, randomLook } from '../src/data/lookOptions.js'
+import { ACCESSORIES, BEARDS, DESK_ITEMS, EXTRAS, HAIR_STYLES, LOOK_PRESETS, forGender, OUTFITS, randomLook } from '../src/data/lookOptions.js'
 
 const has = (list, k) => list.some(([key]) => key === k)
 
@@ -22,4 +22,15 @@ test('a random look is always valid and never gives a hijab a beard', () => {
     for (const e of l.extras) assert.ok(has(EXTRAS, e))
   }
   assert.ok(has(DESK_ITEMS, ''))
+})
+
+
+test('gender narrows the look choices and never hides them when it is not set', () => {
+  const keys = (l) => l.map(([k]) => k)
+  assert.ok(keys(forGender(HAIR_STYLES, 'male')).includes('ghutra'))
+  assert.ok(!keys(forGender(HAIR_STYLES, 'male')).includes('hijab'))
+  assert.ok(keys(forGender(HAIR_STYLES, 'female')).includes('hijab'))
+  assert.ok(!keys(forGender(HAIR_STYLES, 'female')).includes('ghutra'))
+  assert.ok(!keys(forGender(OUTFITS, 'female')).includes('thobe'))
+  assert.equal(forGender(HAIR_STYLES, '').length, HAIR_STYLES.length)
 })

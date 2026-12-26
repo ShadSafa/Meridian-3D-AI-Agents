@@ -14,6 +14,7 @@ export function makeMember(partial = {}) {
     name,
     role: partial.role ?? PACK.defaultRole ?? 'Team member',
     color: partial.color ?? SHIRT_COLORS[counter % SHIRT_COLORS.length],
+    gender: partial.gender ?? '',
     skin: partial.skin ?? SKIN_TONES[2],
     hair: partial.hair ?? 'short',
     hairColor: partial.hairColor ?? HAIR_COLORS[1],

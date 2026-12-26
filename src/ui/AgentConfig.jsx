@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TONES, newKpi, presetFor, sourcesFor } from '../agentCfg'
-import { ACCESSORIES, BEARDS, DESK_ITEMS, EXTRAS, HAIR_COLORS, HAIR_STYLES, LOOK_PRESETS, OUTFITS, SHIRT_COLORS, SKIN_TONES, randomLook } from '../data/looks'
+import { ACCESSORIES, BEARDS, DESK_ITEMS, EXTRAS, GENDERS, HAIR_COLORS, HAIR_STYLES, forGender, LOOK_PRESETS, OUTFITS, SHIRT_COLORS, SKIN_TONES, randomLook } from '../data/looks'
 import { PACK, cap } from '../pack'
 import { closeConfig, findMember, getState, saveAgentOverride, setState, toast, useStore } from '../store'
 import { fmtMetric } from '../lib/stats'
@@ -246,6 +246,13 @@ function AgentConfigForm({ config }) {
               )}
               {isMember && (
                 <div className="field span-all">
+                  <span>Gender</span>
+                  <Choice options={GENDERS} value={draft.gender ?? ''} onChange={set('gender')} />
+                  <small className="muted">Set by you. It narrows the look choices (for example a ghutra or beard for men, a hijab or abaya for women).</small>
+                </div>
+              )}
+              {isMember && (
+                <div className="field span-all">
                   <span>Desk activity</span>
                   {demo ? (
                     <Choice
@@ -277,7 +284,7 @@ function AgentConfigForm({ config }) {
                       {label}
                     </button>
                   ))}
-                  <button type="button" className="btn ghost" onClick={() => applyLook(randomLook())}>
+                  <button type="button" className="btn ghost" onClick={() => applyLook(randomLook(look.gender))}>
                     <Icon name="sparkle" size={14} /> Randomize
                   </button>
                 </div>
@@ -300,7 +307,7 @@ function AgentConfigForm({ config }) {
               </div>
               <div className="field">
                 <span>Hair</span>
-                <Choice options={HAIR_STYLES} value={look.hair} onChange={setLookKey('hair')} />
+                <Choice options={forGender(HAIR_STYLES, look.gender)} value={look.hair} onChange={setLookKey('hair')} />
               </div>
               <div className="look-row">
                 <div className="field">
@@ -339,7 +346,7 @@ function AgentConfigForm({ config }) {
               </div>
               <div className="field">
                 <span>Outfit</span>
-                <Choice options={OUTFITS} value={look.outfit} onChange={setLookKey('outfit')} />
+                <Choice options={forGender(OUTFITS, look.gender)} value={look.outfit} onChange={setLookKey('outfit')} />
               </div>
               <div className="field">
                 <span>Accessory</span>
@@ -348,7 +355,7 @@ function AgentConfigForm({ config }) {
               {look.hair !== 'hijab' && (
                 <div className="field">
                   <span>Facial hair</span>
-                  <Choice options={BEARDS} value={look.beard ?? ''} onChange={setLookKey('beard')} />
+                  <Choice options={forGender(BEARDS, look.gender)} value={look.beard ?? ''} onChange={setLookKey('beard')} />
                 </div>
               )}
               <div className="field">

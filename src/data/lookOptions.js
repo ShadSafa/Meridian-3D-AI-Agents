@@ -22,6 +22,15 @@ export const BEARDS = [
   ['goatee', 'Goatee'],
   ['beard', 'Full beard'],
 ]
+// Gender is set by you per rep (never guessed). It only narrows the look choices: a rep with no gender set sees everything.
+export const GENDERS = [
+  ['', 'Not set'],
+  ['male', 'Male'],
+  ['female', 'Female'],
+]
+const MALE_ONLY = new Set(['ghutra', 'shemagh', 'thobe', 'moustache', 'goatee', 'beard'])
+const FEMALE_ONLY = new Set(['hijab', 'abaya'])
+export const forGender = (options, gender) => options.filter(([key]) => (gender === 'female' ? !MALE_ONLY.has(key) : gender === 'male' ? !FEMALE_ONLY.has(key) : true))
 // Head covers (hijab, ghutra, shemagh) hide the hair and the ears; the colour picked is the cloth colour.
 export const COVERS = ['hijab', 'ghutra', 'shemagh']
 export const HAIR_COLORS = ['#121212', '#2b1a12', '#5a3a22', '#8a5a2b', '#c99a5b', '#b0b0b5', '#3B2A4F', '#E8DCCB', '#F4F1EA']
@@ -62,16 +71,16 @@ export const LOOK_PRESETS = [
 
 const pickOf = (list) => list[Math.floor(Math.random() * list.length)]
 // A random look. The team colour and name stay as they are.
-export function randomLook() {
-  const hair = pickOf(HAIR_STYLES)[0]
-  const outfit = pickOf(OUTFITS)[0]
+export function randomLook(gender = '') {
+  const hair = pickOf(forGender(HAIR_STYLES, gender))[0]
+  const outfit = pickOf(forGender(OUTFITS, gender))[0]
   return {
     skin: pickOf(SKIN_TONES),
     hair,
     hairColor: pickOf(HAIR_COLORS),
     outfit,
     accessory: Math.random() < 0.4 ? pickOf(ACCESSORIES.slice(1))[0] : null,
-    beard: hair !== 'hijab' && Math.random() < 0.2 ? pickOf(BEARDS.slice(1))[0] : '',
+    beard: gender !== 'female' && hair !== 'hijab' && Math.random() < 0.2 ? pickOf(BEARDS.slice(1))[0] : '',
     extras: EXTRAS.map(([k]) => k).filter(() => Math.random() < 0.25),
   }
 }

@@ -223,8 +223,8 @@ export default function Settings() {
           <div className="ai-status">
             <span className={`pulse ${ai.status}`} />
             <div className="grow">
-              <b>{ai.status === 'online' ? `Connected to ${ai.provider}` : ai.status === 'checking' ? 'Checking the AI service…' : 'No AI provider configured'}</b>
-              <small>{ai.model ? `Model: ${ai.model}` : `Set an API key on the server (see docs/LLM-PROVIDERS.md). ${PACK.coach.name} uses a built-in assistant until then.`}</small>
+              <b>{ai.status === 'online' ? `Connected to ${ai.provider}` : ai.status === 'checking' ? 'Checking the AI service…' : ai.budget === 'stopped' ? 'AI paused: the monthly budget is used up' : 'No AI provider configured'}</b>
+              <small>{ai.model ? `Model: ${ai.model}` : ai.budget === 'stopped' ? `Your API key is still saved. Raise or clear the budget under AI usage below and the AI comes back. ${PACK.coach.name} uses a built-in assistant until then.` : `Set an API key on the server (see docs/LLM-PROVIDERS.md). ${PACK.coach.name} uses a built-in assistant until then.`}</small>
             </div>
           </div>
           <AiProviderForm adminEnabled />

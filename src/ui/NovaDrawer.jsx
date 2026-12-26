@@ -113,7 +113,7 @@ export default function NovaDrawer() {
             <Icon name="send" size={16} />
           </button>
         </form>
-        <footer className="drawer-foot">{ai.status === 'online' ? `Powered by ${ai.provider} · ${ai.model}` : 'No AI provider configured · using the built-in assistant'}</footer>
+        <footer className="drawer-foot">{ai.status === 'online' ? `Powered by ${ai.provider} · ${ai.model}` : ai.budget === 'stopped' ? 'AI paused (monthly budget used up) · using the built-in assistant' : 'No AI provider configured · using the built-in assistant'}</footer>
       </aside>
     </>,
     portal,

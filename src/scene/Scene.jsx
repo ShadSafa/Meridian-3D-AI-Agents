@@ -5,7 +5,6 @@ import { useStore } from '../store'
 import { LIGHT_LEVELS, officeOf } from '../officeLook'
 import CameraRig from './CameraRig'
 import Character from './Character'
-import Effects from './Effects'
 import Head from './Head'
 import Nova from './Nova'
 import Office from './Office'
@@ -53,7 +52,6 @@ export default function Scene() {
       <Head />
       <Nova />
       <CameraRig />
-      {look.quality !== 'standard' && <Effects level={look.quality} />}
     </>
   )
 }

@@ -47,20 +47,13 @@ export const DECOR = [
   ['plants', 'More plants'],
 ]
 
-// Picture quality: Standard is the lightest; Balanced adds soft contact shadows; High adds a glow, grading and smoother edges and needs a good graphics card.
-export const QUALITY = [
-  ['standard', 'Standard'],
-  ['balanced', 'Balanced'],
-  ['high', 'High'],
-]
-export const DEFAULT_OFFICE = { quality: 'standard', floor: 'wood', wall: 'warm', season: 'none', light: 'day', decor: { rugs: false, posters: false, plants: false } }
+export const DEFAULT_OFFICE = { floor: 'wood', wall: 'warm', season: 'none', light: 'day', decor: { rugs: false, posters: false, plants: false } }
 
 // The saved choice, with anything missing or unknown replaced by the default.
 export function officeOf(settings) {
   const o = settings?.office ?? {}
   const pick = (list, v, d) => (list.some(([k]) => k === v) ? v : d)
   return {
-    quality: pick(QUALITY, o.quality, DEFAULT_OFFICE.quality),
     floor: pick(FLOORS, o.floor, DEFAULT_OFFICE.floor),
     wall: pick(WALLS, o.wall, DEFAULT_OFFICE.wall),
     season: pick(SEASONS, o.season, DEFAULT_OFFICE.season),

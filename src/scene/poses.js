@@ -6,13 +6,18 @@ const SIT = -1.45
 // Each pose returns target joint angles: [rotation.x, rotation.z] per arm,
 // rotation.x per leg, head pitch/yaw and a vertical body bob.
 const POSES = {
-  type: (t) => ({
-    legs: [SIT, SIT],
-    armL: [-1.15 + Math.sin(t * 16) * 0.08, 0.16],
-    armR: [-1.15 + Math.sin(t * 16 + 2) * 0.08, -0.16],
-    head: [0.14 + Math.sin(t * 0.7) * 0.04, Math.sin(t * 0.4) * 0.15],
-    bob: 0,
-  }),
+  type: (t) => {
+    // Bursts of fast typing with short pauses, the hands out of step.
+    const burst = Math.min(1, Math.max(0, 0.5 + Math.sin(t * 0.9) * 1.2))
+    const a = 0.02 + 0.07 * burst
+    return {
+      legs: [SIT, SIT],
+      armL: [-1.15 + Math.sin(t * 17) * a, 0.16],
+      armR: [-1.15 + Math.sin(t * 13 + 2) * a, -0.16],
+      head: [0.14 + Math.sin(t * 0.7) * 0.04 + (1 - burst) * 0.04, Math.sin(t * 0.4) * 0.15],
+      bob: 0,
+    }
+  },
   call: (t) => ({
     legs: [SIT, SIT],
     armL: [-1.1 + Math.sin(t * 9) * 0.05, 0.16],
@@ -177,13 +182,15 @@ export function applyPose(rig, name, t, dt) {
   rig.armR.rotation.z = damp(rig.armR.rotation.z, p.armR[1], k, dt)
   rig.head.rotation.x = damp(rig.head.rotation.x, p.head[0], 6, dt)
   rig.head.rotation.y = damp(rig.head.rotation.y, p.head[1], 6, dt)
-  rig.body.position.y = damp(rig.body.position.y, p.bob, 18, dt)
+  const ph = (rig.__ph ??= Math.random() * 100)
+  const u = t + ph
+  rig.body.position.y = damp(rig.body.position.y, p.bob + Math.sin(u * 1.7) * 0.006, 18, dt)
 
   const excited = name === 'cheer' || name === 'champion'
   const curious = name === 'listen' || name === 'briefing' || name === 'stand'
   if (rig.smile) rig.smile.visible = !excited
   if (rig.mouthOpen) rig.mouthOpen.visible = excited
-  if (rig.brows) rig.brows.position.y = damp(rig.brows.position.y, excited ? 0.02 : curious ? 0.01 : 0, 10, dt)
+  if (rig.brows) rig.brows.position.y = damp(rig.brows.position.y, (excited ? 0.02 : curious ? 0.01 : 0) + browLift(name, u), 10, dt)
   if (rig.phone) rig.phone.visible = name === 'call'
   if (rig.cup) rig.cup.visible = name === 'sip'
   if (rig.cig) rig.cig.visible = name.startsWith('smoke')
@@ -200,9 +207,63 @@ export function applyPose(rig, name, t, dt) {
       })
     }
   }
+  alive(rig, name, p, u, dt)
+}
+
+const TALKING = new Set(['talk', 'call', 'standTalk', 'meetingTalk'])
+const LISTENING = new Set(['listen', 'briefing', 'meeting'])
+const STANDING = new Set(['stand', 'standTalk', 'smokeStand', 'wave', 'sip'])
+const hash = (n) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+
+// Brows lift when someone has just looked up, and bob while they talk.
+function browLift(name, u) {
+  const talk = TALKING.has(name) ? Math.max(0, Math.sin(u * 5.3)) * 0.006 : 0
+  return talk + Math.max(0, Math.sin(u * 0.9)) ** 6 * 0.008
+}
+
+// The small things that make a figure feel alive: breathing, a lean, a head tilt, eyes that glance
+// around (down at the screen when typing), brows that move, and a mouth that moves while talking.
+function alive(rig, name, p, u, dt) {
+  const standing = STANDING.has(name)
+  // A gentle sway; standing figures shift their weight, listeners tilt their heads.
+  rig.body.rotation.z = damp(rig.body.rotation.z, standing ? Math.sin(u * 0.45) * 0.025 : 0, 4, dt)
+  rig.body.rotation.x = damp(rig.body.rotation.x, name === 'type' ? 0.05 + Math.sin(u * 0.6) * 0.02 : name === 'listen' ? 0.04 : Math.sin(u * 0.8) * 0.006, 4, dt)
+  const tilt = LISTENING.has(name) ? 0.1 + Math.sin(u * 0.7) * 0.03 : Math.sin(u * 0.33) * 0.03
+  rig.head.rotation.z = damp(rig.head.rotation.z, tilt, 5, dt)
+
+  if (rig.eyes) {
+    // Eyes look somewhere new every second or two; down at the keyboard while typing.
+    const slot = Math.floor(u / 1.6)
+    const r1 = hash(slot), r2 = hash(slot + 50)
+    const toScreen = name === 'type'
+    const gx = toScreen ? (r1 - 0.5) * 0.012 : (r1 - 0.5) * 0.03
+    const gy = toScreen ? -0.011 : (r2 - 0.5) * 0.014 - (LISTENING.has(name) ? 0.004 : 0)
+    rig.__eyeY ??= rig.eyes.position.y
+    rig.eyes.position.x = damp(rig.eyes.position.x, gx, 14, dt)
+    rig.eyes.position.y = damp(rig.eyes.position.y, rig.__eyeY + gy, 14, dt)
+  }
+  if (rig.smile && rig.mouthOpen && TALKING.has(name)) {
+    // Speech: the mouth opens and closes in an uneven rhythm.
+    const open = Math.sin(u * 9) + Math.sin(u * 5.3 + 1) > 0.3
+    rig.mouthOpen.visible = open
+    rig.smile.visible = !open
+    rig.mouthOpen.scale.setScalar(0.55 + 0.35 * (0.5 + 0.5 * Math.sin(u * 7)))
+  } else if (rig.mouthOpen) {
+    rig.mouthOpen.scale.setScalar(1)
+  }
 }
 
 export function blink(rig, t) {
   if (!rig?.eyes) return
-  rig.eyes.scale.y = t % 4.3 < 0.12 ? 0.12 : 1
+  // Each figure blinks on its own rhythm, now and then twice in a row.
+  const u = t + (rig.__ph ?? 0)
+  const slot = Math.floor(u / 3.4)
+  const at = 0.5 + hash(slot) * 2.5
+  const d = u - slot * 3.4
+  const dbl = hash(slot + 9) > 0.7 ? 0.28 : -1
+  const closed = (d > at && d < at + 0.12) || (dbl > 0 && d > at + dbl && d < at + dbl + 0.12)
+  rig.eyes.scale.y = closed ? 0.1 : 1
 }

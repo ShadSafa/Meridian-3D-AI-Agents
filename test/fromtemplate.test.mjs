@@ -72,3 +72,50 @@ test('a Word template gets its tokens and {{sections}} filled', async () => {
   assert.match(xml, /Be clear\./)
   assert.doesNotMatch(xml, /\{\{/)
 })
+
+// ---- the starter templates shipped with the app ----
+import fs from 'node:fs'
+import { fillMarkdown } from '../src/docs/fromTemplate.js'
+
+const STARTERS = new URL('../server/starter-templates/', import.meta.url)
+const facts = { brand: 'Standards', value: '$9,000', contact: 'Rita Haddad', country: 'Qatar', owner: 'Karim', date: '1 May 2026', reference: 'PR-9', stage: 'Closing' }
+const sample = { ...spec, facts, sections: [{ heading: 'Reminder', paragraphs: ['Please pay.'] }] }
+const textOf = async (data) => {
+  const z = await JSZip.loadAsync(data)
+  const names = Object.keys(z.files).filter((n) => /^(word\/(document|footer\d*)|xl\/sharedStrings)\.xml$/.test(n))
+  return (await Promise.all(names.map((n) => z.file(n).async('string')))).join('').replace(/<[^>]+>/g, ' ')
+}
+
+test('starter Word templates fill in the card facts', async () => {
+  const out = await fillTemplate(fs.readFileSync(new URL('training-agreement.docx', STARTERS)), 'docx', sample)
+  const text = await textOf(out)
+  assert.match(text, /Acme &amp; Co|Acme & Co/)
+  assert.match(text, /\$9,000/)
+  assert.match(text, /Standards/)
+  assert.doesNotMatch(text, /\{\{/)
+})
+
+test('starter Excel templates fill in the card facts', async () => {
+  const out = await fillTemplate(fs.readFileSync(new URL('invoice.xlsx', STARTERS)), 'xlsx', sample)
+  const text = await textOf(out)
+  assert.match(text, /\$9,000/)
+  assert.match(text, /PR-9|STA-1/)
+  assert.doesNotMatch(text, /\{\{/)
+})
+
+test('starter Markdown templates fill in the text, and {{sections}} lists every section', () => {
+  const md = fillMarkdown(fs.readFileSync(new URL('payment-reminder.md', STARTERS), 'utf8'), { ...sample, sections: [{ heading: 'Reminder', paragraphs: ['Please pay.'] }] })
+  assert.match(md, /# Proposal: Acme/)
+  assert.match(md, /Client: Acme & Co/)
+  assert.match(md, /Please pay\./)
+  assert.equal(fillMarkdown('{{sections}}', sample), '## Reminder\n\nPlease pay.')
+})
+
+test('every document type of the pack has a starter file in each editable format it is made in', async () => {
+  const pack = JSON.parse(fs.readFileSync(new URL('../src/packs/standards.json', import.meta.url), 'utf8'))
+  for (const [id, t] of Object.entries(pack.docTemplates)) {
+    for (const [fmt, ext] of [['docx', 'docx'], ['xlsx', 'xlsx'], ['md', 'md']]) {
+      if ((t.formats ?? ['docx', 'pdf']).includes(fmt)) assert.ok(fs.existsSync(new URL(`${id}.${ext}`, STARTERS)), `${id}.${ext} is missing: run node scripts/make-starter-templates.mjs`)
+    }
+  }
+})

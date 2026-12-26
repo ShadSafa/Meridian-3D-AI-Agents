@@ -10,7 +10,7 @@ import { ackEvents, adapterInfo, fetchSnapshot, onFeed, pendingEvents, pushEvent
 import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm.js'
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
 import { readEdits, saveEdit } from './pipelines.js'
-import { MAX_TEMPLATE, integrationStatus, listTemplates, readTemplate, removeTemplate, saveTemplate, validTemplate } from './templates.js'
+import { MAX_TEMPLATE, integrationStatus, listTemplates, readTemplate, removeTemplate, saveTemplate, seedStarters, validTemplate } from './templates.js'
 import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
 import { budgetStatus, callLog, flush as flushUsage, priceTable, setBudget, summary as usageSummary } from './usage.js'
 
@@ -218,7 +218,7 @@ async function api(req, res, url) {
   if (url.pathname.startsWith('/api/templates/')) {
     if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
     const name = decodeURIComponent(url.pathname.slice('/api/templates/'.length))
-    if (!validTemplate(name)) return send(res, 400, { error: 'Use a .pptx, .docx, .xlsx or .pdf file with a simple name.' })
+    if (!validTemplate(name)) return send(res, 400, { error: 'Use a .pptx, .docx, .xlsx, .md or .pdf file with a simple name.' })
     if (req.method !== 'GET' && req.headers['x-mhq'] !== '1') return send(res, 403, { error: 'Missing request header.' })
     if (req.method === 'PUT') {
       saveTemplate(name, await readBody(req, MAX_TEMPLATE))
@@ -346,6 +346,8 @@ http
   })
   .listen(PORT, () => {
     console.log(`Meridian HQ listening on :${PORT}`)
+    const added = seedStarters()
+    if (added) console.log(`Added ${added} starter document templates to the templates folder.`)
     const ai = resolveConfig()
     if (!ai.configured) {
       // Help find a misplaced or misnamed .env (names only, never values).

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiFetch, apiJson } from '../lib/http'
 import { KINDS } from '../docs/content'
-import { templateTokens } from '../docs/fromTemplate'
+import { templateTokens, tokensIn } from '../docs/fromTemplate'
 import { toast, updateSettings, useStore } from '../store'
 import { Card } from './bits'
 
@@ -27,7 +27,7 @@ export default function TemplatesCard() {
     for (const f of files) {
       const name = f.name.replace(/[^\w .()+&-]/g, '_')
       const res = await apiFetch(`/api/templates/${encodeURIComponent(name)}`, { method: 'PUT', body: f })
-      if (!res.ok) toast({ tone: 'info', title: `Could not add ${f.name}`, body: (await res.json().catch(() => ({}))).error ?? 'Use .pptx, .docx, .xlsx or .pdf files.' })
+      if (!res.ok) toast({ tone: 'info', title: `Could not add ${f.name}`, body: (await res.json().catch(() => ({}))).error ?? 'Use .pptx, .docx, .xlsx, .md or .pdf files.' })
     }
     setBusy(false)
     if (input.current) input.current.value = ''
@@ -59,26 +59,48 @@ export default function TemplatesCard() {
     const res = await apiFetch(`/api/templates/${encodeURIComponent(name)}`)
     if (!res.ok) return
     try {
-      const found = await templateTokens(await res.arrayBuffer())
+      const found = name.toLowerCase().endsWith('.md') ? [...new Set(tokensIn(await res.text()))].sort() : await templateTokens(await res.arrayBuffer())
       setFields((f) => ({ ...f, [name]: found }))
     } catch {
       setFields((f) => ({ ...f, [name]: null }))
     }
   }
   const kindsFor = (type) => Object.entries(KINDS).filter(([, v]) => v.formats.includes(type))
+  // A file named after a document type (training-agreement.docx) is a starter for that type: one click uses them all.
+  const starters = (list ?? []).filter((t) => {
+    const id = t.name.replace(/\.[^.]+$/, '')
+    return KINDS[id]?.formats.includes(t.type) && use[t.name] !== id
+  })
+  const useStarters = () => {
+    const next = { ...use }
+    for (const t of starters) {
+      const id = t.name.replace(/\.[^.]+$/, '')
+      for (const k of Object.keys(next)) if (next[k] === id && k.split('.').pop() === t.type) delete next[k]
+      next[t.name] = id
+    }
+    updateSettings({ templateUse: next })
+    toast({ tone: 'info', title: 'Starter templates are in use', body: `${starters.length} document types now use your template files.` })
+  }
 
   return (
     <Card>
       <div className="card-head">
         <div>
           <h3>Document templates</h3>
-          <p>{"One folder on the server for every template: slide decks, Word documents, spreadsheets and PDFs. Upload your proposal decks and forms here, then choose what each one is used for. The app fills it in and keeps its design. Put {{company}}, {{title}}, {{date}}, {{owner}}, {{section:objectives}} and similar fields in the file; a slide with {{section_title}} and {{section_text}} is repeated for every section. Word files can use {{sections}}. PDF and Excel documents still use the app's own layout."}</p>
+          <p>{"One folder on the server for every template: slide decks, Word documents, spreadsheets and PDFs. Upload your proposal decks and forms here, then choose what each one is used for. The app fills it in and keeps its design. Put {{company}}, {{title}}, {{date}}, {{owner}}, {{section:objectives}} and similar fields in the file; a slide with {{section_title}} and {{section_text}} is repeated for every section. Word files can use {{sections}}. Excel and Markdown files use the same {{fields}} in their cells and text. Files named after a document type (for example training-agreement.docx) come with the app as starting points: edit them, then press the button below to use them. PDF documents are always made in the app's own layout."}</p>
         </div>
         <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()}>
           {busy ? 'Uploading…' : 'Upload templates'}
         </button>
-        <input ref={input} type="file" multiple hidden accept=".pptx,.docx,.xlsx,.pdf,.potx,.dotx" onChange={(e) => upload([...e.target.files])} />
+        <input ref={input} type="file" multiple hidden accept=".pptx,.docx,.xlsx,.md,.pdf,.potx,.dotx" onChange={(e) => upload([...e.target.files])} />
       </div>
+      {starters.length > 0 && (
+        <p>
+          <button type="button" className="btn" onClick={useStarters}>
+            Use {starters.length} starter template{starters.length === 1 ? '' : 's'} for their documents
+          </button>
+        </p>
+      )}
       {list && list.length === 0 && <p className="muted">No templates yet. They are kept in the server's data folder, under templates.</p>}
       <ul className="tpl-list">
         {(list ?? []).map((t) => (
@@ -89,7 +111,7 @@ export default function TemplatesCard() {
             {t.name in fields && (
               <span className="tpl-fields">{fields[t.name] === null ? 'Could not read this file.' : fields[t.name].length ? `Fields found: ${fields[t.name].map((x) => `{{${x}}}`).join(' ')}` : 'No {{fields}} found. Add tokens such as {{company}} to the file.'}</span>
             )}
-            {(t.type === 'pptx' || t.type === 'docx') && (
+            {['pptx', 'docx', 'xlsx', 'md'].includes(t.type) && (
               <>
                 <select className="select" aria-label={`Use ${t.name} for`} value={use[t.name] ?? ''} onChange={(e) => bind(t.name, e.target.value)}>
                   <option value="">Not used</option>

@@ -7,6 +7,8 @@ import JSZip from 'jszip'
 //   {{section:objectives}}                                                              the text of the section whose heading is "Objectives"
 //   {{sections}}                                                                        (Word) every section, heading then text
 //   {{section_title}} {{section_text}}                                                  (PowerPoint) a slide holding these is repeated once per section
+//   {{brand}} {{value}} {{contact}} {{country}}                                         more facts about the card (documents made from the app's own templates)
+// Excel files use the same {{fields}} in their cells; Markdown files use them in the text.
 // A token that has no value is left empty. Unknown tokens are removed.
 
 export const slug = (s) => String(s ?? '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
@@ -24,6 +26,8 @@ export function sectionText(sec) {
 
 export function varsOf(spec) {
   const v = { company: spec.client ?? '', title: spec.title ?? '', subtitle: spec.subtitle ?? '', document: spec.kind ?? '' }
+  // Extra facts about the card (brand, value, contact, country...), when the document was made from a pack template.
+  for (const [k, value] of Object.entries(spec.facts ?? {})) v[k.toLowerCase()] = String(value ?? '')
   for (const [label, value] of spec.meta ?? []) v[slug(label)] = String(value ?? '')
   if (v.prepared_by) v.owner = v.prepared_by
   for (const s of spec.sections ?? []) v[`section:${slug(s.heading)}`] = sectionText(s)
@@ -139,9 +143,32 @@ async function fillDocx(zip, spec, vars) {
   for (const n of Object.keys(zip.files).filter((x) => /^word\/(header|footer)\d*\.xml$/.test(x))) zip.file(n, fillParagraphs(await zip.file(n).async('string'), vars, DOC))
 }
 
+// Excel: every cell text that holds a token is rewritten (the token may be split over rich-text runs).
+async function fillXlsx(zip, vars) {
+  const path = 'xl/sharedStrings.xml'
+  if (!zip.file(path)) return
+  const unesc = (x) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+  const xml = await zip.file(path).async('string')
+  zip.file(
+    path,
+    xml.replace(/<si>([\s\S]*?)<\/si>/g, (block, inner) => {
+      const text = [...inner.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((m) => unesc(m[1])).join('')
+      return text.includes('{{') ? `<si><t xml:space="preserve">${esc(fillText(text, vars))}</t></si>` : block
+    }),
+  )
+}
+
+// Markdown (plain text): tokens are replaced; {{sections}} becomes every section as a heading and text.
+export function fillMarkdown(text, spec) {
+  const vars = varsOf(spec)
+  const all = (spec.sections ?? []).map((s) => `## ${s.heading}\n\n${sectionText(s)}`).join('\n\n')
+  return fillText(String(text).replace(/\{\{\s*sections\s*\}\}/gi, all), vars)
+}
+
 // Which tokens a template file uses (to show what it understands). Returns lower-case token names.
 export async function templateTokens(data) {
   const zip = await JSZip.loadAsync(data)
+  if (zip.file('xl/sharedStrings.xml')) return [...new Set(tokensIn((await zip.file('xl/sharedStrings.xml').async('string')).replace(/<[^>]+>/g, '')))].sort()
   const names = Object.keys(zip.files).filter((n) => /^(ppt\/slides\/slide|word\/(document|header|footer))\d*\.xml$/.test(n))
   const found = new Set()
   for (const n of names) {
@@ -158,6 +185,7 @@ export async function fillTemplate(data, format, spec) {
   const vars = varsOf(spec)
   if (format === 'pptx') await fillPptx(zip, spec, vars)
   else if (format === 'docx') await fillDocx(zip, spec, vars)
-  else throw new Error(`Templates are used for PowerPoint and Word files, not ${format}.`)
+  else if (format === 'xlsx') await fillXlsx(zip, vars)
+  else throw new Error(`Templates are used for PowerPoint, Word, Excel and Markdown files, not ${format}.`)
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
 }

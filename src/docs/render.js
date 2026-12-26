@@ -568,8 +568,12 @@ async function inlinePhotos(spec) {
 }
 
 export async function renderDocument(rawSpec, format, kind, template) {
-  // Markdown is plain text: no layout, no template, no fonts. Internal documents use it to stay small and readable by agents.
-  if (format === 'md') return new Blob([toMarkdown(withoutRemarks(rawSpec), fmtMetric)], { type: MIME.md })
+  // Markdown is plain text: no layout and no fonts, so internal documents stay small and readable by agents.
+  // A Markdown template (a .md file bound to this kind) is filled when there is one.
+  if (format === 'md') {
+    const filled = await renderFromTemplate(withoutRemarks(rawSpec), 'md', kind, template)
+    return filled ?? new Blob([toMarkdown(withoutRemarks(rawSpec), fmtMetric)], { type: MIME.md })
+  }
   const templated = await renderFromTemplate(withoutRemarks(rawSpec), format, kind, template)
   if (templated) return templated
   const spec = await inlinePhotos(withoutRemarks(rawSpec))

@@ -221,6 +221,7 @@ async function fromTemplate(id, deal, owner) {
   return {
     client: f.company,
     kind: t.label,
+    facts: vars,
     title: `${t.title}: ${deal.company}`,
     subtitle: deal.title,
     meta: [['Reference', deal.id], ['Prepared by', [f.owner, f.ownerRole].filter(Boolean).join(', ')], ['Stage', stage], ['Date', stamp()]],

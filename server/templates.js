@@ -1,13 +1,37 @@
-// A shared folder of document templates (PPTX, DOCX, XLSX, PDF): DATA_DIR/templates.
+// A shared folder of document templates (PPTX, DOCX, XLSX, MD, PDF): DATA_DIR/templates.
 // Reps and the document maker can take slides or sections from these. Plain files, so they can also be
 // copied in over the server (scp) and show up in the list.
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { DATA_DIR } from './store.js'
 
 const DIR = path.join(DATA_DIR, 'templates')
+// Starter templates shipped with the app (server/starter-templates) are copied into the folder once, so they can be
+// edited. A file the company has removed or changed is never put back: the names already copied are remembered.
+const STARTERS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'starter-templates')
+export function seedStarters() {
+  try {
+    const names = fs.readdirSync(STARTERS).filter(validTemplate)
+    fs.mkdirSync(DIR, { recursive: true, mode: 0o700 })
+    const memo = path.join(DIR, '.seeded')
+    let done = []
+    try {
+      done = JSON.parse(fs.readFileSync(memo, 'utf8'))
+    } catch {
+      done = []
+    }
+    const fresh = names.filter((n) => !done.includes(n))
+    for (const n of fresh) if (!fs.existsSync(path.join(DIR, n))) fs.copyFileSync(path.join(STARTERS, n), path.join(DIR, n))
+    if (fresh.length) fs.writeFileSync(memo, JSON.stringify([...done, ...fresh]))
+    return fresh.length
+  } catch {
+    return 0
+  }
+}
+
 export const MAX_TEMPLATE = 40_000_000
-const NAME = /^[\w][\w .()+&-]{0,99}\.(pptx|docx|xlsx|pdf|potx|dotx)$/i
+const NAME = /^[\w][\w .()+&-]{0,99}\.(pptx|docx|xlsx|pdf|potx|dotx|md)$/i
 export const validTemplate = (name) => NAME.test(String(name)) && !String(name).includes('..')
 
 export function listTemplates() {

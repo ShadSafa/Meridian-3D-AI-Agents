@@ -31,8 +31,33 @@ function shemaghTexture() {
   return shemaghMap
 }
 
+// A waisted torso: broad shoulders, a narrower waist, a slight flare to the hips.
+const TORSO = new THREE.LatheGeometry(
+  [[0.158, 0.4], [0.148, 0.45], [0.14, 0.5], [0.152, 0.57], [0.17, 0.65], [0.176, 0.71], [0.15, 0.765], [0.085, 0.8], [0.0, 0.805]].map(([r, y]) => new THREE.Vector2(r, y)),
+  28,
+)
+
+// Palm, four fingers and a thumb, so hands read as hands.
+function Hand({ side, mat }) {
+  return (
+    <group position={[0, -0.255, 0]}>
+      <mesh material={mat} scale={[1, 1.05, 0.78]}>
+        <sphereGeometry args={[0.05, 14, 12]} />
+      </mesh>
+      {[-0.027, -0.009, 0.009, 0.027].map((x, i) => (
+        <mesh key={x} material={mat} position={[x, -0.062 - (i === 1 || i === 2 ? 0.006 : 0), 0.002]}>
+          <capsuleGeometry args={[0.0125, 0.034, 3, 8]} />
+        </mesh>
+      ))}
+      <mesh material={mat} position={[-side * 0.05, -0.022, 0.016]} rotation={[0, 0, side * 0.6]}>
+        <capsuleGeometry args={[0.0145, 0.03, 3, 8]} />
+      </mesh>
+    </group>
+  )
+}
+
 const ROBES = { thobe: '#f4f1ea', abaya: '#202026' }
-function useMaterials({ skin, color, hairColor, hair, outfit }) {
+function useMaterials({ skin, color, hairColor, hair, outfit }, refined = false) {
   const mats = useMemo(
     () => ({
       scarf: new THREE.MeshStandardMaterial({ color: '#c8453b', roughness: 0.8 }),
@@ -61,8 +86,18 @@ function useMaterials({ skin, color, hairColor, hair, outfit }) {
       blush: new THREE.MeshBasicMaterial({ color: '#ff7fa8', transparent: true, opacity: 0.45, depthWrite: false }),
       gear: new THREE.MeshStandardMaterial({ color: '#23263a', roughness: 0.35, metalness: 0.4 }),
       accent: new THREE.MeshStandardMaterial({ color, roughness: 0.35 }),
+      ...(refined
+        ? {
+            // Softer shading: warm skin glow, a velvet sheen on cloth and a highlight on hair.
+            skin: new THREE.MeshPhysicalMaterial({ color: skin, roughness: 0.55, emissive: shade(skin, 0.5), emissiveIntensity: 0.22, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffd9c4') }),
+            skinShade: new THREE.MeshStandardMaterial({ color: shade(skin, 0.84), roughness: 0.55 }),
+            shirt: new THREE.MeshPhysicalMaterial({ color: ROBES[outfit] ?? color, roughness: 0.62, sheen: 1, sheenRoughness: 0.45, sheenColor: shade(ROBES[outfit] ?? color, 1.6).lerp(new THREE.Color('#ffffff'), 0.35) }),
+            pants: new THREE.MeshPhysicalMaterial({ color: '#2d3346', roughness: 0.75, sheen: 0.7, sheenRoughness: 0.6, sheenColor: new THREE.Color('#6b7390') }),
+            hair: new THREE.MeshPhysicalMaterial({ color: hairColor, roughness: 0.4, side: THREE.DoubleSide, clearcoat: 0.35, clearcoatRoughness: 0.35, sheen: 0.6, sheenColor: shade(hairColor, 2.2) }),
+          }
+        : {}),
     }),
-    [skin, color, hairColor, hair, outfit],
+    [skin, color, hairColor, hair, outfit, refined],
   )
   useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats])
   return mats
@@ -743,7 +778,8 @@ const LASHES = new Set(['bun', 'long', 'bob', 'hijab'])
 // A full 3D chibi office worker built from primitives, standing on y = 0 and
 // facing +z. The joints are exposed through `ref` so poses can drive them.
 function Chibi({ look, ref, ...props }) {
-  const mats = useMaterials(look)
+  const style0 = useStore((st) => officeOf({ office: st.settings.office }).characters)
+  const mats = useMaterials(look, style0 === 'refined')
   const style = useStore((st) => officeOf({ office: st.settings.office }).characters)
   const humanoid = style === 'humanoid'
   const refined = style === 'refined'
@@ -898,11 +934,15 @@ function Chibi({ look, ref, ...props }) {
         <mesh material={mats.pants} position={[0, 0.38, 0]}>
           <cylinderGeometry args={[0.16, 0.15, 0.12, 20]} />
         </mesh>
-        <mesh material={mats.shirt} position={[0, 0.57, 0]} castShadow>
-          <capsuleGeometry args={[0.17, 0.16, 8, 20]} />
-        </mesh>
-        <mesh material={mats.gear} position={[0, 0.43, 0]} rotation-x={Math.PI / 2}>
-          <torusGeometry args={[0.163, 0.016, 8, 32]} />
+        {refined ? (
+          <mesh material={mats.shirt} geometry={TORSO} castShadow />
+        ) : (
+          <mesh material={mats.shirt} position={[0, 0.57, 0]} castShadow>
+            <capsuleGeometry args={[0.17, 0.16, 8, 20]} />
+          </mesh>
+        )}
+        <mesh material={mats.gear} position={[0, refined ? 0.43 : 0.43, 0]} rotation-x={Math.PI / 2}>
+          <torusGeometry args={[refined ? 0.153 : 0.163, 0.016, 8, 32]} />
         </mesh>
         <mesh material={mats.skin} position={[0, 0.8, 0]}>
           <cylinderGeometry args={[0.07, 0.075, 0.1, 14]} />
@@ -918,9 +958,16 @@ function Chibi({ look, ref, ...props }) {
             <mesh material={cuffMat} position={[0, -0.205, 0]} rotation-x={Math.PI / 2}>
               <torusGeometry args={[0.05, 0.013, 6, 16]} />
             </mesh>
-            <mesh material={mats.skin} position={[0, -0.265, 0]}>
-              <sphereGeometry args={[0.062, 14, 12]} />
-            </mesh>
+            {refined && (
+              <mesh material={mats.shirt} position={[0, -0.005, 0]}>
+                <sphereGeometry args={[0.058, 14, 12]} />
+              </mesh>
+            )}
+            {refined ? <Hand side={side} mat={mats.skin} /> : (
+              <mesh material={mats.skin} position={[0, -0.265, 0]}>
+                <sphereGeometry args={[0.062, 14, 12]} />
+              </mesh>
+            )}
             {side > 0 && (
               <group ref={cup} position={[-0.01, -0.31, 0.06]} visible={false}>
                 <mesh material={mats.white}>

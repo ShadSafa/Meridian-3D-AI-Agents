@@ -190,3 +190,5 @@ There is one picture quality (the old Balanced and High levels were removed). Wo
 ## Humanoid people
 
 Settings > Office look > **People**: **Humanoid (experimental)** draws the team with realistic proportions: a small head with a jaw, nose, lips and eyes with a white, iris and pupil; a neck; long legs with knees; arms with shoulders, elbows and hands. They bend at the knees and elbows, and sit down onto the chair (the whole body lowers). **Refined cartoon** (the default) keeps the figures round with a smaller head and smaller eyes; **Cartoon** is the original. Hair, head covers, beards, outfits (a thobe or abaya now reaches the ankles), extras and the poses work in both. Code: the `humanoid` branch of `Chibi` in `src/scene/Chibi.jsx` and the elbow/knee split in `src/scene/poses.js`.
+
+Refined cartoon also has a waisted torso with shoulder caps, hands with four fingers and a thumb, and softer shading (a warm glow on skin, a velvet sheen on cloth, a highlight on hair). Plain Cartoon is unchanged.

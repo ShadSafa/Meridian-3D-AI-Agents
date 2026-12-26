@@ -7,6 +7,7 @@ import JSZip from 'jszip'
 //   {{section:objectives}}                                                              the text of the section whose heading is "Objectives"
 //   {{sections}}                                                                        (Word) every section, heading then text
 //   {{section_title}} {{section_text}}                                                  (PowerPoint) a slide holding these is repeated once per section
+//   {{year}}                                                                            the current year
 //   {{brand}} {{value}} {{contact}} {{country}}                                         more facts about the card (documents made from the app's own templates)
 // Excel files use the same {{fields}} in their cells; Markdown files use them in the text.
 // A token that has no value is left empty. Unknown tokens are removed.
@@ -25,7 +26,7 @@ export function sectionText(sec) {
 }
 
 export function varsOf(spec) {
-  const v = { company: spec.client ?? '', title: spec.title ?? '', subtitle: spec.subtitle ?? '', document: spec.kind ?? '' }
+  const v = { company: spec.client ?? '', title: spec.title ?? '', subtitle: spec.subtitle ?? '', document: spec.kind ?? '', year: String(new Date().getFullYear()) }
   // Extra facts about the card (brand, value, contact, country...), when the document was made from a pack template.
   for (const [k, value] of Object.entries(spec.facts ?? {})) v[k.toLowerCase()] = String(value ?? '')
   for (const [label, value] of spec.meta ?? []) v[slug(label)] = String(value ?? '')

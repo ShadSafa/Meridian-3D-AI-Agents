@@ -1,6 +1,7 @@
 // A shared folder of document templates (PPTX, DOCX, XLSX, MD, PDF): DATA_DIR/templates.
 // Reps and the document maker can take slides or sections from these. Plain files, so they can also be
 // copied in over the server (scp) and show up in the list.
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,6 +11,16 @@ const DIR = path.join(DATA_DIR, 'templates')
 // Starter templates shipped with the app (server/starter-templates) are copied into the folder once, so they can be
 // edited. A file the company has removed or changed is never put back: the names already copied are remembered.
 const STARTERS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'starter-templates')
+// Starter files that were replaced by a better version: a copy on the server that is still byte-for-byte the old
+// starter (never edited) is swapped for the new one. Value: SHA-1 of the old file.
+const REPLACED = {
+  'proposal.pptx': '4a22e8a1a6b07a7aba1023f386e42b1c318919bc',
+  'briefProposal.pptx': 'c5a33010625abd1e66c4b0d292e8073a1d42cf05',
+  'exec-summary.pptx': 'e4d123e8bf3376fcc86e03489c4237f88edd1644',
+  'champion-one-pager.pptx': '638d539d6fe2f0c79d909636a122d11a606916f0',
+}
+const sha1 = (buf) => crypto.createHash('sha1').update(buf).digest('hex')
+
 export function seedStarters() {
   try {
     const names = fs.readdirSync(STARTERS).filter(validTemplate)
@@ -24,7 +35,15 @@ export function seedStarters() {
     const fresh = names.filter((n) => !done.includes(n))
     for (const n of fresh) if (!fs.existsSync(path.join(DIR, n))) fs.copyFileSync(path.join(STARTERS, n), path.join(DIR, n))
     if (fresh.length) fs.writeFileSync(memo, JSON.stringify([...done, ...fresh]))
-    return fresh.length
+    let swapped = 0
+    for (const [name, old] of Object.entries(REPLACED)) {
+      const file = path.join(DIR, name)
+      if (fs.existsSync(file) && fs.existsSync(path.join(STARTERS, name)) && sha1(fs.readFileSync(file)) === old) {
+        fs.copyFileSync(path.join(STARTERS, name), file)
+        swapped++
+      }
+    }
+    return fresh.length + swapped
   } catch {
     return 0
   }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { apiFetch, apiJson } from '../lib/http'
 import { KINDS } from '../docs/content'
 import { templateTokens, tokensIn } from '../docs/fromTemplate'
@@ -164,13 +165,15 @@ export default function TemplatesCard() {
           Open templates
         </button>
       </div>
-      {open && (
-        <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div className="modal tpl-modal" role="dialog" aria-modal="true" aria-label="Document templates">
-            <TemplatesList onClose={() => setOpen(false)} />
-          </div>
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>
+            <div className="modal tpl-modal" role="dialog" aria-modal="true" aria-label="Document templates">
+              <TemplatesList onClose={() => setOpen(false)} />
+            </div>
+          </div>,
+          document.body,
+        )}
     </Card>
   )
 }

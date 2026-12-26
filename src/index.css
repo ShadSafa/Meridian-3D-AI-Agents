@@ -5609,5 +5609,5 @@ td.open-card:hover b { text-decoration: underline; }
 .att-row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
 .att-row small { color: var(--muted); font-size: 12px; }
 
-.modal.tpl-modal { width: min(1100px, 100%); max-height: calc(100vh - 40px); }
+.modal.tpl-modal { width: min(1100px, 100%); max-height: calc(100vh - 40px); background: #fff; backdrop-filter: none; }
 .tpl-actions { display: flex; gap: 8px; flex-shrink: 0; }

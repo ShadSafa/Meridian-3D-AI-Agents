@@ -15,15 +15,16 @@ let shemaghMap
 function shemaghTexture() {
   if (shemaghMap) return shemaghMap
   const c = document.createElement('canvas')
-  c.width = c.height = 64
+  c.width = c.height = 128
   const g = c.getContext('2d')
   g.fillStyle = '#fbf7f2'
-  g.fillRect(0, 0, 64, 64)
+  g.fillRect(0, 0, 128, 128)
   g.fillStyle = '#c8222f'
-  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2 === 0) g.fillRect(x * 8 + 1, y * 8 + 1, 6, 6)
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x + y) % 2 === 0) g.fillRect(x * 8 + 1.5, y * 8 + 1.5, 5, 5)
   shemaghMap = new THREE.CanvasTexture(c)
   shemaghMap.wrapS = shemaghMap.wrapT = THREE.RepeatWrapping
-  shemaghMap.repeat.set(5, 4)
+  shemaghMap.repeat.set(4, 1)
+  shemaghMap.anisotropy = 4
   shemaghMap.colorSpace = THREE.SRGBColorSpace
   return shemaghMap
 }
@@ -125,19 +126,17 @@ function Cap({ mat }) {
 // The ghutra (white) or shemagh (red check): a cloth over the head, falling past the ears onto the shoulders at the
 // sides and the back, held by the black double ring (the agal). The face stays open.
 function Ghutra({ mat, agal }) {
+  const open = 0.95 // radians left open over the face on each side of the front
   return (
     <>
+      {/* the rounded top, falling over the ears */}
       <mesh material={mat} rotation={[-0.2, 0, 0]}>
         <sphereGeometry args={[0.338, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.4]} />
       </mesh>
-      <Wrap radius={0.336} opening={1.02} depth={Math.PI * 0.62} mat={mat} />
-      {[-1, 1].map((side) => (
-        <mesh key={side} material={mat} position={[side * 0.315, -0.27, -0.04]} rotation={[0, 0, side * -0.06]}>
-          <boxGeometry args={[0.06, 0.5, 0.36]} />
-        </mesh>
-      ))}
-      <mesh material={mat} position={[0, -0.28, -0.3]} rotation-x={0.1}>
-        <boxGeometry args={[0.6, 0.5, 0.06]} />
+      <Wrap radius={0.336} opening={open} depth={Math.PI * 0.66} mat={mat} />
+      {/* the cloth hanging from the head round the back and sides, easing out onto the shoulders */}
+      <mesh material={mat} position={[0, -0.25, -0.02]} scale={[1, 1, 0.9]}>
+        <cylinderGeometry args={[0.328, 0.385, 0.4, 40, 1, true, open, Math.PI * 2 - open * 2]} />
       </mesh>
       {[0.1, 0.152].map((y, i) => (
         <mesh key={y} material={agal} position={[0, y, -0.01]} rotation={[Math.PI / 2 - 0.12, 0, 0]}>

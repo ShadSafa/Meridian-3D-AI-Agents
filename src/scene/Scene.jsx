@@ -53,7 +53,7 @@ export default function Scene() {
       <Head />
       <Nova />
       <CameraRig />
-      {look.quality === 'high' && <Effects />}
+      {look.quality !== 'standard' && <Effects level={look.quality} />}
     </>
   )
 }

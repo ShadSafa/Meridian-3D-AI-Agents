@@ -185,4 +185,4 @@ Each rep has a **Gender** (Profile tab: Not set, Male, Female), set by you and n
 
 ## Picture quality
 
-Settings > Office look > **Picture quality**: **High** (default) adds soft contact shadows where things meet (ambient occlusion), a faint glow on very bright lights and colour grading with a light vignette; **Standard** skips them and is lighter on the graphics card. Wooden floors also show their board joints as a faint relief with a thin gloss. Code: `src/scene/Effects.jsx` (`@react-three/postprocessing`, `n8ao`), `QUALITY` in `src/officeLook.js`.
+Settings > Office look > **Picture quality**: **Standard** (default) is the lightest. **Balanced** adds soft contact shadows where things meet, drawn cheaply. **High** adds better shadows, a faint glow on very bright lights, grading with a light vignette and smoother edges, and needs a good graphics card. Wooden floors also show their board joints as a faint relief with a thin gloss at every level. Code: `src/scene/Effects.jsx` (`@react-three/postprocessing`, `n8ao`), `QUALITY` in `src/officeLook.js`.

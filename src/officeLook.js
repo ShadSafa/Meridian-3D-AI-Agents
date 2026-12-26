@@ -47,12 +47,13 @@ export const DECOR = [
   ['plants', 'More plants'],
 ]
 
-// Picture quality: High adds soft contact shadows, a faint glow and colour grading; Standard is lighter on the graphics card.
+// Picture quality: Standard is the lightest; Balanced adds soft contact shadows; High adds a glow, grading and smoother edges and needs a good graphics card.
 export const QUALITY = [
-  ['high', 'High'],
   ['standard', 'Standard'],
+  ['balanced', 'Balanced'],
+  ['high', 'High'],
 ]
-export const DEFAULT_OFFICE = { quality: 'high', floor: 'wood', wall: 'warm', season: 'none', light: 'day', decor: { rugs: false, posters: false, plants: false } }
+export const DEFAULT_OFFICE = { quality: 'standard', floor: 'wood', wall: 'warm', season: 'none', light: 'day', decor: { rugs: false, posters: false, plants: false } }
 
 // The saved choice, with anything missing or unknown replaced by the default.
 export function officeOf(settings) {

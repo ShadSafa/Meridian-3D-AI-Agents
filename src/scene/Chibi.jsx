@@ -189,6 +189,90 @@ function Ghutra({ mat, agal }) {
   )
 }
 
+// A swept fringe with a side part: a long lock on one side, a shorter one on the other, so the hairline is not a straight line.
+function Sweep({ mat, side = 1, depth = 1.05 }) {
+  const part = 0.4 // where the parting sits, in radians from the front
+  return (
+    <group rotation-x={-0.3} scale={[side, 1, 1]}>
+      <mesh material={mat}>
+        <sphereGeometry args={[0.326, 32, 14, Math.PI / 2 - 1.2, 1.2 + part, 0.15, depth]} />
+      </mesh>
+      <mesh material={mat}>
+        <sphereGeometry args={[0.323, 32, 14, Math.PI / 2 + part, 1.2 - part, 0.15, depth * 0.72]} />
+      </mesh>
+    </group>
+  )
+}
+
+// Hair falling round the back and sides of the head (open at the front), narrowing a little towards the ends.
+function Curtain({ mat, len = 0.5, y = -0.25, top = 0.327, bottom = 0.29, open = 0.85, depth = 0.88 }) {
+  return (
+    <mesh material={mat} position={[0, y, -0.02]} scale={[1, 1, depth]}>
+      <cylinderGeometry args={[top, bottom, len, 40, 1, true, open, Math.PI * 2 - open * 2]} />
+    </mesh>
+  )
+}
+
+// A tapering lock: a smooth tube along a curve that narrows towards the tip and ends in a point.
+function taperedTube(pts, r0, r1, segs = 28, radial = 10) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)))
+  const frames = curve.computeFrenetFrames(segs, false)
+  const pos = []
+  const idx = []
+  for (let i = 0; i <= segs; i++) {
+    const k = i / segs
+    const c = curve.getPoint(k)
+    const r = r0 + (r1 - r0) * k * (1 - 0.35 * k) - (i === segs ? r1 : 0)
+    for (let j = 0; j < radial; j++) {
+      const a = (j / radial) * Math.PI * 2
+      const n = frames.normals[i].clone().multiplyScalar(Math.cos(a) * r)
+      const bn = frames.binormals[i].clone().multiplyScalar(Math.sin(a) * r)
+      pos.push(c.x + n.x + bn.x, c.y + n.y + bn.y, c.z + n.z + bn.z)
+    }
+  }
+  for (let i = 0; i < segs; i++)
+    for (let j = 0; j < radial; j++) {
+      const a = i * radial + j
+      const b = i * radial + ((j + 1) % radial)
+      idx.push(a, b, a + radial, b, b + radial, a + radial)
+    }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.setIndex(idx)
+  g.computeVertexNormals()
+  return g
+}
+
+function Lock({ pts, r0 = 0.06, r1 = 0.03, mat }) {
+  const key = JSON.stringify(pts)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const geometry = useMemo(() => taperedTube(pts, r0, r1), [key, r0, r1])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return <mesh material={mat} geometry={geometry} castShadow />
+}
+
+// A plait: alternating balls along a curve, with a tie at the end.
+function Plait({ pts, mat, tie }) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)))
+  const n = 11
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => {
+        const k = i / (n - 1)
+        const p = curve.getPoint(k)
+        return (
+          <mesh key={i} material={mat} position={[p.x + (i % 2 ? 0.011 : -0.011), p.y, p.z]} scale={[1, 1.3, 1]}>
+            <sphereGeometry args={[0.052 - k * 0.02, 12, 10]} />
+          </mesh>
+        )
+      })}
+      <mesh material={tie} position={curve.getPoint(1).toArray()}>
+        <sphereGeometry args={[0.03, 10, 8]} />
+      </mesh>
+    </>
+  )
+}
+
 function Hair({ style, mat, accentMat, capped, mats }) {
   switch (style) {
     case 'ghutra':
@@ -215,7 +299,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
       return (
         <>
           <Cap mat={mat} />
-          <Fringe kind="parted" mat={mat} />
+          <Sweep mat={mat} side={-1} />
           <mesh material={mat} position={[0, 0.3, -0.13]}>
             <sphereGeometry args={[0.13, 20, 16]} />
           </mesh>
@@ -224,18 +308,42 @@ function Hair({ style, mat, accentMat, capped, mats }) {
           </mesh>
         </>
       )
+    case 'lowbun':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Sweep mat={mat} side={-1} depth={1.1} />
+          <Curtain mat={mat} len={0.18} y={-0.05} open={1.65} bottom={0.315} />
+          <mesh material={mat} position={[0, -0.03, -0.33]} scale={[1.1, 1, 0.9]}>
+            <sphereGeometry args={[0.125, 20, 16]} />
+          </mesh>
+          <mesh material={accentMat} position={[0, -0.03, -0.275]} rotation-x={Math.PI / 2 - 0.3}>
+            <torusGeometry args={[0.07, 0.014, 8, 24]} />
+          </mesh>
+        </>
+      )
     case 'long':
       return (
         <>
           <Cap mat={mat} />
-          <Fringe kind="straight" mat={mat} />
-          <mesh material={mat} position={[0, -0.16, -0.12]} scale={[1.3, 1, 0.78]}>
-            <capsuleGeometry args={[0.21, 0.32, 8, 16]} />
-          </mesh>
+          <Sweep mat={mat} side={1} />
+          <Curtain mat={mat} len={0.66} y={-0.28} bottom={0.275} open={0.9} />
           {[-1, 1].map((side) => (
-            <mesh key={side} material={mat} position={[side * 0.255, -0.13, 0.03]} rotation-z={side * 0.08}>
-              <capsuleGeometry args={[0.075, 0.3, 6, 12]} />
-            </mesh>
+            <Lock key={side} mat={mat} r0={0.068} r1={0.04} pts={[[side * 0.29, -0.02, 0.07], [side * 0.31, -0.26, 0.1], [side * 0.26, -0.54, 0.15]]} />
+          ))}
+        </>
+      )
+    case 'waves':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Sweep mat={mat} side={-1} />
+          <Curtain mat={mat} len={0.66} y={-0.28} top={0.33} bottom={0.3} open={0.9} />
+          {[-1, 1].map((side) => (
+            <group key={side}>
+              <Lock mat={mat} r0={0.07} r1={0.042} pts={[[side * 0.29, -0.02, 0.07], [side * 0.33, -0.18, 0.12], [side * 0.27, -0.33, 0.1], [side * 0.33, -0.48, 0.15], [side * 0.28, -0.58, 0.14]]} />
+              <Lock mat={mat} r0={0.04} r1={0.032} pts={[[side * 0.23, -0.1, 0.19], [side * 0.28, -0.26, 0.2], [side * 0.22, -0.4, 0.2], [side * 0.27, -0.52, 0.21]]} />
+            </group>
           ))}
         </>
       )
@@ -243,8 +351,46 @@ function Hair({ style, mat, accentMat, capped, mats }) {
       return (
         <>
           <Cap mat={mat} />
-          <Wrap radius={0.33} opening={0.95} depth={Math.PI * 0.62} mat={mat} />
-          <Fringe kind="straight" mat={mat} />
+          <Sweep mat={mat} side={1} />
+          <Curtain mat={mat} len={0.34} y={-0.12} top={0.33} bottom={0.3} open={0.82} />
+          {[-1, 1].map((side) => (
+            <Lock key={side} mat={mat} r0={0.07} r1={0.045} pts={[[side * 0.29, 0.0, 0.07], [side * 0.3, -0.13, 0.12], [side * 0.26, -0.27, 0.15]]} />
+          ))}
+        </>
+      )
+    case 'pixie':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Sweep mat={mat} side={1} depth={1.12} />
+          {[-1, 1].map((side) => (
+            <mesh key={side} material={mat} position={[side * 0.275, -0.01, 0.05]} rotation-z={side * 0.15}>
+              <capsuleGeometry args={[0.028, 0.08, 4, 8]} />
+            </mesh>
+          ))}
+          <mesh material={mat} position={[0, -0.04, -0.27]} scale={[1.3, 0.8, 0.7]}>
+            <sphereGeometry args={[0.12, 14, 10]} />
+          </mesh>
+        </>
+      )
+    case 'sidebraid':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Sweep mat={mat} side={-1} />
+          <Curtain mat={mat} len={0.18} y={-0.05} open={1.65} bottom={0.315} />
+          <Plait mat={mat} tie={accentMat} pts={[[0.2, -0.04, -0.22], [0.31, -0.2, -0.06], [0.29, -0.4, 0.1], [0.25, -0.58, 0.16]]} />
+        </>
+      )
+    case 'ponytail':
+      return (
+        <>
+          <Cap mat={mat} />
+          <Sweep mat={mat} side={1} />
+          <mesh material={accentMat} position={[0, 0.1, -0.29]} rotation-x={Math.PI / 2 - 0.5}>
+            <torusGeometry args={[0.045, 0.014, 8, 16]} />
+          </mesh>
+          <Lock mat={mat} r0={0.075} r1={0.034} pts={[[0, 0.12, -0.3], [0, 0.04, -0.46], [0, -0.14, -0.5], [0, -0.34, -0.45]]} />
         </>
       )
     case 'curly':
@@ -262,19 +408,6 @@ function Hair({ style, mat, accentMat, capped, mats }) {
       )
     case 'bald':
       return null
-    case 'ponytail':
-      return (
-        <>
-          <Cap mat={mat} />
-          <Fringe kind="side" mat={mat} />
-          <mesh material={accentMat} position={[0, 0.08, -0.3]} rotation-x={Math.PI / 2}>
-            <torusGeometry args={[0.04, 0.014, 8, 16]} />
-          </mesh>
-          <mesh material={mat} position={[0, -0.06, -0.34]} rotation-x={-0.25}>
-            <capsuleGeometry args={[0.07, 0.3, 6, 12]} />
-          </mesh>
-        </>
-      )
     case 'afro':
       return (
         <>
@@ -322,10 +455,10 @@ function Hair({ style, mat, accentMat, capped, mats }) {
       return (
         <>
           <Cap mat={mat} />
-          {!capped && <Fringe kind="side" mat={mat} />}
+          {!capped && <Sweep mat={mat} side={1} depth={0.98} />}
           {[-1, 1].map((side) => (
-            <mesh key={side} material={mat} position={[side * 0.272, -0.01, 0.07]}>
-              <boxGeometry args={[0.04, 0.11, 0.07]} />
+            <mesh key={side} material={mat} position={[side * 0.28, -0.01, 0.06]} rotation-z={side * 0.06}>
+              <capsuleGeometry args={[0.024, 0.08, 4, 8]} />
             </mesh>
           ))}
         </>
@@ -775,7 +908,7 @@ function HandProps({ look, mats, cup, cig, phone }) {
   )
 }
 
-const LASHES = new Set(['bun', 'long', 'bob', 'hijab'])
+const LASHES = new Set(['bun', 'lowbun', 'long', 'waves', 'bob', 'pixie', 'sidebraid', 'ponytail', 'hijab'])
 
 // A full 3D chibi office worker built from primitives, standing on y = 0 and
 // facing +z. The joints are exposed through `ref` so poses can drive them.

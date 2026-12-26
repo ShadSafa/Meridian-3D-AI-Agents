@@ -13,6 +13,10 @@ export const HAIR_STYLES = [
   ['afro', 'Afro'],
   ['braids', 'Braids'],
   ['bald', 'Bald'],
+  ['waves', 'Long waves'],
+  ['lowbun', 'Low bun'],
+  ['sidebraid', 'Side braid'],
+  ['pixie', 'Pixie cut'],
   ['ghutra', 'Ghutra'],
   ['shemagh', 'Red shemagh'],
 ]
@@ -29,7 +33,7 @@ export const GENDERS = [
   ['female', 'Female'],
 ]
 const MALE_ONLY = new Set(['ghutra', 'shemagh', 'thobe', 'moustache', 'goatee', 'beard'])
-const FEMALE_ONLY = new Set(['hijab', 'abaya'])
+const FEMALE_ONLY = new Set(['hijab', 'abaya', 'waves', 'lowbun', 'sidebraid'])
 export const forGender = (options, gender) => options.filter(([key]) => (gender === 'female' ? !MALE_ONLY.has(key) : gender === 'male' ? !FEMALE_ONLY.has(key) : true))
 // Head covers (hijab, ghutra, shemagh) hide the hair and the ears; the colour picked is the cloth colour.
 export const COVERS = ['hijab', 'ghutra', 'shemagh']

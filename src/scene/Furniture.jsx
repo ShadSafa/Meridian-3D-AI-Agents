@@ -154,7 +154,7 @@ export function Desk({ position, color, variant, item }) {
   return (
     <group position={position}>
       {item && (
-        <group position={[-0.58, 0.55, 0.12]}>
+        <group position={[-0.4, 0.55, -0.2]}>
           <DeskItem kind={item} color={color} />
         </group>
       )}
@@ -195,7 +195,7 @@ export function Desk({ position, color, variant, item }) {
       </group>
 
       {/* A notebook with a pen, and sticky notes on the panel */}
-      <group position={[0.3, 0.55, -0.2]} rotation-y={0.12 + (variant % 3) * 0.1}>
+      <group position={[0.4, 0.55, -0.2]} rotation-y={0.12 + (variant % 3) * 0.1}>
         <mesh position={[0, 0.008, 0]}>
           <boxGeometry args={[0.15, 0.016, 0.2]} />
           <meshStandardMaterial color={variant % 2 ? '#2d3346' : '#f4efe4'} roughness={0.7} />
@@ -206,7 +206,7 @@ export function Desk({ position, color, variant, item }) {
         </mesh>
       </group>
       {[0, 1, 2].map((i) => (
-        <mesh key={`sticky-${i}`} position={[-0.45 + ((variant + i * 2) % 5) * 0.22, 0.41 + (i % 2) * 0.05, 0.283]} rotation-z={(i - 1) * 0.12}>
+        <mesh key={`sticky-${i}`} position={[-0.45 + ((variant + i * 2) % 5) * 0.22, 0.41 + (i % 2) * 0.05, 0.319]} rotation-z={(i - 1) * 0.12}>
           <boxGeometry args={[0.05, 0.05, 0.004]} />
           <meshStandardMaterial color={['#ffe066', '#ff9ecd', '#8fe3c0'][(variant + i) % 3]} roughness={0.8} />
         </mesh>

@@ -8,7 +8,7 @@ import { Card } from './bits'
 const size = (n) => (n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`)
 
 // The server's templates folder: PowerPoint, Word, Excel and PDF templates the company keeps in one place.
-export default function TemplatesCard() {
+function TemplatesList({ onClose }) {
   const [list, setList] = useState(null)
   const [busy, setBusy] = useState(false)
   const input = useRef(null)
@@ -83,15 +83,20 @@ export default function TemplatesCard() {
   }
 
   return (
-    <Card>
+    <div className="tpl-modal-body">
       <div className="card-head">
         <div>
           <h3>Document templates</h3>
           <p>{"One folder on the server for every template: slide decks, Word documents, spreadsheets and PDFs. Upload your proposal decks and forms here, then choose what each one is used for. The app fills it in and keeps its design. Put {{company}}, {{title}}, {{date}}, {{owner}}, {{section:objectives}} and similar fields in the file; a slide with {{section_title}} and {{section_text}} is repeated for every section. Word files can use {{sections}}. Excel and Markdown files use the same {{fields}} in their cells and text. Files named after a document type (for example training-agreement.docx) come with the app as starting points: edit them, then press the button below to use them. PDF documents are always made in the app's own layout."}</p>
         </div>
-        <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? 'Uploading…' : 'Upload templates'}
-        </button>
+        <div className="tpl-actions">
+          <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()}>
+            {busy ? 'Uploading…' : 'Upload templates'}
+          </button>
+          <button type="button" className="btn ghost" onClick={onClose}>
+            Close
+          </button>
+        </div>
         <input ref={input} type="file" multiple hidden accept=".pptx,.docx,.xlsx,.md,.pdf,.potx,.dotx" onChange={(e) => upload([...e.target.files])} />
       </div>
       {starters.length > 0 && (
@@ -135,6 +140,37 @@ export default function TemplatesCard() {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+// In Settings: a short card with a button; the folder itself opens in a window of its own because the list is long.
+export default function TemplatesCard() {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+  return (
+    <Card>
+      <div className="card-head">
+        <div>
+          <h3>Document templates</h3>
+          <p>Slide decks, Word documents, spreadsheets and Markdown files the app fills in for every document type. Upload your own, edit the starting points that come with the app, and choose what each file is used for.</p>
+        </div>
+        <button type="button" className="btn" onClick={() => setOpen(true)}>
+          Open templates
+        </button>
+      </div>
+      {open && (
+        <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && setOpen(false)}>
+          <div className="modal tpl-modal" role="dialog" aria-modal="true" aria-label="Document templates">
+            <TemplatesList onClose={() => setOpen(false)} />
+          </div>
+        </div>
+      )}
     </Card>
   )
 }

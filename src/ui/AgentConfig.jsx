@@ -304,7 +304,7 @@ function AgentConfigForm({ config }) {
               </div>
               <div className="look-row">
                 <div className="field">
-                  <span>{look.hair === 'hijab' ? 'Hijab colour' : 'Hair colour'}</span>
+                  <span>{look.hair === 'hijab' ? 'Hijab colour' : look.hair === 'ghutra' ? 'Ghutra colour' : look.hair === 'shemagh' ? 'Hair colour (hidden)' : 'Hair colour'}</span>
                   <Swatches label="Hair colour" colors={HAIR_COLORS} value={look.hairColor} onChange={setLookKey('hairColor')} />
                 </div>
                 {isMember && (

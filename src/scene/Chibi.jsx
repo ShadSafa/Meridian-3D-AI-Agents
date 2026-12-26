@@ -1,6 +1,7 @@
 import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { batchMeshes } from './batch'
+import { COVERS } from '../data/lookOptions'
 
 const UP = new THREE.Vector3(0, 1, 0)
 const alignTo = (x, y, z) => new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(x, y, z).normalize())
@@ -8,6 +9,24 @@ const HEAD = 0.3
 // z of the head surface at (x, y), so face parts sit right on the skin.
 const onHead = (x, y, r = HEAD) => Math.sqrt(Math.max(0, r * r - x * x - y * y))
 const shade = (hex, k) => new THREE.Color(hex).multiplyScalar(k)
+
+// Red and white check of the shemagh, drawn once and shared by every rep who wears it.
+let shemaghMap
+function shemaghTexture() {
+  if (shemaghMap) return shemaghMap
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')
+  g.fillStyle = '#fbf7f2'
+  g.fillRect(0, 0, 64, 64)
+  g.fillStyle = '#c8222f'
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2 === 0) g.fillRect(x * 8 + 1, y * 8 + 1, 6, 6)
+  shemaghMap = new THREE.CanvasTexture(c)
+  shemaghMap.wrapS = shemaghMap.wrapT = THREE.RepeatWrapping
+  shemaghMap.repeat.set(5, 4)
+  shemaghMap.colorSpace = THREE.SRGBColorSpace
+  return shemaghMap
+}
 
 const ROBES = { thobe: '#f4f1ea', abaya: '#202026' }
 function useMaterials({ skin, color, hairColor, hair, outfit }) {
@@ -21,7 +40,9 @@ function useMaterials({ skin, color, hairColor, hair, outfit }) {
       shirt: new THREE.MeshStandardMaterial({ color: ROBES[outfit] ?? color, roughness: 0.45 }),
       shirtShade: new THREE.MeshStandardMaterial({ color: shade(ROBES[outfit] ?? color, 0.72), roughness: 0.5 }),
       hair: new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.55, side: THREE.DoubleSide }),
-      brow: new THREE.MeshStandardMaterial({ color: hair === 'hijab' ? '#3a2416' : hairColor, roughness: 0.6 }),
+      brow: new THREE.MeshStandardMaterial({ color: COVERS.includes(hair) ? '#3a2416' : hairColor, roughness: 0.6 }),
+      shemagh: new THREE.MeshStandardMaterial({ map: shemaghTexture(), roughness: 0.85, side: THREE.DoubleSide }),
+      agal: new THREE.MeshStandardMaterial({ color: '#17171a', roughness: 0.55 }),
       pants: new THREE.MeshStandardMaterial({ color: '#2d3346', roughness: 0.7 }),
       shoe: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35 }),
       sole: new THREE.MeshStandardMaterial({ color, roughness: 0.4 }),
@@ -101,8 +122,38 @@ function Cap({ mat }) {
   )
 }
 
-function Hair({ style, mat, accentMat, capped }) {
+// The ghutra (white) or shemagh (red check): a cloth over the head, falling past the ears onto the shoulders at the
+// sides and the back, held by the black double ring (the agal). The face stays open.
+function Ghutra({ mat, agal }) {
+  return (
+    <>
+      <mesh material={mat} rotation={[-0.2, 0, 0]}>
+        <sphereGeometry args={[0.338, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.4]} />
+      </mesh>
+      <Wrap radius={0.336} opening={1.02} depth={Math.PI * 0.62} mat={mat} />
+      {[-1, 1].map((side) => (
+        <mesh key={side} material={mat} position={[side * 0.315, -0.27, -0.04]} rotation={[0, 0, side * -0.06]}>
+          <boxGeometry args={[0.06, 0.5, 0.36]} />
+        </mesh>
+      ))}
+      <mesh material={mat} position={[0, -0.28, -0.3]} rotation-x={0.1}>
+        <boxGeometry args={[0.6, 0.5, 0.06]} />
+      </mesh>
+      {[0.1, 0.152].map((y, i) => (
+        <mesh key={y} material={agal} position={[0, y, -0.01]} rotation={[Math.PI / 2 - 0.12, 0, 0]}>
+          <torusGeometry args={[i ? 0.3 : 0.327, 0.021, 10, 40]} />
+        </mesh>
+      ))}
+    </>
+  )
+}
+
+function Hair({ style, mat, accentMat, capped, mats }) {
   switch (style) {
+    case 'ghutra':
+      return <Ghutra mat={mat} agal={mats.agal} />
+    case 'shemagh':
+      return <Ghutra mat={mats.shemagh} agal={mats.agal} />
     case 'spiky':
       return (
         <>
@@ -249,7 +300,7 @@ const MIC_ROT = alignTo(MIC_DIR.x, MIC_DIR.y, MIC_DIR.z)
 
 function Accessory({ kind, hair, mats }) {
   if (kind === 'headset') {
-    const r = hair === 'hijab' ? 0.352 : hair === 'curly' ? 0.37 : 0.33
+    const r = COVERS.includes(hair) ? 0.352 : hair === 'curly' ? 0.37 : 0.33
     return (
       <>
         <mesh material={mats.gear}>
@@ -710,9 +761,9 @@ function Chibi({ look, ref, ...props }) {
             smileRef={smile}
             mouthRef={mouthOpen}
             lashes={LASHES.has(look.hair)}
-            ears={look.hair !== 'hijab'}
+            ears={!COVERS.includes(look.hair)}
           />
-          <Hair style={look.hair} mat={mats.hair} accentMat={mats.accent} capped={look.accessory === 'cap'} />
+          <Hair style={look.hair} mat={mats.hair} accentMat={mats.accent} capped={look.accessory === 'cap'} mats={mats} />
           <Accessory kind={look.accessory} hair={look.hair} mats={mats} />
           <Beard kind={look.beard} mat={mats.hair} />
           <HeadExtras extras={extras} mats={mats} />

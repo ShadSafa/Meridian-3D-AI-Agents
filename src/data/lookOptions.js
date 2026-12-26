@@ -13,6 +13,8 @@ export const HAIR_STYLES = [
   ['afro', 'Afro'],
   ['braids', 'Braids'],
   ['bald', 'Bald'],
+  ['ghutra', 'Ghutra'],
+  ['shemagh', 'Red shemagh'],
 ]
 export const BEARDS = [
   ['', 'None'],
@@ -20,7 +22,9 @@ export const BEARDS = [
   ['goatee', 'Goatee'],
   ['beard', 'Full beard'],
 ]
-export const HAIR_COLORS = ['#121212', '#2b1a12', '#5a3a22', '#8a5a2b', '#c99a5b', '#b0b0b5', '#3B2A4F', '#E8DCCB']
+// Head covers (hijab, ghutra, shemagh) hide the hair and the ears; the colour picked is the cloth colour.
+export const COVERS = ['hijab', 'ghutra', 'shemagh']
+export const HAIR_COLORS = ['#121212', '#2b1a12', '#5a3a22', '#8a5a2b', '#c99a5b', '#b0b0b5', '#3B2A4F', '#E8DCCB', '#F4F1EA']
 export const OUTFITS = [
   ['blazer', 'Blazer'],
   ['hoodie', 'Hoodie'],
@@ -51,6 +55,7 @@ export const LOOK_PRESETS = [
   ['Creative', { outfit: 'hoodie', hair: 'spiky', accessory: 'headset', beard: '', extras: [] }],
   ['Executive', { outfit: 'suit', hair: 'short', accessory: 'glasses', beard: 'goatee', extras: ['watch'] }],
   ['Gulf formal', { outfit: 'thobe', hair: 'short', accessory: null, beard: 'beard', extras: ['watch'], color: '#2A2A2E' }],
+  ['Gulf traditional', { outfit: 'thobe', hair: 'ghutra', hairColor: '#F4F1EA', accessory: null, beard: 'beard', extras: ['watch'], color: '#2A2A2E' }],
   ['Abaya', { outfit: 'abaya', hair: 'hijab', accessory: null, beard: '', extras: ['earrings'] }],
   ['Casual', { outfit: 'tee', hair: 'curly', accessory: 'cap', beard: '', extras: [] }],
 ]

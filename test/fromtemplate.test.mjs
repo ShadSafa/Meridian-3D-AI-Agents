@@ -157,3 +157,39 @@ test('runs with a colour and size inside keep their look and the XML stays well-
   const word = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('training-agreement.docx', STARTERS)), 'docx', sample))
   for (const n of Object.keys(word.files).filter((x) => /^word\/(document|footer\d*)\.xml$/.test(x))) assert.ok(balanced(await word.file(n).async('string')), `${n} is not well-formed`)
 })
+
+test('the proposal deck makes a slide of the right kind for cards, a course, trainers, a timeline, fees and a table', async () => {
+  const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+  const spec = {
+    ...sample,
+    sections: [
+      { heading: 'Summary', paragraphs: ['A short summary.'] },
+      { heading: 'Outline', bullets: ['One', 'Two', 'Three'] },
+      { heading: 'Topic 1', course: { title: 'Leadership Essentials', days: 2, introduction: 'An intro.', objectives: ['Lead well'], outlines: ['Basics', 'Practice'] } },
+      { heading: 'Trainers', trainers: [{ name: 'Rania Chehayeb', role: 'Trainer', photo }, { name: 'Ahmed Rashad' }, { name: 'Feras Banna' }, { name: 'Fourth Person' }] },
+      { heading: 'Timeline', milestones: [{ label: 'Kick-off', date: '10 Jan' }, { label: 'Workshop', date: '20 Jan' }] },
+      { heading: 'Fees', paragraphs: ['Before tax.'], table: { head: ['Item', 'Amount'], rows: [['Programme', '$40,000'], ['Per attendee', '$2,000']], money: [1] } },
+      { heading: 'Schedule', table: { head: ['Training', 'Days'], rows: [['Leadership', '2'], ['Sales', '1']] } },
+    ],
+  }
+  const z = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('proposal.pptx', STARTERS)), 'pptx', spec))
+  const slides = Object.keys(z.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+  // cover, summary, cards, course, two trainer slides, timeline, fees, table, closing
+  assert.equal(slides.length, 10)
+  const xmls = await Promise.all(slides.map((n) => z.file(n).async('string')))
+  const all = xmls.join('').replace(/<[^>]+>/g, ' ')
+  for (const word of ['Leadership Essentials', 'Lead well', 'Rania Chehayeb', 'Fourth Person', 'RC', 'Kick-off', '$40,000', 'Per attendee', 'Sales', 'Trainers (continued)']) assert.ok(all.includes(word), `${word} is missing`)
+  assert.doesNotMatch(all, /\{\{/)
+  for (const x of xmls) assert.ok(balanced(x))
+  // three cards for three bullets; a trainer without a photo has no picture; the table has only its two columns
+  const cards = xmls.find((x) => x.includes('Outline') && x.includes('card-1'))
+  assert.ok(cards.includes('card-3') && !cards.includes('card-4'))
+  const second = xmls.find((x) => x.includes('Fourth Person'))
+  assert.ok(!second.includes('trainer-2-name'))
+  const table = xmls.find((x) => x.includes('Sales'))
+  assert.equal((table.match(/<a:gridCol /g) ?? []).length, 2)
+  assert.ok(Object.keys(z.files).some((n) => /^ppt\/media\/photo-/.test(n)))
+  // a deck with only the plain slide still takes every kind of section
+  const plain = await JSZip.loadAsync(await fillTemplate(await pptx(), 'pptx', spec))
+  assert.ok(Object.keys(plain.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).length >= 3)
+})

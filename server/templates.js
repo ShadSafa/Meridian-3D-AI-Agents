@@ -12,12 +12,12 @@ const DIR = path.join(DATA_DIR, 'templates')
 // edited. A file the company has removed or changed is never put back: the names already copied are remembered.
 const STARTERS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'starter-templates')
 // Starter files that were replaced by a better version: a copy on the server that is still byte-for-byte the old
-// starter (never edited) is swapped for the new one. Value: SHA-1 of the old file.
+// starter (never edited) is swapped for the new one. Value: the SHA-1 of each old version.
 const REPLACED = {
-  'proposal.pptx': '4a22e8a1a6b07a7aba1023f386e42b1c318919bc',
-  'briefProposal.pptx': 'c5a33010625abd1e66c4b0d292e8073a1d42cf05',
-  'exec-summary.pptx': 'e4d123e8bf3376fcc86e03489c4237f88edd1644',
-  'champion-one-pager.pptx': '638d539d6fe2f0c79d909636a122d11a606916f0',
+  'proposal.pptx': ['4a22e8a1a6b07a7aba1023f386e42b1c318919bc', '82c92d0156f4dc69b54338a3321ae86a472f5155'],
+  'briefProposal.pptx': ['c5a33010625abd1e66c4b0d292e8073a1d42cf05', '82c92d0156f4dc69b54338a3321ae86a472f5155'],
+  'exec-summary.pptx': ['e4d123e8bf3376fcc86e03489c4237f88edd1644', '82c92d0156f4dc69b54338a3321ae86a472f5155'],
+  'champion-one-pager.pptx': ['638d539d6fe2f0c79d909636a122d11a606916f0', '82c92d0156f4dc69b54338a3321ae86a472f5155'],
 }
 const sha1 = (buf) => crypto.createHash('sha1').update(buf).digest('hex')
 
@@ -38,7 +38,7 @@ export function seedStarters() {
     let swapped = 0
     for (const [name, old] of Object.entries(REPLACED)) {
       const file = path.join(DIR, name)
-      if (fs.existsSync(file) && fs.existsSync(path.join(STARTERS, name)) && sha1(fs.readFileSync(file)) === old) {
+      if (fs.existsSync(file) && fs.existsSync(path.join(STARTERS, name)) && old.includes(sha1(fs.readFileSync(file)))) {
         fs.copyFileSync(path.join(STARTERS, name), file)
         swapped++
       }

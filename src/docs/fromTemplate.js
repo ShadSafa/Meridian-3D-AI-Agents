@@ -7,6 +7,14 @@ import JSZip from 'jszip'
 //   {{section:objectives}}                                                              the text of the section whose heading is "Objectives"
 //   {{sections}}                                                                        (Word) every section, heading then text
 //   {{section_title}} {{section_text}}                                                  (PowerPoint) a slide holding these is repeated once per section
+//   Other kinds of PowerPoint slide (each is a model slide, made again for every section of its kind):
+//     cards    {{bullet_1}}..{{bullet_6}} on shapes named card-1..card-6
+//     course   {{course_title}} {{course_meta}} {{course_intro}} {{course_objectives}} {{course_outline}}
+//     trainers {{trainer_1_name}} {{trainer_1_role}} {{trainer_1_bio}} {{trainer_1_initials}} (1 to 3), a picture named trainer-1-photo
+//     timeline {{ms_1_label}} {{ms_1_date}} (1 to 5) and {{timeline_note}}
+//     fees     {{fee_head}} {{fee_amount}} {{fee_name}} {{fee_row_1_label}} {{fee_row_1_amount}} (1 to 5) {{assumptions}}
+//     table    a table with {{head_1}}..{{head_6}} in the header row and {{cell_1}}..{{cell_6}} in the row to repeat
+//   {{next_steps}} is the numbered list for the closing slide
 //   {{year}}                                                                            the current year
 //   {{brand}} {{value}} {{contact}} {{country}}                                         more facts about the card (documents made from the app's own templates)
 // Excel files use the same {{fields}} in their cells; Markdown files use them in the text.
@@ -17,6 +25,12 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // The text of one section: paragraphs, bullets and table rows, one per line.
 export function sectionText(sec) {
+  if (sec.course) {
+    const c = sec.course
+    return [c.introduction, c.objectives?.length ? 'Objectives:' : '', ...(c.objectives ?? []).map((b) => `• ${b}`), c.outlines?.length ? 'Outline:' : '', ...(c.outlines ?? []).map((b) => `• ${b}`)].filter(Boolean).join('\n')
+  }
+  if (sec.trainers) return sec.trainers.map((t) => [t.name, t.role].filter(Boolean).join(' - ')).join('\n')
+  if (sec.milestones) return sec.milestones.map((m) => [m.label, m.date, m.who].filter(Boolean).join(' | ')).join('\n')
   const lines = [...(sec.paragraphs ?? []), ...(sec.bullets ?? []).map((b) => `• ${b}`)]
   if (sec.table) {
     lines.push(sec.table.head.join(' | '))
@@ -32,6 +46,9 @@ export function varsOf(spec) {
   for (const [label, value] of spec.meta ?? []) v[slug(label)] = String(value ?? '')
   if (v.prepared_by) v.owner = v.prepared_by
   for (const s of spec.sections ?? []) v[`section:${slug(s.heading)}`] = sectionText(s)
+  // The closing slide's numbered next steps (the "Next steps" section when there is one).
+  const next = (spec.sections ?? []).find((x) => /next steps/i.test(x.heading) && x.bullets?.length)
+  v.next_steps = (next?.bullets ?? ['Confirm the scope and participant list', 'Confirm preferred dates', 'Approve the commercial terms and start date']).slice(0, 4).map((b, i) => `${i + 1}) ${b}`).join('\n')
   return v
 }
 
@@ -77,6 +94,68 @@ const DOC = { p: 'w:p', r: 'w:r', t: 'w:t', br: '<w:r><w:br/></w:r>' }
 
 const numOf = (name) => Number(name.match(/(\d+)\.xml$/)?.[1] ?? 0)
 
+// The kinds of slide a deck template can hold. A slide is of a kind when it holds that kind's first token; each
+// section of the document is put on the slide of its kind (or on the plain "text" slide when the deck has none).
+const KINDS = [
+  ['course', 'course_title'],
+  ['trainers', 'trainer_1_name'],
+  ['timeline', 'ms_1_label'],
+  ['fees', 'fee_amount'],
+  ['table', 'cell_1'],
+  ['cards', 'bullet_1'],
+  ['text', 'section_(?:title|text)'],
+]
+const kindOfSlide = (xml) => {
+  const text = xml.replace(/<[^>]+>/g, '')
+  return KINDS.find(([, tok]) => new RegExp(`\\{\\{\\s*${tok}\\s*\\}\\}`, 'i').test(text))?.[0] ?? null
+}
+const kindOfSection = (sec) => {
+  if (sec.course) return 'course'
+  if (sec.trainers) return 'trainers'
+  if (sec.milestones) return 'timeline'
+  if (sec.table?.money && sec.table.rows.length && sec.table.head.length === 2) return 'fees'
+  if (sec.table) return 'table'
+  if (sec.bullets?.length && !sec.paragraphs?.length) return 'cards'
+  return 'text'
+}
+const chunks = (list, n) => (list.length ? Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n)) : [[]])
+const lines = (items, mark = '') => items.map((x) => `${mark}${x}`).join('\n')
+
+// Shapes the template names "card-3", "trainer-2", "ms-4": the ones past the number of items are taken out.
+function dropUnused(xml, group, count) {
+  return xml.replace(/<p:(sp|pic)>[\s\S]*?<\/p:\1>/g, (block) => {
+    const n = block.match(new RegExp(`<p:cNvPr[^>]*\\bname="${group}-(\\d+)(?:-[a-z]+)?"`))?.[1]
+    return n && Number(n) > count ? '' : block
+  })
+}
+
+// A table slide: the row that holds {{cell_N}} is repeated for every row; columns past the table's width are removed.
+function fillTable(xml, table) {
+  const cols = Math.max(1, table.head.length)
+  const rows = [...xml.matchAll(/<a:tr\b[\s\S]*?<\/a:tr>/g)].map((m) => m[0])
+  const proto = rows.find((r) => /\{\{\s*cell_1\s*\}\}/i.test(r.replace(/<[^>]+>/g, '')))
+  if (!proto) return xml
+  const keep = (row) => {
+    let i = 0
+    return row.replace(/<a:tc\b[\s\S]*?<\/a:tc>/g, (tc) => (++i <= cols ? tc : ''))
+  }
+  const made = table.rows.map((r) => keep(proto).replace(/\{\{\s*cell_(\d+)\s*\}\}/gi, (_, n) => esc(String(r[Number(n) - 1] ?? ''))))
+  let out = xml.replace(proto, made.join(''))
+  out = out.replace(/<a:tr\b[\s\S]*?<\/a:tr>/g, (r) => (r === proto || made.includes(r) ? r : keep(r)))
+  out = out.replace(/<a:tblGrid>([\s\S]*?)<\/a:tblGrid>/, (_, grid) => {
+    const all = [...grid.matchAll(/<a:gridCol w="(\d+)"/g)].map((m) => Number(m[1]))
+    const total = all.reduce((x, y) => x + y, 0)
+    return `<a:tblGrid>${Array.from({ length: Math.min(cols, all.length) }, () => `<a:gridCol w="${Math.round(total / Math.min(cols, all.length))}"/>`).join('')}</a:tblGrid>`
+  })
+  return out
+}
+
+// Picture data from a data: address.
+const photoOf = (data) => {
+  const m = String(data ?? '').match(/^data:image\/(png|jpe?g|gif);base64,(.+)$/s)
+  return m ? { ext: m[1] === 'jpeg' ? 'jpg' : m[1], bytes: m[2] } : null
+}
+
 async function fillPptx(zip, spec, vars) {
   const slidePaths = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => numOf(a) - numOf(b))
   const pres = await zip.file('ppt/presentation.xml').async('string')
@@ -86,41 +165,107 @@ async function fillPptx(zip, spec, vars) {
   const order = idList.map((tag) => {
     const rid = tag.match(/r:id="([^"]+)"/)?.[1]
     const rel = presRels.match(new RegExp(`<Relationship\\b[^>]*Id="${rid}"[^>]*/>`))?.[0]
-    return { tag, path: `ppt/${rel?.match(/Target="([^"]+)"/)?.[1]}` }
+    return { tag, rid, path: `ppt/${rel?.match(/Target="([^"]+)"/)?.[1]}` }
   }).filter((x) => zip.file(x.path))
   const sections = spec.sections ?? []
   let nextNum = Math.max(...slidePaths.map(numOf)) + 1
   let nextId = Math.max(...idList.map((t) => Number(t.match(/\bid="(\d+)"/)?.[1] ?? 0)), 255) + 1
   let rels = presRels
+  const model = {} // kind -> the template slide for it
+  const entries = []
+  for (const o of order) {
+    const xml = await zip.file(o.path).async('string')
+    const kind = kindOfSlide(xml)
+    entries.push({ ...o, xml, kind })
+    if (kind && !model[kind]) model[kind] = entries[entries.length - 1]
+  }
+  const firstBody = entries.findIndex((e) => e.kind)
   const finalTags = []
-  for (const { tag, path } of order) {
-    const xml = await zip.file(path).async('string')
-    const repeat = /\{\{\s*section_(title|text)\s*\}\}/i.test(xml.replace(/<[^>]+>/g, ''))
-    if (!repeat) {
-      zip.file(path, fillParagraphs(xml, vars, PPT))
-      finalTags.push(tag)
+  const addSlide = async (entry, xml, extra = {}) => {
+    const num = nextNum++
+    const newPath = `ppt/slides/slide${num}.xml`
+    zip.file(newPath, xml)
+    const relPath = `ppt/slides/_rels/${entry.path.split('/').pop()}.rels`
+    let relXml = zip.file(relPath) ? (await zip.file(relPath).async('string')).replace(/<Relationship\b[^>]*notesSlide[^>]*\/>/g, '') : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
+    for (const [embed, photo] of Object.entries(extra.photos ?? {})) {
+      const name = `ppt/media/photo-${num}-${embed}.${photo.ext}`
+      zip.file(name, photo.bytes, { base64: true })
+      relXml = relXml.replace(new RegExp(`(<Relationship\\b[^>]*Id="${embed}"[^>]*Target=")[^"]+(")`), `$1../media/${name.split('/').pop()}$2`)
+      if (!new RegExp(`Extension="${photo.ext}"`, 'i').test(types)) types = types.replace(/(<Types\b[^>]*>)/, `$1<Default Extension="${photo.ext}" ContentType="image/${photo.ext === 'jpg' ? 'jpeg' : photo.ext}"/>`)
+    }
+    zip.file(`ppt/slides/_rels/slide${num}.xml.rels`, relXml)
+    types = types.replace('</Types>', `<Override PartName="/${newPath}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>`)
+    const rid = `rIdT${num}`
+    rels = rels.replace('</Relationships>', `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${num}.xml"/></Relationships>`)
+    finalTags.push(`<p:sldId id="${nextId++}" r:id="${rid}"/>`)
+  }
+  // One entry per slide to make, in the order of the document's sections.
+  const made = []
+  for (const sec of sections) {
+    const want = kindOfSection(sec)
+    const kind = model[want] ? want : model.text ? 'text' : null
+    if (!kind) continue
+    const title = (n) => (n > 0 ? `${sec.heading} (continued)` : sec.heading)
+    const base = { section_title: sec.heading, section_text: sectionText(sec) }
+    if (kind === 'text' || kind !== want) made.push({ kind, vars: { ...vars, ...base }, tweak: (x) => x })
+    else if (kind === 'cards') chunks(sec.bullets, 6).forEach((g, n) => made.push({ kind, vars: { ...vars, ...base, section_title: title(n), ...Object.fromEntries(g.map((b, i) => [`bullet_${i + 1}`, b])) }, tweak: (x) => dropUnused(x, 'card', g.length) }))
+    else if (kind === 'course') {
+      const c = sec.course
+      const meta = [c.category, c.days ? `${c.days} day${c.days === 1 ? '' : 's'}${c.hours ? ` · ${c.hours} hours` : ''}` : ''].filter(Boolean).join('   ·   ')
+      made.push({ kind, vars: { ...vars, ...base, course_title: c.title, course_meta: meta, course_intro: c.introduction ?? '', course_objectives: lines(c.objectives ?? [], '– '), course_outline: lines(c.outlines ?? [], '– ') }, tweak: (x) => x })
+    } else if (kind === 'trainers')
+      chunks(sec.trainers, 3).forEach((g, n) => {
+        const v = { ...vars, ...base, section_title: title(n) }
+        const byIndex = {}
+        g.forEach((tr, i) => {
+          const k = i + 1
+          v[`trainer_${k}_name`] = tr.name
+          v[`trainer_${k}_role`] = tr.role ?? ''
+          v[`trainer_${k}_initials`] = String(tr.name).split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+          v[`trainer_${k}_bio`] = [['Credentials', tr.credentials], ['Responsibilities', tr.responsibilities], ['Industry context', tr.context]].filter(([, x]) => x).map(([a, x]) => `${a}: ${x}`).join('\n')
+          const ph = photoOf(tr.photo)
+          if (ph) byIndex[k] = ph
+        })
+        const photos = {}
+        // A trainer's round picture is kept (with their photo) or removed (their initials show instead).
+        const tweak = (x) =>
+          dropUnused(x, 'trainer', g.length).replace(/<p:pic>[\s\S]*?<\/p:pic>/g, (blk) => {
+            const k = blk.match(/\bname="trainer-(\d+)-photo"/)?.[1]
+            if (!k) return blk
+            if (!byIndex[k]) return ''
+            photos[blk.match(/r:embed="([^"]+)"/)[1]] = byIndex[k]
+            return blk
+          })
+        made.push({ kind, vars: v, photos, tweak })
+      })
+    else if (kind === 'timeline')
+      chunks(sec.milestones, 5).forEach((g, n) => made.push({ kind, vars: { ...vars, ...base, section_title: title(n), timeline_note: sec.note || 'Dates are proposed and subject to final confirmation.', ...Object.fromEntries(g.flatMap((m, i) => [[`ms_${i + 1}_label`, m.label], [`ms_${i + 1}_date`, [m.date, m.who].filter(Boolean).join(' | ')]])) }, tweak: (x) => dropUnused(x, 'ms', g.length) }))
+    else if (kind === 'fees') {
+      const [first, ...rest] = sec.table.rows
+      const row = (r) => [String(r[0] ?? ''), String(r[1] ?? '')]
+      made.push({ kind, vars: { ...vars, ...base, fee_head: sec.table.head[1] === 'Amount' ? 'Investment' : sec.table.head[1], fee_name: row(first)[0], fee_amount: row(first)[1], ...Object.fromEntries(rest.slice(0, 5).flatMap((r, i) => [[`fee_row_${i + 1}_label`, row(r)[0]], [`fee_row_${i + 1}_amount`, row(r)[1]]])), assumptions: lines(sec.paragraphs ?? []) }, tweak: (x) => x })
+    } else if (kind === 'table')
+      chunks(sec.table.rows, 9).forEach((g, n) => made.push({ kind, vars: { ...vars, ...base, section_title: title(n), ...Object.fromEntries(sec.table.head.map((h, i) => [`head_${i + 1}`, h])) }, tweak: (x) => fillTable(x, { head: sec.table.head, rows: g }) }))
+  }
+  // The slides before the first body slide stay, then come the slides made from the sections, then the ones after
+  // (the closing slide). The template's own body slides were only models, so they are taken out.
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i]
+    if (i === firstBody) {
+      for (const m of made) {
+        const xml = fillParagraphs(m.tweak(model[m.kind].xml), m.vars, PPT)
+        await addSlide(model[m.kind], xml, { photos: m.photos })
+      }
+    }
+    if (e.kind) {
+      zip.remove(e.path)
+      zip.remove(`ppt/slides/_rels/${e.path.split('/').pop()}.rels`)
+      types = types.replace(new RegExp(`<Override PartName="/${e.path.replace(/\./g, '\\.')}"[^>]*/>`), '')
+      rels = rels.replace(new RegExp(`<Relationship\\b[^>]*Id="${e.rid}"[^>]*/>`), '')
       continue
     }
-    const relPath = `ppt/slides/_rels/${path.split('/').pop()}.rels`
-    const relXml = zip.file(relPath) ? await zip.file(relPath).async('string') : null
-    for (let i = 0; i < sections.length; i++) {
-      const sec = sections[i]
-      const v = { ...vars, section_title: sec.heading, section_text: sectionText(sec), section_number: String(i + 1) }
-      const body = fillParagraphs(xml, v, PPT)
-      if (i === 0) {
-        zip.file(path, body)
-        finalTags.push(tag)
-        continue
-      }
-      const num = nextNum++
-      const newPath = `ppt/slides/slide${num}.xml`
-      zip.file(newPath, body)
-      if (relXml) zip.file(`ppt/slides/_rels/slide${num}.xml.rels`, relXml.replace(/<Relationship\b[^>]*notesSlide[^>]*\/>/g, ''))
-      types = types.replace('</Types>', `<Override PartName="/${newPath}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>`)
-      const rid = `rIdT${num}`
-      rels = rels.replace('</Relationships>', `<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${num}.xml"/></Relationships>`)
-      finalTags.push(`<p:sldId id="${nextId++}" r:id="${rid}"/>`)
-    }
+    zip.file(e.path, fillParagraphs(e.xml, vars, PPT))
+    finalTags.push(e.tag)
   }
   zip.file('ppt/presentation.xml', pres.replace(/<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/, `<p:sldIdLst>${finalTags.join('')}</p:sldIdLst>`))
   zip.file('ppt/_rels/presentation.xml.rels', rels)

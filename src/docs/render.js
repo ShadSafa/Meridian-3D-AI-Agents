@@ -574,7 +574,7 @@ export async function renderDocument(rawSpec, format, kind, template) {
     const filled = await renderFromTemplate(withoutRemarks(rawSpec), 'md', kind, template)
     return filled ?? new Blob([toMarkdown(withoutRemarks(rawSpec), fmtMetric)], { type: MIME.md })
   }
-  const templated = await renderFromTemplate(withoutRemarks(rawSpec), format, kind, template)
+  const templated = await renderFromTemplate(format === 'pptx' ? await inlinePhotos(withoutRemarks(rawSpec)) : withoutRemarks(rawSpec), format, kind, template)
   if (templated) return templated
   const spec = await inlinePhotos(withoutRemarks(rawSpec))
   const t = docTheme()

@@ -14,11 +14,11 @@ Lead and approver: **Sales & Marketing Director**. Team: Karim (Key Accounts Exe
 | - | - | - | - | - | - | - |
 | 1 | Targeting & prospecting: Finding the opening | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE); Rita (Partners Relationship Manager) | Ongoing, 5% | New card entered by a person | none |  |
 | 2 | Qualification & triage: Screening the opportunity | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 24 to 48 hours, 20% | none | none |  |
-| 3 | Training needs analysis (TNA): Running the needs analysis | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 3 to 7 business days, 35% | none | TNA intake form (MD), internal |  |
-| 4 | Programme scoping & trainer lock: Scoping with the proposals team | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 2 to 4 business days, 55% | TNA intake form | none | Opens "TNA brief check" in Training proposals for Hana |
-| 5 | Proposal & walkthrough: Presenting the proposal | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 2 to 5 business days, 70% | TNA intake form | Executive summary slide (PPTX), needs approval |  |
-| 6 | Commercial alignment & negotiation: Aligning the commercials | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 10 business days, 85% | TNA intake form; Executive summary slide | Commercial schedule (DOCX), needs approval |  |
-| 7 | Closing & delivery handoff: Closing and handing over | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 3 to 5 business days, 100% | TNA intake form; Executive summary slide; Commercial schedule | Delivery handoff (MD), internal |  |
+| 3 | Training needs analysis (TNA): Running the needs analysis | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 3 to 7 business days, 35% | none | TNA intake form (MD), internal; Mutual non-disclosure agreement (DOCX), needs approval |  |
+| 4 | Programme scoping & trainer lock: Scoping with the proposals team | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 2 to 4 business days, 55% | TNA intake form; Mutual non-disclosure agreement | none | Opens "TNA brief check" in Training proposals for Hana |
+| 5 | Proposal & walkthrough: Presenting the proposal | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 2 to 5 business days, 70% | TNA intake form; Mutual non-disclosure agreement | Executive summary slide (PPTX), needs approval |  |
+| 6 | Commercial alignment & negotiation: Aligning the commercials | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 10 business days, 85% | TNA intake form; Mutual non-disclosure agreement; Executive summary slide | Commercial schedule (DOCX), needs approval |  |
+| 7 | Closing & delivery handoff: Closing and handing over | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 3 to 5 business days, 100% | TNA intake form; Mutual non-disclosure agreement; Executive summary slide; Commercial schedule | Delivery handoff (MD), internal; Training services agreement (DOCX), needs approval |  |
 | 8 | Signed (LPO or contract) (finished) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 100% | Everything above, finished | none | Opens "Invoice due" in Finance for Jad |
 | 9 | Declined (closed) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) |  | The card, from any step, when it does not go ahead | none |  |
 | 10 | No decision (stalled) (closed) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) |  | The card, from any step, when it does not go ahead | none |  |
@@ -33,12 +33,12 @@ Lead and approver: **Sales & Marketing Director**. Team: Karim (Key Accounts Exe
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
 | 1 | Targeting & prospecting: Finding the opening | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE); Rita (Partners Relationship Manager) | Ongoing, 5% | New card entered by a person | none |  |
-| 2 | Qualification (screening gate): Screening the opportunity | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 48 hours from reply, 15% | none | none |  |
-| 3 | Diagnostic discovery: Running the discovery | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 2 weeks, 30% | none | Discovery summary (MD), needs approval |  |
-| 4 | Solution co-design & value hypothesis: Co-designing the solution | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 2 weeks, 50% | Discovery summary | none | Opens "Brief check" in Consultancy for Elias |
-| 5 | Proposal & executive presentation: Presenting the proposal | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 7 business days, 65% | Discovery summary | Champion one-pager (PPTX), needs approval |  |
-| 6 | Negotiation & objection resolution: Resolving objections | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 3 weeks, 85% | Discovery summary; Champion one-pager | Mutual action plan (DOCX), needs approval |  |
-| 7 | Closing & delivery handoff: Closing and handing over | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 10 business days, 100% | Discovery summary; Champion one-pager; Mutual action plan | Kickoff handoff (MD), internal |  |
+| 2 | Qualification (screening gate): Screening the opportunity | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 48 hours from reply, 15% | none | Mutual non-disclosure agreement (DOCX), needs approval |  |
+| 3 | Diagnostic discovery: Running the discovery | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 2 weeks, 30% | Mutual non-disclosure agreement | Discovery summary (MD), needs approval |  |
+| 4 | Solution co-design & value hypothesis: Co-designing the solution | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 2 weeks, 50% | Mutual non-disclosure agreement; Discovery summary | none | Opens "Brief check" in Consultancy for Elias |
+| 5 | Proposal & executive presentation: Presenting the proposal | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 7 business days, 65% | Mutual non-disclosure agreement; Discovery summary | Champion one-pager (PPTX), needs approval |  |
+| 6 | Negotiation & objection resolution: Resolving objections | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 1 to 3 weeks, 85% | Mutual non-disclosure agreement; Discovery summary; Champion one-pager | Mutual action plan (DOCX), needs approval |  |
+| 7 | Closing & delivery handoff: Closing and handing over | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 5 to 10 business days, 100% | Mutual non-disclosure agreement; Discovery summary; Champion one-pager; Mutual action plan | Kickoff handoff (MD), internal; Consultancy engagement letter and statement of work (DOCX), needs approval |  |
 | 8 | Signed (MSA and SOW) (finished) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) | 100% | Everything above, finished | none | Opens "Invoice due" in Finance for Jad |
 | 9 | Declined (closed) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) |  | The card, from any step, when it does not go ahead | none |  |
 | 10 | No decision (stalled) (closed) | Karim (Key Accounts Executive Lebanon); Nour (Key Account Executive KSA); Meshal (Key Account Executive UAE) |  | The card, from any step, when it does not go ahead | none |  |
@@ -104,8 +104,8 @@ Lead and approver: **CEO**. Team: Leen (Public Training Program Manager), Rita (
 | 2 | Launch pack: Handing over the launch pack | Leen (Public Training Program Manager) | 2 business days | none | Cohort fact sheet (PDF), needs approval | Opens "Brief" in Content & social for Omar |
 | 3 | Registrations: Tracking registrations | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet | Attendee list (XLSX), internal |  |
 | 4 | Logistics & delivery: Running the programme | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet; Attendee list | none |  |
-| 5 | Certificates: Issuing certificates | Rima (Certification & Exams Coordinator) | 5 business days | Cohort fact sheet; Attendee list | none |  |
-| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) | 5 business days | Cohort fact sheet; Attendee list | Post-cohort wrap-up report (MD), internal |  |
+| 5 | Certificates: Issuing certificates | Rima (Certification & Exams Coordinator) | 5 business days | Cohort fact sheet; Attendee list | Certificate of completion (PDF), needs approval |  |
+| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) | 5 business days | Cohort fact sheet; Attendee list; Certificate of completion | Post-cohort wrap-up report (MD), internal |  |
 | 7 | Completed (finished) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | Everything above, finished | none |  |
 | 8 | Cancelled (closed) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -147,9 +147,9 @@ Lead and approver: **CEO**. Team: Jad (Accounting Manager).
 
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
-| 1 | Invoice due: Preparing the invoice | Jad (Accounting Manager) | 2 business days | Handoff note from "Signed (LPO or contract)" (Corporate training sales) | Fee statement (PDF), needs approval |  |
-| 2 | Invoice sent: Following the invoice | Jad (Accounting Manager) | 7 days | Fee statement | none |  |
-| 3 | Overdue: Chasing the payment | Jad (Accounting Manager) | 3 business days | Fee statement | Payment reminder (MD), needs approval |  |
+| 1 | Invoice due: Preparing the invoice | Jad (Accounting Manager) | 2 business days | Handoff note from "Signed (LPO or contract)" (Corporate training sales) | Invoice (PDF), needs approval |  |
+| 2 | Invoice sent: Following the invoice | Jad (Accounting Manager) | 7 days | Invoice | none |  |
+| 3 | Overdue: Chasing the payment | Jad (Accounting Manager) | 3 business days | Invoice | Payment reminder (MD), needs approval |  |
 | 4 | Collected (finished) | Jad (Accounting Manager) |  | Everything above, finished | none |  |
 | 5 | Written off (closed) | Jad (Accounting Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -162,9 +162,9 @@ Lead and approver: **CEO**. Team: Ramzi (HR Manager).
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
 | 1 | Sourced: Reviewing the candidate | Ramzi (HR Manager) | 5 business days | New card entered by a person | none |  |
-| 2 | Vetted: Vetting the candidate | Ramzi (HR Manager) | 5 business days | none | Candidate scorecard (MD), internal |  |
-| 3 | Onboarded: Onboarding | Ramzi (HR Manager) | 7 days | Candidate scorecard | Onboarding checklist (MD), internal |  |
-| 4 | Approved for delivery: Calibrating | Ramzi (HR Manager) | 7 days | Candidate scorecard; Onboarding checklist | none |  |
+| 2 | Vetted: Vetting the candidate | Ramzi (HR Manager) | 5 business days | none | Candidate scorecard (MD), internal; Mutual non-disclosure agreement (DOCX), needs approval |  |
+| 3 | Onboarded: Onboarding | Ramzi (HR Manager) | 7 days | Candidate scorecard; Mutual non-disclosure agreement | Onboarding checklist (MD), internal; Trainer services agreement (DOCX), needs approval |  |
+| 4 | Approved for delivery: Calibrating | Ramzi (HR Manager) | 7 days | Candidate scorecard; Mutual non-disclosure agreement; Onboarding checklist; Trainer services agreement | none |  |
 | 5 | Active (finished) | Ramzi (HR Manager) |  | Everything above, finished | none |  |
 | 6 | Not proceeding (closed) | Ramzi (HR Manager) |  | The card, from any step, when it does not go ahead | none |  |
 

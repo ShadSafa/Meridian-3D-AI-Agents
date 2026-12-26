@@ -906,6 +906,10 @@
           "kind": "candidate-scorecard",
           "format": "md",
           "gate": false
+        },
+        {
+          "kind": "mutual-nda",
+          "format": "docx"
         }
       ],
       "Candidate onboarded": [
@@ -913,6 +917,10 @@
           "kind": "onboarding-checklist",
           "format": "md",
           "gate": false
+        },
+        {
+          "kind": "trainer-agreement",
+          "format": "docx"
         }
       ],
       "R&D drafting": [
@@ -924,7 +932,7 @@
       ],
       "Invoice due": [
         {
-          "kind": "statement",
+          "kind": "invoice",
           "format": "pdf"
         }
       ],
@@ -950,6 +958,10 @@
           "kind": "tna-intake",
           "format": "md",
           "gate": false
+        },
+        {
+          "kind": "mutual-nda",
+          "format": "docx"
         }
       ],
       "Training proposal": [
@@ -969,6 +981,10 @@
           "kind": "delivery-handoff",
           "format": "md",
           "gate": false
+        },
+        {
+          "kind": "training-agreement",
+          "format": "docx"
         }
       ],
       "Diagnostic discovery": [
@@ -994,6 +1010,10 @@
           "kind": "kickoff-handoff",
           "format": "md",
           "gate": false
+        },
+        {
+          "kind": "engagement-letter",
+          "format": "docx"
         }
       ],
       "Solution design": [
@@ -1012,6 +1032,18 @@
         {
           "kind": "outreach-messages",
           "format": "md"
+        }
+      ],
+      "Consultancy qualification": [
+        {
+          "kind": "mutual-nda",
+          "format": "docx"
+        }
+      ],
+      "Certification": [
+        {
+          "kind": "certificate",
+          "format": "pdf"
         }
       ]
     }
@@ -3361,6 +3393,576 @@
         {
           "heading": "Before you come",
           "fallback": "Joining instructions and what to bring will follow."
+        }
+      ]
+    },
+    "training-agreement": {
+      "label": "Training services agreement",
+      "title": "Training Services Agreement",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "accounts"
+      ],
+      "sections": [
+        {
+          "heading": "Draft notice",
+          "fixed": true,
+          "fallback": "This is a draft prepared by {brand} from a standard template on {date}. It is not legal advice. Have it reviewed by {brand}'s legal advisor, and complete every item marked \"To be confirmed\", before it is sent or signed."
+        },
+        {
+          "heading": "Parties",
+          "fixed": true,
+          "fallback": "This agreement is between {brand} (the Provider) and {company} (the Client). Client contact: {contact}. Date: {date}. Reference: the card for \"{title}\"."
+        },
+        {
+          "heading": "Services",
+          "fixed": true,
+          "fallback": "The Provider will deliver the programme \"{title}\" to the Client in {country}, as set out in the signed proposal and commercial schedule. The proposal describes the content, the number of participants, the dates and the venue or format. Any change to these must be agreed in writing by both parties."
+        },
+        {
+          "heading": "Fees and payment",
+          "fixed": true,
+          "fallback": "The fee for the services is {value}, as set out in the commercial schedule. Invoices are issued by the Provider and paid by the Client within the payment terms agreed in the commercial schedule (to be confirmed). The fee is exclusive of taxes, which are added where they apply. Travel, accommodation and similar costs are handled as stated in the commercial schedule (to be confirmed)."
+        },
+        {
+          "heading": "Dates and delivery",
+          "fixed": true,
+          "fallback": "Delivery dates are the ones both parties have confirmed in writing. The Client will give the Provider the venue, equipment, participant details and any materials it has agreed to supply in good time before each session."
+        },
+        {
+          "heading": "Cancellation and postponement",
+          "fixed": true,
+          "fallback": "If either party needs to cancel or postpone, it will give written notice as early as possible. The notice period and any fee that applies are set out in the commercial schedule (to be confirmed). The Provider may replace a trainer with one of equal experience."
+        },
+        {
+          "heading": "Confidentiality",
+          "fixed": true,
+          "fallback": "Each party will keep the other's confidential information private, use it only for this agreement, and return or delete it when the agreement ends. This does not apply to information that is public or that the law requires to be disclosed. A separate non-disclosure agreement, if signed, also applies."
+        },
+        {
+          "heading": "Intellectual property",
+          "fixed": true,
+          "fallback": "The Provider keeps all rights in its programmes, materials and methods. The Client may use the materials for its own internal training of the participants. The Client may not copy, resell or share them outside the organisation without the Provider's written consent."
+        },
+        {
+          "heading": "Liability",
+          "fixed": true,
+          "fallback": "Each party is responsible for the loss it causes by its own breach of this agreement, up to the limits the law allows. The exact limit of liability is to be confirmed with the legal advisor."
+        },
+        {
+          "heading": "Term and ending the agreement",
+          "fixed": true,
+          "fallback": "This agreement starts when both parties sign it and ends when the services are delivered and paid for. Either party may end it in writing if the other breaches it and does not put things right within a reasonable time (to be confirmed)."
+        },
+        {
+          "heading": "Governing law",
+          "fixed": true,
+          "fallback": "This agreement is governed by the law of {country} (to be confirmed with the legal advisor), and disputes will first be discussed in good faith between the parties."
+        },
+        {
+          "heading": "Signatures",
+          "fixed": true,
+          "fallback": "Signed by the authorised representatives of both parties.",
+          "table": {
+            "head": [
+              "",
+              "For {brand}",
+              "For {company}"
+            ],
+            "rows": [
+              [
+                "Name",
+                "To be confirmed",
+                "To be confirmed"
+              ],
+              [
+                "Title",
+                "To be confirmed",
+                "To be confirmed"
+              ],
+              [
+                "Signature",
+                "",
+                " "
+              ],
+              [
+                "Date",
+                "",
+                ""
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "engagement-letter": {
+      "label": "Consultancy engagement letter and statement of work",
+      "title": "Consultancy Engagement Letter and Statement of Work",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy-sales"
+      ],
+      "sections": [
+        {
+          "heading": "Draft notice",
+          "fixed": true,
+          "fallback": "This is a draft prepared by {brand} from a standard template on {date}. It is not legal advice. Have it reviewed by {brand}'s legal advisor, and complete every item marked \"To be confirmed\", before it is sent or signed."
+        },
+        {
+          "heading": "Parties and purpose",
+          "fixed": true,
+          "fallback": "This letter confirms the engagement of {brand} (the Consultant) by {company} (the Client) for \"{title}\". Client sponsor: {contact}. Date: {date}. It becomes binding when both parties sign it."
+        },
+        {
+          "heading": "Scope of work",
+          "fallback": "The Consultant will carry out the work described in the approved scope and approach brief for \"{title}\". Anything not listed is out of scope.",
+          "hint": "the agreed scope in two or three sentences, only from the facts given"
+        },
+        {
+          "heading": "Deliverables and milestones",
+          "fallback": "Deliverables, tollgates and dates are to be confirmed.",
+          "table": {
+            "head": [
+              "Phase",
+              "Deliverable",
+              "Date",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "Phase 1",
+                "To be confirmed",
+                "To be confirmed",
+                "{owner}"
+              ],
+              [
+                "Phase 2",
+                "To be confirmed",
+                "To be confirmed",
+                "{owner}"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Fees and invoicing",
+          "fixed": true,
+          "fallback": "The fee for this engagement is {value}, invoiced as set out in the commercial terms (to be confirmed). Taxes are added where they apply. Approved expenses are charged at cost, only with the Client's prior approval."
+        },
+        {
+          "heading": "Client responsibilities",
+          "fixed": true,
+          "fallback": "The Client will give timely access to the people, information and systems the Consultant needs, name a sponsor and a day-to-day contact, and review and respond to deliverables within the agreed time (to be confirmed)."
+        },
+        {
+          "heading": "Assumptions and change control",
+          "fixed": true,
+          "fallback": "The scope, timeline and fees rest on the assumptions agreed during discovery. If either party wants to change the scope, timeline or fee, it asks in writing, the Consultant estimates the effect, and the change takes effect only when both parties agree in writing."
+        },
+        {
+          "heading": "Acceptance",
+          "fixed": true,
+          "fallback": "The Consultant submits each deliverable for review. The Client accepts it or gives written comments within the review period (to be confirmed). A deliverable is accepted if the Client has not responded within that period."
+        },
+        {
+          "heading": "Confidentiality",
+          "fixed": true,
+          "fallback": "Each party will keep the other's confidential information private and use it only for this engagement. A separate non-disclosure agreement, if signed, also applies."
+        },
+        {
+          "heading": "Intellectual property",
+          "fixed": true,
+          "fallback": "The Consultant keeps the rights in its pre-existing methods, tools and materials. The Client owns the final deliverables made specifically for it, once they are paid for."
+        },
+        {
+          "heading": "Term and ending the engagement",
+          "fixed": true,
+          "fallback": "The engagement runs until the deliverables are accepted. Either party may end it with written notice (period to be confirmed). The Client pays for work done up to the end date."
+        },
+        {
+          "heading": "Governing law",
+          "fixed": true,
+          "fallback": "This letter is governed by the law of {country} (to be confirmed with the legal advisor)."
+        },
+        {
+          "heading": "Signatures",
+          "fixed": true,
+          "fallback": "Signed by the authorised representatives of both parties.",
+          "table": {
+            "head": [
+              "",
+              "For {brand}",
+              "For {company}"
+            ],
+            "rows": [
+              [
+                "Name",
+                "To be confirmed",
+                "To be confirmed"
+              ],
+              [
+                "Title",
+                "To be confirmed",
+                "To be confirmed"
+              ],
+              [
+                "Signature",
+                "",
+                " "
+              ],
+              [
+                "Date",
+                "",
+                ""
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "mutual-nda": {
+      "label": "Mutual non-disclosure agreement",
+      "title": "Mutual Non-Disclosure Agreement",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "accounts",
+        "consultancy-sales",
+        "consultancy",
+        "trainers"
+      ],
+      "sections": [
+        {
+          "heading": "Draft notice",
+          "fixed": true,
+          "fallback": "This is a draft prepared by {brand} from a standard template on {date}. It is not legal advice. Have it reviewed by {brand}'s legal advisor, and complete every item marked \"To be confirmed\", before it is sent or signed."
+        },
+        {
+          "heading": "Parties and purpose",
+          "fixed": true,
+          "fallback": "This agreement is between {brand} and {company} (each a party). The parties wish to discuss \"{title}\" and will share confidential information for that purpose only. Date: {date}."
+        },
+        {
+          "heading": "What is confidential",
+          "fixed": true,
+          "fallback": "Confidential information is any non-public information one party shares with the other in any form, including business plans, pricing, client and trainer details, course materials, methods, financial and personal data, that is marked confidential or would reasonably be seen as confidential."
+        },
+        {
+          "heading": "What each party agrees",
+          "fixed": true,
+          "fallback": "The receiving party will keep the information confidential, use it only for the stated purpose, share it only with people who need it and who are bound to the same duty, and protect it as carefully as its own."
+        },
+        {
+          "heading": "What is not confidential",
+          "fixed": true,
+          "fallback": "Information that is already public, was already known to the receiving party, was received lawfully from someone else, or was developed independently is not covered. A party may disclose information when the law requires it, after telling the other party where it is allowed to."
+        },
+        {
+          "heading": "Return and deletion",
+          "fixed": true,
+          "fallback": "When asked, or when the discussions end, each party will return or delete the other's confidential information and confirm that it has done so, except for copies it must keep by law."
+        },
+        {
+          "heading": "Duration",
+          "fixed": true,
+          "fallback": "The duty of confidentiality lasts for a period after the date above (to be confirmed, often two to five years)."
+        },
+        {
+          "heading": "Governing law",
+          "fixed": true,
+          "fallback": "This agreement is governed by the law of {country} (to be confirmed with the legal advisor)."
+        },
+        {
+          "heading": "Signatures",
+          "fixed": true,
+          "fallback": "Signed by the authorised representatives of both parties.",
+          "table": {
+            "head": [
+              "",
+              "For {brand}",
+              "For {company}"
+            ],
+            "rows": [
+              [
+                "Name",
+                "To be confirmed",
+                "To be confirmed"
+              ],
+              [
+                "Title",
+                "To be confirmed",
+                "To be confirmed"
+              ],
+              [
+                "Signature",
+                "",
+                " "
+              ],
+              [
+                "Date",
+                "",
+                ""
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "invoice": {
+      "label": "Invoice",
+      "title": "Invoice",
+      "formats": [
+        "docx",
+        "pdf",
+        "xlsx"
+      ],
+      "pipelines": [
+        "finance",
+        "accounts",
+        "consultancy-sales",
+        "enrollments",
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Invoice details",
+          "fixed": true,
+          "fallback": "Invoice reference: {reference}. Invoice date: {date}. Issued by: {brand}."
+        },
+        {
+          "heading": "Bill to",
+          "fixed": true,
+          "fallback": "{company}. Attention: {contact}. Country: {country}. Tax registration number: to be confirmed."
+        },
+        {
+          "heading": "What is being invoiced",
+          "fixed": true,
+          "fallback": "Fees for the services described.",
+          "table": {
+            "head": [
+              "Description",
+              "Amount"
+            ],
+            "rows": [
+              [
+                "{title}",
+                "{value}"
+              ],
+              [
+                "Taxes",
+                "To be confirmed"
+              ],
+              [
+                "Total due",
+                "{value} plus taxes"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Payment terms",
+          "fixed": true,
+          "fallback": "Payment is due within the terms agreed in the signed agreement or commercial schedule (to be confirmed). Please quote the invoice reference when paying."
+        },
+        {
+          "heading": "Bank details",
+          "fixed": true,
+          "fallback": "Account name, bank, account number or IBAN and SWIFT code: to be added by Finance from {brand}'s bank details before this invoice is sent."
+        },
+        {
+          "heading": "Questions",
+          "fixed": true,
+          "fallback": "For questions about this invoice, contact {owner} at {brand}."
+        }
+      ]
+    },
+    "trainer-agreement": {
+      "label": "Trainer services agreement",
+      "title": "Trainer Services Agreement",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "trainers"
+      ],
+      "sections": [
+        {
+          "heading": "Draft notice",
+          "fixed": true,
+          "fallback": "This is a draft prepared by {brand} from a standard template on {date}. It is not legal advice. Have it reviewed by {brand}'s legal advisor, and complete every item marked \"To be confirmed\", before it is sent or signed."
+        },
+        {
+          "heading": "Parties",
+          "fixed": true,
+          "fallback": "This agreement is between {brand} and {company} (the Trainer). Date: {date}."
+        },
+        {
+          "heading": "Services",
+          "fixed": true,
+          "fallback": "The Trainer will deliver training sessions that {brand} assigns, to the agreed content, schedule and quality standards. Each assignment is confirmed in writing, with the programme, client, date, place and hours."
+        },
+        {
+          "heading": "Fees",
+          "fixed": true,
+          "fallback": "The Trainer is paid the daily or hourly rate agreed in writing for each assignment (rate to be confirmed, see the rate card). Payment is made within the period agreed (to be confirmed) after {brand} receives the Trainer's invoice and attendance confirmation."
+        },
+        {
+          "heading": "Independent trainer",
+          "fixed": true,
+          "fallback": "The Trainer works as an independent trainer, not as an employee. The Trainer is responsible for their own taxes, insurance and expenses unless an assignment says otherwise."
+        },
+        {
+          "heading": "Quality and conduct",
+          "fixed": true,
+          "fallback": "The Trainer will prepare properly, deliver the approved content, follow the facilitation guide, use {brand}'s materials and branding as instructed, behave professionally with participants and clients, and report any problem to the programme manager."
+        },
+        {
+          "heading": "Confidentiality and client data",
+          "fixed": true,
+          "fallback": "The Trainer will keep all client, participant and {brand} information confidential, use it only for the assignment, and delete it when the assignment ends. A separate non-disclosure agreement, if signed, also applies."
+        },
+        {
+          "heading": "Materials and intellectual property",
+          "fixed": true,
+          "fallback": "{brand} owns its course materials and methods. Content the Trainer creates for {brand} under this agreement belongs to {brand}, as agreed in writing (to be confirmed). The Trainer keeps their own pre-existing materials."
+        },
+        {
+          "heading": "Working with clients directly",
+          "fixed": true,
+          "fallback": "The Trainer will not approach {brand}'s clients to sell competing services during the term and for a period afterwards (period and scope to be confirmed with the legal advisor)."
+        },
+        {
+          "heading": "Cancellation",
+          "fixed": true,
+          "fallback": "If either party must cancel an assignment, it gives notice as early as possible. Any fee for late cancellation is to be confirmed."
+        },
+        {
+          "heading": "Term",
+          "fixed": true,
+          "fallback": "This agreement runs until either party ends it with written notice (period to be confirmed). Assignments already confirmed are completed or paid for."
+        },
+        {
+          "heading": "Governing law",
+          "fixed": true,
+          "fallback": "This agreement is governed by the law of {country} (to be confirmed with the legal advisor)."
+        },
+        {
+          "heading": "Signatures",
+          "fixed": true,
+          "fallback": "Signed by the authorised representatives of both parties.",
+          "table": {
+            "head": [
+              "",
+              "For {brand}",
+              "For {company}"
+            ],
+            "rows": [
+              [
+                "Name",
+                "To be confirmed",
+                "To be confirmed"
+              ],
+              [
+                "Title",
+                "To be confirmed",
+                "To be confirmed"
+              ],
+              [
+                "Signature",
+                "",
+                " "
+              ],
+              [
+                "Date",
+                "",
+                ""
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "certificate": {
+      "label": "Certificate of completion",
+      "title": "Certificate of Completion",
+      "formats": [
+        "pdf",
+        "docx"
+      ],
+      "pipelines": [
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Certificate",
+          "fixed": true,
+          "fallback": "This certifies that the participant named below has successfully completed the programme \"{title}\", delivered by {brand}."
+        },
+        {
+          "heading": "Participant",
+          "fixed": true,
+          "fallback": "Insert one participant per certificate, from the attendee list.",
+          "table": {
+            "head": [
+              "Field",
+              "Detail"
+            ],
+            "rows": [
+              [
+                "Participant name",
+                "To be inserted"
+              ],
+              [
+                "Programme",
+                "{title}"
+              ],
+              [
+                "Dates",
+                "To be confirmed"
+              ],
+              [
+                "Hours of training",
+                "To be confirmed"
+              ],
+              [
+                "Certificate number",
+                "To be confirmed"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Issued by",
+          "fixed": true,
+          "fallback": "{brand}, {date}. Programme manager: {owner}."
+        },
+        {
+          "heading": "Authorised signature",
+          "fixed": true,
+          "fallback": "Signed for {brand}.",
+          "table": {
+            "head": [
+              "Name",
+              "Title",
+              "Signature"
+            ],
+            "rows": [
+              [
+                "To be confirmed",
+                "To be confirmed",
+                ""
+              ]
+            ]
+          }
         }
       ]
     }

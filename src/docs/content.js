@@ -197,21 +197,23 @@ async function fromTemplate(id, deal, owner) {
   const f = facts(deal, owner)
   const brand = getState().settings.brand
   const stage = stageOf(deal.stage)?.label ?? deal.stage
-  const vars = { company: f.company, title: deal.title, titleLower: deal.title.toLowerCase(), value: fmtMetric(deal.value), owner: f.owner, brand, country: deal.country || 'the client country', contact: f.contact || 'the client contact', stage, date: stamp() }
+  const vars = { company: f.company, title: deal.title, titleLower: deal.title.toLowerCase(), value: fmtMetric(deal.value), owner: f.owner, brand, country: deal.country || 'the client country', contact: f.contact || 'the client contact', stage, date: stamp(), reference: deal.id }
   const sections = t.sections ?? []
   let texts = sections.map((s) => fill(s.fallback ?? 'To be confirmed with the client.', vars))
-  if (online()) {
+  // Sections marked "fixed" (legal wording, invoice lines) are never rewritten by the AI.
+  const open = sections.map((s, i) => ({ s, i })).filter(({ s }) => !s.fixed)
+  if (open.length && online()) {
     try {
       const known = [`Company: ${f.company}`, `Subject: ${deal.title}`, deal.value ? `Value: ${fmtMetric(deal.value)}` : '', deal.country ? `Country: ${deal.country}` : '', deal.pillar && PACK.pillars?.[deal.pillar] ? `Service: ${PACK.pillars[deal.pillar]}` : '', f.contact ? `Contact: ${f.contact}` : '', `Stage: ${stage}`, deal.note ? `Latest update: ${deal.note}` : '', ...meddpiccLines(deal).map((l) => `MEDDPICC ${l}`), ...ratesLines(deal).map((l) => `Rates ${l}`), ...(deal.notes ?? []).slice(0, 3).map((n) => `Note: ${n.text}`)].filter(Boolean).join('\n')
-      const ask = sections.map((s, i) => `${i + 1}. ${s.heading}${s.hint ? ` (${s.hint})` : ''}`).join('\n')
+      const ask = open.map(({ s }, i) => `${i + 1}. ${s.heading}${s.hint ? ` (${s.hint})` : ''}`).join('\n')
       const raw = await llm(
-        `Write the sections of a "${t.title}" for ${brand}.\nFacts you may use:\n${known}\n\nSections:\n${ask}\n\nReply with ONLY JSON: {"sections": [${sections.map(() => '"text"').join(', ')}]} with exactly ${sections.length} strings, in order. Each is 1 to 3 short sentences in plain business English. Use only the facts above. Where a fact is missing write "To be confirmed". Never invent figures, fees, dates, client names or statistics. No placeholders in brackets, no emojis.`,
-        { temperature: 0.3, num_predict: 160 * sections.length },
+        `Write the sections of a "${t.title}" for ${brand}.\nFacts you may use:\n${known}\n\nSections:\n${ask}\n\nReply with ONLY JSON: {"sections": [${open.map(() => '"text"').join(', ')}]} with exactly ${open.length} strings, in order. Each is 1 to 3 short sentences in plain business English. Use only the facts above. Where a fact is missing write "To be confirmed". Never invent figures, fees, dates, client names or statistics. No placeholders in brackets, no emojis.`,
+        { temperature: 0.3, num_predict: 160 * open.length },
         `${persona()}${owner ? `\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, `document ${t.title}`)}` : ''}`,
         { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document', task: `${deal.company}: ${deal.title}`, activity: `Writing the ${t.label.toLowerCase()}` } },
       )
       const got = JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] ?? '')?.sections
-      if (Array.isArray(got) && got.length === sections.length) texts = got.map((x, i) => (typeof x === 'string' && x.trim().length > 3 ? x.replace(/\*+/g, '').trim() : texts[i]))
+      if (Array.isArray(got) && got.length === open.length) got.forEach((x, k) => { if (typeof x === 'string' && x.trim().length > 3) texts[open[k].i] = x.replace(/\*+/g, '').trim() })
     } catch {
       // keep the fallback texts
     }

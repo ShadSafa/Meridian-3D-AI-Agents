@@ -860,17 +860,37 @@
           "kind": "raid-log",
           "format": "xlsx",
           "gate": false
+        },
+        {
+          "kind": "weekly-status-report",
+          "format": "docx"
+        },
+        {
+          "kind": "change-request",
+          "format": "docx"
         }
       ],
       "Consultancy sign-off": [
         {
           "kind": "closeout-pack",
           "format": "docx"
+        },
+        {
+          "kind": "final-report",
+          "format": "docx"
         }
       ],
       "Launch pack": [
         {
           "kind": "cohort-fact-sheet",
+          "format": "pdf"
+        },
+        {
+          "kind": "programme-flyer",
+          "format": "pdf"
+        },
+        {
+          "kind": "invitation",
           "format": "pdf"
         }
       ],
@@ -1043,6 +1063,29 @@
       "Certification": [
         {
           "kind": "certificate",
+          "format": "pdf"
+        }
+      ],
+      "Programme delivery": [
+        {
+          "kind": "attendance-sheet",
+          "format": "pdf",
+          "gate": false
+        },
+        {
+          "kind": "evaluation-form",
+          "format": "docx"
+        }
+      ],
+      "Seat enrolled": [
+        {
+          "kind": "joining-instructions",
+          "format": "docx"
+        }
+      ],
+      "Payment collected": [
+        {
+          "kind": "payment-receipt",
           "format": "pdf"
         }
       ]
@@ -3963,6 +4006,582 @@
               ]
             ]
           }
+        }
+      ]
+    },
+    "attendance-sheet": {
+      "label": "Attendance sheet",
+      "title": "Attendance Sheet",
+      "formats": [
+        "pdf",
+        "xlsx",
+        "docx"
+      ],
+      "pipelines": [
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Session details",
+          "fixed": true,
+          "fallback": "Programme: {title}. Client: {company}. Trainer: {owner}. Date and venue: to be confirmed."
+        },
+        {
+          "heading": "Attendance",
+          "fixed": true,
+          "fallback": "Participants sign in each day. Add a row for each person.",
+          "table": {
+            "head": [
+              "#",
+              "Participant name",
+              "Organisation",
+              "Day 1 signature",
+              "Day 2 signature",
+              "Day 3 signature"
+            ],
+            "rows": [
+              [
+                "1",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "2",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "3",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "4",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "5",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "6",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "7",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "8",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Trainer confirmation",
+          "fixed": true,
+          "fallback": "I confirm the attendance above is correct. Trainer name and signature: ____________. Date: ____________."
+        }
+      ]
+    },
+    "evaluation-form": {
+      "label": "Participant evaluation form",
+      "title": "Participant Evaluation Form",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "About this form",
+          "fixed": true,
+          "fallback": "Thank you for attending \"{title}\". Your honest feedback helps {brand} improve. It takes about five minutes. Name is optional."
+        },
+        {
+          "heading": "Rate the programme",
+          "fixed": true,
+          "fallback": "Rate each item from 1 (poor) to 5 (excellent).",
+          "table": {
+            "head": [
+              "Item",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "rows": [
+              [
+                "The content was relevant to my work",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "The trainer explained clearly and engaged the group",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "The materials and exercises were useful",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "The pace and length were right",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "The venue, setup and organisation were good",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              [
+                "I would recommend this programme to a colleague",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "What was most valuable?",
+          "fixed": true,
+          "fallback": "________________________________________________"
+        },
+        {
+          "heading": "What should we improve?",
+          "fixed": true,
+          "fallback": "________________________________________________"
+        },
+        {
+          "heading": "How will you use what you learned?",
+          "fixed": true,
+          "fallback": "________________________________________________"
+        },
+        {
+          "heading": "Name and organisation (optional)",
+          "fixed": true,
+          "fallback": "________________________________________________"
+        }
+      ]
+    },
+    "joining-instructions": {
+      "label": "Joining instructions",
+      "title": "Joining Instructions",
+      "formats": [
+        "docx",
+        "pdf",
+        "md"
+      ],
+      "pipelines": [
+        "enrollments",
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Welcome",
+          "fixed": true,
+          "fallback": "Welcome, and thank you for registering for \"{title}\" with {brand}. This note tells you what you need before and on the first day."
+        },
+        {
+          "heading": "When and where",
+          "fixed": true,
+          "fallback": "Date, start and end time, and venue or online link: to be confirmed by the programme manager {owner}. Please arrive or sign in 15 minutes early."
+        },
+        {
+          "heading": "What to bring",
+          "fixed": true,
+          "fallback": "A laptop or notebook, a pen, and any documents the programme manager has asked for. Materials are provided on the day or shared beforehand (to be confirmed)."
+        },
+        {
+          "heading": "Before you come",
+          "fixed": true,
+          "fallback": "Please confirm your attendance and any dietary or access needs to {owner} at least three days before the start (to be confirmed)."
+        },
+        {
+          "heading": "Payment",
+          "fixed": true,
+          "fallback": "If your registration is not yet paid, please settle it before the start date so we can confirm your seat. Quote your reference when paying."
+        },
+        {
+          "heading": "Questions",
+          "fixed": true,
+          "fallback": "For anything else, contact {owner} at {brand}."
+        }
+      ]
+    },
+    "payment-receipt": {
+      "label": "Payment receipt",
+      "title": "Payment Receipt",
+      "formats": [
+        "pdf",
+        "docx"
+      ],
+      "pipelines": [
+        "finance",
+        "accounts",
+        "consultancy-sales",
+        "enrollments",
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Receipt details",
+          "fixed": true,
+          "fallback": "Receipt reference: {reference}. Date: {date}. Issued by: {brand}."
+        },
+        {
+          "heading": "Received from",
+          "fixed": true,
+          "fallback": "{company}. Attention: {contact}."
+        },
+        {
+          "heading": "Payment",
+          "fixed": true,
+          "fallback": "We confirm receipt of payment for \"{title}\".",
+          "table": {
+            "head": [
+              "Description",
+              "Amount"
+            ],
+            "rows": [
+              [
+                "{title}",
+                "{value}"
+              ],
+              [
+                "Payment method",
+                "To be confirmed"
+              ],
+              [
+                "Payment date",
+                "To be confirmed"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Thank you",
+          "fixed": true,
+          "fallback": "Thank you for your payment. This receipt confirms the amount above has been received. For questions, contact {owner} at {brand}."
+        }
+      ]
+    },
+    "weekly-status-report": {
+      "label": "Weekly status report",
+      "title": "Weekly Status Report",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Summary",
+          "fallback": "Overall progress: to be confirmed. Details are in the sections below.",
+          "hint": "two sentences on overall progress and the main message"
+        },
+        {
+          "heading": "Done this week",
+          "fallback": "To be confirmed.",
+          "hint": "what was completed this week, from the facts only"
+        },
+        {
+          "heading": "Milestones",
+          "fixed": true,
+          "fallback": "Status of each milestone.",
+          "table": {
+            "head": [
+              "Milestone",
+              "Planned date",
+              "Status",
+              "Owner"
+            ],
+            "rows": [
+              [
+                "Phase 1",
+                "To be confirmed",
+                "To be confirmed",
+                "{owner}"
+              ],
+              [
+                "Phase 2",
+                "To be confirmed",
+                "To be confirmed",
+                "{owner}"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Risks and issues",
+          "fallback": "None recorded yet.",
+          "hint": "the open risks or blockers, from the facts only"
+        },
+        {
+          "heading": "Decisions or help needed from the client",
+          "fallback": "None at the moment.",
+          "hint": "what the client must decide or provide, and by when"
+        },
+        {
+          "heading": "Next week",
+          "fallback": "To be confirmed.",
+          "hint": "what will be done next week"
+        }
+      ]
+    },
+    "change-request": {
+      "label": "Change request form",
+      "title": "Change Request Form",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Request details",
+          "fixed": true,
+          "fallback": "Engagement: {title}. Client: {company}. Requested by: {contact}. Date: {date}. Reference: {reference}."
+        },
+        {
+          "heading": "Change requested",
+          "fixed": true,
+          "fallback": "Describe what the client wants to add, remove or change: ____________."
+        },
+        {
+          "heading": "Reason",
+          "fixed": true,
+          "fallback": "Why the change is needed: ____________."
+        },
+        {
+          "heading": "Effect of the change",
+          "fixed": true,
+          "fallback": "The Consultant estimates the effect. To be confirmed.",
+          "table": {
+            "head": [
+              "Area",
+              "Effect"
+            ],
+            "rows": [
+              [
+                "Scope",
+                "To be confirmed"
+              ],
+              [
+                "Timeline",
+                "To be confirmed"
+              ],
+              [
+                "Fee",
+                "To be confirmed"
+              ],
+              [
+                "Risk",
+                "To be confirmed"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Decision",
+          "fixed": true,
+          "fallback": "The change takes effect only when both parties approve it in writing.",
+          "table": {
+            "head": [
+              "",
+              "For {brand}",
+              "For {company}"
+            ],
+            "rows": [
+              [
+                "Approved / rejected",
+                "",
+                ""
+              ],
+              [
+                "Name",
+                "",
+                ""
+              ],
+              [
+                "Signature",
+                "",
+                ""
+              ],
+              [
+                "Date",
+                "",
+                ""
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "final-report": {
+      "label": "Final report to the client",
+      "title": "Final Report",
+      "formats": [
+        "docx",
+        "pdf"
+      ],
+      "pipelines": [
+        "consultancy"
+      ],
+      "sections": [
+        {
+          "heading": "Executive summary",
+          "fallback": "This report summarises the work done for \"{title}\" and the results. To be confirmed.",
+          "hint": "three sentences: the aim, what was done and the main result"
+        },
+        {
+          "heading": "What we did",
+          "fallback": "To be confirmed.",
+          "hint": "the approach and activities, from the facts only"
+        },
+        {
+          "heading": "Results and deliverables",
+          "fallback": "To be confirmed.",
+          "hint": "what was delivered and the measurable results, only what is in the facts"
+        },
+        {
+          "heading": "Recommendations",
+          "fallback": "To be confirmed.",
+          "hint": "the recommended next actions for the client"
+        },
+        {
+          "heading": "Follow-on support",
+          "fallback": "Possible next phases can be discussed with {contact}. To be confirmed.",
+          "hint": "what further support could be offered, without promising anything"
+        },
+        {
+          "heading": "Sign-off",
+          "fixed": true,
+          "fallback": "The client confirms the deliverables are complete.",
+          "table": {
+            "head": [
+              "",
+              "For {company}"
+            ],
+            "rows": [
+              [
+                "Name",
+                ""
+              ],
+              [
+                "Title",
+                ""
+              ],
+              [
+                "Signature",
+                ""
+              ],
+              [
+                "Date",
+                ""
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "programme-flyer": {
+      "label": "Programme flyer",
+      "title": "Programme Flyer",
+      "formats": [
+        "pdf",
+        "docx"
+      ],
+      "pipelines": [
+        "events"
+      ],
+      "sections": [
+        {
+          "heading": "Overview",
+          "fallback": "{title}: a practical programme by {brand}. Details to be confirmed.",
+          "hint": "one line that makes people want to join, from the facts only"
+        },
+        {
+          "heading": "Who it is for",
+          "fallback": "Professionals who want to build these skills. To be confirmed.",
+          "hint": "the target audience"
+        },
+        {
+          "heading": "What you will learn",
+          "fallback": "To be confirmed.",
+          "hint": "three or four short outcomes"
+        },
+        {
+          "heading": "When and where",
+          "fixed": true,
+          "fallback": "Dates, time and venue: to be confirmed by {owner}."
+        },
+        {
+          "heading": "Investment",
+          "fixed": true,
+          "fallback": "Fee per participant and group discounts: to be confirmed."
+        },
+        {
+          "heading": "How to register",
+          "fixed": true,
+          "fallback": "Contact {owner} at {brand} to reserve a seat. Places are limited."
         }
       ]
     }

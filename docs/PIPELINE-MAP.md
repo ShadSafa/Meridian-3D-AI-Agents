@@ -87,8 +87,8 @@ Lead and approver: **CEO**. Team: Elias (Consultancy Manager).
 | 3 | Proposal drafting: Drafting the consultancy proposal | Elias (Consultancy Manager) | 3 to 5 business days | Consultancy brief check; Scope and approach brief | Proposal (DOCX), needs approval | Moves the sales card on to its next step |
 | 4 | Margin review: Reviewing margin | Sales & Marketing Director (Director of Sales and Marketing) | 1 to 2 business days | Consultancy brief check; Scope and approach brief; Proposal | none |  |
 | 5 | With sales | Elias (Consultancy Manager) | 3 to 5 business days | Consultancy brief check; Scope and approach brief; Proposal | none | Waits for the sales card: won goes to "Delivery", lost goes to "Not won" |
-| 6 | Delivery: Running the project | Elias (Consultancy Manager) | Ongoing | Consultancy brief check; Scope and approach brief; Proposal | Project charter (XLSX), internal; RAID log (XLSX), internal |  |
-| 7 | Closeout: Closing out the project | Elias (Consultancy Manager) | 5 business days | Consultancy brief check; Scope and approach brief; Proposal; Project charter; RAID log | Closeout and handover pack (DOCX), needs approval |  |
+| 6 | Delivery: Running the project | Elias (Consultancy Manager) | Ongoing | Consultancy brief check; Scope and approach brief; Proposal | Project charter (XLSX), internal; RAID log (XLSX), internal; Weekly status report (DOCX), needs approval; Change request form (DOCX), needs approval |  |
+| 7 | Closeout: Closing out the project | Elias (Consultancy Manager) | 5 business days | Consultancy brief check; Scope and approach brief; Proposal; Project charter; RAID log; Weekly status report; Change request form | Closeout and handover pack (DOCX), needs approval; Final report to the client (DOCX), needs approval |  |
 | 8 | Closed out (finished) | Elias (Consultancy Manager) |  | Everything above, finished | none |  |
 | 9 | Not won (closed) | Elias (Consultancy Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -101,11 +101,11 @@ Lead and approver: **CEO**. Team: Leen (Public Training Program Manager), Rita (
 | # | Step | Who | Target and forecast | Needs | Produces | Handoff |
 | - | - | - | - | - | - | - |
 | 1 | Planned: Planning the cohort | Leen (Public Training Program Manager) | 3 to 5 business days | New card entered by a person | none |  |
-| 2 | Launch pack: Handing over the launch pack | Leen (Public Training Program Manager) | 2 business days | none | Cohort fact sheet (PDF), needs approval | Opens "Brief" in Content & social for Omar |
-| 3 | Registrations: Tracking registrations | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet | Attendee list (XLSX), internal |  |
-| 4 | Logistics & delivery: Running the programme | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet; Attendee list | none |  |
-| 5 | Certificates: Issuing certificates | Rima (Certification & Exams Coordinator) | 5 business days | Cohort fact sheet; Attendee list | Certificate of completion (PDF), needs approval |  |
-| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) | 5 business days | Cohort fact sheet; Attendee list; Certificate of completion | Post-cohort wrap-up report (MD), internal |  |
+| 2 | Launch pack: Handing over the launch pack | Leen (Public Training Program Manager) | 2 business days | none | Cohort fact sheet (PDF), needs approval; Programme flyer (PDF), needs approval; Invitation (PDF), needs approval | Opens "Brief" in Content & social for Omar |
+| 3 | Registrations: Tracking registrations | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet; Programme flyer; Invitation | Attendee list (XLSX), internal |  |
+| 4 | Logistics & delivery: Running the programme | Leen (Public Training Program Manager) | Ongoing | Cohort fact sheet; Programme flyer; Invitation; Attendee list | Attendance sheet (PDF), internal; Participant evaluation form (DOCX), needs approval |  |
+| 5 | Certificates: Issuing certificates | Rima (Certification & Exams Coordinator) | 5 business days | Cohort fact sheet; Programme flyer; Invitation; Attendee list; Attendance sheet; Participant evaluation form | Certificate of completion (PDF), needs approval |  |
+| 6 | Wrap-up: Writing the wrap-up | Leen (Public Training Program Manager) | 5 business days | Cohort fact sheet; Programme flyer; Invitation; Attendee list; Attendance sheet; Participant evaluation form; Certificate of completion | Post-cohort wrap-up report (MD), internal |  |
 | 7 | Completed (finished) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | Everything above, finished | none |  |
 | 8 | Cancelled (closed) | Leen (Public Training Program Manager); Rita (Partners Relationship Manager); Rima (Certification & Exams Coordinator) |  | The card, from any step, when it does not go ahead | none |  |
 
@@ -121,7 +121,7 @@ Lead and approver: **Sales & Marketing Director**. Team: Nourhane (Public Traini
 | 2 | Qualified: Qualifying the lead | Nourhane (Public Training Sales Executive) | 2 business days | none | none | Opens "TNA brief check" in Training proposals for Hana (only for group) |
 | 3 | Registered: Registering the participant | Nourhane (Public Training Sales Executive) | 2 business days | none | Participant handoff (MD), internal; Registration confirmation (MD), needs approval |  |
 | 4 | Invoiced: Collecting payment | Nourhane (Public Training Sales Executive) | 7 days | Participant handoff; Registration confirmation | Fee statement (PDF), needs approval |  |
-| 5 | Paid & handed to programme manager (finished) | Nourhane (Public Training Sales Executive) |  | Everything above, finished | none |  |
+| 5 | Paid & handed to programme manager (finished) | Nourhane (Public Training Sales Executive) |  | Everything above, finished | Joining instructions (DOCX), needs approval |  |
 | 6 | Not enrolled (closed) | Nourhane (Public Training Sales Executive) |  | The card, from any step, when it does not go ahead | none |  |
 
 ## Content & social
@@ -150,7 +150,7 @@ Lead and approver: **CEO**. Team: Jad (Accounting Manager).
 | 1 | Invoice due: Preparing the invoice | Jad (Accounting Manager) | 2 business days | Handoff note from "Signed (LPO or contract)" (Corporate training sales) | Invoice (PDF), needs approval |  |
 | 2 | Invoice sent: Following the invoice | Jad (Accounting Manager) | 7 days | Invoice | none |  |
 | 3 | Overdue: Chasing the payment | Jad (Accounting Manager) | 3 business days | Invoice | Payment reminder (MD), needs approval |  |
-| 4 | Collected (finished) | Jad (Accounting Manager) |  | Everything above, finished | none |  |
+| 4 | Collected (finished) | Jad (Accounting Manager) |  | Everything above, finished | Payment receipt (PDF), needs approval |  |
 | 5 | Written off (closed) | Jad (Accounting Manager) |  | The card, from any step, when it does not go ahead | none |  |
 
 ## Trainers & HR

@@ -369,7 +369,7 @@ function Accessory({ kind, hair, mats }) {
   return null
 }
 
-function Face({ mats, eyesRef, browsRef, smileRef, mouthRef, lashes, ears }) {
+function Face({ mats, eyesRef, browsRef, smileRef, mouthRef, lashes, ears, eyeK = 1 }) {
   const eyeY = -0.03
   const browY = 0.078
   return (
@@ -382,7 +382,7 @@ function Face({ mats, eyesRef, browsRef, smileRef, mouthRef, lashes, ears }) {
         ))}
       <group ref={eyesRef} position={[0, eyeY, 0]}>
         {[-1, 1].map((side) => (
-          <group key={side} position={[side * 0.11, 0, onHead(0.11, eyeY) - 0.008]}>
+          <group key={side} position={[side * 0.11, 0, onHead(0.11, eyeY) - 0.008]} scale={eyeK}>
             <mesh material={mats.eye} scale={[0.85, 1.2, 0.45]}>
               <sphereGeometry args={[0.056, 20, 16]} />
             </mesh>
@@ -744,7 +744,9 @@ const LASHES = new Set(['bun', 'long', 'bob', 'hijab'])
 // facing +z. The joints are exposed through `ref` so poses can drive them.
 function Chibi({ look, ref, ...props }) {
   const mats = useMaterials(look)
-  const humanoid = useStore((st) => officeOf({ office: st.settings.office }).characters) === 'humanoid'
+  const style = useStore((st) => officeOf({ office: st.settings.office }).characters)
+  const humanoid = style === 'humanoid'
+  const refined = style === 'refined'
   const extras = look.extras ?? []
   const extrasKey = extras.join()
   const legL = useRef()
@@ -986,11 +988,12 @@ function Chibi({ look, ref, ...props }) {
           ))}
         </group>
 
-        <group ref={head} position={[0, 1.06, 0]}>
+        <group ref={head} position={[0, refined ? 1.0 : 1.06, 0]} scale={refined ? 0.8 : 1}>
           <mesh material={mats.skin} castShadow>
             <sphereGeometry args={[HEAD, 40, 28]} />
           </mesh>
           <Face
+            eyeK={refined ? 0.82 : 1}
             mats={mats}
             eyesRef={eyes}
             browsRef={brows}

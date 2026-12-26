@@ -50,6 +50,7 @@ export const DECOR = [
 // How the people are drawn: the original round cartoon figures, or realistic proportions (small head, long legs, elbows and knees).
 export const CHARACTERS = [
   ['cartoon', 'Cartoon'],
+  ['refined', 'Refined cartoon'],
   ['humanoid', 'Humanoid (experimental)'],
 ]
 export const DEFAULT_OFFICE = { characters: 'cartoon', floor: 'wood', wall: 'warm', season: 'none', light: 'day', decor: { rugs: false, posters: false, plants: false } }

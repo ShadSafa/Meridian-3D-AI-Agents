@@ -979,7 +979,7 @@ function Chibi({ look, ref, ...props }) {
               </group>
             )}
             {side > 0 && (
-              <group ref={cig} position={[-0.012, -0.325, 0.07]} rotation-x={Math.PI / 2} visible={false}>
+              <group ref={cig} position={refined ? [-0.012, -0.3, 0.04] : [-0.012, -0.325, 0.07]} rotation-x={refined ? 0.7 : Math.PI / 2} visible={false}>
                 {look.smokeType === 'vape' ? (
                   <>
                     <mesh>

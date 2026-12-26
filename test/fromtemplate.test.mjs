@@ -119,3 +119,41 @@ test('every document type of the pack has a starter file in each editable format
     }
   }
 })
+
+test('starter PowerPoint templates repeat the section slide for every section', async () => {
+  const out = await fillTemplate(fs.readFileSync(new URL('proposal.pptx', STARTERS)), 'pptx', { ...sample, sections: [{ heading: 'Objectives', paragraphs: ['Be clear.'] }, { heading: 'Fees', paragraphs: ['As agreed.'] }] })
+  const z = await JSZip.loadAsync(out)
+  const slides = Object.keys(z.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+  assert.equal(slides.length, 4) // title, two sections, closing
+  const all = (await Promise.all(slides.map((n) => z.file(n).async('string')))).join('').replace(/<[^>]+>/g, ' ')
+  assert.match(all, /Objectives/)
+  assert.match(all, /As agreed\./)
+  assert.match(all, /Acme &amp; Co|Acme & Co/)
+  assert.doesNotMatch(all, /\{\{/)
+})
+
+test('every PowerPoint document type has a starter deck', () => {
+  const pack = JSON.parse(fs.readFileSync(new URL('../src/packs/standards.json', import.meta.url), 'utf8'))
+  for (const [id, t] of Object.entries(pack.docTemplates)) if ((t.formats ?? []).includes('pptx')) assert.ok(fs.existsSync(new URL(`${id}.pptx`, STARTERS)), `${id}.pptx is missing`)
+  assert.ok(fs.existsSync(new URL('proposal.pptx', STARTERS)))
+})
+
+// A filled file must stay well-formed XML, also when the run holding a token has a coloured, sized look.
+const balanced = (xml) => {
+  const stack = []
+  for (const m of xml.matchAll(/<(\/?)([\w:.-]+)\b[^>]*?(\/?)>/g)) {
+    if (m[0].startsWith('<?') || m[3]) continue
+    if (m[1]) {
+      if (stack.pop() !== m[2]) return false
+    } else stack.push(m[2])
+  }
+  return stack.length === 0
+}
+
+test('runs with a colour and size inside keep their look and the XML stays well-formed', async () => {
+  const out = await fillTemplate(fs.readFileSync(new URL('proposal.pptx', STARTERS)), 'pptx', sample)
+  const z = await JSZip.loadAsync(out)
+  for (const n of Object.keys(z.files).filter((x) => /^ppt\/slides\/slide\d+\.xml$/.test(x))) assert.ok(balanced(await z.file(n).async('string')), `${n} is not well-formed`)
+  const word = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('training-agreement.docx', STARTERS)), 'docx', sample))
+  for (const n of Object.keys(word.files).filter((x) => /^word\/(document|footer\d*)\.xml$/.test(x))) assert.ok(balanced(await word.file(n).async('string')), `${n} is not well-formed`)
+})

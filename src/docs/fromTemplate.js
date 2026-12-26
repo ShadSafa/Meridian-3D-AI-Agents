@@ -58,7 +58,8 @@ function fillParagraphs(xml, vars, { p, r, t, br }) {
     const filled = fillText(full, vars)
     const first = runs[0]
     const open = first.match(new RegExp(`^<${r}(?:\\s[^>]*)?>`))[0]
-    const props = first.match(/<(?:a:rPr|w:rPr)[\s\S]*?(?:\/>|<\/(?:a:rPr|w:rPr)>)/)?.[0] ?? ''
+    // the run's look: a self-closing <rPr .../> or a full <rPr>...</rPr> (which holds child elements such as colour and size)
+    const props = first.match(/<(?:a:rPr|w:rPr)\b[^>]*\/>/)?.[0] ?? first.match(/<(a:rPr|w:rPr)\b[^>]*>[\s\S]*?<\/\1>/)?.[0] ?? ''
     const piece = (line) => `<${t}${t === 'w:t' ? ' xml:space="preserve"' : ''}>${esc(line)}</${t}>`
     const lines = filled.split('\n')
     const made = lines.map((line) => `${open}${props}${piece(line)}</${r}>`).join(br)

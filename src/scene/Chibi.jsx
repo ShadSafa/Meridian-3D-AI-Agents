@@ -160,7 +160,7 @@ function Wrap({ radius, opening, depth, mat }) {
 function Cap({ mat }) {
   return (
     <mesh material={mat} rotation={[-0.32, 0, 0]}>
-      <sphereGeometry args={[0.316, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.47]} />
+      <sphereGeometry args={[0.309, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.47]} />
     </mesh>
   )
 }
@@ -195,17 +195,17 @@ function Sweep({ mat, side = 1, depth = 1.05 }) {
   return (
     <group rotation-x={-0.3} scale={[side, 1, 1]}>
       <mesh material={mat}>
-        <sphereGeometry args={[0.326, 32, 14, Math.PI / 2 - 1.2, 1.2 + part, 0.15, depth]} />
+        <sphereGeometry args={[0.313, 32, 14, Math.PI / 2 - 1.2, 1.2 + part, 0.15, depth]} />
       </mesh>
       <mesh material={mat}>
-        <sphereGeometry args={[0.323, 32, 14, Math.PI / 2 + part, 1.2 - part, 0.15, depth * 0.72]} />
+        <sphereGeometry args={[0.311, 32, 14, Math.PI / 2 + part, 1.2 - part, 0.15, depth * 0.72]} />
       </mesh>
     </group>
   )
 }
 
 // Hair falling round the back and sides of the head (open at the front), narrowing a little towards the ends.
-function Curtain({ mat, len = 0.5, y = -0.25, top = 0.327, bottom = 0.29, open = 0.85, depth = 0.88 }) {
+function Curtain({ mat, len = 0.5, y = -0.25, top = 0.318, bottom = 0.28, open = 0.85, depth = 0.88 }) {
   return (
     <mesh material={mat} position={[0, y, -0.02]} scale={[1, 1, depth]}>
       <cylinderGeometry args={[top, bottom, len, 40, 1, true, open, Math.PI * 2 - open * 2]} />
@@ -329,7 +329,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
           <Sweep mat={mat} side={1} />
           <Curtain mat={mat} len={0.66} y={-0.28} bottom={0.275} open={0.9} />
           {[-1, 1].map((side) => (
-            <Lock key={side} mat={mat} r0={0.068} r1={0.04} pts={[[side * 0.29, -0.02, 0.07], [side * 0.31, -0.26, 0.1], [side * 0.26, -0.54, 0.15]]} />
+            <Lock key={side} mat={mat} r0={0.068} r1={0.04} pts={[[side * 0.27, 0.1, 0.05], [side * 0.3, -0.1, 0.08], [side * 0.31, -0.28, 0.1], [side * 0.26, -0.54, 0.15]]} />
           ))}
         </>
       )
@@ -341,7 +341,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
           <Curtain mat={mat} len={0.66} y={-0.28} top={0.33} bottom={0.3} open={0.9} />
           {[-1, 1].map((side) => (
             <group key={side}>
-              <Lock mat={mat} r0={0.07} r1={0.042} pts={[[side * 0.29, -0.02, 0.07], [side * 0.33, -0.18, 0.12], [side * 0.27, -0.33, 0.1], [side * 0.33, -0.48, 0.15], [side * 0.28, -0.58, 0.14]]} />
+              <Lock mat={mat} r0={0.07} r1={0.042} pts={[[side * 0.27, 0.1, 0.05], [side * 0.3, -0.04, 0.08], [side * 0.33, -0.18, 0.12], [side * 0.27, -0.33, 0.1], [side * 0.33, -0.48, 0.15], [side * 0.28, -0.58, 0.14]]} />
               <Lock mat={mat} r0={0.04} r1={0.032} pts={[[side * 0.23, -0.1, 0.19], [side * 0.28, -0.26, 0.2], [side * 0.22, -0.4, 0.2], [side * 0.27, -0.52, 0.21]]} />
             </group>
           ))}
@@ -354,7 +354,7 @@ function Hair({ style, mat, accentMat, capped, mats }) {
           <Sweep mat={mat} side={1} />
           <Curtain mat={mat} len={0.34} y={-0.12} top={0.33} bottom={0.3} open={0.82} />
           {[-1, 1].map((side) => (
-            <Lock key={side} mat={mat} r0={0.07} r1={0.045} pts={[[side * 0.29, 0.0, 0.07], [side * 0.3, -0.13, 0.12], [side * 0.26, -0.27, 0.15]]} />
+            <Lock key={side} mat={mat} r0={0.07} r1={0.045} pts={[[side * 0.27, 0.1, 0.05], [side * 0.29, -0.03, 0.08], [side * 0.3, -0.13, 0.12], [side * 0.26, -0.27, 0.15]]} />
           ))}
         </>
       )
@@ -411,11 +411,11 @@ function Hair({ style, mat, accentMat, capped, mats }) {
     case 'afro':
       return (
         <>
-          <mesh material={mat} position={[0, 0.07, -0.04]}>
-            <sphereGeometry args={[0.42, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.62]} />
+          <mesh material={mat} position={[0, 0.08, -0.06]}>
+            <sphereGeometry args={[0.385, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.43]} />
           </mesh>
           <mesh material={mat} position={[0, 0.06, -0.1]} scale={[1, 0.9, 0.85]}>
-            <sphereGeometry args={[0.4, 24, 16]} />
+            <sphereGeometry args={[0.36, 24, 16]} />
           </mesh>
         </>
       )

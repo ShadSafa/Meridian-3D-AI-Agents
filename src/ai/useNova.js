@@ -14,7 +14,11 @@ function budgetToast(state) {
 // Asks the gateway whether an AI provider is configured. Without one, the
 // built-in rule-based assistant keeps everything working.
 async function probe() {
-  const info = await getStatus().catch(() => null)
+  let problem = ''
+  const info = await getStatus().catch((err) => {
+    problem = err?.message || 'the AI service did not answer'
+    return null
+  })
   // A spent budget set to stop switches the AI off: everyone falls back to the built-in text.
   const budget = info?.budget ?? 'off'
   const status = info?.configured && budget !== 'stopped' ? 'online' : 'offline'
@@ -22,8 +26,8 @@ async function probe() {
   const provider = info?.configured ? info.label : null
   const models = info?.models ?? []
   const { ai } = getState()
-  if (ai.status === status && ai.model === model && ai.provider === provider && ai.models.join() === models.join() && ai.budget === budget) return
-  setState({ ai: { status, model, provider, models, budget } })
+  if (ai.status === status && ai.model === model && ai.provider === provider && ai.models.join() === models.join() && ai.budget === budget && (ai.problem ?? '') === problem) return
+  setState({ ai: { status, model, provider, models, budget, problem } })
   if (budget !== ai.budget && ai.status !== 'checking') budgetToast(budget)
 }
 

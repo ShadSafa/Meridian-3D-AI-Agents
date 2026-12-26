@@ -2,6 +2,8 @@ import { memo, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef 
 import * as THREE from 'three'
 import { batchMeshes } from './batch'
 import { COVERS } from '../data/lookOptions'
+import { officeOf } from '../officeLook'
+import { useStore } from '../store'
 
 const UP = new THREE.Vector3(0, 1, 0)
 const alignTo = (x, y, z) => new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(x, y, z).normalize())
@@ -50,6 +52,9 @@ function useMaterials({ skin, color, hairColor, hair, outfit }) {
       eye: new THREE.MeshStandardMaterial({ color: '#1b1430', roughness: 0.1 }),
       lash: new THREE.MeshStandardMaterial({ color: '#120d1c', roughness: 0.4 }),
       mouth: new THREE.MeshStandardMaterial({ color: '#7a1f35', roughness: 0.6 }),
+      lip: new THREE.MeshStandardMaterial({ color: shade('#c4747a', 0.9), roughness: 0.5 }),
+      sclera: new THREE.MeshStandardMaterial({ color: '#f4f0ea', roughness: 0.3 }),
+      iris: new THREE.MeshStandardMaterial({ color: '#4a3226', roughness: 0.25 }),
       tongue: new THREE.MeshStandardMaterial({ color: '#ff7a90', roughness: 0.6 }),
       white: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 }),
       shine: new THREE.MeshBasicMaterial({ color: '#ffffff' }),
@@ -505,7 +510,7 @@ function BodyExtras({ extras, mats }) {
   )
 }
 
-function Outfit({ kind, mats }) {
+function Outfit({ kind, mats, long = false }) {
   if (kind === 'suit') {
     return (
       <>
@@ -539,7 +544,12 @@ function Outfit({ kind, mats }) {
     )
   }
   if (kind === 'thobe' || kind === 'abaya') {
-    return (
+    // The humanoid figure has long legs: the robe runs down to the ankles.
+    return long ? (
+      <mesh material={mats.shirt} position={[0, 0.27, 0]} castShadow>
+        <cylinderGeometry args={[0.18, 0.27, 1.06, 28]} />
+      </mesh>
+    ) : (
       <mesh material={mats.shirt} position={[0, 0.37, 0]} castShadow>
         <cylinderGeometry args={[0.178, 0.25, 0.74, 28]} />
       </mesh>
@@ -602,16 +612,148 @@ function Outfit({ kind, mats }) {
   )
 }
 
+// A realistic face for the humanoid figures: smaller eyes with a white, iris and pupil, a nose, lips, thicker brows and a jaw.
+function FaceReal({ mats, eyesRef, browsRef, smileRef, mouthRef, lashes, ears }) {
+  const eyeY = -0.012
+  const browY = 0.066
+  return (
+    <>
+      {/* a narrower chin and jaw under the round head */}
+      <mesh material={mats.skin} position={[0, -0.13, 0.045]} scale={[0.8, 0.85, 0.84]}>
+        <sphereGeometry args={[0.24, 28, 20]} />
+      </mesh>
+      {ears &&
+        [-1, 1].map((side) => (
+          <mesh key={side} material={mats.skin} position={[side * 0.293, -0.025, -0.005]} scale={[0.42, 1, 0.7]}>
+            <sphereGeometry args={[0.058, 12, 10]} />
+          </mesh>
+        ))}
+      <group ref={eyesRef} position={[0, eyeY, 0]}>
+        {[-1, 1].map((side) => (
+          <group key={side} position={[side * 0.1, 0, onHead(0.1, eyeY) - 0.006]} rotation-y={side * 0.08}>
+            <mesh material={mats.sclera} scale={[1.2, 0.62, 0.4]}>
+              <sphereGeometry args={[0.041, 18, 14]} />
+            </mesh>
+            <mesh material={mats.iris} position={[0, 0, 0.007]} scale={[1, 1, 0.4]}>
+              <sphereGeometry args={[0.025, 16, 12]} />
+            </mesh>
+            <mesh material={mats.eye} position={[0, 0, 0.012]} scale={[1, 1, 0.4]}>
+              <sphereGeometry args={[0.0125, 10, 8]} />
+            </mesh>
+            <mesh material={mats.shine} position={[0.009, 0.009, 0.0165]}>
+              <sphereGeometry args={[0.0055, 8, 8]} />
+            </mesh>
+            <mesh material={mats.lash} position={[0, 0.004, 0.006]} scale={[1.18, 0.66, 1]}>
+              <torusGeometry args={[0.042, lashes ? 0.0075 : 0.0055, 6, 20, Math.PI]} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      <group ref={browsRef}>
+        {[-1, 1].map((side) => (
+          <mesh key={side} material={mats.brow} position={[side * 0.1, browY, onHead(0.1, browY) + 0.003]} rotation={[-0.2, 0, Math.PI / 2 - side * 0.12]}>
+            <capsuleGeometry args={[0.0105, 0.062, 4, 8]} />
+          </mesh>
+        ))}
+      </group>
+      {/* nose */}
+      <mesh material={mats.skinShade} position={[0, -0.062, onHead(0, -0.062) + 0.016]} scale={[0.78, 1.3, 0.95]}>
+        <sphereGeometry args={[0.03, 14, 12]} />
+      </mesh>
+      {/* lips: the smile group is swapped for the open mouth when cheering */}
+      <group ref={smileRef} position={[0, -0.138, onHead(0, -0.138) - 0.002]} rotation-x={0.3}>
+        <mesh material={mats.lip} position={[0, 0.006, 0]} rotation-z={Math.PI / 2}>
+          <capsuleGeometry args={[0.0085, 0.05, 3, 8]} />
+        </mesh>
+        <mesh material={mats.lip} position={[0, -0.009, 0.002]} rotation-z={Math.PI / 2}>
+          <capsuleGeometry args={[0.0105, 0.038, 3, 8]} />
+        </mesh>
+      </group>
+      <group ref={mouthRef} position={[0, -0.138, onHead(0, -0.138) - 0.008]} rotation-x={0.4} visible={false}>
+        <mesh material={mats.mouth} scale={[1, 0.9, 0.5]}>
+          <sphereGeometry args={[0.04, 16, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
+        </mesh>
+        <mesh material={mats.tongue} position={[0, -0.022, 0.005]} scale={[1, 0.5, 0.5]}>
+          <sphereGeometry args={[0.02, 12, 10]} />
+        </mesh>
+      </group>
+    </>
+  )
+}
+
+// What a hand holds, in the coordinates of the lower arm: a cup, a cigarette or vape, a phone. Poses show the right one.
+function HandProps({ look, mats, cup, cig, phone }) {
+  return (
+    <>
+      <group ref={cup} position={[-0.01, -0.31, 0.06]} visible={false}>
+        <mesh material={mats.white}>
+          <cylinderGeometry args={[0.045, 0.038, 0.1, 14]} />
+        </mesh>
+        <mesh material={mats.accent} position-y={-0.005}>
+          <cylinderGeometry args={[0.047, 0.042, 0.035, 14]} />
+        </mesh>
+      </group>
+      <group ref={cig} position={[-0.012, -0.325, 0.07]} rotation-x={Math.PI / 2} visible={false}>
+        {look.smokeType === 'vape' ? (
+          <>
+            <mesh>
+              <boxGeometry args={[0.04, 0.17, 0.028]} />
+              <meshStandardMaterial color={look.cigarette === 'brown' ? '#6b4423' : '#f4f1ea'} roughness={0.35} metalness={0.2} />
+            </mesh>
+            <mesh position-y={0.1}>
+              <cylinderGeometry args={[0.012, 0.015, 0.04, 10]} />
+              <meshStandardMaterial color="#26262b" roughness={0.5} />
+            </mesh>
+            <mesh position={[0, -0.04, 0.0145]}>
+              <boxGeometry args={[0.016, 0.016, 0.002]} />
+              <meshStandardMaterial color="#ff6a00" emissive="#ff4500" emissiveIntensity={1.1} />
+            </mesh>
+          </>
+        ) : (
+          <>
+            <mesh>
+              <cylinderGeometry args={[0.011, 0.011, 0.11, 8]} />
+              <meshStandardMaterial color={look.cigarette === 'brown' ? '#6b4423' : '#f4f1ea'} roughness={0.7} />
+            </mesh>
+            <mesh position-y={-0.058}>
+              <cylinderGeometry args={[0.0125, 0.0125, 0.012, 8]} />
+              <meshStandardMaterial color="#ff6a00" emissive="#ff4500" emissiveIntensity={0.9} roughness={0.5} />
+            </mesh>
+            <mesh position-y={0.04}>
+              <cylinderGeometry args={[0.0118, 0.0118, 0.032, 8]} />
+              <meshStandardMaterial color={look.cigarette === 'brown' ? '#c9a36b' : '#a8703c'} roughness={0.8} />
+            </mesh>
+          </>
+        )}
+      </group>
+      <group ref={phone} position={[-0.045, -0.28, 0.01]} visible={false}>
+        <mesh material={mats.gear}>
+          <boxGeometry args={[0.022, 0.13, 0.065]} />
+        </mesh>
+        <mesh material={mats.accent} position={[-0.012, 0, 0]}>
+          <boxGeometry args={[0.002, 0.11, 0.05]} />
+        </mesh>
+      </group>
+    </>
+  )
+}
+
 const LASHES = new Set(['bun', 'long', 'bob', 'hijab'])
 
 // A full 3D chibi office worker built from primitives, standing on y = 0 and
 // facing +z. The joints are exposed through `ref` so poses can drive them.
 function Chibi({ look, ref, ...props }) {
   const mats = useMaterials(look)
+  const humanoid = useStore((st) => officeOf({ office: st.settings.office }).characters) === 'humanoid'
   const extras = look.extras ?? []
   const extrasKey = extras.join()
   const legL = useRef()
   const legR = useRef()
+  const root = useRef()
+  const kneeL = useRef()
+  const kneeR = useRef()
+  const foreL = useRef()
+  const foreR = useRef()
   const body = useRef()
   const armL = useRef()
   const armR = useRef()
@@ -625,19 +767,114 @@ function Chibi({ look, ref, ...props }) {
   const smile = useRef()
   const mouthOpen = useRef()
   useImperativeHandle(ref, () => {
-    const parts = { legL, legR, body, armL, armR, phone, cup, cig, smoke, head, eyes, brows, smile, mouthOpen }
+    const parts = { legL, legR, body, armL, armR, phone, cup, cig, smoke, head, eyes, brows, smile, mouthOpen, root, kneeL, kneeR, foreL, foreR }
     return Object.fromEntries(Object.entries(parts).map(([k, r]) => [k, r.current]))
   })
 
   // Merge the meshes that move together (one draw call per material per
   // joint) while keeping every animated joint separate.
   useLayoutEffect(() => {
-    const moving = new Set([armL, armR, head, eyes, brows, smile, mouthOpen, phone, cup, cig, smoke].map((r) => r.current))
+    const moving = new Set([armL, armR, head, eyes, brows, smile, mouthOpen, phone, cup, cig, smoke, foreL, foreR].map((r) => r.current))
     const skip = (o) => moving.has(o)
     const undo = [body, head, eyes, brows, armL, armR].map((r) => batchMeshes(r.current, { skip: (o) => o !== r.current && skip(o) }))
     return () => undo.forEach((fn) => fn())
-  }, [mats, look.hair, look.accessory, look.outfit, look.beard, extrasKey])
+  }, [mats, look.hair, look.accessory, look.outfit, look.beard, extrasKey, humanoid])
   const cuffMat = look.outfit === 'blazer' ? mats.white : mats.shirtShade
+
+  if (humanoid)
+    return (
+      <group {...props}>
+        <group ref={root}>
+          {/* legs: thigh from the hip, shin from the knee */}
+          {[-1, 1].map((side) => (
+            <group key={side} ref={side < 0 ? legL : legR} position={[side * 0.085, 0.76, 0]}>
+              <mesh material={mats.pants} position={[0, -0.18, 0]} castShadow>
+                <capsuleGeometry args={[0.072, 0.22, 4, 10]} />
+              </mesh>
+              <group ref={side < 0 ? kneeL : kneeR} position={[0, -0.36, 0]}>
+                <mesh material={mats.pants}>
+                  <sphereGeometry args={[0.062, 12, 10]} />
+                </mesh>
+                <mesh material={mats.pants} position={[0, -0.17, 0]}>
+                  <capsuleGeometry args={[0.056, 0.23, 4, 10]} />
+                </mesh>
+                <mesh material={mats.shoe} position={[0, -0.345, 0.045]} rotation-x={Math.PI / 2}>
+                  <capsuleGeometry args={[0.05, 0.1, 6, 12]} />
+                </mesh>
+                <mesh material={mats.sole} position={[0, -0.385, 0.045]}>
+                  <boxGeometry args={[0.105, 0.024, 0.21]} />
+                </mesh>
+              </group>
+            </group>
+          ))}
+
+          <group ref={body}>
+            <group position-y={0.4}>
+              <mesh material={mats.pants} position={[0, 0.38, 0]}>
+                <cylinderGeometry args={[0.16, 0.15, 0.12, 20]} />
+              </mesh>
+              <mesh material={mats.shirt} position={[0, 0.57, 0]} castShadow>
+                <capsuleGeometry args={[0.17, 0.16, 8, 20]} />
+              </mesh>
+              <mesh material={mats.gear} position={[0, 0.43, 0]} rotation-x={Math.PI / 2}>
+                <torusGeometry args={[0.163, 0.016, 8, 32]} />
+              </mesh>
+              <mesh material={mats.skin} position={[0, 0.88, 0]}>
+                <cylinderGeometry args={[0.046, 0.054, 0.15, 14]} />
+              </mesh>
+              <Outfit kind={look.outfit} mats={mats} long />
+              <BodyExtras extras={extras} mats={mats} />
+
+              {[-1, 1].map((side) => (
+                <group key={side} ref={side < 0 ? armL : armR} position={[side * 0.205, 0.73, 0]}>
+                  <mesh material={mats.shirt}>
+                    <sphereGeometry args={[0.062, 14, 12]} />
+                  </mesh>
+                  <mesh material={mats.shirt} position={[0, -0.12, 0]}>
+                    <capsuleGeometry args={[0.05, 0.17, 4, 10]} />
+                  </mesh>
+                  <group ref={side < 0 ? foreL : foreR} position={[0, -0.25, 0]}>
+                    <mesh material={mats.shirt}>
+                      <sphereGeometry args={[0.05, 12, 10]} />
+                    </mesh>
+                    <mesh material={mats.shirt} position={[0, -0.11, 0]}>
+                      <capsuleGeometry args={[0.043, 0.15, 4, 10]} />
+                    </mesh>
+                    <mesh material={cuffMat} position={[0, -0.2, 0]} rotation-x={Math.PI / 2}>
+                      <torusGeometry args={[0.043, 0.012, 6, 16]} />
+                    </mesh>
+                    <mesh material={mats.skin} position={[0, -0.255, 0.005]} scale={[1, 1.2, 0.78]}>
+                      <sphereGeometry args={[0.052, 14, 12]} />
+                    </mesh>
+                    {side > 0 && <HandProps look={look} mats={mats} cup={cup} cig={cig} phone={phone} />}
+                  </group>
+                </group>
+              ))}
+            </group>
+          </group>
+
+          <group ref={smoke} position={[0.03, 1.5, 0.3]} userData={{ vape: look.smokeType === 'vape' }} visible={false}>
+            {[0, 1, 2].map((i) => (
+              <mesh key={i}>
+                <sphereGeometry args={[0.07, 10, 8]} />
+                <meshBasicMaterial color="#e9e9ee" transparent opacity={0.5} depthWrite={false} />
+              </mesh>
+            ))}
+          </group>
+
+          <group ref={head} position={[0, 1.44, 0]} scale={0.42}>
+            <mesh material={mats.skin} castShadow>
+              <sphereGeometry args={[HEAD, 40, 28]} />
+            </mesh>
+            <FaceReal mats={mats} eyesRef={eyes} browsRef={brows} smileRef={smile} mouthRef={mouthOpen} lashes={LASHES.has(look.hair)} ears={!COVERS.includes(look.hair)} />
+            <Hair style={look.hair} mat={mats.hair} accentMat={mats.accent} capped={look.accessory === 'cap'} mats={mats} />
+            <Accessory kind={look.accessory} hair={look.hair} mats={mats} />
+            <Beard kind={look.beard} mat={mats.hair} />
+            <HeadExtras extras={extras} mats={mats} />
+          </group>
+        </group>
+      </group>
+    )
 
   return (
     <group {...props}>

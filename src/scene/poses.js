@@ -140,15 +140,40 @@ const POSES = {
   }),
 }
 
+// The humanoid figure has an elbow and a knee. The poses give one angle per arm and per leg (made for the one-piece
+// cartoon limbs); this splits each into upper and lower parts so the hand lands where the pose means it to.
+function arm(a) {
+  if (a >= 0) return [a, -0.15] // swinging back: the elbow stays slightly bent
+  const w = Math.min(1, Math.max(0, (-a - 1.4) / 1.0)) // 0 for a desk reach, 1 for a raised arm
+  const upper = a * (0.45 + 0.15 * w)
+  return [upper, Math.min(-0.15, a * (0.85 - 0.45 * w))]
+}
+const knee = (h) => (h < -0.9 ? 1.5 : Math.max(0, h) * 1.2 + 0.05)
+const HIP_STAND = 0.76
+const SEAT_HIP = 0.34
+
 export function applyPose(rig, name, t, dt) {
   if (!rig?.body) return
   const p = POSES[name](t)
   const k = 12
+  if (rig.root) {
+    // Humanoid: bend the knees and elbows, and lower the hips onto the seat when sitting.
+    const sitting = p.legs[0] < -0.9
+    rig.root.position.y = damp(rig.root.position.y, sitting ? SEAT_HIP - HIP_STAND : 0, 10, dt)
+    rig.kneeL.rotation.x = damp(rig.kneeL.rotation.x, knee(p.legs[0]), k, dt)
+    rig.kneeR.rotation.x = damp(rig.kneeR.rotation.x, knee(p.legs[1]), k, dt)
+    const [uL, fL] = arm(p.armL[0])
+    const [uR, fR] = arm(p.armR[0])
+    rig.armL.rotation.x = damp(rig.armL.rotation.x, uL, k, dt)
+    rig.armR.rotation.x = damp(rig.armR.rotation.x, uR, k, dt)
+    rig.foreL.rotation.x = damp(rig.foreL.rotation.x, fL, k, dt)
+    rig.foreR.rotation.x = damp(rig.foreR.rotation.x, fR, k, dt)
+  }
   rig.legL.rotation.x = damp(rig.legL.rotation.x, p.legs[0], k, dt)
   rig.legR.rotation.x = damp(rig.legR.rotation.x, p.legs[1], k, dt)
-  rig.armL.rotation.x = damp(rig.armL.rotation.x, p.armL[0], k, dt)
+  if (!rig.root) rig.armL.rotation.x = damp(rig.armL.rotation.x, p.armL[0], k, dt)
   rig.armL.rotation.z = damp(rig.armL.rotation.z, p.armL[1], k, dt)
-  rig.armR.rotation.x = damp(rig.armR.rotation.x, p.armR[0], k, dt)
+  if (!rig.root) rig.armR.rotation.x = damp(rig.armR.rotation.x, p.armR[0], k, dt)
   rig.armR.rotation.z = damp(rig.armR.rotation.z, p.armR[1], k, dt)
   rig.head.rotation.x = damp(rig.head.rotation.x, p.head[0], 6, dt)
   rig.head.rotation.y = damp(rig.head.rotation.y, p.head[1], 6, dt)

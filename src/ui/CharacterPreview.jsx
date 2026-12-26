@@ -25,7 +25,7 @@ export default function CharacterPreview({ member, pose = 'wave' }) {
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [0, 1.05, 2.9], fov: 34 }}
+      camera={{ position: [0, 1.1, 3.4], fov: 34 }}
       onCreated={({ gl }) => {
         gl.toneMapping = NeutralToneMapping
       }}
@@ -37,7 +37,7 @@ export default function CharacterPreview({ member, pose = 'wave' }) {
         <Figure look={look} pose={POSES.includes(pose) ? pose : 'wave'} />
       </group>
       <ContactShadows position={[0, -0.04, 0]} opacity={0.35} blur={2.4} scale={3} far={1.5} />
-      <OrbitControls target={[0, 0.72, 0]} enablePan={false} enableZoom={false} autoRotate autoRotateSpeed={1.2} minPolarAngle={1.1} maxPolarAngle={1.6} />
+      <OrbitControls target={[0, 0.76, 0]} enablePan={false} enableZoom={false} autoRotate autoRotateSpeed={1.2} minPolarAngle={1.1} maxPolarAngle={1.6} />
     </Canvas>
   )
 }

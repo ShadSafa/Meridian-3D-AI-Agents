@@ -49,11 +49,11 @@ export const DECOR = [
 
 // How the people are drawn: the original round cartoon figures, or realistic proportions (small head, long legs, elbows and knees).
 export const CHARACTERS = [
-  ['cartoon', 'Cartoon'],
   ['refined', 'Refined cartoon'],
+  ['cartoon', 'Cartoon'],
   ['humanoid', 'Humanoid (experimental)'],
 ]
-export const DEFAULT_OFFICE = { characters: 'cartoon', floor: 'wood', wall: 'warm', season: 'none', light: 'day', decor: { rugs: false, posters: false, plants: false } }
+export const DEFAULT_OFFICE = { characters: 'refined', floor: 'wood', wall: 'warm', season: 'none', light: 'day', decor: { rugs: false, posters: false, plants: false } }
 
 // The saved choice, with anything missing or unknown replaced by the default.
 export function officeOf(settings) {

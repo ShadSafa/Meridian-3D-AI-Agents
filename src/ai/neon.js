@@ -209,12 +209,13 @@ function checkJob(deal, named, problem) {
 }
 
 // "Check with Rana on PR-1081: the document has an empty table": a job id plus a complaint about its document.
-const COMPLAINT = /\b(empty|blank|missing|wrong|incorrect|broken|not (filled|right|correct|showing)|fix|redo|again|problem|issue|mistake|check with|look into|review|re-?check|revise)\b/i
-const ABOUT_DOC = /\b(document|docx|doc|pdf|xlsx|pptx|table|plan|file|sheet|deck|report|calendar|section)\b/i
+const COMPLAINT = /\b(empty|blank|missing|wrong|incorrect|broken|not (filled|right|correct|showing|good)|fix|redo|again|problem|issue|mistake|check with|look into|review|re-?check|revise|to be confirmed|tbc|placeholders?|fill(ed)?( in)?|update|improve|rewrite|complete|redraft|ask \w+ to|tell \w+ to)\b/i
+const ABOUT_DOC = /\b(document|docx|doc|pdf|xlsx|pptx|table|plan|file|sheet|deck|report|calendar|section|sections|brief|pack|proposal|letter|agreement|invoice|summary|text|copy|outline|schedule)\b/i
 export function jobComplaint(text) {
   const s = getState()
   const deal = s.deals.find((d) => new RegExp(`\\b${d.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text))
-  if (!deal || !COMPLAINT.test(text) || !ABOUT_DOC.test(text)) return null
+  const names = Object.values(KINDS).map((k) => String(k.label ?? '').toLowerCase()).filter(Boolean)
+  if (!deal || !COMPLAINT.test(text) || !(ABOUT_DOC.test(text) || names.some((n) => text.toLowerCase().includes(n)))) return null
   return { deal, rep: s.members.find((m) => new RegExp(`\\b${m.name}\\b`, 'i').test(text) && m.name !== PACK.head.name) }
 }
 
@@ -302,7 +303,7 @@ export async function askNeon(text) {
         }
         return runTool(call.function?.name, args)
       })
-      reply = tidy(msg.content) || notes.filter(Boolean).join(' ') || `I couldn't work out who you meant. Try a ${worker}'s name.`
+      reply = tidy(msg.content) || notes.filter(Boolean).join(' ') || `I couldn't work out what you meant. Try a ${worker}'s name, or give me the ${item} number, for example “${PACK.terms.idPrefix}1042”.`
     }
   } catch {
     isOffline = true

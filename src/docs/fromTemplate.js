@@ -316,6 +316,21 @@ async function fillPptx(zip, spec, vars) {
   zip.file('[Content_Types].xml', types)
 }
 
+const unescXml = (x) => x.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+// Sections whose table holds real data (a cell that says something) but whose data is not in the text of the finished file.
+const tablesMissing = (spec, text) =>
+  (spec.sections ?? []).filter((sec) => {
+    const probe = (sec.table?.rows ?? []).flat().map((c) => String(c ?? '').trim()).find((c) => c.length > 2)
+    return probe && !text.includes(probe)
+  })
+
+const wordTable = (t) => {
+  const cell = (text, head) => `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${head ? '<w:shd w:val="clear" w:color="auto" w:fill="EFEFEF"/>' : ''}</w:tcPr><w:p><w:r>${head ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${esc(String(text ?? ''))}</w:t></w:r></w:p></w:tc>`
+  const row = (cells, head) => `<w:tr>${head ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${cells.map((c) => cell(c, head)).join('')}</w:tr>`
+  const edge = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((e) => `<w:${e} w:val="single" w:sz="4" w:space="0" w:color="BBBBBB"/>`).join('')
+  return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${edge}</w:tblBorders></w:tblPr><w:tblGrid>${t.head.map(() => '<w:gridCol/>').join('')}</w:tblGrid>${row(t.head, true)}${t.rows.map((r) => row(r, false)).join('')}</w:tbl><w:p/>`
+}
+
 async function fillDocx(zip, spec, vars) {
   const path = 'word/document.xml'
   let xml = await zip.file(path).async('string')
@@ -331,16 +346,10 @@ async function fillDocx(zip, spec, vars) {
       .join('')
   })
   // {{table:posting_plan}}: that paragraph becomes the section's table as the document holds it.
-  const tableXml = (t) => {
-    const cell = (text, head) => `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${head ? '<w:shd w:val="clear" w:color="auto" w:fill="EFEFEF"/>' : ''}</w:tcPr><w:p><w:r>${head ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${esc(String(text ?? ''))}</w:t></w:r></w:p></w:tc>`
-    const row = (cells, head) => `<w:tr>${head ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${cells.map((c) => cell(c, head)).join('')}</w:tr>`
-    const edge = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((e) => `<w:${e} w:val="single" w:sz="4" w:space="0" w:color="BBBBBB"/>`).join('')
-    return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${edge}</w:tblBorders></w:tblPr><w:tblGrid>${t.head.map(() => '<w:gridCol/>').join('')}</w:tblGrid>${row(t.head, true)}${t.rows.map((r) => row(r, false)).join('')}</w:tbl><w:p/>`
-  }
   xml = xml.replace(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g, (block) => {
     const m = plainOf(block).match(/^\s*\{\{\s*table:([^{}\s]+)\s*\}\}\s*$/i)
     const sec = m && (spec.sections ?? []).find((x) => x.table && slug(x.heading) === m[1].toLowerCase())
-    return sec ? tableXml(sec.table) : block
+    return sec ? wordTable(sec.table) : block
   })
   // {{participant}} in a Word file: the body is made once for every attendee, each on its own pages.
   const people = spec.attendees ?? []
@@ -352,6 +361,32 @@ async function fillDocx(zip, spec, vars) {
     xml = xml.slice(0, open) + copies.join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>') + xml.slice(close)
     zip.file(path, xml)
   } else zip.file(path, fillParagraphs(xml, vars, DOC))
+  // A template with no room for a table (an old copy, a design of the company's own) still gets the document's tables:
+  // they replace the table under the section's heading, or follow it.
+  if (!people.length) {
+    let doc = await zip.file(path).async('string')
+    const text = [...doc.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map((m) => unescXml(m[1])).join(' ')
+    for (const sec of tablesMissing(spec, text)) {
+      const paras = [...doc.matchAll(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g)]
+      const head = paras.find((m) => plainOf(m[0]).trim().toLowerCase() === String(sec.heading).trim().toLowerCase())
+      const make = wordTable(sec.table)
+      if (!head) {
+        const at = doc.lastIndexOf('<w:sectPr')
+        doc = at > 0 ? doc.slice(0, at) + make + doc.slice(at) : doc
+        continue
+      }
+      const end = head.index + head[0].length
+      const after = doc.slice(end)
+      const next = after.match(/^\s*(?:<w:p(?:\s[^>]*)?>(?:(?!<\/w:p>)[\s\S])*<\/w:p>\s*)?(<w:tbl>[\s\S]*?<\/w:tbl>)/)
+      if (next) doc = doc.slice(0, end) + after.replace(next[1], make)
+      else {
+        const nextPara = after.match(/^\s*<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/)
+        const cut = end + (nextPara?.[0].length ?? 0)
+        doc = doc.slice(0, cut) + make + doc.slice(cut)
+      }
+    }
+    zip.file(path, doc)
+  }
   for (const n of Object.keys(zip.files).filter((x) => /^word\/(header|footer)\d*\.xml$/.test(x))) zip.file(n, fillParagraphs(await zip.file(n).async('string'), vars, DOC))
 }
 
@@ -370,11 +405,20 @@ async function fillXlsx(zip, vars) {
   )
 }
 
+// Excel cannot make room for a table by itself: a template without room for the document's tables is not used.
+async function checkXlsx(zip, spec) {
+  const strings = zip.file('xl/sharedStrings.xml') ? unescXml(await zip.file('xl/sharedStrings.xml').async('string')).replace(/<[^>]+>/g, ' ') : ''
+  if ((spec.attendees ?? []).length === 0 && tablesMissing(spec, strings).length) throw new Error('This Excel template has no room for the document\'s table.')
+}
+
 // Markdown (plain text): tokens are replaced; {{sections}} becomes every section as a heading and text.
 export function fillMarkdown(text, spec) {
   const vars = varsOf(spec)
   const all = (spec.sections ?? []).map((s) => `## ${s.heading}\n\n${sectionText(s)}`).join('\n\n')
-  return fillText(String(text).replace(/\{\{\s*sections\s*\}\}/gi, all), vars)
+  const out = fillText(String(text).replace(/\{\{\s*sections\s*\}\}/gi, all), vars)
+  // tables the template has no room for are added at the end
+  const extra = tablesMissing(spec, out).map((sec) => `## ${sec.heading}\n\n${vars[`table:${slug(sec.heading)}`] ?? sectionText(sec)}`)
+  return extra.length ? `${out.trimEnd()}\n\n${extra.join('\n\n')}\n` : out
 }
 
 // Which tokens a template file uses (to show what it understands). Returns lower-case token names.
@@ -397,7 +441,7 @@ export async function fillTemplate(data, format, spec) {
   const vars = varsOf(spec)
   if (format === 'pptx') await fillPptx(zip, spec, vars)
   else if (format === 'docx') await fillDocx(zip, spec, vars)
-  else if (format === 'xlsx') await fillXlsx(zip, vars)
+  else if (format === 'xlsx') (await fillXlsx(zip, vars), await checkXlsx(zip, spec))
   else throw new Error(`Templates are used for PowerPoint, Word, Excel and Markdown files, not ${format}.`)
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })
 }

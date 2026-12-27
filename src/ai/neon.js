@@ -187,8 +187,14 @@ function runTool(name, args) {
 // A reported problem with a card's document: the rep it names (or the one who filed it) gets the remark and files a new version.
 function checkJob(deal, named, problem) {
   const files = [...(deal.files ?? [])].sort((a, b) => b.updatedAt - a.updatedAt)
-  const kind = kindFromText(problem.toLowerCase())
-  const file = (kind && files.find((f) => f.kind === kind)) ?? (named && files.find((f) => f.byId === named.id)) ?? files[0]
+  const low = problem.toLowerCase()
+  // The document the problem is about: its name or a heading of it is in the words ("the content calendar", "the posting plan").
+  const score = (f) => {
+    const label = (KINDS[f.kind]?.label ?? f.kind).toLowerCase()
+    return (low.includes(label) || low.includes(String(f.kind).replace(/-/g, ' ')) ? 3 : 0) + (f.spec?.sections ?? []).filter((x) => x.heading && low.includes(String(x.heading).toLowerCase())).length * 2 + (kindFromText(low) === f.kind ? 2 : 0)
+  }
+  const best = [...files].sort((a, b) => score(b) - score(a))[0]
+  const file = (best && score(best) > 0 ? best : null) ?? (named && files.find((f) => f.byId === named.id)) ?? files[0]
   const rep = named ?? findMember(file?.byId) ?? findMember(deal.ownerId)
   if (!rep) return `Nobody is working on ${deal.id} yet.`
   const text = problem.trim() || 'Please check this document and fix what is wrong.'

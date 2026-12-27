@@ -230,3 +230,21 @@ test('tables come from the document, not from the template: a filled posting pla
   const md = fillMarkdown(fs.readFileSync(new URL('meeting-minutes.md', STARTERS), 'utf8'), { ...spec, sections: [{ heading: 'Actions', paragraphs: ['x'], table: spec.sections[0].table }] })
   assert.ok(md.includes('| 12 Jan | LinkedIn |') && md.includes('| --- |'))
 })
+
+test('a template with no room for a table (an old copy) still gets the document\'s table', async () => {
+  const table = { head: ['Date', 'Platform'], rows: [['12 Jan', 'LinkedIn'], ['19 Jan', 'Instagram']] }
+  const spec = { ...sample, sections: [{ heading: 'Posting plan', paragraphs: ['One row per post.'], table }] }
+  const old = new JSZip()
+  const cell = (t) => `<w:tc><w:p><w:r><w:t>${t}</w:t></w:r></w:p></w:tc>`
+  old.file('word/document.xml', `<?xml version="1.0"?><w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Title {{title}}</w:t></w:r></w:p><w:p><w:r><w:t>Posting plan</w:t></w:r></w:p><w:p><w:r><w:t>One row per post.</w:t></w:r></w:p><w:tbl><w:tr>${cell('Date')}${cell('Platform')}</w:tr><w:tr>${cell('')}${cell('Planned')}</w:tr></w:tbl><w:p><w:r><w:t>Notes</w:t></w:r></w:p><w:sectPr/></w:body></w:document>`)
+  const z = await JSZip.loadAsync(await fillTemplate(await old.generateAsync({ type: 'uint8array' }), 'docx', spec))
+  const xml = await z.file('word/document.xml').async('string')
+  assert.ok(xml.includes('LinkedIn') && xml.includes('Instagram'))
+  assert.ok(!xml.includes('Planned'))
+  assert.ok(xml.indexOf('LinkedIn') < xml.indexOf('Notes'))
+  assert.ok(balanced(xml))
+  // Excel without room: the template is not used (the app's own layout is)
+  await assert.rejects(fillTemplate(fs.readFileSync(new URL('invoice.xlsx', STARTERS)), 'xlsx', { ...sample, sections: [{ heading: 'Other', table }] }))
+  // Markdown: the table is added at the end
+  assert.match(fillMarkdown('# {{title}}', spec), /\| 12 Jan \| LinkedIn \|/)
+})

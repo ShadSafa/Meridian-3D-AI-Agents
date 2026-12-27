@@ -2901,19 +2901,23 @@
       "sections": [
         {
           "heading": "Goal and audience",
-          "fallback": "To be confirmed."
+          "fallback": "To be confirmed.",
+          "propose": true
         },
         {
           "heading": "Offer and funnel step",
-          "fallback": "To be confirmed."
+          "fallback": "To be confirmed.",
+          "propose": true
         },
         {
           "heading": "Formats and channels",
-          "fallback": "To be confirmed."
+          "fallback": "To be confirmed.",
+          "propose": true
         },
         {
           "heading": "Key messages",
-          "fallback": "To be confirmed."
+          "fallback": "To be confirmed.",
+          "propose": true
         },
         {
           "heading": "Brand rules",

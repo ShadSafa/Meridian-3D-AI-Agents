@@ -70,6 +70,13 @@ async function build() {
   const text = slide('{{section_title}}')
   box(text, '{{section_text}}', { x: 0.75, y: 2.0, w: 11.8, h: 4.8, valign: 'top', fontSize: 15, color: NAVY, fit: 'shrink', ...B })
 
+  // 1b. Opening slide: the text on the left and the "Why" card on the right.
+  const intro = slide('{{intro_title}}')
+  box(intro, '{{intro_text}}', { x: 0.75, y: 2.0, w: 6.3, h: 3.2, valign: 'top', fontSize: 15, color: NAVY, paraSpaceAfter: 12, fit: 'shrink', ...B })
+  intro.addShape('roundRect', { x: 7.4, y: 2.0, w: 5.15, h: 3.2, fill: { color: 'FFFFFF' }, line: { color: EDGE, width: 1 }, rectRadius: 0.05 })
+  box(intro, `Why ${theme.whyName}`, { x: 7.75, y: 2.23, w: 4.6, h: 0.35, bold: true, fontSize: 16, color: NAVY, ...H })
+  box(intro, theme.highlights.map((x, i) => ({ text: x, options: { breakLine: i < theme.highlights.length - 1 } })), { x: 7.75, y: 2.7, w: 4.7, h: 2.2, fontSize: 14, color: GREY, paraSpaceAfter: 6, ...B })
+
   // 2. Cards: up to six items, each on a white card with a gold bar.
   const cards = slide('{{section_title}}')
   for (let i = 1; i <= 6; i++) {

@@ -1,6 +1,7 @@
 import { fmtMetric } from '../lib/stats'
 import { MIME } from './content'
 import { toMarkdown } from './markdown'
+import { mergeLists } from './fromTemplate'
 import { renderFromTemplate } from './templates'
 import { docLogos, docTheme, registerPdfFonts } from './theme'
 
@@ -295,7 +296,7 @@ async function toPptx(spec, t) {
     return h + 0.16
   }
 
-  spec.sections.forEach((sec, idx) => {
+  mergeLists(spec.sections).forEach((sec, idx) => {
     if (sec.course) {
       // Course page: navy, gold bar, introduction, then objectives and outline in cards.
       const c = sec.course

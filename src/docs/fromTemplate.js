@@ -97,6 +97,7 @@ const numOf = (name) => Number(name.match(/(\d+)\.xml$/)?.[1] ?? 0)
 // The kinds of slide a deck template can hold. A slide is of a kind when it holds that kind's first token; each
 // section of the document is put on the slide of its kind (or on the plain "text" slide when the deck has none).
 const KINDS = [
+  ['intro', 'intro_text'],
   ['course', 'course_title'],
   ['trainers', 'trainer_1_name'],
   ['timeline', 'ms_1_label'],
@@ -121,7 +122,7 @@ const kindOfSection = (sec) => {
 // "Objectives" and "Outline" sections (bullets only) go on the blue course page, the two side by side when they follow
 // each other. Their title is the topic named before the last dash ("Topic 1: Leadership - Outline" -> "Topic 1: Leadership").
 const LIST = /^(.*?)[\s:–—-]*\b(objectives?|outline)\s*$/i
-function mergeLists(sections) {
+export function mergeLists(sections) {
   const out = []
   for (let i = 0; i < sections.length; i++) {
     const sec = sections[i]
@@ -231,12 +232,13 @@ async function fillPptx(zip, spec, vars) {
   // One entry per slide to make, in the order of the document's sections.
   const made = []
   for (const sec of sections) {
-    const want = kindOfSection(sec)
+    const want = model.intro && sec === sections[0] && kindOfSection(sec) === 'text' ? 'intro' : kindOfSection(sec)
     const kind = model[want] ? want : model.text ? 'text' : null
     if (!kind) continue
     const title = (n) => (n > 0 ? `${sec.heading} (continued)` : sec.heading)
     const base = { section_title: sec.heading, section_text: sectionText(sec) }
-    if (kind === 'text' || kind !== want) made.push({ kind, vars: { ...vars, ...base }, tweak: (x) => x })
+    if (kind === 'intro') made.push({ kind, vars: { ...vars, ...base, intro_title: sec.heading, intro_text: sectionText(sec) }, tweak: (x) => x })
+    else if (kind === 'text' || kind !== want) made.push({ kind, vars: { ...vars, ...base }, tweak: (x) => x })
     else if (kind === 'cards') chunks(sec.bullets, 6).forEach((g, n) => made.push({ kind, vars: { ...vars, ...base, section_title: title(n), ...Object.fromEntries(g.map((b, i) => [`bullet_${i + 1}`, b])) }, tweak: (x) => dropUnused(x, 'card', g.length) }))
     else if (kind === 'course') {
       const c = sec.course

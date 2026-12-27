@@ -1,0 +1,162 @@
+import { useEffect, useMemo } from 'react'
+import { collectEvents, keyOf, weeksFrom } from '../lib/calendarEvents'
+import { useNow } from '../lib/useNow'
+import { useStore } from '../store'
+import { useAccent } from './materials'
+import { canvasTexture, UI_FONT } from './textures'
+
+const CW = 1250
+const CH = 1050
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+const rgb = (hex) => {
+  const h = String(hex).replace('#', '')
+  const f = h.length === 3 ? h.replace(/./g, '$&$&') : h.padEnd(6, '0')
+  return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) || 0)
+}
+const mix = (a, b, t) => {
+  const [x, y] = [rgb(a), rgb(b)]
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`
+}
+const alpha = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`
+
+// The four weeks on the wall next to the command screen, drawn in the office's own colours: the accent, the accent wall
+// and a tint of each. Events come from the cards (workshop dates, expected closes, milestones, posting dates).
+export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c' }) {
+  const deals = useStore((s) => s.deals)
+  const accent = useAccent()
+  const now = useNow(60000)
+  const today = useMemo(() => keyOf(new Date(now)), [now])
+  const days = useMemo(() => weeksFrom(new Date(now)), [now])
+  const events = useMemo(() => collectEvents(deals, days), [deals, days])
+  const sig = `${today}|${accent}|${wall}|${events.map((e) => `${e.key}${e.kind}${e.label}`).join(';')}`
+  const colors = useMemo(() => ({ event: accent, close: mix(accent, '#ffffff', 0.45), milestone: mix(wall, accent, 0.35), post: mix(accent, '#8a8f9c', 0.55) }), [accent, wall])
+
+  const texture = useMemo(
+    () =>
+      canvasTexture(CW, CH, (ctx, w, h) => {
+        void sig
+        ctx.fillStyle = mix('#161618', accent, 0.05)
+        ctx.fillRect(0, 0, w, h)
+        ctx.textBaseline = 'alphabetic'
+        ctx.textAlign = 'left'
+        ctx.fillStyle = '#ffffff'
+        ctx.font = `800 56px ${UI_FONT}`
+        ctx.fillText('Calendar', 50, 84)
+        const first = days[0]
+        const last = days[27]
+        ctx.fillStyle = '#9a9aa1'
+        ctx.font = `600 27px ${UI_FONT}`
+        ctx.fillText(`${MON[first.getMonth()]} ${first.getDate()} – ${MON[last.getMonth()]} ${last.getDate()}, ${last.getFullYear()}  ·  last week, this week and the next two`, 52, 128)
+        // legend
+        ctx.textAlign = 'right'
+        let lx = w - 50
+        ;[['Posts', 'post'], ['Milestones', 'milestone'], ['Closes', 'close'], ['Events', 'event']].forEach(([name, kind]) => {
+          ctx.font = `600 22px ${UI_FONT}`
+          ctx.fillStyle = '#b4b4bb'
+          ctx.fillText(name, lx, 80)
+          const tw = ctx.measureText(name).width
+          ctx.fillStyle = colors[kind]
+          ctx.beginPath()
+          ctx.arc(lx - tw - 16, 73, 8, 0, Math.PI * 2)
+          ctx.fill()
+          lx -= tw + 52
+        })
+        ctx.textAlign = 'left'
+
+        const x0 = 30
+        const colW = (w - 60) / 7
+        const yHead = 170
+        const yGrid = 220
+        const rowH = (h - 30 - yGrid) / 4
+        DAYS.forEach((d, i) => {
+          ctx.fillStyle = '#8c8c95'
+          ctx.font = `600 22px ${UI_FONT}`
+          ctx.textAlign = 'center'
+          ctx.fillText(d, x0 + colW * i + colW / 2, yHead + 30)
+        })
+        ctx.textAlign = 'left'
+        // grid
+        ctx.strokeStyle = 'rgba(255,255,255,0.09)'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.roundRect(x0, yGrid, w - 60, rowH * 4, 18)
+        ctx.stroke()
+        const byDay = {}
+        for (const e of events) (byDay[e.key] ??= []).push(e)
+        days.forEach((d, i) => {
+          const col = i % 7
+          const row = Math.floor(i / 7)
+          const x = x0 + colW * col
+          const y = yGrid + rowH * row
+          const key = keyOf(d)
+          const past = key < today
+          if (col >= 5) {
+            ctx.fillStyle = 'rgba(255,255,255,0.03)'
+            ctx.fillRect(x + 1, y + 1, colW - 2, rowH - 2)
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.07)'
+          ctx.lineWidth = 1.5
+          if (col > 0) (ctx.beginPath(), ctx.moveTo(x, y), ctx.lineTo(x, y + rowH), ctx.stroke())
+          if (row > 0) (ctx.beginPath(), ctx.moveTo(x, y), ctx.lineTo(x + colW, y), ctx.stroke())
+          // the date number; the first of a month carries the month name; today is a filled circle in the accent
+          const label = d.getDate() === 1 || i === 0 ? `${MON[d.getMonth()]} ${d.getDate()}` : String(d.getDate())
+          ctx.font = `800 26px ${UI_FONT}`
+          if (key === today) {
+            const tw = ctx.measureText(label).width
+            ctx.fillStyle = accent
+            ctx.beginPath()
+            ctx.roundRect(x + 10, y + 8, tw + 22, 36, 18)
+            ctx.fill()
+            ctx.fillStyle = '#ffffff'
+            ctx.fillText(label, x + 21, y + 34)
+          } else {
+            ctx.fillStyle = past ? '#6c6c74' : '#d6d6db'
+            ctx.fillText(label, x + 21, y + 34)
+          }
+          // up to three lines of events, then "+ n more"
+          const list = byDay[key] ?? []
+          const shown = list.length > 3 ? 2 : list.length
+          list.slice(0, shown).forEach((e, k) => {
+            const cy = y + 54 + k * 41
+            ctx.fillStyle = alpha(colors[e.kind], past ? 0.16 : 0.3)
+            ctx.beginPath()
+            ctx.roundRect(x + 8, cy, colW - 16, 35, 9)
+            ctx.fill()
+            ctx.strokeStyle = alpha(colors[e.kind], past ? 0.35 : 0.9)
+            ctx.lineWidth = 1.5
+            ctx.beginPath()
+            ctx.roundRect(x + 8, cy, colW - 16, 35, 9)
+            ctx.stroke()
+            ctx.fillStyle = past ? '#a4a4ab' : '#ffffff'
+            ctx.font = `700 20px ${UI_FONT}`
+            let text = e.label
+            while (text.length > 3 && ctx.measureText(text).width > colW - 32) text = `${text.slice(0, -2)}…`
+            ctx.fillText(text, x + 16, cy + 25)
+          })
+          if (list.length > shown) {
+            ctx.fillStyle = '#9a9aa1'
+            ctx.font = `600 18px ${UI_FONT}`
+            ctx.fillText(`${list.length - shown} more…`, x + 18, y + 54 + shown * 41 + 22)
+          }
+        })
+      }),
+    [sig, accent, colors, days, events, today],
+  )
+  useEffect(() => () => texture.dispose(), [texture])
+  const height = (width * CH) / CW
+  return (
+    <group position={position}>
+      <mesh position-z={-0.03}>
+        <boxGeometry args={[width + 0.2, height + 0.2, 0.08]} />
+        <meshStandardMaterial color="#1c1c1f" roughness={0.35} />
+      </mesh>
+      <mesh position-z={0.015}>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+    </group>
+  )
+}
+

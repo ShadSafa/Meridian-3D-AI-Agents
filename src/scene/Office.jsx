@@ -11,6 +11,7 @@ import { PALETTE, useAccent } from './materials'
 import StaticBatch from './StaticBatch'
 import { useLightMood } from './useLightMood'
 import { CoffeeSteam, SwayingPlant } from './Ambient'
+import CalendarScreen from './CalendarScreen'
 import FilingCabinet from './FilingCabinet'
 import { CABINET, deskOf, deskSeat, headSeat } from './nav'
 import { brandText, canvasTexture, floorTexture, skylineTexture, UI_FONT } from './textures'
@@ -141,7 +142,7 @@ function CommandScreen() {
   )
   useEffect(() => () => texture.dispose(), [texture])
   return (
-    <group position={[7.5, 2.7, -D / 2 + 0.06]}>
+    <group position={[8.55, 2.75, -D / 2 + 0.06]} scale={0.79}>
       <mesh position-z={-0.03}>
         <boxGeometry args={[3.3, 1.9, 0.08]} />
         <meshStandardMaterial color="#1c1c1f" roughness={0.35} />
@@ -245,6 +246,7 @@ function NeonOffice({ c }) {
       <Bookshelf position={[9.45, 0, -4.2]} rotation={-Math.PI / 2} />
       <Plant position={[5, 0, -5.9]} scale={0.9} />
       <CommandScreen />
+      <CalendarScreen position={[5.9, 2.75, -D / 2 + 0.06]} width={2.4} wall={c.accentWall} />
     </>
   )
 }

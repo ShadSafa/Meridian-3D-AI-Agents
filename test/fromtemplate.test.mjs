@@ -197,3 +197,20 @@ test('the proposal deck makes a slide of the right kind for cards, a course, tra
   const plain = await JSZip.loadAsync(await fillTemplate(await pptx(), 'pptx', spec))
   assert.ok(Object.keys(plain.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).length >= 3)
 })
+
+test('a certificate is made once for every attendee, each on its own pages; attendance sheets list the names', async () => {
+  const spec = { ...sample, attendees: ['Rania Chehayeb', 'Ahmed Rashad', 'Feras Banna'], sections: [] }
+  const z = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('certificate.docx', STARTERS)), 'docx', spec))
+  const xml = await z.file('word/document.xml').async('string')
+  assert.ok(balanced(xml))
+  for (const n of spec.attendees) assert.equal((xml.match(new RegExp(n, 'g')) ?? []).length >= 2, true, `${n} should be on its certificate`)
+  assert.equal((xml.match(/w:br w:type="page"/g) ?? []).length, 2)
+  assert.doesNotMatch(xml.replace(/<[^>]+>/g, ' '), /\{\{/)
+  const sheet = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('attendance-sheet.xlsx', STARTERS)), 'xlsx', spec))
+  const strings = await sheet.file('xl/sharedStrings.xml').async('string')
+  assert.ok(strings.includes('Rania Chehayeb') && strings.includes('Feras Banna'))
+  assert.doesNotMatch(strings, /\{\{/)
+  // one attendee: no page breaks
+  const one = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('certificate.docx', STARTERS)), 'docx', { ...spec, attendees: ['Only One'] }))
+  assert.ok((await one.file('word/document.xml').async('string')).includes('Only One'))
+})

@@ -192,6 +192,15 @@ function builders(deal, owner) {
 
 // A template document: the AI writes one short text per section from the card's facts (one call), and a plain
 // fallback is used when it is offline or its answer is unusable. Nothing is invented: unknowns read "To be confirmed".
+// The rows of a template table. An attendance sheet gets the attendees' names (and the company) in its first rows.
+function tableRows(s, t, v, people, f) {
+  const rows = (s.table.rows ?? []).map((r) => r.map((c) => fill(c, v)))
+  if (t.fillNames === undefined || !people.length || s.table.head.length <= t.fillNames) return rows
+  const blank = () => s.table.head.map(() => '')
+  while (rows.length < people.length) rows.push(blank())
+  return rows.map((r, i) => (people[i] ? r.map((c, j) => (j === 0 ? String(i + 1) : j === t.fillNames ? people[i] : j === t.fillNames + 1 ? f.company : c)) : r))
+}
+
 async function fromTemplate(id, deal, owner) {
   const t = TEMPLATES[id]
   const f = facts(deal, owner)
@@ -199,6 +208,9 @@ async function fromTemplate(id, deal, owner) {
   const stage = stageOf(deal.stage)?.label ?? deal.stage
   const vars = { company: f.company, title: deal.title, titleLower: deal.title.toLowerCase(), value: fmtMetric(deal.value), owner: f.owner, brand, country: deal.country || 'the client country', contact: f.contact || 'the client contact', stage, date: stamp(), reference: deal.id }
   const sections = t.sections ?? []
+  // Attendees on the list who have not declined. A document with `perAttendee` is made once for each of them.
+  const people = (deal.attendees ?? []).filter((a) => a.name?.trim() && a.rsvp !== 'no').map((a) => a.name.trim())
+  vars.participant = people[0] ?? t.perAttendee?.empty ?? ''
   let texts = sections.map((s) => fill(s.fallback ?? 'To be confirmed with the client.', vars))
   // Sections marked "fixed" (legal wording, invoice lines) are never rewritten by the AI.
   const open = sections.map((s, i) => ({ s, i })).filter(({ s }) => !s.fixed)
@@ -225,12 +237,17 @@ async function fromTemplate(id, deal, owner) {
     title: `${t.title}: ${deal.company}`,
     subtitle: deal.title,
     meta: [['Reference', deal.id], ['Prepared by', [f.owner, f.ownerRole].filter(Boolean).join(', ')], ['Stage', stage], ['Date', stamp()]],
-    sections: sections.map((s, i) => ({
-      heading: s.heading,
-      paragraphs: [texts[i]],
-      ...(s.bullets?.length ? { bullets: s.bullets.map((b) => fill(b, vars)) } : {}),
-      ...(s.table ? { table: { head: s.table.head, rows: (s.table.rows ?? []).map((r) => r.map((c) => fill(c, vars))) } } : {}),
-    })),
+    attendees: people,
+    sections: (t.perAttendee ? (people.length ? people : [t.perAttendee.empty ?? '']) : [null]).flatMap((person, pi) => {
+      const v = person === null ? vars : { ...vars, participant: person || t.perAttendee?.empty || '' }
+      return sections.map((s, i) => ({
+        heading: s.heading,
+        ...(pi > 0 && i === 0 ? { pageBreak: true } : {}),
+        paragraphs: [s.fixed ? fill(s.fallback ?? 'To be confirmed with the client.', v) : texts[i]],
+        ...(s.bullets?.length ? { bullets: s.bullets.map((b) => fill(b, v)) } : {}),
+        ...(s.table ? { table: { head: s.table.head, rows: tableRows(s, t, v, people, f) } } : {}),
+      }))
+    }),
   }
 }
 

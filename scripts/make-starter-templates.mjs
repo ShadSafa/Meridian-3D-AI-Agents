@@ -9,6 +9,13 @@ import ExcelJS from 'exceljs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const pack = JSON.parse(fs.readFileSync(path.join(root, 'src/packs/standards.json'), 'utf8'))
+// Attendance sheets: the name and organisation columns hold the attendees' tokens.
+for (const t of Object.values(pack.docTemplates)) {
+  if (t.fillNames === undefined) continue
+  for (const sec of t.sections) {
+    if (sec.table) sec.table.rows = sec.table.rows.map((r, i) => r.map((c, j) => (j === t.fillNames ? `{{participant_${i + 1}}}` : j === t.fillNames + 1 ? '{{company}}' : c)))
+  }
+}
 const out = path.join(root, 'server/starter-templates')
 fs.mkdirSync(out, { recursive: true })
 for (const f of fs.readdirSync(out)) if (!f.endsWith('.pptx')) fs.rmSync(path.join(out, f)) // the decks are kept

@@ -45,6 +45,10 @@ export function varsOf(spec) {
   for (const [k, value] of Object.entries(spec.facts ?? {})) v[k.toLowerCase()] = String(value ?? '')
   for (const [label, value] of spec.meta ?? []) v[slug(label)] = String(value ?? '')
   if (v.prepared_by) v.owner = v.prepared_by
+  // The attendees' names: {{participant}} (the first), {{participant_1}}, {{participant_2}}...
+  const people = spec.attendees ?? []
+  if (people.length) v.participant = people[0]
+  people.forEach((n, i) => { v[`participant_${i + 1}`] = n })
   for (const s of spec.sections ?? []) v[`section:${slug(s.heading)}`] = sectionText(s)
   // The closing slide's numbered next steps (the "Next steps" section when there is one).
   const next = (spec.sections ?? []).find((x) => /next steps/i.test(x.heading) && x.bullets?.length)
@@ -317,7 +321,16 @@ async function fillDocx(zip, spec, vars) {
       })
       .join('')
   })
-  zip.file(path, fillParagraphs(xml, vars, DOC))
+  // {{participant}} in a Word file: the body is made once for every attendee, each on its own pages.
+  const people = spec.attendees ?? []
+  const open = xml.indexOf('<w:body>') + '<w:body>'.length
+  const close = xml.lastIndexOf('<w:sectPr')
+  if (people.length > 1 && open > 7 && close > open && /\{\{\s*participant\s*\}\}/i.test(plainOf(xml))) {
+    const inner = xml.slice(open, close)
+    const copies = people.map((n) => fillParagraphs(inner, { ...vars, participant: n }, DOC))
+    xml = xml.slice(0, open) + copies.join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>') + xml.slice(close)
+    zip.file(path, xml)
+  } else zip.file(path, fillParagraphs(xml, vars, DOC))
   for (const n of Object.keys(zip.files).filter((x) => /^word\/(header|footer)\d*\.xml$/.test(x))) zip.file(n, fillParagraphs(await zip.file(n).async('string'), vars, DOC))
 }
 

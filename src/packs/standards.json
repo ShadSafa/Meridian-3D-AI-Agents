@@ -4004,12 +4004,12 @@
         {
           "heading": "Certificate",
           "fixed": true,
-          "fallback": "This certifies that the participant named below has successfully completed the programme \"{title}\", delivered by {brand}."
+          "fallback": "This certifies that {participant} has successfully completed the programme \"{title}\", delivered by {brand}."
         },
         {
           "heading": "Participant",
           "fixed": true,
-          "fallback": "Insert one participant per certificate, from the attendee list.",
+          "fallback": "One certificate is made for every attendee on the list; the others are on the following pages.",
           "table": {
             "head": [
               "Field",
@@ -4018,7 +4018,7 @@
             "rows": [
               [
                 "Participant name",
-                "To be inserted"
+                "{participant}"
               ],
               [
                 "Programme",
@@ -4063,7 +4063,10 @@
             ]
           }
         }
-      ]
+      ],
+      "perAttendee": {
+        "empty": "To be inserted"
+      }
     },
     "attendance-sheet": {
       "label": "Attendance sheet",
@@ -4168,7 +4171,8 @@
           "fixed": true,
           "fallback": "I confirm the attendance above is correct. Trainer name and signature: ____________. Date: ____________."
         }
-      ]
+      ],
+      "fillNames": 1
     },
     "evaluation-form": {
       "label": "Participant evaluation form",
@@ -4184,7 +4188,7 @@
         {
           "heading": "About this form",
           "fixed": true,
-          "fallback": "Thank you for attending \"{title}\". Your honest feedback helps {brand} improve. It takes about five minutes. Name is optional."
+          "fallback": "Thank you for attending \"{title}\". Your honest feedback helps {brand} improve. It takes about five minutes. Name is optional. Participant: {participant}"
         },
         {
           "heading": "Rate the programme",
@@ -4271,7 +4275,10 @@
           "fixed": true,
           "fallback": "________________________________________________"
         }
-      ]
+      ],
+      "perAttendee": {
+        "empty": ""
+      }
     },
     "joining-instructions": {
       "label": "Joining instructions",

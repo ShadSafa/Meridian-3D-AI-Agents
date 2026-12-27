@@ -14,6 +14,10 @@ const STARTERS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'starte
 // Starter files that were replaced by a better version: a copy on the server that is still byte-for-byte the old
 // starter (never edited) is swapped for the new one. Value: the SHA-1 of each old version.
 const REPLACED = {
+  'attendance-sheet.docx': ['f583f2c3b1faa3961a2551d1efc5eb1d93514373'],
+  'attendance-sheet.xlsx': ['26d6d77a59397e350b080ea4f8da0a53c3f0506a'],
+  'certificate.docx': ['4b3be47b5c019667de8e3536e77a0004e3978c83'],
+  'evaluation-form.docx': ['c9f6d0ce262764ed9fb253cd552efc996f2296f8'],
   'proposal.pptx': ['4a22e8a1a6b07a7aba1023f386e42b1c318919bc', '82c92d0156f4dc69b54338a3321ae86a472f5155'],
   'briefProposal.pptx': ['c5a33010625abd1e66c4b0d292e8073a1d42cf05', '82c92d0156f4dc69b54338a3321ae86a472f5155'],
   'exec-summary.pptx': ['e4d123e8bf3376fcc86e03489c4237f88edd1644', '82c92d0156f4dc69b54338a3321ae86a472f5155'],

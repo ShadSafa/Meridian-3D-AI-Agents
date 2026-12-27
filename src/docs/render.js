@@ -72,6 +72,12 @@ async function toPdf(spec, t) {
   }
 
   for (const sec of spec.sections) {
+    if (sec.pageBreak) {
+      footer()
+      doc.addPage()
+      page++
+      y = 20
+    }
     room(22)
     doc.setFont(F.head, 'bold').setFontSize(14)
     set(t.hex.primary)
@@ -174,6 +180,7 @@ async function toDocx(spec, t) {
   for (const sec of spec.sections) {
     children.push(
       new Paragraph({
+        pageBreakBefore: Boolean(sec.pageBreak),
         spacing: { before: 320, after: 120 },
         border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: t.hex.accent, space: 2 } },
         children: [new TextRun({ text: sec.heading, font: t.headingFont, bold: true, size: 30, color: t.hex.primary })],

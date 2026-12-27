@@ -5618,3 +5618,10 @@ td.open-card:hover b { text-decoration: underline; }
 .job-no { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, .07); }
 .job-no { white-space: nowrap; display: inline-block; }
 .agent-log b em { white-space: nowrap; flex-shrink: 0; }
+
+/* Recent activities: a wider window, and a long title wraps over lines instead of pushing the table sideways */
+.floating-panel.wide { width: min(1040px, calc(100% - 120px)); }
+.deals-card .table td.open-card { white-space: normal; min-width: 220px; max-width: 360px; }
+.deals-card .deal-cell { display: flex; align-items: flex-start; }
+.deals-card .deal-cell b { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+.deals-card .deal-cell small { white-space: normal; }

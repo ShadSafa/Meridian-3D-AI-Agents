@@ -10,7 +10,7 @@ import { PACK } from '../pack'
 import { briefSpec } from '../projects'
 import { courseFor, courseSection } from '../library'
 import { toMarkdown } from './markdown'
-import { getState } from '../store'
+import { getState, toast } from '../store'
 
 // A document is a plain spec, independent of the file format:
 //   { client?, kind?, title, subtitle, meta: [[label, value]], sections: [{ heading, paragraphs?, bullets?, table?: { head, rows, money? } }] }
@@ -215,26 +215,46 @@ function cardDocs(deal, chars = 1800) {
     .join('\n')
 }
 
+// With no AI answer: one provisional row per channel and week, so the table is a plan to fill in rather than empty.
+function skeletonRows(sec, deal, owner) {
+  const text = [deal.title, deal.note, cardDocs(deal, 600)].join(' ')
+  const channels = ['LinkedIn', 'Instagram', 'Facebook', 'TikTok', 'YouTube', 'X'].filter((c) => new RegExp(`\\b${c}\\b`, 'i').test(text))
+  if (!channels.length) return []
+  const format = { LinkedIn: 'Text post', Instagram: 'Carousel', Facebook: 'Text post with image', TikTok: 'Short video', YouTube: 'Video', X: 'Short text post' }
+  const weeks = Math.max(1, Math.floor((sec.aiRows.max ?? 12) / channels.length))
+  const rows = []
+  for (let w = 1; w <= weeks; w++) for (const c of channels) rows.push([`Week ${w} (date to be confirmed)`, c, 'To be agreed from the content pack', format[c], owner?.name ?? '', 'Planned'])
+  return rows.map((r) => Array.from({ length: sec.table.head.length }, (_, k) => r[k] ?? ''))
+}
+
 async function postingRows(sec, deal, owner, f, stage) {
-  if (!online()) return []
   const cols = sec.table.head.length
-  try {
+  let failure = online() ? '' : 'The AI is not connected.'
+  if (!failure) {
     const facts = [`Company: ${f.company}`, `Subject: ${deal.title}`, owner ? `Owner of the work: ${owner.name}, ${owner.role}` : '', `Stage: ${stage}`, deal.note ? `Latest update: ${deal.note}` : '', ...(deal.notes ?? []).slice(0, 3).map((n) => `Note: ${n.text}`)].filter(Boolean).join('\n')
-    const raw = await llm(
-      `Write the rows of the "${sec.heading}" table of a content calendar for ${getState().settings.brand}.\nFacts you may use:\n${facts}\n\nDocuments already on the card:\n${cardDocs(deal) || '(none)'}\n\nColumns: ${sec.table.head.join(' | ')}\nRows: ${sec.aiRows.hint}. At most ${sec.aiRows.max ?? 12} rows.\n\nReply with ONLY JSON: {"rows": [[${sec.table.head.map(() => '"text"').join(', ')}], ...]} with exactly ${cols} strings per row. Use only the facts and documents above. Never invent figures, client names or statistics. No emojis.`,
-      { temperature: 0.3, num_predict: 120 * (sec.aiRows.max ?? 12) },
-      `${persona()}${owner ? `\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, 'content calendar')}` : ''}`,
-      { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document', task: `${deal.company}: ${deal.title}`, activity: `Planning the posts for the ${sec.heading.toLowerCase()}` } },
-    )
-    const rows = JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] ?? '')?.rows
-    if (!Array.isArray(rows)) return []
-    return rows
-      .filter((r) => Array.isArray(r) && r.some((c) => String(c ?? '').trim()))
-      .slice(0, sec.aiRows.max ?? 12)
-      .map((r) => Array.from({ length: cols }, (_, k) => String(r[k] ?? '').replace(/\*+/g, '').trim()))
-  } catch {
-    return []
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const raw = await llm(
+          `Write the rows of the "${sec.heading}" table of a content calendar for ${getState().settings.brand}.\nFacts you may use:\n${facts}\n\nDocuments already on the card:\n${cardDocs(deal) || '(none)'}\n\nColumns: ${sec.table.head.join(' | ')}\nRows: ${sec.aiRows.hint}. At most ${sec.aiRows.max ?? 12} rows.\n\nReply with ONLY JSON: {"rows": [[${sec.table.head.map(() => '"text"').join(', ')}], ...]} with exactly ${cols} strings per row${attempt ? ' (raw JSON, no markdown, no double quotes inside the texts)' : ''}. Use only the facts and documents above. Never invent figures, client names or statistics. No emojis.`,
+          { temperature: 0.3, num_predict: 140 * (sec.aiRows.max ?? 12) },
+          `${persona()}${owner ? `\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, 'content calendar')}` : ''}`,
+          { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document', task: `${deal.company}: ${deal.title}`, activity: `Planning the posts for the ${sec.heading.toLowerCase()}` } },
+        )
+        const rows = JSON.parse(String(raw).replace(/```(?:json)?/gi, '').match(/\{[\s\S]*\}/)?.[0] ?? '')?.rows
+        const good = (Array.isArray(rows) ? rows : [])
+          .filter((r) => Array.isArray(r) && r.some((c) => String(c ?? '').trim()))
+          .slice(0, sec.aiRows.max ?? 12)
+          .map((r) => Array.from({ length: cols }, (_, k) => String(r[k] ?? '').replace(/\*+/g, '').trim()))
+        if (good.length) return good
+        failure = 'The AI gave no rows.'
+      } catch (err) {
+        failure = err?.message ?? 'The AI answer could not be read.'
+      }
+    }
   }
+  const rows = skeletonRows(sec, deal, owner)
+  toast({ tone: 'info', title: `${owner?.name ?? 'The rep'} could not write the ${sec.heading.toLowerCase()} with the AI`, body: `${failure} ${rows.length ? 'The table holds one provisional row per channel and week.' : 'The table is left empty.'} Send the document back with a remark to try again.` })
+  return rows
 }
 
 async function fromTemplate(id, deal, owner) {
@@ -255,14 +275,51 @@ async function fromTemplate(id, deal, owner) {
       const known = [`Company: ${f.company}`, `Subject: ${deal.title}`, deal.value ? `Value: ${fmtMetric(deal.value)}` : '', deal.country ? `Country: ${deal.country}` : '', deal.pillar && PACK.pillars?.[deal.pillar] ? `Service: ${PACK.pillars[deal.pillar]}` : '', f.contact ? `Contact: ${f.contact}` : '', `Stage: ${stage}`, deal.note ? `Latest update: ${deal.note}` : '', ...meddpiccLines(deal).map((l) => `MEDDPICC ${l}`), ...ratesLines(deal).map((l) => `Rates ${l}`), ...(deal.notes ?? []).slice(0, 3).map((n) => `Note: ${n.text}`)].filter(Boolean).join('\n')
       const ask = open.map(({ s }, i) => `${i + 1}. ${s.heading}${s.hint ? ` (${s.hint})` : ''}${s.propose ? ' [PROPOSE]' : ''}`).join('\n')
       const proposing = open.some(({ s }) => s.propose)
-      const raw = await llm(
-        `Write the sections of a "${t.title}" for ${brand}.\nFacts you may use:\n${known}\n\nSections:\n${ask}\n\nReply with ONLY JSON: {"sections": [${open.map(() => '"text"').join(', ')}]} with exactly ${open.length} strings, in order. Each is 1 to 3 short sentences in plain business English. Use only the facts above. Where a fact is missing write "To be confirmed".${proposing ? ' EXCEPTION: for a section marked [PROPOSE] (strategy: audience, funnel step, formats and cadence, key messages) do not write "To be confirmed": write a sensible proposal for this client from what the company does and the offer, starting with "Proposed:" so the reader knows it is a suggestion to approve or change. Proposals for these sections may be 2 to 4 short sentences.' : ''} Never invent figures, fees, dates, client names or statistics. No placeholders in brackets, no emojis.`,
-        { temperature: 0.3, num_predict: 160 * open.length },
-        `${persona()}${owner ? `\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, `document ${t.title}`)}` : ''}`,
-        { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document', task: `${deal.company}: ${deal.title}`, activity: `Writing the ${t.label.toLowerCase()}` } },
-      )
-      const got = JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] ?? '')?.sections
-      if (Array.isArray(got) && got.length === open.length) got.forEach((x, k) => { if (typeof x === 'string' && x.trim().length > 3) texts[open[k].i] = x.replace(/\*+/g, '').trim() })
+      const meta = { agent: 'rep', who: owner?.name, job: 'document', task: `${deal.company}: ${deal.title}`, activity: `Writing the ${t.label.toLowerCase()}` }
+      const system = `${persona()}${owner ? `\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, `document ${t.title}`)}` : ''}`
+      const rules = `Use only the facts above. Where a fact is missing write "To be confirmed".${proposing ? ' EXCEPTION: for a section marked [PROPOSE] (strategy: audience, funnel step, formats and cadence, key messages) do not write "To be confirmed": write a sensible proposal for this client from what the company does and the offer, starting with "Proposed:" so the reader knows it is a suggestion to approve or change. Proposals for these sections may be 2 to 4 short sentences.' : ''} Never invent figures, fees, dates, client names or statistics. No placeholders in brackets, no emojis.`
+      let applied = 0
+      let failure = ''
+      // One answer for all sections (JSON), tried twice; then one plain-text answer per section, which survives quotes and odd formatting.
+      for (let attempt = 0; attempt < 2 && !applied; attempt++) {
+        try {
+          const raw = await llm(
+            `Write the sections of a "${t.title}" for ${brand}.\nFacts you may use:\n${known}\n\nSections:\n${ask}\n\nReply with ONLY JSON: {"sections": [${open.map(() => '"text"').join(', ')}]} with exactly ${open.length} strings, in order${attempt ? ' (raw JSON, no markdown, no double quotes inside the texts)' : ''}. Each is 1 to 3 short sentences in plain business English. ${rules}`,
+            { temperature: 0.3, num_predict: 200 * open.length },
+            system,
+            { context: false, priority: 2, model: owner?.model || undefined, meta },
+          )
+          const got = JSON.parse(String(raw).replace(/```(?:json)?/gi, '').match(/\{[\s\S]*\}/)?.[0] ?? '')?.sections
+          if (!Array.isArray(got) || got.length !== open.length) throw new Error('The AI gave the wrong number of sections.')
+          got.forEach((x, k) => {
+            if (typeof x === 'string' && x.trim().length > 3) {
+              texts[open[k].i] = x.replace(/\*+/g, '').trim()
+              applied++
+            }
+          })
+        } catch (err) {
+          failure = err?.message ?? 'The AI answer could not be read.'
+        }
+      }
+      if (!applied) {
+        for (const { s, i } of open) {
+          try {
+            const one = await llm(
+              `Write the "${s.heading}" section of a "${t.title}" for ${brand}.${s.hint ? ` (${s.hint})` : ''}\nFacts you may use:\n${known}\n\nReply with ONLY the text of this section: 1 to 3 short sentences${s.propose ? ' (2 to 4 for a proposal)' : ''}, no heading, no quotes. ${rules}`,
+              { temperature: 0.3, num_predict: 220 },
+              system,
+              { context: false, priority: 2, model: owner?.model || undefined, meta },
+            )
+            if (one && one.length > 3) {
+              texts[i] = `${s.propose && !/^proposed:/i.test(one) ? 'Proposed: ' : ''}${one.replace(/\*+/g, '').trim()}`
+              applied++
+            }
+          } catch (err) {
+            failure = err?.message ?? failure
+          }
+        }
+      }
+      if (!applied) toast({ tone: 'info', title: `${owner?.name ?? 'The rep'} could not use the AI for the ${t.label.toLowerCase()}`, body: `${failure || 'The AI gave no usable answer.'} The sections hold placeholder text: send the document back with a remark to try again.` })
     } catch {
       // keep the fallback texts
     }

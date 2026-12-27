@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { collectEvents, keyOf, weeksFrom } from '../lib/calendarEvents'
 import { useNow } from '../lib/useNow'
-import { useStore } from '../store'
+import { openDeal, useStore } from '../store'
 import { useAccent } from './materials'
 import { canvasTexture, UI_FONT } from './textures'
 
@@ -9,6 +9,28 @@ const CW = 1250
 const CH = 1050
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+const X0 = 30
+const COL_W = (CW - 60) / 7
+const Y_GRID = 220
+const ROW_H = (CH - 30 - Y_GRID) / 4
+
+// Where each event chip sits on the canvas (one per line, up to three lines a day, then "n more"): used to draw them and to
+// work out which one was clicked.
+function placeChips(days, events) {
+  const byDay = {}
+  for (const e of events) (byDay[e.key] ??= []).push(e)
+  const chips = []
+  days.forEach((d, i) => {
+    const list = byDay[keyOf(d)] ?? []
+    const shown = list.length > 3 ? 2 : list.length
+    const x = X0 + COL_W * (i % 7)
+    const y = Y_GRID + ROW_H * Math.floor(i / 7)
+    list.slice(0, shown).forEach((e, k) => chips.push({ i, e, x: x + 8, y: y + 54 + k * 41, w: COL_W - 16, h: 35 }))
+    if (list.length > shown) chips.push({ i, more: list.length - shown, e: list[shown], x: x + 8, y: y + 54 + shown * 41, w: COL_W - 16, h: 30 })
+  })
+  return chips
+}
 
 const rgb = (hex) => {
   const h = String(hex).replace('#', '')
@@ -33,6 +55,7 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
   const sig = `${today}|${accent}|${wall}|${events.map((e) => `${e.key}${e.kind}${e.label}`).join(';')}`
   const colors = useMemo(() => ({ event: accent, close: mix(accent, '#ffffff', 0.45), milestone: mix(wall, accent, 0.35), post: mix(accent, '#8a8f9c', 0.55) }), [accent, wall])
 
+  const chips = useMemo(() => placeChips(days, events), [days, events])
   const texture = useMemo(
     () =>
       canvasTexture(CW, CH, (ctx, w, h) => {
@@ -65,11 +88,11 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
         })
         ctx.textAlign = 'left'
 
-        const x0 = 30
-        const colW = (w - 60) / 7
+        const x0 = X0
+        const colW = COL_W
         const yHead = 170
-        const yGrid = 220
-        const rowH = (h - 30 - yGrid) / 4
+        const yGrid = Y_GRID
+        const rowH = ROW_H
         DAYS.forEach((d, i) => {
           ctx.fillStyle = '#8c8c95'
           ctx.font = `600 22px ${UI_FONT}`
@@ -83,8 +106,6 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
         ctx.beginPath()
         ctx.roundRect(x0, yGrid, w - 60, rowH * 4, 18)
         ctx.stroke()
-        const byDay = {}
-        for (const e of events) (byDay[e.key] ??= []).push(e)
         days.forEach((d, i) => {
           const col = i % 7
           const row = Math.floor(i / 7)
@@ -115,44 +136,57 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
             ctx.fillStyle = past ? '#6c6c74' : '#d6d6db'
             ctx.fillText(label, x + 21, y + 34)
           }
-          // up to three lines of events, then "+ n more"
-          const list = byDay[key] ?? []
-          const shown = list.length > 3 ? 2 : list.length
-          list.slice(0, shown).forEach((e, k) => {
-            const cy = y + 54 + k * 41
-            ctx.fillStyle = alpha(colors[e.kind], past ? 0.16 : 0.3)
-            ctx.beginPath()
-            ctx.roundRect(x + 8, cy, colW - 16, 35, 9)
-            ctx.fill()
-            ctx.strokeStyle = alpha(colors[e.kind], past ? 0.35 : 0.9)
-            ctx.lineWidth = 1.5
-            ctx.beginPath()
-            ctx.roundRect(x + 8, cy, colW - 16, 35, 9)
-            ctx.stroke()
-            ctx.fillStyle = past ? '#a4a4ab' : '#ffffff'
-            ctx.font = `700 20px ${UI_FONT}`
-            let text = e.label
-            while (text.length > 3 && ctx.measureText(text).width > colW - 32) text = `${text.slice(0, -2)}…`
-            ctx.fillText(text, x + 16, cy + 25)
-          })
-          if (list.length > shown) {
+        })
+        for (const c of chips) {
+          const past = keyOf(days[c.i]) < today
+          if (c.more) {
             ctx.fillStyle = '#9a9aa1'
             ctx.font = `600 18px ${UI_FONT}`
-            ctx.fillText(`${list.length - shown} more…`, x + 18, y + 54 + shown * 41 + 22)
+            ctx.fillText(`${c.more} more…`, c.x + 10, c.y + 22)
+            continue
           }
-        })
+          ctx.fillStyle = alpha(colors[c.e.kind], past ? 0.16 : 0.3)
+          ctx.beginPath()
+          ctx.roundRect(c.x, c.y, c.w, c.h, 9)
+          ctx.fill()
+          ctx.strokeStyle = alpha(colors[c.e.kind], past ? 0.35 : 0.9)
+          ctx.lineWidth = 1.5
+          ctx.beginPath()
+          ctx.roundRect(c.x, c.y, c.w, c.h, 9)
+          ctx.stroke()
+          ctx.fillStyle = past ? '#a4a4ab' : '#ffffff'
+          ctx.font = `700 20px ${UI_FONT}`
+          let text = c.e.label
+          while (text.length > 3 && ctx.measureText(text).width > COL_W - 32) text = `${text.slice(0, -2)}…`
+          ctx.fillText(text, c.x + 8, c.y + 25)
+        }
       }),
-    [sig, accent, colors, days, events, today],
+    [sig, accent, colors, days, today, chips],
   )
   useEffect(() => () => texture.dispose(), [texture])
   const height = (width * CH) / CW
+  // The chip (or the day's first event, when a day cell is clicked) under the pointer.
+  const hit = (ev) => {
+    if (!ev.uv) return null
+    const x = ev.uv.x * CW
+    const y = (1 - ev.uv.y) * CH
+    const chip = chips.find((c) => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h)
+    if (chip) return chip.e
+    const col = Math.floor((x - X0) / COL_W)
+    const row = Math.floor((y - Y_GRID) / ROW_H)
+    if (col < 0 || col > 6 || row < 0 || row > 3) return null
+    return chips.find((c) => c.i === row * 7 + col)?.e ?? null
+  }
   return (
     <group position={position}>
       <mesh position-z={-0.03}>
         <boxGeometry args={[width + 0.2, height + 0.2, 0.08]} />
         <meshStandardMaterial color="#1c1c1f" roughness={0.35} />
       </mesh>
-      <mesh position-z={0.015}>
+      <mesh position-z={0.015} onPointerMove={(ev) => (ev.stopPropagation(), (document.body.style.cursor = hit(ev) ? 'pointer' : ''))} onPointerOut={() => (document.body.style.cursor = '')} onClick={(ev) => {
+        const found = hit(ev)
+        if (found) (ev.stopPropagation(), openDeal(found.dealId))
+      }}>
         <planeGeometry args={[width, height]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>

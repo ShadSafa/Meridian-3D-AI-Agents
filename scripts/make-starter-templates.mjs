@@ -29,7 +29,9 @@ const body = (sec) => (sec.fixed ? tok(sec.fallback) : `{{section:${slug(sec.hea
 const border = { style: BorderStyle.SINGLE, size: 4, color: 'BBBBBB' }
 const borders = { top: border, bottom: border, left: border, right: border }
 const cell = (text, bold) => new TableCell({ borders, width: { size: 100, type: WidthType.AUTO }, children: [new Paragraph({ children: [new TextRun({ text: tok(text), bold })] })] })
-const table = (t) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [new TableRow({ tableHeader: true, children: t.head.map((h) => cell(h, true)) }), ...t.rows.map((r) => new TableRow({ children: r.map((c) => cell(c, false)) }))] })
+// Tables are filled from the document itself ({{table:slug}}), except where the template's own rows carry tokens.
+const live = (t) => t.perAttendee === undefined && t.fillNames === undefined
+const tableOf = (t) => new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [new TableRow({ tableHeader: true, children: t.head.map((h) => cell(h, true)) }), ...t.rows.map((r) => new TableRow({ children: r.map((c) => cell(c, false)) }))] })
 
 async function word(id, t) {
   const kids = [
@@ -40,7 +42,7 @@ async function word(id, t) {
   for (const sec of t.sections) {
     kids.push(new Paragraph({ heading: HeadingLevel.HEADING_2, spacing: { before: 240 }, children: [new TextRun(sec.heading)] }))
     kids.push(new Paragraph({ children: [new TextRun(body(sec))], spacing: { after: 120 } }))
-    if (sec.table) kids.push(table(sec.table), new Paragraph({ children: [] }))
+    if (sec.table) kids.push(...(live(t) ? [new Paragraph({ children: [new TextRun(`{{table:${slug(sec.heading)}}}`)] })] : [tableOf(sec.table), new Paragraph({ children: [] })]))
   }
   const doc = new Document({
     creator: 'Meridian HQ',
@@ -67,12 +69,14 @@ async function excel(id, t) {
     ws.addRow([sec.heading]).font = { bold: true, size: 12 }
     ws.addRow([body(sec)])
     if (sec.table) {
-      const head = ws.addRow(sec.table.head.map(tok))
+      const cols = sec.table.head.length
+      const head = ws.addRow(live(t) ? sec.table.head.map((_, c) => `{{table:${slug(sec.heading)}:0:${c + 1}}}`) : sec.table.head.map(tok))
       head.font = { bold: true }
       head.eachCell((c) => {
         c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFEFEF' } }
       })
-      for (const row of sec.table.rows) ws.addRow(row.map(tok))
+      if (live(t)) for (let r = 1; r <= Math.max(sec.table.rows.length, 30); r++) ws.addRow(Array.from({ length: cols }, (_, c) => `{{table:${slug(sec.heading)}:${r}:${c + 1}}}`))
+      else for (const row of sec.table.rows) ws.addRow(row.map(tok))
     }
   }
   fs.writeFileSync(path.join(out, `${id}.xlsx`), Buffer.from(await wb.xlsx.writeBuffer()))
@@ -83,8 +87,11 @@ function markdown(id, t) {
   for (const sec of t.sections) {
     lines.push(`## ${sec.heading}`, '', body(sec), '')
     if (sec.table) {
-      lines.push(`| ${sec.table.head.map(tok).join(' | ')} |`, `| ${sec.table.head.map(() => '---').join(' | ')} |`)
-      for (const r of sec.table.rows) lines.push(`| ${r.map(tok).join(' | ')} |`)
+      if (live(t)) lines.push(`{{table:${slug(sec.heading)}}}`)
+      else {
+        lines.push(`| ${sec.table.head.map(tok).join(' | ')} |`, `| ${sec.table.head.map(() => '---').join(' | ')} |`)
+        for (const r of sec.table.rows) lines.push(`| ${r.map(tok).join(' | ')} |`)
+      }
       lines.push('')
     }
   }

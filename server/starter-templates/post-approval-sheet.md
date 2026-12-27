@@ -24,13 +24,7 @@ Paste the final copy and note the image or video here: ____________.
 
 Tick each check before approval.
 
-| Check | Done |
-| --- | --- |
-| Facts and numbers are correct |  |
-| No client name or data is shown without permission |  |
-| Tone matches the brand voice |  |
-| Links and hashtags work |  |
-| Spelling and grammar checked |  |
+{{table:checks}}
 
 ## Approval
 

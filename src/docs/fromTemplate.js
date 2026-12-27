@@ -49,7 +49,16 @@ export function varsOf(spec) {
   const people = spec.attendees ?? []
   if (people.length) v.participant = people[0]
   people.forEach((n, i) => { v[`participant_${i + 1}`] = n })
-  for (const s of spec.sections ?? []) v[`section:${slug(s.heading)}`] = sectionText(s)
+  for (const s of spec.sections ?? []) {
+    v[`section:${slug(s.heading)}`] = sectionText(s)
+    // The section's table as filled in the document: {{table:slug}} (a whole table), {{table:slug:R:C}} (one cell, row 0 is the header).
+    if (s.table && v[`table:${slug(s.heading)}`] === undefined) {
+      const key = `table:${slug(s.heading)}`
+      const line = (r) => `| ${r.map((c) => String(c ?? '')).join(' | ')} |`
+      v[key] = [line(s.table.head), line(s.table.head.map(() => '---')), ...s.table.rows.map(line)].join('\n')
+      ;[s.table.head, ...s.table.rows].forEach((r, i) => r.forEach((c, j) => { v[`${key}:${i}:${j + 1}`] = String(c ?? '') }))
+    }
+  }
   // The closing slide's numbered next steps (the "Next steps" section when there is one).
   const next = (spec.sections ?? []).find((x) => /next steps/i.test(x.heading) && x.bullets?.length)
   v.next_steps = (next?.bullets ?? ['Confirm the scope and participant list', 'Confirm preferred dates', 'Approve the commercial terms and start date']).slice(0, 4).map((b, i) => `${i + 1}) ${b}`).join('\n')
@@ -320,6 +329,18 @@ async function fillDocx(zip, spec, vars) {
         return head + sectionText(s).split('\n').map((l) => `<w:p><w:r><w:t xml:space="preserve">${esc(l)}</w:t></w:r></w:p>`).join('')
       })
       .join('')
+  })
+  // {{table:posting_plan}}: that paragraph becomes the section's table as the document holds it.
+  const tableXml = (t) => {
+    const cell = (text, head) => `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>${head ? '<w:shd w:val="clear" w:color="auto" w:fill="EFEFEF"/>' : ''}</w:tcPr><w:p><w:r>${head ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${esc(String(text ?? ''))}</w:t></w:r></w:p></w:tc>`
+    const row = (cells, head) => `<w:tr>${head ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${cells.map((c) => cell(c, head)).join('')}</w:tr>`
+    const edge = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((e) => `<w:${e} w:val="single" w:sz="4" w:space="0" w:color="BBBBBB"/>`).join('')
+    return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${edge}</w:tblBorders></w:tblPr><w:tblGrid>${t.head.map(() => '<w:gridCol/>').join('')}</w:tblGrid>${row(t.head, true)}${t.rows.map((r) => row(r, false)).join('')}</w:tbl><w:p/>`
+  }
+  xml = xml.replace(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g, (block) => {
+    const m = plainOf(block).match(/^\s*\{\{\s*table:([^{}\s]+)\s*\}\}\s*$/i)
+    const sec = m && (spec.sections ?? []).find((x) => x.table && slug(x.heading) === m[1].toLowerCase())
+    return sec ? tableXml(sec.table) : block
   })
   // {{participant}} in a Word file: the body is made once for every attendee, each on its own pages.
   const people = spec.attendees ?? []

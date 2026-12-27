@@ -24,11 +24,7 @@ Decisions made in the meeting: ____________.
 
 Who does what by when.
 
-| Action | Owner | Due date |
-| --- | --- | --- |
-|  |  |  |
-|  |  |  |
-|  |  |  |
+{{table:actions}}
 
 ## Next meeting
 

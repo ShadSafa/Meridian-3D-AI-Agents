@@ -1,6 +1,6 @@
 import { addDeal, moveDeal, updateDeal } from '../crm'
 import { KINDS, FORMATS } from '../docs/content'
-import { createDocument } from '../docs/documents'
+import { addRemark, createDocument, sendBack } from '../docs/documents'
 import { bestColleague, coverage, documentHelper, formatFromText, gapReport, kindFromText, kindsFromText } from '../handoff'
 import { startJob } from './jobs'
 import { metric } from '../metrics'
@@ -36,6 +36,7 @@ const TOOLS = [
   ['reassign_deal', `Give a ${item} to another ${worker}. Leave the name out to pick the ${worker} whose skills fit best.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, name: `First name of the new owner (optional)` }],
   ['request_document', `Have a ${worker} write a document (proposal, invitation, attendee list, fee statement, status report) for a ${item}. If the ${worker} cannot file that file type, a colleague who can does it.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, kind: Object.keys(KINDS).filter((k) => !KINDS[k].hidden).join(' | '), format: 'pdf | pptx | xlsx | docx (optional)' }],
   ['run_job', `The user wants two or more different documents for one ${item} (for example an invitation, an attendee list and a fee statement). You split it by skill and hand each part to the ${worker} who can do it; they work side by side and you merge the result for approval. Never do it yourself.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, request: 'The documents wanted, in the user\'s words' }],
+  ['check_job', `The user reports a problem with a document or the work on a ${item} (an empty table, wrong figures, a missing section) and wants a ${worker} to look into it and fix it. The ${worker} revises the document and files a new version. Pass the ${item} id, the ${worker}'s name when the user gives one, and the problem in the user's own words.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, name: `First name of the ${worker} (optional)`, problem: "The problem, in the user's words" }],
   ['skill_gaps', `Report where the team's skills are thin: missing document types, ${items} nobody's skills match, skills only one ${worker} has.`, {}],
   ['write_email', `Have a ${worker} write a full email to a ${PACK.terms.client} about one of their ${items}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company (optional)` }],
 ].map(([name, description, props]) => ({
@@ -147,6 +148,11 @@ function runTool(name, args) {
       delegate(maker.id, `${maker.name}, please write the ${KINDS[kind].label.toLowerCase()} for ${deal.company} as a ${FORMATS[format]}.`, () => createDocument(deal.id, { kind, format, by: maker.id }))
       return maker.id === owner?.id ? `${maker.name} is writing the ${KINDS[kind].label.toLowerCase()} for ${deal.company}.` : `${owner?.name ?? 'The owner'} cannot file ${format.toUpperCase()}, so ${maker.name} is writing the ${KINDS[kind].label.toLowerCase()} for ${deal.company}.`
     }
+    case 'check_job': {
+      const q = String(args.company ?? args.deal_id ?? '').toLowerCase()
+      const deal = q && getState().deals.find((d) => d.id.toLowerCase() === q || d.company.toLowerCase().includes(q))
+      return deal ? checkJob(deal, rep, String(args.problem ?? '')) : null
+    }
     case 'run_job': {
       const q = String(args.company ?? '').toLowerCase()
       const deal = q && getState().deals.find((d) => d.id.toLowerCase() === q || d.company.toLowerCase().includes(q))
@@ -176,6 +182,34 @@ function runTool(name, args) {
     default:
       return null
   }
+}
+
+// A reported problem with a card's document: the rep it names (or the one who filed it) gets the remark and files a new version.
+function checkJob(deal, named, problem) {
+  const files = [...(deal.files ?? [])].sort((a, b) => b.updatedAt - a.updatedAt)
+  const kind = kindFromText(problem.toLowerCase())
+  const file = (kind && files.find((f) => f.kind === kind)) ?? (named && files.find((f) => f.byId === named.id)) ?? files[0]
+  const rep = named ?? findMember(file?.byId) ?? findMember(deal.ownerId)
+  if (!rep) return `Nobody is working on ${deal.id} yet.`
+  const text = problem.trim() || 'Please check this document and fix what is wrong.'
+  if (!file) {
+    delegate(rep.id, `${rep.name}, ${deal.id} (${deal.company}) has a problem: ${text}`, () => runAgentTask(rep.id, deal.id))
+    return `${deal.id} has no document yet, so I asked ${rep.name} to look into it: "${text}"`
+  }
+  if (file.status === 'revising') return `${rep.name} is already revising the ${KINDS[file.kind]?.label.toLowerCase() ?? 'document'} for ${deal.id}.`
+  addRemark(deal.id, file.id, text)
+  delegate(rep.id, `${rep.name}, there is a problem with the ${KINDS[file.kind]?.label.toLowerCase() ?? 'document'} for ${deal.id}: ${text}`, () => sendBack(deal.id, file.id))
+  return `I asked ${rep.name} to fix the ${KINDS[file.kind]?.label.toLowerCase() ?? 'document'} for ${deal.id} (${deal.company}): "${text}" You will get a new version in the card's Documents tab.`
+}
+
+// "Check with Rana on PR-1081: the document has an empty table": a job id plus a complaint about its document.
+const COMPLAINT = /\b(empty|blank|missing|wrong|incorrect|broken|not (filled|right|correct|showing)|fix|redo|again|problem|issue|mistake|check with|look into)\b/i
+const ABOUT_DOC = /\b(document|docx|doc|pdf|xlsx|pptx|table|plan|file|sheet|deck|report|calendar|section)\b/i
+export function jobComplaint(text) {
+  const s = getState()
+  const deal = s.deals.find((d) => new RegExp(`\\b${d.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text))
+  if (!deal || !COMPLAINT.test(text) || !ABOUT_DOC.test(text)) return null
+  return { deal, rep: s.members.find((m) => new RegExp(`\\b${m.name}\\b`, 'i').test(text) && m.name !== PACK.head.name) }
 }
 
 function offline(text) {
@@ -223,6 +257,10 @@ export async function askNeon(text) {
   try {
     if (/^\s*(good morning|morning briefing|brief me|catch me up|what needs me|what should i know)/i.test(text)) {
       reply = briefingText()
+      isOffline = false
+    } else if (jobComplaint(text)) {
+      const { deal, rep } = jobComplaint(text)
+      reply = checkJob(deal, rep, text.replace(/^\s*\w+[.,:]\s*/, '').trim())
       isOffline = false
     } else if (looksLikeOrder(text, { countries: PACK.countries, aliases: PACK.countryAliases })) {
       // An order is planned and handed out by the head agent whether or not the AI is on.

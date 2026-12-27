@@ -96,7 +96,7 @@ test('starter Word templates fill in the card facts', async () => {
 })
 
 test('starter Excel templates fill in the card facts', async () => {
-  const out = await fillTemplate(fs.readFileSync(new URL('invoice.xlsx', STARTERS)), 'xlsx', sample)
+  const out = await fillTemplate(fs.readFileSync(new URL('invoice.xlsx', STARTERS)), 'xlsx', { ...sample, sections: [{ heading: 'What is being invoiced', paragraphs: ['Fees.'], table: { head: ['Description', 'Amount'], rows: [['Presentation skills', '$9,000']] } }] })
   const text = await textOf(out)
   assert.match(text, /\$9,000/)
   assert.match(text, /PR-9|STA-1/)
@@ -213,4 +213,20 @@ test('a certificate is made once for every attendee, each on its own pages; atte
   // one attendee: no page breaks
   const one = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('certificate.docx', STARTERS)), 'docx', { ...spec, attendees: ['Only One'] }))
   assert.ok((await one.file('word/document.xml').async('string')).includes('Only One'))
+})
+
+test('tables come from the document, not from the template: a filled posting plan reaches Word, Excel and Markdown', async () => {
+  const spec = { ...sample, sections: [{ heading: 'Posting plan', paragraphs: ['One row per post.'], table: { head: ['Date', 'Platform', 'Topic', 'Format', 'Owner', 'Status'], rows: [['12 Jan', 'LinkedIn', 'Selling Skills', 'Text post', 'Rana', 'Planned'], ['19 Jan', 'Instagram', 'Presentation Design', 'Carousel', 'Rana', 'Planned']] } }] }
+  const doc = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('content-calendar.docx', STARTERS)), 'docx', spec))
+  const xml = await doc.file('word/document.xml').async('string')
+  assert.ok(balanced(xml))
+  const text = xml.replace(/<[^>]+>/g, ' ')
+  for (const w of ['LinkedIn', 'Presentation Design', 'Carousel']) assert.ok(text.includes(w), `${w} missing in the Word file`)
+  assert.equal((xml.match(/<w:tr>/g) ?? []).length, 3) // header and two posts
+  const xl = await JSZip.loadAsync(await fillTemplate(fs.readFileSync(new URL('content-calendar.xlsx', STARTERS)), 'xlsx', spec))
+  const strings = await xl.file('xl/sharedStrings.xml').async('string')
+  assert.ok(strings.includes('Instagram') && strings.includes('Selling Skills'))
+  assert.doesNotMatch(strings, /\{\{/)
+  const md = fillMarkdown(fs.readFileSync(new URL('meeting-minutes.md', STARTERS), 'utf8'), { ...spec, sections: [{ heading: 'Actions', paragraphs: ['x'], table: spec.sections[0].table }] })
+  assert.ok(md.includes('| 12 Jan | LinkedIn |') && md.includes('| --- |'))
 })

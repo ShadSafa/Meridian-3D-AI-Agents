@@ -643,13 +643,14 @@ function Panel({ id }) {
     <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && closeDeal()}>
       <div className="modal deal-panel" role="dialog" aria-label={`${deal.company} details`}>
         <header>
-          <div className="dp-head">
+          <div className="dp-head dp-id">
             <CompanyLogo name={deal.company} size={42} />
-            <div>
+            <span className="dp-job" title="Job number">
+              {deal.id}
+            </span>
+            <div className="dp-name">
               <h3>{deal.company}</h3>
-              <p>
-                {deal.title} · <span className="mono">{deal.id}</span>
-              </p>
+              <p>{deal.title}</p>
             </div>
           </div>
           <div className="dp-head-right">

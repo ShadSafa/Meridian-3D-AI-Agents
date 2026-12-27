@@ -5611,3 +5611,8 @@ td.open-card:hover b { text-decoration: underline; }
 
 .modal.tpl-modal { width: min(1100px, 100%); max-height: calc(100vh - 40px); background: #fff; backdrop-filter: none; }
 .tpl-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+.dp-head.dp-id { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; }
+.dp-id .dp-job { font-size: 22px; font-weight: 800; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.dp-id .dp-name { grid-column: 1 / -1; min-width: 0; }
+.job-no { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .02em; padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, .07); }

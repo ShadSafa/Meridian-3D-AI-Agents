@@ -15,7 +15,7 @@ import { useAnimatedNumber } from '../../lib/useAnimatedNumber'
 import { useClickOutside } from '../../lib/useClickOutside'
 import { getState, openDeal, openModal, selectMember, setState, setTab, updateSettings, useStore } from '../../store'
 import { Avatar, Card, CompanyLogo, Delta, StagePill } from '../bits'
-import { docsAtStage } from '../../docs/documents'
+import { approveFile, docsAtStage } from '../../docs/documents'
 import { HeldDocs } from '../DocPreview'
 import Icon from '../Icon'
 import OfficeCard from '../OfficeCard'
@@ -281,6 +281,11 @@ function WorkforceCard() {
   const now = useNow(10000)
   const rep = (id) => members.find((m) => m.id === id)
   const [reading, setReading] = useState(null)
+  // Documents made or revised and waiting for your look (not already shown as an approval above).
+  const reviews = useMemo(
+    () => deals.flatMap((d) => (d.files ?? []).filter((f) => f.status === 'ready' && !approvals.some((a) => a.fileId === f.id)).map((f) => ({ deal: d, file: f }))).sort((a, b) => b.file.updatedAt - a.file.updatedAt),
+    [deals, approvals],
+  )
 
   return (
     <Card className="nova-card">
@@ -358,6 +363,36 @@ function WorkforceCard() {
             )}
             </div>
           ))}
+        </div>
+      )}
+
+      {reviews.length > 0 && (
+        <div className="approvals reviews">
+          <div className="approvals-head">
+            <b>{reviews.length} document{reviews.length === 1 ? '' : 's'} ready for your review</b>
+          </div>
+          {reviews.slice(0, 5).map(({ deal, file }) => (
+            <div key={file.id} className="approval-wrap">
+              <div className="approval">
+                <Avatar name={rep(file.byId)?.name ?? '?'} color={rep(file.byId)?.color} size={26} />
+                <span className="grow open-card" role="button" tabIndex={0} title="Open the filing cabinet" onClick={() => setState({ libraryOpen: true, libraryFolder: deal.id })} onKeyDown={(e) => e.key === 'Enter' && setState({ libraryOpen: true, libraryFolder: deal.id })}>
+                  <b>
+                    <span className="job-no">{deal.id}</span> {file.title}
+                  </b>
+                  <small>
+                    {deal.company} · {rep(file.byId)?.name ?? 'Rep'} · v{file.version}
+                  </small>
+                </span>
+                <button className="btn light sm" onClick={() => setState({ libraryOpen: true, libraryFolder: deal.id })}>
+                  Review
+                </button>
+                <button className="icon-btn sm" onClick={() => approveFile(deal.id, file.id)} aria-label="Approve" title="Approve this document">
+                  <Icon name="check" size={14} />
+                </button>
+              </div>
+            </div>
+          ))}
+          {reviews.length > 5 && <small className="muted">and {reviews.length - 5} more in the filing cabinet</small>}
         </div>
       )}
 

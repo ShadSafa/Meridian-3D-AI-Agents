@@ -9,6 +9,7 @@ import { fmtMetric } from '../lib/stats'
 import { PACK } from '../pack'
 import { briefSpec } from '../projects'
 import { courseFor, courseSection } from '../library'
+import { toMarkdown } from './markdown'
 import { getState } from '../store'
 
 // A document is a plain spec, independent of the file format:
@@ -201,6 +202,41 @@ function tableRows(s, t, v, people, f) {
   return rows.map((r, i) => (people[i] ? r.map((c, j) => (j === 0 ? String(i + 1) : j === t.fillNames ? people[i] : j === t.fillNames + 1 ? f.company : c)) : r))
 }
 
+// The text of the documents already on the card (and the card it came from): what the table is written from.
+function cardDocs(deal, chars = 1800) {
+  const all = getState().deals
+  const parent = deal.linkedFrom ? all.find((d) => d.id === deal.linkedFrom) : null
+  return [deal, parent]
+    .filter(Boolean)
+    .flatMap((d) => (d.files ?? []).filter((x) => x.spec && !/calendar/i.test(x.kind)).map((x) => ({ ...x, card: d.id })))
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, 3)
+    .map((x) => `--- ${x.title} ---\n${toMarkdown(x.spec).replace(/\n{2,}/g, '\n').trim().slice(0, chars)}`)
+    .join('\n')
+}
+
+async function postingRows(sec, deal, owner, f, stage) {
+  if (!online()) return []
+  const cols = sec.table.head.length
+  try {
+    const facts = [`Company: ${f.company}`, `Subject: ${deal.title}`, owner ? `Owner of the work: ${owner.name}, ${owner.role}` : '', `Stage: ${stage}`, deal.note ? `Latest update: ${deal.note}` : '', ...(deal.notes ?? []).slice(0, 3).map((n) => `Note: ${n.text}`)].filter(Boolean).join('\n')
+    const raw = await llm(
+      `Write the rows of the "${sec.heading}" table of a content calendar for ${getState().settings.brand}.\nFacts you may use:\n${facts}\n\nDocuments already on the card:\n${cardDocs(deal) || '(none)'}\n\nColumns: ${sec.table.head.join(' | ')}\nRows: ${sec.aiRows.hint}. At most ${sec.aiRows.max ?? 12} rows.\n\nReply with ONLY JSON: {"rows": [[${sec.table.head.map(() => '"text"').join(', ')}], ...]} with exactly ${cols} strings per row. Use only the facts and documents above. Never invent figures, client names or statistics. No emojis.`,
+      { temperature: 0.3, num_predict: 120 * (sec.aiRows.max ?? 12) },
+      `${persona()}${owner ? `\nYou are ${owner.name}, ${owner.role}. ${agentStyle(owner, 'content calendar')}` : ''}`,
+      { context: false, priority: 2, model: owner?.model || undefined, meta: { agent: 'rep', who: owner?.name, job: 'document', task: `${deal.company}: ${deal.title}`, activity: `Planning the posts for the ${sec.heading.toLowerCase()}` } },
+    )
+    const rows = JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] ?? '')?.rows
+    if (!Array.isArray(rows)) return []
+    return rows
+      .filter((r) => Array.isArray(r) && r.some((c) => String(c ?? '').trim()))
+      .slice(0, sec.aiRows.max ?? 12)
+      .map((r) => Array.from({ length: cols }, (_, k) => String(r[k] ?? '').replace(/\*+/g, '').trim()))
+  } catch {
+    return []
+  }
+}
+
 async function fromTemplate(id, deal, owner) {
   const t = TEMPLATES[id]
   const f = facts(deal, owner)
@@ -230,6 +266,12 @@ async function fromTemplate(id, deal, owner) {
       // keep the fallback texts
     }
   }
+  // Tables the AI fills from the card and its documents (a content calendar's posting plan): rows it cannot write stay blank.
+  const aiRows = {}
+  for (const { s, i } of sections.map((s, i) => ({ s, i })).filter(({ s }) => s.aiRows && s.table)) {
+    const rows = await postingRows(s, deal, owner, f, stage)
+    if (rows.length) aiRows[i] = rows
+  }
   return {
     client: f.company,
     kind: t.label,
@@ -245,7 +287,7 @@ async function fromTemplate(id, deal, owner) {
         ...(pi > 0 && i === 0 ? { pageBreak: true } : {}),
         paragraphs: [s.fixed ? fill(s.fallback ?? 'To be confirmed with the client.', v) : texts[i]],
         ...(s.bullets?.length ? { bullets: s.bullets.map((b) => fill(b, v)) } : {}),
-        ...(s.table ? { table: { head: s.table.head, rows: tableRows(s, t, v, people, f) } } : {}),
+        ...(s.table ? { table: { head: s.table.head, rows: aiRows[i] ?? tableRows(s, t, v, people, f) } } : {}),
       }))
     }),
   }

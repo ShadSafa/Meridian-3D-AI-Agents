@@ -4934,6 +4934,10 @@
                 "Planned"
               ]
             ]
+          },
+          "aiRows": {
+            "max": 12,
+            "hint": "one row per planned post, in date order; Date is a real date when the card or its documents give one, otherwise \"To be confirmed\"; Platform is one of the platforms the campaign names; Topic is the subject of the post; Format is the kind of post (text post, carousel, short video, article); Owner is the person who makes it; Status is \"Planned\""
           }
         },
         {

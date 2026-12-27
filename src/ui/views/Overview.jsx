@@ -379,9 +379,19 @@ function WorkforceCard() {
               </small>
               <q>{e.text}</q>
             </span>
+            <button type="button" className="icon-btn sm log-x" aria-label="Remove from this list" title="Remove from this list" onClick={(ev) => (ev.stopPropagation(), setState((st) => ({ agentLog: st.agentLog.filter((x) => x.id !== e.id) })))}>
+              <Icon name="x" size={12} />
+            </button>
           </li>
         ))}
       </ul>
+      {log.length > 0 && (
+        <p className="log-clear">
+          <button type="button" className="link-btn" onClick={() => setState({ agentLog: [] })}>
+            Clear list
+          </button>
+        </p>
+      )}
       <div className="row-actions">
         <button className="btn light grow" onClick={() => setState({ novaOpen: true })}>
           <Icon name="sparkle" size={16} />

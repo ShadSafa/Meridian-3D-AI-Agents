@@ -10,6 +10,7 @@ import { PACK } from '../pack'
 import { briefSpec } from '../projects'
 import { courseFor, courseSection } from '../library'
 import { toMarkdown } from './markdown'
+import { periodOf, periodText, proposeDates } from './calendarDates'
 import { getState, toast } from '../store'
 
 // A document is a plain spec, independent of the file format:
@@ -267,6 +268,7 @@ async function fromTemplate(id, deal, owner) {
   // Attendees on the list who have not declined. A document with `perAttendee` is made once for each of them.
   const people = (deal.attendees ?? []).filter((a) => a.name?.trim() && a.rsvp !== 'no').map((a) => a.name.trim())
   vars.participant = people[0] ?? t.perAttendee?.empty ?? ''
+  vars.period = periodText(periodOf([deal.title, deal.note, cardDocs(deal, 1500)].join(' '))) || 'to be confirmed'
   let texts = sections.map((s) => fill(s.fallback ?? 'To be confirmed with the client.', vars))
   // Sections marked "fixed" (legal wording, invoice lines) are never rewritten by the AI.
   const open = sections.map((s, i) => ({ s, i })).filter(({ s }) => !s.fixed)
@@ -327,7 +329,8 @@ async function fromTemplate(id, deal, owner) {
   // Tables the AI fills from the card and its documents (a content calendar's posting plan): rows it cannot write stay blank.
   const aiRows = {}
   for (const { s, i } of sections.map((s, i) => ({ s, i })).filter(({ s }) => s.aiRows && s.table)) {
-    const rows = await postingRows(s, deal, owner, f, stage)
+    let rows = await postingRows(s, deal, owner, f, stage)
+    if (rows.length && s.aiRows.dates) rows = proposeDates(rows, { ...s.aiRows.dates, text: [deal.title, deal.note, cardDocs(deal, 1500)].join(' ') })
     if (rows.length) aiRows[i] = rows
   }
   return {

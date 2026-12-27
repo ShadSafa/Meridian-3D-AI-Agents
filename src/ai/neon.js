@@ -203,7 +203,7 @@ function checkJob(deal, named, problem) {
 }
 
 // "Check with Rana on PR-1081: the document has an empty table": a job id plus a complaint about its document.
-const COMPLAINT = /\b(empty|blank|missing|wrong|incorrect|broken|not (filled|right|correct|showing)|fix|redo|again|problem|issue|mistake|check with|look into)\b/i
+const COMPLAINT = /\b(empty|blank|missing|wrong|incorrect|broken|not (filled|right|correct|showing)|fix|redo|again|problem|issue|mistake|check with|look into|review|re-?check|revise)\b/i
 const ABOUT_DOC = /\b(document|docx|doc|pdf|xlsx|pptx|table|plan|file|sheet|deck|report|calendar|section)\b/i
 export function jobComplaint(text) {
   const s = getState()

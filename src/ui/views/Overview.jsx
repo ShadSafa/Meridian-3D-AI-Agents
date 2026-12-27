@@ -368,7 +368,9 @@ function WorkforceCard() {
             <Avatar name={rep(e.repId)?.name ?? '?'} color={rep(e.repId)?.color} size={28} />
             <span className="grow">
               <b>
-                {rep(e.repId)?.name} · <span className="job-no">{e.dealId}</span> {e.title}
+                <span>
+                  {rep(e.repId)?.name} · <span className="job-no">{e.dealId}</span> {e.title}
+                </span>
                 <em>{timeAgo(e.at, now)}</em>
               </b>
               <small>

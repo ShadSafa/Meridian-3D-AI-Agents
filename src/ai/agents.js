@@ -69,6 +69,11 @@ export async function runAgentTask(repId, dealId) {
     if (dealId) toast({ tone: 'info', title: `${rep.name} is waiting for your approval`, body: `${deal.company}: review the document in the cabinet first.` })
     return false
   }
+  // The same step is already waiting for your approval: asking again (by hand) must not stack a second one.
+  if (getState().approvals.some((a) => a.dealId === deal.id && a.from === deal.stage)) {
+    if (dealId) toast({ tone: 'info', title: `${rep.name} is waiting for your approval`, body: `${deal.company}: the step ${deal.stage} is already waiting in the AI workforce list.` })
+    return false
+  }
   const vars = dealVars(deal)
   updateMember(repId, { working: { label: `${job.title}…`, dealId: deal.id } })
 

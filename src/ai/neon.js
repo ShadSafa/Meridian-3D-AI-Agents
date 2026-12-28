@@ -20,6 +20,7 @@ import { agentExtra } from '../agentCfg'
 import { agentStyle, dealJob } from './skills'
 import { PACK, cap, fill, packVars } from '../pack'
 import { llmChat } from './provider'
+import { parseDate } from '../lib/calendarEvents'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
 // The head agent's name and role come from the office pack (and the Agent Config popup).
@@ -29,7 +30,7 @@ const headSystem = (job = '') => `${persona()}\n${fill(PACK.headPrompt, packVars
 const TOOLS = [
   ['coach_member', `Send ${PACK.coach.name} to coach one ${worker}.`, { name: `First name of the ${worker}` }],
   ['follow_up', `Call a ${worker} into your office and have them work on a ${PACK.terms.client} ${item} right away.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company (optional)` }],
-  ['assign_lead', `Create a new ${item} and assign it to a ${worker}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company`, value: `${cap(item)} value as a number` }],
+  ['assign_lead', `Create a new ${item} and assign it to a ${worker}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company`, value: `${cap(item)} value as a number`, event_date: 'Date of the training or event as YYYY-MM-DD (optional)', expected_close: 'Date the deal should close as YYYY-MM-DD (optional)', title: `${cap(item)} title, for example the course name (optional)` }],
   ['move_deal', `Move a ${item} to another pipeline stage.`, { deal_id: `${cap(item)} id like ${PACK.terms.idPrefix}1042`, stage: STAGES.join(' | ') }],
   ['show_panel', 'Open a dashboard panel over the office so the user can see it.', { panel: PANELS.map((p) => p.id).join(' | ') }],
   ['run_brief', 'The user gave you a brief for a deliverable such as a proposal deck with several parts. You plan it and hand the tasks to your team: you never do the work yourself. Pass the whole brief exactly as the user wrote it.', { brief: 'The full brief, word for word' }],
@@ -87,6 +88,16 @@ export async function delegate(repId, brief, work) {
 
 // ---------- commands ----------
 
+// Dates the user gave for a new card: they show on the wall calendar. Anything that is not a real date is left out.
+const datesOf = (args) => {
+  const out = {}
+  const event = parseDate(args.event_date ?? '', new Date())
+  const close = parseDate(args.expected_close ?? '', new Date())
+  if (event) out.eventDate = event
+  if (close) out.expectedClose = close
+  return out
+}
+
 function runTool(name, args) {
   const rep = findRep(args.name)
   switch (name) {
@@ -105,7 +116,7 @@ function runTool(name, args) {
     }
     case 'assign_lead': {
       if (!rep || !args.company) return null
-      const deal = addDeal({ title: DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)], company: String(args.company), value: Number(args.value) || metric().defaultValue, ownerId: rep.id }, PACK.head.name)
+      const deal = addDeal({ title: String(args.title ?? '').trim() || DEAL_TITLES[Math.floor(Math.random() * DEAL_TITLES.length)], company: String(args.company), value: Number(args.value) || metric().defaultValue, ownerId: rep.id, ...datesOf(args) }, PACK.head.name)
       delegate(rep.id, `${rep.name}, new ${item} for you: ${deal.company}. Qualify it.`, () => runAgentTask(rep.id, deal.id))
       return `New ${item} ${deal.company} assigned to ${rep.name}.`
     }

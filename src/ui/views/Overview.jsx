@@ -1,6 +1,6 @@
 import { PACK, cap } from '../../pack'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { LOST, OPEN_STAGES, SALES_PIPELINES, WON, isClosedStage } from '../../data/crm'
+import { LOST, OPEN_STAGES, SALES_PIPELINES, WON, STAGE_LABEL, isClosedStage } from '../../data/crm'
 import { approve } from '../../ai/agents'
 import { morningBriefing } from '../../ai/watch'
 import { openEmail } from '../../ai/email'
@@ -479,13 +479,24 @@ function DealsTable() {
   useClickOutside(filterRef, closeFilter, filterOpen)
   const ownerOf = (id) => members.find((m) => m.id === id)
 
+  // Press a column name to sort by it; press it again to turn the order round. Newest first until then.
+  const [sort, setSort] = useState({ key: 'date', dir: -1 })
+  const pick = (key) => setSort((s0) => (s0.key === key ? { key, dir: -s0.dir } : { key, dir: key === 'owner' || key === 'status' ? 1 : -1 }))
   const rows = useMemo(() => {
     const query = q.trim().toLowerCase()
+    const label = (d) => STAGE_LABEL[d.stage] ?? d.stage
+    const by = {
+      id: (a, b) => (Number(String(a.id).replace(/\D/g, '')) || 0) - (Number(String(b.id).replace(/\D/g, '')) || 0),
+      fee: (a, b) => (a.value ?? 0) - (b.value ?? 0),
+      status: (a, b) => label(a).localeCompare(label(b)),
+      owner: (a, b) => (members.find((m) => m.id === a.ownerId)?.name ?? '').localeCompare(members.find((m) => m.id === b.ownerId)?.name ?? ''),
+      date: (a, b) => (a.updatedAt ?? 0) - (b.updatedAt ?? 0),
+    }
     return [...deals]
       .filter((d) => (filter === 'all' ? true : filter === 'open' ? !isClosedStage(d.stage) : d.stage === filter))
       .filter((d) => !query || [d.id, d.title, d.company, members.find((m) => m.id === d.ownerId)?.name ?? ''].some((v) => v.toLowerCase().includes(query)))
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-  }, [deals, members, q, filter])
+      .sort((a, b) => sort.dir * by[sort.key](a, b) || b.updatedAt - a.updatedAt)
+  }, [deals, members, q, filter, sort])
   const visible = rows
 
   const toggle = (id) =>
@@ -561,12 +572,37 @@ function DealsTable() {
                   onChange={(e) => setChecked(e.target.checked ? new Set(visible.map((d) => d.id)) : new Set())}
                 />
               </th>
-              <th>{cap(PACK.terms.item)} ID</th>
+              <th aria-sort={sort.key === 'id' ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}>
+                <button type="button" className="th-sort" onClick={() => pick('id')}>
+                  {cap(PACK.terms.item)} ID
+                  <span className="th-arrow">{sort.key === 'id' ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</span>
+                </button>
+              </th>
               <th>Activity</th>
-              <th>{metric().valueLabel}</th>
-              <th>Status</th>
-              <th>Owner</th>
-              <th>Date</th>
+              <th aria-sort={sort.key === 'fee' ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}>
+                <button type="button" className="th-sort" onClick={() => pick('fee')}>
+                  {metric().valueLabel}
+                  <span className="th-arrow">{sort.key === 'fee' ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</span>
+                </button>
+              </th>
+              <th aria-sort={sort.key === 'status' ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}>
+                <button type="button" className="th-sort" onClick={() => pick('status')}>
+                  Status
+                  <span className="th-arrow">{sort.key === 'status' ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</span>
+                </button>
+              </th>
+              <th aria-sort={sort.key === 'owner' ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}>
+                <button type="button" className="th-sort" onClick={() => pick('owner')}>
+                  Owner
+                  <span className="th-arrow">{sort.key === 'owner' ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</span>
+                </button>
+              </th>
+              <th aria-sort={sort.key === 'date' ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}>
+                <button type="button" className="th-sort" onClick={() => pick('date')}>
+                  Date
+                  <span className="th-arrow">{sort.key === 'date' ? (sort.dir > 0 ? '▲' : '▼') : '↕'}</span>
+                </button>
+              </th>
               <th />
             </tr>
           </thead>

@@ -5657,3 +5657,17 @@ td.open-card:hover b { text-decoration: underline; }
   z-index: 2;
   background: #fff;
 }
+
+/* Recent activities: fits its window (no sideways scroll bar) and every column name sorts. */
+.deals-card .table-wrap { overflow-x: hidden; }
+.deals-card .table { table-layout: auto; width: 100%; }
+.deals-card .table th, .deals-card .table td { padding-left: 8px; padding-right: 8px; }
+.deals-card .table th.cb, .deals-card .table td.cb { width: 34px; padding-left: 12px; padding-right: 4px; }
+.deals-card .table td.open-card { min-width: 150px; max-width: 280px; }
+.deals-card .table td .pill { white-space: normal; line-height: 1.25; display: inline-block; max-width: 160px; }
+.deals-card .table td.muted { white-space: nowrap; }
+.deals-card .table td.menu-cell { width: 36px; padding-left: 2px; }
+.th-sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.th-sort:hover { color: var(--dark, #111); }
+.th-arrow { font-size: 9px; opacity: .45; }
+th[aria-sort='ascending'] .th-arrow, th[aria-sort='descending'] .th-arrow { opacity: 1; color: var(--dark, #111); }

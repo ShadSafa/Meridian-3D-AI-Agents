@@ -62,7 +62,14 @@ export async function say(text, ms = readTime(text)) {
 const findRep = (name = '') => {
   const q = String(name).toLowerCase().trim()
   if (!q) return undefined
-  return getState().members.find((m) => q.includes(m.name.toLowerCase()) || m.name.toLowerCase().startsWith(q))
+  const members = getState().members
+  // An exact name first, then the longest name found as a whole word ("Nourhane" is not "Nour"), then a name that starts with it.
+  const word = (n) => new RegExp(`(^|[^a-z])${n.replace(/[^a-z0-9]/g, '.')}([^a-z]|$)`).test(q)
+  return (
+    members.find((m) => m.name.toLowerCase() === q) ??
+    [...members].sort((a, b) => b.name.length - a.name.length).find((m) => word(m.name.toLowerCase())) ??
+    members.find((m) => m.name.toLowerCase().startsWith(q))
+  )
 }
 
 async function waitUntil(check, timeout = 15000) {

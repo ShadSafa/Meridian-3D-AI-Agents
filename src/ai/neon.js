@@ -20,7 +20,7 @@ import { agentExtra } from '../agentCfg'
 import { agentStyle, dealJob } from './skills'
 import { PACK, cap, fill, packVars } from '../pack'
 import { llmChat } from './provider'
-import { parseDate } from '../lib/calendarEvents'
+import { keyOf, parseDate } from '../lib/calendarEvents'
 import { parseNewProposal } from '../lib/newProposal'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
@@ -101,8 +101,8 @@ const datesOf = (args) => {
   const out = {}
   const event = parseDate(args.event_date ?? '', new Date())
   const close = parseDate(args.expected_close ?? '', new Date())
-  if (event) out.eventDate = event
-  if (close) out.expectedClose = close
+  if (event) out.eventDate = keyOf(event)
+  if (close) out.expectedClose = keyOf(close)
   return out
 }
 

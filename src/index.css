@@ -5645,3 +5645,15 @@ td.open-card:hover b { text-decoration: underline; }
   padding-right: 4px;
   scrollbar-width: thin;
 }
+
+/* Recent activities: every row, scrolling inside the card, with the column names kept in view. */
+.deals-card .table-wrap {
+  max-height: 460px;
+  overflow: auto;
+}
+.deals-card .table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}

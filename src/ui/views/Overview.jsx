@@ -486,7 +486,7 @@ function DealsTable() {
       .filter((d) => !query || [d.id, d.title, d.company, members.find((m) => m.id === d.ownerId)?.name ?? ''].some((v) => v.toLowerCase().includes(query)))
       .sort((a, b) => b.updatedAt - a.updatedAt)
   }, [deals, members, q, filter])
-  const visible = rows.slice(0, 7)
+  const visible = rows
 
   const toggle = (id) =>
     setChecked((prev) => {

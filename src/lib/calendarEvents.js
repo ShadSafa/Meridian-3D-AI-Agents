@@ -14,7 +14,7 @@ export function parseDate(text, ref = new Date()) {
   let y
   let m
   let d
-  let hit = t.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/)
+  let hit = t.match(/\b(20\d\d)-(\d\d)-(\d\d)(?!\d)/)
   if (hit) [y, m, d] = [Number(hit[1]), Number(hit[2]) - 1, Number(hit[3])]
   else if ((hit = t.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?(?:,?\s+(20\d\d))?\b/)) && monthOf(hit[2]) >= 0) [y, m, d] = [hit[3] ? Number(hit[3]) : null, monthOf(hit[2]), Number(hit[1])]
   else if ((hit = t.match(/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?\b/)) && monthOf(hit[1]) >= 0) [y, m, d] = [hit[3] ? Number(hit[3]) : null, monthOf(hit[1]), Number(hit[2])]

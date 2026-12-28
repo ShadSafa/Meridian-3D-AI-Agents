@@ -60,7 +60,8 @@ let state = {
   autoCoach: true,
   nova: { mode: 'patrol', targetId: null, bubble: null },
   head: { bubble: null, busy: false },
-  agentLog: [],
+  // The AI workforce list survives a reload (this browser only).
+  agentLog: Array.isArray(load('meridian.agentLog')) ? load('meridian.agentLog').slice(0, 40) : [],
   emails: (saved.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
   emailOpen: null,
   approvals: [],
@@ -158,6 +159,11 @@ export function updateSettings(patch) {
   setMoneyFormat(next.currency, next.locale)
   setState({ settings: next })
 }
+
+let lastLog = state.agentLog
+subscribe(() => {
+  if (state.agentLog !== lastLog) save('meridian.agentLog', (lastLog = state.agentLog))
+})
 
 // Persist the workspace (team, deals, settings) a moment after it changes.
 let saveTimer

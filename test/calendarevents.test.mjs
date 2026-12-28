@@ -41,3 +41,8 @@ test('events come from event dates, closes, milestones and the content calendar'
   assert.equal(by('post').length, 1)
   assert.equal(by('post')[0].label, 'LinkedIn: Selling')
 })
+
+test('reads a saved date-and-time as its day', async () => {
+  const { parseDate, keyOf } = await import('../src/lib/calendarEvents.js')
+  assert.equal(keyOf(parseDate('2027-01-14T12:00:00.000Z', new Date(2026, 11, 29))), '2027-01-14')
+})

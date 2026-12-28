@@ -204,10 +204,16 @@ function drawMonthly(ctx, series, accent, target) {
     ctx.setLineDash([])
     ctx.textAlign = 'center'
     if (current) {
+      // Numbers only (no currency sign), the proposed one ending at the gap between the bars and the collected one
+      // starting there, so the two never run into each other.
+      const plain = (n) => fmtMetricShort(n).replace(/^[^\d-]+/, '')
       ctx.font = `700 22px ${UI_FONT}`
       ctx.fillStyle = '#ffffff'
-      if (p > 0) ctx.fillText(fmtMetricShort(p), cx - bw / 2 - 3, y(p) - 10)
-      if (v > 0) ctx.fillText(fmtMetricShort(v), cx + bw / 2 + 3, y(v) - 10)
+      ctx.textAlign = 'right'
+      if (p > 0) ctx.fillText(plain(p), cx - 3, y(p) - 10)
+      ctx.textAlign = 'left'
+      if (v > 0) ctx.fillText(plain(v), cx + 3, y(v) - 10)
+      ctx.textAlign = 'center'
     }
     ctx.fillStyle = current ? '#ffffff' : '#77777f'
     ctx.font = `${current ? 800 : 600} 26px ${UI_FONT}`

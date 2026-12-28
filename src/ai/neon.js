@@ -21,6 +21,7 @@ import { agentStyle, dealJob } from './skills'
 import { PACK, cap, fill, packVars } from '../pack'
 import { llmChat } from './provider'
 import { parseDate } from '../lib/calendarEvents'
+import { parseNewProposal } from '../lib/newProposal'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
 // The head agent's name and role come from the office pack (and the Agent Config popup).
@@ -278,6 +279,7 @@ export async function askNeon(text) {
   setState({ chatBusy: true })
   setHead({ busy: true })
   let reply
+  let order
   let isOffline = !online()
   try {
     if (/^\s*(good morning|morning briefing|brief me|catch me up|what needs me|what should i know)/i.test(text)) {
@@ -286,6 +288,10 @@ export async function askNeon(text) {
     } else if (jobComplaint(text)) {
       const { deal, rep } = jobComplaint(text)
       reply = checkJob(deal, rep, text.replace(/^\s*\w+[.,:]\s*/, '').trim())
+      isOffline = false
+    } else if ((order = parseNewProposal(text)) && findRep(order.name)) {
+      // "Create a new proposal for X, assign it to Y, ..." needs no AI: the card is made with its dates and the consultant is called in.
+      reply = runTool('assign_lead', order)
       isOffline = false
     } else if (looksLikeOrder(text, { countries: PACK.countries, aliases: PACK.countryAliases })) {
       // An order is planned and handed out by the head agent whether or not the AI is on.

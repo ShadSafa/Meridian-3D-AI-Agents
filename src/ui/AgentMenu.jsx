@@ -6,8 +6,20 @@ import { openEmail } from '../ai/email'
 import { isOpen } from '../data/crm'
 import { usePortalTarget } from '../lib/usePortalTarget'
 import { PACK } from '../pack'
-import { closeAgentMenu, findMember, openConfig, openDeal, selectMember, setState, useStore } from '../store'
+import { closeAgentMenu, findMember, openConfig, openDeal, selectMember, setState, updateMember, useStore } from '../store'
 import Icon from './Icon'
+
+// A break asked for by hand: the rep walks to the couch, stays a minute, then goes back to the desk.
+const breakTimers = new Map()
+function takeBreak(id) {
+  clearTimeout(breakTimers.get(id))
+  updateMember(id, { lounge: true })
+  breakTimers.set(id, setTimeout(() => updateMember(id, { lounge: false }), 60000))
+}
+function endBreak(id) {
+  clearTimeout(breakTimers.get(id))
+  updateMember(id, { lounge: false })
+}
 
 // The right-click menu on an agent in the 3D office.
 export default function AgentMenu() {
@@ -47,6 +59,7 @@ export default function AgentMenu() {
           ['activity', `Work next ${PACK.terms.item}`, run(() => runAgentTask(rep.id)), !top || rep.active === false || Boolean(rep.working)],
           ['mail', top ? `Write email to ${top.company}` : 'Write email', run(() => top && openEmail(top.id)), !top],
           ['kanban', top ? `Open ${top.company}` : `Open ${PACK.terms.item}`, run(() => top && openDeal(top.id)), !top],
+          rep.lounge ? ['home', 'Back to the desk', run(() => endBreak(rep.id))] : ['moon', 'Take a break on the couch', run(() => takeBreak(rep.id)), Boolean(rep.working)],
           ['target', `Coach with ${PACK.coach.name}`, run(() => coach(rep.id))],
         ]
       : []),

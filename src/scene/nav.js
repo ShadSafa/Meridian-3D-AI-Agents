@@ -28,13 +28,21 @@ export const visitSpot = { ...cabin.visit, yaw: Math.atan2(headSeat.x - cabin.vi
 const DOOR_OUT = { x: cabin.doorX, z: cabin.z1 + 0.55 }
 const DOOR_IN = { x: cabin.doorX, z: cabin.z1 - 0.9 }
 const extraGap = 1.1
-const lane = (index) => ((index % 10) - 4.5) * 0.08
+// Walkers on the same aisle keep a little apart, but close to the middle of it.
+const lane = (index) => ((index % 10) - 4.5) * 0.04
+// The aisle between the two desk rows: halfway between the desks' fronts and the chair backs of the row in front.
+const AISLE_Z = 2.3
+// The gap between the last desk on the left and the first on the right (2.35 to 3.65): its middle is x 3.0.
+const MID_GAP = 3.0
 
 // Desk -> walkway -> aisle (own lane) -> open floor.
 function toOpenFloor(index) {
   const seat = deskSeat(index)
   // Right-hand desks leave by the gap on their left, the others by the gap on their right.
-  const sideX = onRight(index) ? seat.x - extraGap : seat.x + sideGap
+  // Each rep uses the middle of the gap beside their desk, never close to a desk or a chair.
+  let sideX = onRight(index) ? seat.x - extraGap : seat.x + sideGap
+  if (!onRight(index) && seat.x === deskX[deskX.length - 1]) sideX = MID_GAP - 0.15
+  if (onRight(index) && seat.x === extraDesks[0].x) sideX = MID_GAP + 0.15
   return [
     { x: sideX, z: seat.z },
     { x: sideX, z: corridorZ + lane(index) },
@@ -77,7 +85,7 @@ export const sofaSeat = (seat) => ({ x: SOFA.x + (seat - (SOFA_SEATS - 1) / 2) *
 export function pathToSofa(index, seat = 0) {
   const side = toOpenFloor(index)[0]
   const spot = sofaSeat(seat)
-  return [side, { x: side.x, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z - 1.1 }, { x: SOFA.x + 2.3, z: SOFA.z + 0.75 }, { x: spot.x, z: SOFA.z + 0.75 }, { x: spot.x, z: spot.z }]
+  return [side, { x: side.x, z: AISLE_Z }, { x: SOFA.x + 2.3, z: AISLE_Z }, { x: SOFA.x + 2.3, z: SOFA.z + 0.75 }, { x: spot.x, z: SOFA.z + 0.75 }, { x: spot.x, z: spot.z }]
 }
 
 // The filing cabinet stands against the back wall, under the clock (placed in

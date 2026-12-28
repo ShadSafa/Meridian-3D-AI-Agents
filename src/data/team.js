@@ -10,7 +10,7 @@ export const LAYOUT = {
   deskZ: [-2.3, 1.2],
   seatOffset: 0.55, // chair sits this far behind the desk centre
   sideGap: 1.2, // walkway between two desks, measured from a seat
-  corridorZ: -0.75, // aisle between the two desk rows
+  corridorZ: -0.78, // aisle between the two desk rows
   clearX: 3.1, // everything right of this line is open floor
   // More desks on the open floor to the right of the first ten.
   extraDesks: [

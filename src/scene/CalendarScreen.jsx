@@ -218,19 +218,19 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
   }
   return (
     <group position={position}>
-      <mesh position-z={-0.03} onClick={(ev) => (ev.stopPropagation(), cameraApi.touchWall(), !cameraApi.wallFocused() && cameraApi.focusWall())}>
+      <mesh position-z={-0.03} onClick={(ev) => (ev.stopPropagation(), cameraApi.touchWall(), cameraApi.wallFocused() !== 'calendar' && cameraApi.focusWall('calendar'))}>
         <boxGeometry args={[width + 0.2, height + 0.2, 0.08]} />
         <meshStandardMaterial color="#1c1c1f" roughness={0.35} />
       </mesh>
       <mesh
         position-z={0.015}
-        onPointerMove={(ev) => (ev.stopPropagation(), (document.body.style.cursor = !cameraApi.wallFocused() || hit(ev) ? 'pointer' : ''))}
+        onPointerMove={(ev) => (ev.stopPropagation(), (document.body.style.cursor = cameraApi.wallFocused() !== 'calendar' || hit(ev) ? 'pointer' : ''))}
         onPointerOut={() => (document.body.style.cursor = '')}
         onClick={(ev) => {
           ev.stopPropagation()
           cameraApi.touchWall()
           // The first click zooms in on the wall; once there, an event opens its card.
-          if (!cameraApi.wallFocused()) return cameraApi.focusWall()
+          if (cameraApi.wallFocused() !== 'calendar') return cameraApi.focusWall('calendar')
           const x = ev.uv.x * CW
           const y = (1 - ev.uv.y) * CH
           if (inside(BUTTONS.up, x, y)) return setShift((n) => n - 1)

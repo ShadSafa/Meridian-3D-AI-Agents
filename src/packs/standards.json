@@ -5342,5 +5342,15 @@
     "Delivered": "Training won",
     "Declined": "Training declined"
   },
-  "attendeeStages": []
+  "attendeeStages": [],
+  "chart": {
+    "proposed": [
+      "accounts",
+      "proposals",
+      "consultancy-sales"
+    ],
+    "collected": [
+      "finance"
+    ]
+  }
 }

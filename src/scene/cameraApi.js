@@ -18,8 +18,12 @@ let controls = null
 // The views to return to after zooming in on a rep.
 let saved = null
 // The wall with the calendar and the AI workforce screen: its centre, and the size to fit (frames included).
-const WALL = { x: 7.225, y: 2.75, z: -6, w: 5.25, h: 2.2 }
-let onWall = false
+const WALLS = {
+  calendar: { x: 7.225, y: 2.75, z: -6, w: 5.25, h: 2.2, lift: 0.6 },
+  // The revenue chart on the back wall, outside the glass office: nothing in the way, so no lift.
+  chart: { x: -3.2, y: 2.7, z: -6, w: 7.3, h: 3.8, lift: 0.25 },
+}
+let onWall = false // which one is zoomed on: 'calendar', 'chart' or false
 let wallTouched = false
 const view = () => [...controls.getPosition(new Vector3()).toArray(), ...controls.getTarget(new Vector3()).toArray()]
 
@@ -63,15 +67,16 @@ export const cameraApi = {
     controls.setLookAt(p.x + 1.5, 2.3, p.z + 3, p.x, 0.95, p.z, true)
   },
   // Straight on to the calendar and the screen beside it, so both are centred and square to the camera.
-  focusWall() {
+  focusWall(which = 'calendar') {
     if (!controls) return
+    const w = WALLS[which]
     if (!saved) saved = view()
-    onWall = true
+    onWall = which
     const cam = controls.camera
     const t = Math.tan((cam.fov * Math.PI) / 360)
-    const dist = Math.max((WALL.h * 1.2) / 2 / t, (WALL.w * 1.1) / 2 / (t * (cam.aspect || 1.6)))
+    const dist = Math.max((w.h * 1.2) / 2 / t, (w.w * 1.1) / 2 / (t * (cam.aspect || 1.6)))
     // A little above the glass wall's top rail, which would otherwise cut across the bottom of the screens.
-    controls.setLookAt(WALL.x, WALL.y + 0.6, WALL.z + dist, WALL.x, WALL.y, WALL.z, true)
+    controls.setLookAt(w.x, w.y + w.lift, w.z + dist, w.x, w.y, w.z, true)
   },
   wallFocused: () => onWall,
   // A click that landed on the calendar or the screen: it is not a click outside them.

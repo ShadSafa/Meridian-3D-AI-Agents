@@ -1,7 +1,8 @@
 import { isOnCall, minutesLeft } from '../calls'
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
-import { SALES_LOSTS, SALES_OPEN, SALES_WON, isSalesWon } from '../data/crm'
+import { SALES_LOSTS, SALES_OPEN, SALES_WON, isLostStage, isSalesWon, pipelineOfStage } from '../data/crm'
+import { collectedByMonth, proposedByMonth, toSeries } from './chartMonths'
 import { amountHolders } from '../amounts'
 import { collectedOf, owedOf, realizedOf } from './attendees'
 import { PAST_REVENUE, PAST_TARGET } from '../data/team'
@@ -184,4 +185,22 @@ export function revenueSeries(totals, credits = {}) {
   const earlier = PACK.attendees ? Object.entries(credits).reduce((s, [back, v]) => (Number(back) > 0 ? s + v : s), 0) : 0
   const current = Math.max(0, totals.sales - earlier)
   return { revenue: [...past, current], targets: [...PAST_TARGET, totals.target], prev: past[past.length - 1] }
+}
+
+// The wall chart, when the pack asks for it (`chart` in the pack): twelve months of what was proposed, what was collected
+// (won fees and attendee payments, plus the fees on invoices that reached their paid step) and the target.
+// null for a pack with no `chart`: the older chart is drawn.
+export function chartSeries(deals, totals, now = new Date()) {
+  const cfg = PACK.chart
+  if (!cfg) return null
+  const base = revenueSeries(totals, monthlyCredits(deals, now))
+  const invoices = toSeries(
+    collectedByMonth(deals, (d) => {
+      const p = pipelineOfStage(d.stage)
+      return (cfg.collected ?? []).includes(p.id) && d.stage === p.won
+    }, now),
+  )
+  const collected = base.revenue.map((v, i) => v + invoices[i])
+  const proposed = toSeries(proposedByMonth(deals, (d) => (cfg.proposed ?? []).includes(pipelineOfStage(d.stage).id) && !isLostStage(d.stage), now))
+  return { collected, proposed, targets: base.targets }
 }

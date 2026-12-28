@@ -101,7 +101,7 @@ function WordMark({ c }) {
 const zoomWall = (ev) => {
   ev.stopPropagation()
   cameraApi.touchWall()
-  if (!cameraApi.wallFocused()) cameraApi.focusWall()
+  if (cameraApi.wallFocused() !== 'calendar') cameraApi.focusWall('calendar')
 }
 
 function CommandScreen() {

@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { collectEvents, keyOf, weeksFrom } from '../lib/calendarEvents'
 import { useNow } from '../lib/useNow'
 import { openDeal, useStore } from '../store'
+import { cameraApi } from './cameraApi'
 import { useAccent } from './materials'
 import { canvasTexture, UI_FONT } from './textures'
 
@@ -179,14 +180,23 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
   }
   return (
     <group position={position}>
-      <mesh position-z={-0.03}>
+      <mesh position-z={-0.03} onClick={(ev) => (ev.stopPropagation(), cameraApi.touchWall(), !cameraApi.wallFocused() && cameraApi.focusWall())}>
         <boxGeometry args={[width + 0.2, height + 0.2, 0.08]} />
         <meshStandardMaterial color="#1c1c1f" roughness={0.35} />
       </mesh>
-      <mesh position-z={0.015} onPointerMove={(ev) => (ev.stopPropagation(), (document.body.style.cursor = hit(ev) ? 'pointer' : ''))} onPointerOut={() => (document.body.style.cursor = '')} onClick={(ev) => {
-        const found = hit(ev)
-        if (found) (ev.stopPropagation(), openDeal(found.dealId))
-      }}>
+      <mesh
+        position-z={0.015}
+        onPointerMove={(ev) => (ev.stopPropagation(), (document.body.style.cursor = !cameraApi.wallFocused() || hit(ev) ? 'pointer' : ''))}
+        onPointerOut={() => (document.body.style.cursor = '')}
+        onClick={(ev) => {
+          ev.stopPropagation()
+          cameraApi.touchWall()
+          // The first click zooms in on the wall; once there, an event opens its card.
+          if (!cameraApi.wallFocused()) return cameraApi.focusWall()
+          const found = hit(ev)
+          if (found) openDeal(found.dealId)
+        }}
+      >
         <planeGeometry args={[width, height]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>

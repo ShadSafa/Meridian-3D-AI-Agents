@@ -12,6 +12,7 @@ import StaticBatch from './StaticBatch'
 import { useLightMood } from './useLightMood'
 import { CoffeeSteam, SwayingPlant } from './Ambient'
 import CalendarScreen from './CalendarScreen'
+import { cameraApi } from './cameraApi'
 import FilingCabinet from './FilingCabinet'
 import { CABINET, deskOf, deskSeat, headSeat } from './nav'
 import { brandText, canvasTexture, floorTexture, skylineTexture, UI_FONT } from './textures'
@@ -96,6 +97,13 @@ function WordMark({ c }) {
 }
 
 // The TV in Neon's office: a live feed of what the AI reps are doing.
+// A click on the screen: zoom in on the wall (the calendar and this screen), centred.
+const zoomWall = (ev) => {
+  ev.stopPropagation()
+  cameraApi.touchWall()
+  if (!cameraApi.wallFocused()) cameraApi.focusWall()
+}
+
 function CommandScreen() {
   const log = useStore((s) => s.agentLog)
   const roster = useStore((s) => s.members.map((m) => `${m.id}:${m.name}:${m.color}`).join('|'))
@@ -143,11 +151,11 @@ function CommandScreen() {
   useEffect(() => () => texture.dispose(), [texture])
   return (
     <group position={[8.55, 2.75, -D / 2 + 0.06]} scale={0.79}>
-      <mesh position-z={-0.03}>
+      <mesh position-z={-0.03} onClick={zoomWall} onPointerOver={() => (document.body.style.cursor = 'pointer')} onPointerOut={() => (document.body.style.cursor = '')}>
         <boxGeometry args={[3.3, 1.9, 0.08]} />
         <meshStandardMaterial color="#1c1c1f" roughness={0.35} />
       </mesh>
-      <mesh position-z={0.015}>
+      <mesh position-z={0.015} onClick={zoomWall} onPointerOver={() => (document.body.style.cursor = 'pointer')} onPointerOut={() => (document.body.style.cursor = '')}>
         <planeGeometry args={[3.1, 1.74]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>

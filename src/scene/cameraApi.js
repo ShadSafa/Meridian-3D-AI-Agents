@@ -17,6 +17,10 @@ const homeView = () => {
 let controls = null
 // The views to return to after zooming in on a rep.
 let saved = null
+// The wall with the calendar and the AI workforce screen: its centre, and the size to fit (frames included).
+const WALL = { x: 7.225, y: 2.75, z: -6, w: 5.25, h: 2.2 }
+let onWall = false
+let wallTouched = false
 const view = () => [...controls.getPosition(new Vector3()).toArray(), ...controls.getTarget(new Vector3()).toArray()]
 
 export const cameraApi = {
@@ -29,6 +33,7 @@ export const cameraApi = {
   remember() {},
   home() {
     saved = null
+    onWall = false
     controls?.setLookAt(...homeView(), true)
   },
   // Keep what the camera shows now as the view the office opens on (and Reset returns to).
@@ -53,8 +58,31 @@ export const cameraApi = {
   focus(id) {
     const p = positions[id]
     if (!p || !controls) return
+    onWall = false
     if (!saved) saved = view()
     controls.setLookAt(p.x + 1.5, 2.3, p.z + 3, p.x, 0.95, p.z, true)
+  },
+  // Straight on to the calendar and the screen beside it, so both are centred and square to the camera.
+  focusWall() {
+    if (!controls) return
+    if (!saved) saved = view()
+    onWall = true
+    const cam = controls.camera
+    const t = Math.tan((cam.fov * Math.PI) / 360)
+    const dist = Math.max((WALL.h * 1.2) / 2 / t, (WALL.w * 1.1) / 2 / (t * (cam.aspect || 1.6)))
+    // A little above the glass wall's top rail, which would otherwise cut across the bottom of the screens.
+    controls.setLookAt(WALL.x, WALL.y + 0.6, WALL.z + dist, WALL.x, WALL.y, WALL.z, true)
+  },
+  wallFocused: () => onWall,
+  // A click that landed on the calendar or the screen: it is not a click outside them.
+  touchWall() {
+    wallTouched = true
+  },
+  // A click anywhere else, while zoomed in on the wall: zoom back out.
+  clickAway(dragged = false) {
+    const inside = wallTouched
+    wallTouched = false
+    if (onWall && !inside && !dragged) cameraApi.unfocus()
   },
   // One click of the on-screen zoom buttons: a quarter of the current distance.
   zoom(direction) {
@@ -65,6 +93,7 @@ export const cameraApi = {
     if (!controls) return
     const view = saved ?? homeView()
     saved = null
+    onWall = false
     controls.setLookAt(...view, true)
   },
 }

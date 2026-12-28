@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { CameraControls } from '@react-three/drei'
 import { Box3, Vector3 } from 'three'
 import { useStore } from '../store'
@@ -17,6 +17,25 @@ const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.ta
 export default function CameraRig() {
   const ref = useRef()
   const selectedId = useStore((s) => s.selectedId)
+  const gl = useThree((s) => s.gl)
+
+  // Zoomed in on the wall, a click anywhere but the calendar or the screen zooms back out.
+  useEffect(() => {
+    const el = gl.domElement
+    let from = null
+    const down = (e) => (from = [e.clientX, e.clientY])
+    const click = (e) => {
+      const dragged = from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6
+      // The scene's own click handlers run first; this runs after them.
+      setTimeout(() => (dragged ? cameraApi.clickAway(true) : cameraApi.clickAway()), 0)
+    }
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('click', click)
+    return () => {
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('click', click)
+    }
+  }, [gl])
 
   useEffect(() => {
     const c = ref.current

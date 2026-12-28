@@ -2,7 +2,7 @@ import { isOnCall, minutesLeft } from '../calls'
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
 import { SALES_LOSTS, SALES_OPEN, SALES_WON, isLostStage, isSalesWon, pipelineOfStage } from '../data/crm'
-import { collectedByMonth, proposedByMonth, toSeries } from './chartMonths'
+import { collectedByMonth, openedFrom, proposedByMonth, toSeries } from './chartMonths'
 import { amountHolders } from '../amounts'
 import { collectedOf, owedOf, realizedOf } from './attendees'
 import { PAST_REVENUE, PAST_TARGET } from '../data/team'
@@ -197,7 +197,8 @@ export function chartSeries(deals, totals, now = new Date()) {
   const invoices = toSeries(
     collectedByMonth(deals, (d) => {
       const p = pipelineOfStage(d.stage)
-      return (cfg.collected ?? []).includes(p.id) && d.stage === p.won
+      // An invoice raised from a signed deal is that deal's own money, already counted when it was signed.
+      return (cfg.collected ?? []).includes(p.id) && d.stage === p.won && !openedFrom(deals, d, (x) => isSalesWon(x.stage))
     }, now),
   )
   const collected = base.revenue.map((v, i) => v + invoices[i])

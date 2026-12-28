@@ -31,3 +31,16 @@ test('a card opened from a counted card is the same fee, not a second one', () =
 test('older than a year is left out', () => {
   assert.equal(toSeries(proposedByMonth([{ id: 'O', value: 1, createdAt: at(2025, 5, 1) }], () => true, now)).reduce((a, b) => a + b, 0), 0)
 })
+
+test('an invoice raised from a signed deal is not counted a second time', async () => {
+  const { openedFrom } = await import('../src/lib/chartMonths.js')
+  const deals = [
+    { id: 'S1', stage: 'signed' },
+    { id: 'P1', stage: 'handoff', linkedFrom: 'S1' },
+    { id: 'F1', stage: 'collected', linkedFrom: 'P1' },
+    { id: 'F2', stage: 'collected' },
+  ]
+  const signed = (d) => d.stage === 'signed'
+  assert.equal(openedFrom(deals, deals[2], signed), true)
+  assert.equal(openedFrom(deals, deals[3], signed), false)
+})

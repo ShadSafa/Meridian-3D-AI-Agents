@@ -170,8 +170,10 @@ export async function coach(memberId, { auto = false } = {}) {
   if (mine !== session) return
   setNova({ bubble: tip })
   const at = Date.now()
-  let coachLog = addLog(findMember(memberId)?.coachLog, { at, kind: 'tip', text: tip })
-  if (gap) coachLog = addLog(coachLog, { at, kind: 'pairing', text: pairingLine(gap), mentorId: gap.mentorId, skill: gap.skill })
+  // The log keeps which card the tip was about, the facts it rests on and anything else he noticed, for the remarks window.
+  const about = focus[0] ? { dealId: focus[0].dealId, company: getState().deals.find((d) => d.id === focus[0].dealId)?.company, why: focus[0].text, more: focus.slice(1, 3).map((f) => f.text), auto } : { auto }
+  let coachLog = addLog(findMember(memberId)?.coachLog, { at, kind: 'tip', text: tip, ...about }, 60)
+  if (gap) coachLog = addLog(coachLog, { at, kind: 'pairing', text: pairingLine(gap), mentorId: gap.mentorId, skill: gap.skill }, 60)
   updateMember(memberId, { guidedUntil: at + 45000, lastTip: tip, coachLog })
   // The tip is also kept on the card it is about, so it shows there and the rep's AI sees it on its next turn.
   if (focus[0]) setState((s) => ({ deals: s.deals.map((d) => (d.id === focus[0].dealId ? { ...d, coachTip: { text: focus[0].text, tip, at } } : d)) }))

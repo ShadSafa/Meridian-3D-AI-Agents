@@ -50,6 +50,7 @@ export default function AgentMenu() {
           ['target', `Coach with ${PACK.coach.name}`, run(() => coach(rep.id))],
         ]
       : []),
+    ...(menu.kind === 'coach' ? [['activity', 'Remarks…', run(() => setState({ coachRemarksOpen: true }))]] : []),
     ...(menu.kind === 'head' ? [['sparkle', `Ask ${PACK.head.name}`, run(() => setState({ novaOpen: true }))]] : []),
   ]
 

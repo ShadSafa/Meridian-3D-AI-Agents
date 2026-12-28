@@ -5671,3 +5671,19 @@ td.open-card:hover b { text-decoration: underline; }
 .th-sort:hover { color: var(--dark, #111); }
 .th-arrow { font-size: 9px; opacity: .45; }
 th[aria-sort='ascending'] .th-arrow, th[aria-sort='descending'] .th-arrow { opacity: 1; color: var(--dark, #111); }
+
+/* Compass's remarks window */
+.coach-modal { width: min(1000px, 100%); }
+.coach-list { max-height: calc(100vh - 220px); overflow-y: auto; border-radius: 16px; border: 1px solid var(--line); }
+.coach-list .table td { white-space: normal; vertical-align: top; }
+.coach-list .table thead th { position: sticky; top: 0; z-index: 2; background: var(--soft); }
+.coach-list .when small { display: block; font-size: 11.5px; }
+.coach-list .said q { display: block; font-size: 14px; line-height: 1.4; quotes: none; }
+.coach-list .said details { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.coach-list .said summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.coach-list .said details p, .coach-list .said details div { margin: 6px 0 0; }
+.coach-list .said details ul { margin: 4px 0 0 16px; padding: 0; }
+.link-cell { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.link-cell:hover { text-decoration: underline; }
+.link-cell small { display: block; }
+.coach-modal .head-actions { display: flex; gap: 8px; align-items: center; }

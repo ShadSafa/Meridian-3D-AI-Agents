@@ -5631,3 +5631,17 @@ td.open-card:hover b { text-decoration: underline; }
 .agent-log li:hover .log-x { opacity: 1; }
 .log-clear { margin: -6px 0 10px; text-align: right; font-size: 12px; }
 .log-clear .link-btn { background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; text-decoration: underline; }
+
+/* AI workforce: long lists scroll instead of growing the panel. */
+.scroll-list {
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+.agent-log {
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}

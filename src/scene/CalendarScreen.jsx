@@ -42,6 +42,24 @@ const mix = (a, b, t) => {
   const [x, y] = [rgb(a), rgb(b)]
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`
 }
+// The accent turned round the colour wheel, so each kind is a clearly different colour that still belongs to the office look.
+const hue = (hex, turn, l = 0.62, sat = 0.62) => {
+  const [r, g, b] = rgb(hex).map((v) => v / 255)
+  const mx = Math.max(r, g, b)
+  const mn = Math.min(r, g, b)
+  let h = 0
+  if (mx !== mn) {
+    const d = mx - mn
+    h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+  }
+  const H = (((h * 60 + turn) % 360) + 360) % 360
+  const s = Math.max(sat, 0.5)
+  const c = (1 - Math.abs(2 * l - 1)) * s
+  const x = c * (1 - Math.abs(((H / 60) % 2) - 1))
+  const m = l - c / 2
+  const [R, G, B] = H < 60 ? [c, x, 0] : H < 120 ? [x, c, 0] : H < 180 ? [0, c, x] : H < 240 ? [0, x, c] : H < 300 ? [x, 0, c] : [c, 0, x]
+  return `#${[R, G, B].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('')}`
+}
 const alpha = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`
 
 // The four weeks on the wall next to the command screen, drawn in the office's own colours: the accent, the accent wall
@@ -54,7 +72,7 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
   const days = useMemo(() => weeksFrom(new Date(now)), [now])
   const events = useMemo(() => collectEvents(deals, days), [deals, days])
   const sig = `${today}|${accent}|${wall}|${events.map((e) => `${e.key}${e.kind}${e.label}`).join(';')}`
-  const colors = useMemo(() => ({ event: accent, close: mix(accent, '#ffffff', 0.45), milestone: mix(wall, accent, 0.35), post: mix(accent, '#8a8f9c', 0.55) }), [accent, wall])
+  const colors = useMemo(() => ({ event: accent, close: hue(accent, 180), milestone: hue(accent, 90), post: hue(accent, 270) }), [accent])
 
   const chips = useMemo(() => placeChips(days, events), [days, events])
   const texture = useMemo(

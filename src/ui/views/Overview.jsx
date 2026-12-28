@@ -326,7 +326,8 @@ function WorkforceCard() {
               </div>
             )}
           </div>
-          {approvals.slice(0, 3).map((a) => (
+          <div className="scroll-list">
+          {approvals.map((a) => (
             <div key={a.id} className="approval-wrap">
             <div className="approval">
               <Avatar name={rep(a.repId)?.name ?? '?'} color={rep(a.repId)?.color} size={26} />
@@ -363,6 +364,7 @@ function WorkforceCard() {
             )}
             </div>
           ))}
+          </div>
         </div>
       )}
 
@@ -371,7 +373,8 @@ function WorkforceCard() {
           <div className="approvals-head">
             <b>{reviews.length} document{reviews.length === 1 ? '' : 's'} ready for your review</b>
           </div>
-          {reviews.slice(0, 5).map(({ deal, file }) => (
+          <div className="scroll-list">
+          {reviews.map(({ deal, file }) => (
             <div key={file.id} className="approval-wrap">
               <div className="approval">
                 <Avatar name={rep(file.byId)?.name ?? '?'} color={rep(file.byId)?.color} size={26} />
@@ -392,13 +395,13 @@ function WorkforceCard() {
               </div>
             </div>
           ))}
-          {reviews.length > 5 && <small className="muted">and {reviews.length - 5} more in the filing cabinet</small>}
+          </div>
         </div>
       )}
 
       <ul className="agent-log">
         {log.length === 0 && <li className="muted-row">{cap(PACK.terms.workers)} will start working their {PACK.terms.items} in a few seconds…</li>}
-        {log.slice(0, 4).map((e) => (
+        {log.map((e) => (
           <li key={e.id} onClick={() => (setTab('pipeline'), setState({ focusDeal: e.dealId }), openDeal(e.dealId))} title="Open this card">
             <Avatar name={rep(e.repId)?.name ?? '?'} color={rep(e.repId)?.color} size={28} />
             <span className="grow">

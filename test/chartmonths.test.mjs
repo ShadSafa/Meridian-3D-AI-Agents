@@ -32,15 +32,9 @@ test('older than a year is left out', () => {
   assert.equal(toSeries(proposedByMonth([{ id: 'O', value: 1, createdAt: at(2025, 5, 1) }], () => true, now)).reduce((a, b) => a + b, 0), 0)
 })
 
-test('an invoice raised from a signed deal is not counted a second time', async () => {
-  const { openedFrom } = await import('../src/lib/chartMonths.js')
-  const deals = [
-    { id: 'S1', stage: 'signed' },
-    { id: 'P1', stage: 'handoff', linkedFrom: 'S1' },
-    { id: 'F1', stage: 'collected', linkedFrom: 'P1' },
-    { id: 'F2', stage: 'collected' },
-  ]
-  const signed = (d) => d.stage === 'signed'
-  assert.equal(openedFrom(deals, deals[2], signed), true)
-  assert.equal(openedFrom(deals, deals[3], signed), false)
+test('attendee payments land in the month they were paid, credited ones only', async () => {
+  const { paymentsByMonth } = await import('../src/lib/chartMonths.js')
+  const deals = [{ id: 'E1', attendees: [{ payments: [{ at: at(2026, 11, 2), amount: 400 }, { at: at(2026, 10, 2), amount: 100, credited: false }, { at: at(2026, 10, 9), amount: 250 }] }] }]
+  const s = toSeries(paymentsByMonth(deals, now))
+  assert.deepEqual([s[10], s[11]], [250, 400])
 })

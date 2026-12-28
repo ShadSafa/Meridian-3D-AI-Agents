@@ -97,80 +97,80 @@ function drawRevenue(ctx, totals, accent, credits) {
   })
 }
 
-// The wall chart when the pack asks for it: for each month, what was proposed (stripes) beside what was collected (solid),
-// with the month's target as a dashed line.
+// The wall chart when the pack asks for it: for each month three bars side by side, proposed (stripes), signed (the accent)
+// and collected (white), with the month's target as a dashed line.
 function drawMonthly(ctx, series, accent, target) {
-  const { collected, proposed, targets } = series
+  const { proposed, signed, collected, targets } = series
   const now = collected.length - 1
-  const prev = collected[now - 1]
-  const delta = prev > 0 ? ((collected[now] - prev) / prev) * 100 : null
+  const plain = (n) => fmtMetricShort(n).replace(/^[^\d-]+/, '')
   ctx.fillStyle = '#161618'
   ctx.fillRect(0, 0, CW, CH)
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
   ctx.fillStyle = '#9a9aa1'
   ctx.font = `600 34px ${UI_FONT}`
-  ctx.fillText('Fees collected vs proposed', 70, 86)
-  ctx.fillStyle = '#ffffff'
-  ctx.font = `800 96px ${UI_FONT}`
-  const big = fmtMetric(collected[now])
-  ctx.fillText(big, 66, 188)
-  const width = ctx.measureText(big).width
-  ctx.font = `700 32px ${UI_FONT}`
-  ctx.fillStyle = delta == null ? '#9a9aa1' : delta >= 0 ? '#4ade80' : '#f87171'
-  ctx.fillText(delta == null ? `${collected[now] > 0 ? 'First fees' : 'No fees yet'} since ${MONTHS[10]}` : `${delta >= 0 ? '↑' : '↓'} ${Math.abs(delta).toFixed(1)}% vs ${MONTHS[10]}`, 96 + width, 182)
-  ctx.fillStyle = accent
-  ctx.font = `700 32px ${UI_FONT}`
-  ctx.fillText(`Proposed this month ${fmtMetric(proposed[now])}`, 70, 238)
+  ctx.fillText(`${CURRENT_MONTH}: proposed, signed and collected`, 70, 80)
+  // this month in three figures
+  ;[['Proposed', proposed[now], '#9ab4ff'], ['Signed', signed[now], accent], ['Collected', collected[now], '#ffffff']].forEach(([label, v, color], i) => {
+    const x = 70 + i * 380
+    ctx.fillStyle = '#9a9aa1'
+    ctx.font = `600 28px ${UI_FONT}`
+    ctx.fillText(label, x, 138)
+    ctx.fillStyle = color
+    ctx.font = `800 72px ${UI_FONT}`
+    ctx.fillText(fmtMetric(v), x, 208)
+  })
 
   ctx.textAlign = 'right'
   ctx.fillStyle = '#9a9aa1'
-  ctx.font = `600 32px ${UI_FONT}`
-  ctx.fillText(`${CURRENT_MONTH} target ${fmtMetricShort(target)}`, CW - 70, 86)
+  ctx.font = `600 30px ${UI_FONT}`
+  ctx.fillText(`${CURRENT_MONTH} target ${fmtMetricShort(target)}`, CW - 70, 80)
   ctx.fillStyle = accent
   ctx.font = `800 64px ${UI_FONT}`
-  ctx.fillText(`${pctOf(collected[now], target)}%`, CW - 70, 182)
+  ctx.fillText(`${pctOf(signed[now], target)}%`, CW - 70, 170)
+  ctx.fillStyle = '#9a9aa1'
+  ctx.font = `600 24px ${UI_FONT}`
+  ctx.fillText('of target signed', CW - 70, 204)
 
   // legend
+  const stripes = hatch(ctx, accent)
   ctx.font = `600 26px ${UI_FONT}`
   let lx = CW - 70
-  const stripes = hatch(ctx, accent)
-  ;[['Target', 'target'], ['Collected', 'collected'], ['Proposed', 'proposed']].forEach(([name, kind]) => {
+  ;[['Target', 'target'], ['Collected', 'collected'], ['Signed', 'signed'], ['Proposed', 'proposed']].forEach(([name, kind]) => {
     ctx.fillStyle = '#b4b4bb'
     ctx.textAlign = 'right'
-    ctx.fillText(name, lx, 238)
-    const tw = ctx.measureText(name).width
-    const bx = lx - tw - 46
+    ctx.fillText(name, lx, 262)
+    const bx = lx - ctx.measureText(name).width - 44
     if (kind === 'proposed') {
       ctx.fillStyle = stripes
-      ctx.fillRect(bx, 218, 30, 22)
+      ctx.fillRect(bx, 242, 28, 22)
       ctx.strokeStyle = accent
       ctx.lineWidth = 2
-      ctx.strokeRect(bx, 218, 30, 22)
-    } else if (kind === 'collected') {
-      ctx.fillStyle = '#f2f2f3'
-      ctx.fillRect(bx, 218, 30, 22)
-    } else {
+      ctx.strokeRect(bx, 242, 28, 22)
+    } else if (kind === 'target') {
       ctx.strokeStyle = 'rgba(255,255,255,0.7)'
       ctx.lineWidth = 3
       ctx.setLineDash([8, 6])
       ctx.beginPath()
-      ctx.moveTo(bx, 230)
-      ctx.lineTo(bx + 30, 230)
+      ctx.moveTo(bx, 253)
+      ctx.lineTo(bx + 28, 253)
       ctx.stroke()
       ctx.setLineDash([])
+    } else {
+      ctx.fillStyle = kind === 'signed' ? accent : '#f2f2f3'
+      ctx.fillRect(bx, 242, 28, 22)
     }
-    lx = bx - 36
+    lx = bx - 32
   })
 
   const x0 = 70
   const x1 = CW - 70
-  const y0 = 290
-  const y1 = CH - 80
-  const max = Math.max(...targets, ...collected, ...proposed, 1) * 1.08
+  const y0 = 330
+  const y1 = CH - 70
+  const max = Math.max(...targets, ...proposed, ...signed, ...collected, 1) * 1.08
   const y = (v) => y1 - (v / max) * (y1 - y0)
   const slot = (x1 - x0) / collected.length
-  const bw = slot * 0.3
+  const bw = slot * 0.24
   ctx.strokeStyle = 'rgba(255,255,255,0.07)'
   ctx.lineWidth = 2
   for (let i = 0; i <= 4; i++) {
@@ -180,20 +180,32 @@ function drawMonthly(ctx, series, accent, target) {
     ctx.lineTo(x1, gy)
     ctx.stroke()
   }
-  collected.forEach((v, i) => {
+  collected.forEach((c, i) => {
     const cx = x0 + slot * i + slot / 2
     const current = i === now
-    // proposed: striped, left; collected: solid, right
-    const p = proposed[i]
-    ctx.fillStyle = stripes
-    ctx.beginPath()
-    ctx.roundRect(cx - bw - 3, y(p), bw, Math.max(4, y1 - y(p)), [10, 10, 0, 0])
-    ctx.fill()
-    ctx.fillStyle = current ? accent : '#f2f2f3'
-    ctx.beginPath()
-    ctx.roundRect(cx + 3, y(v), bw, Math.max(4, y1 - y(v)), [10, 10, 0, 0])
-    ctx.fill()
-    // the month's target
+    const bars = [
+      [proposed[i], stripes, true],
+      [signed[i], accent, false],
+      [c, '#f2f2f3', false],
+    ]
+    bars.forEach(([v, fill], k) => {
+      const bx = cx + (k - 1) * (bw + 3) - bw / 2
+      ctx.fillStyle = fill
+      ctx.beginPath()
+      ctx.roundRect(bx, y(v), bw, Math.max(4, y1 - y(v)), [8, 8, 0, 0])
+      ctx.fill()
+      // this month's amounts, standing up above each bar so three of them never overlap
+      if (current && v > 0) {
+        ctx.save()
+        ctx.translate(bx + bw / 2 + 7, y(v) - 10)
+        ctx.rotate(-Math.PI / 2)
+        ctx.textAlign = 'left'
+        ctx.font = `700 21px ${UI_FONT}`
+        ctx.fillStyle = '#ffffff'
+        ctx.fillText(plain(v), 0, 0)
+        ctx.restore()
+      }
+    })
     ctx.strokeStyle = 'rgba(255,255,255,0.7)'
     ctx.lineWidth = 3
     ctx.setLineDash([8, 6])
@@ -203,18 +215,6 @@ function drawMonthly(ctx, series, accent, target) {
     ctx.stroke()
     ctx.setLineDash([])
     ctx.textAlign = 'center'
-    if (current) {
-      // Numbers only (no currency sign), the proposed one ending at the gap between the bars and the collected one
-      // starting there, so the two never run into each other.
-      const plain = (n) => fmtMetricShort(n).replace(/^[^\d-]+/, '')
-      ctx.font = `700 22px ${UI_FONT}`
-      ctx.fillStyle = '#ffffff'
-      ctx.textAlign = 'right'
-      if (p > 0) ctx.fillText(plain(p), cx - 3, y(p) - 10)
-      ctx.textAlign = 'left'
-      if (v > 0) ctx.fillText(plain(v), cx + 3, y(v) - 10)
-      ctx.textAlign = 'center'
-    }
     ctx.fillStyle = current ? '#ffffff' : '#77777f'
     ctx.font = `${current ? 800 : 600} 26px ${UI_FONT}`
     ctx.fillText(MONTHS[i], cx, y1 + 44)

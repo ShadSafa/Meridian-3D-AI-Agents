@@ -35,13 +35,9 @@ export function proposedByMonth(deals, isProposal, now = new Date()) {
 // {0: n, 3: m} to twelve values, oldest first.
 export const toSeries = (byBack) => Array.from({ length: 12 }, (_, i) => byBack[11 - i] ?? 0)
 
-// True when a card was opened (directly or through other cards) from a card that `test` accepts.
-export function openedFrom(deals, deal, test) {
-  const byId = new Map(deals.map((d) => [d.id, d]))
-  const seen = new Set()
-  for (let p = byId.get(deal.linkedFrom); p && !seen.has(p.id); p = byId.get(p.linkedFrom)) {
-    if (test(p)) return true
-    seen.add(p.id)
-  }
-  return false
+// Money recorded against attendees (fees paid in), in the month it was paid. Only credited payments.
+export function paymentsByMonth(deals, now = new Date()) {
+  const out = {}
+  for (const d of deals) for (const a of d.attendees ?? []) for (const p of a.payments ?? []) if (p.credited !== false) add(out, p.at, Number(p.amount), now)
+  return out
 }

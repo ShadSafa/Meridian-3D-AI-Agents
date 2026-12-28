@@ -2,7 +2,7 @@ import { isOnCall, minutesLeft } from '../calls'
 import { PACK, cap } from '../pack'
 import { isMoney, metric } from '../metrics'
 import { SALES_LOSTS, SALES_OPEN, SALES_WON, isLostStage, isSalesWon, pipelineOfStage } from '../data/crm'
-import { collectedByMonth, openedFrom, proposedByMonth, toSeries } from './chartMonths'
+import { collectedByMonth, paymentsByMonth, proposedByMonth, toSeries } from './chartMonths'
 import { amountHolders } from '../amounts'
 import { collectedOf, owedOf, realizedOf } from './attendees'
 import { PAST_REVENUE, PAST_TARGET } from '../data/team'
@@ -187,21 +187,23 @@ export function revenueSeries(totals, credits = {}) {
   return { revenue: [...past, current], targets: [...PAST_TARGET, totals.target], prev: past[past.length - 1] }
 }
 
-// The wall chart, when the pack asks for it (`chart` in the pack): twelve months of what was proposed, what was collected
-// (won fees and attendee payments, plus the fees on invoices that reached their paid step) and the target.
-// null for a pack with no `chart`: the older chart is drawn.
+// The wall chart, when the pack asks for it (`chart` in the pack): twelve months of what was proposed, what was signed
+// (the fee of every sales card in the month it was signed) and what was collected (money actually received: invoices that
+// reached their paid step and attendee payments), with the target. null for a pack with no `chart`: the older chart is drawn.
 export function chartSeries(deals, totals, now = new Date()) {
   const cfg = PACK.chart
   if (!cfg) return null
-  const base = revenueSeries(totals, monthlyCredits(deals, now))
+  const targets = revenueSeries(totals, {}).targets
+  const { holders } = holdersOf(deals)
+  const signed = toSeries(collectedByMonth(deals, (d) => isSalesWon(d.stage) && holders.has(d.id), now))
   const invoices = toSeries(
     collectedByMonth(deals, (d) => {
       const p = pipelineOfStage(d.stage)
-      // An invoice raised from a signed deal is that deal's own money, already counted when it was signed.
-      return (cfg.collected ?? []).includes(p.id) && d.stage === p.won && !openedFrom(deals, d, (x) => isSalesWon(x.stage))
+      return (cfg.collected ?? []).includes(p.id) && d.stage === p.won
     }, now),
   )
-  const collected = base.revenue.map((v, i) => v + invoices[i])
+  const paid = toSeries(paymentsByMonth(deals, now))
+  const collected = invoices.map((v, i) => v + paid[i])
   const proposed = toSeries(proposedByMonth(deals, (d) => (cfg.proposed ?? []).includes(pipelineOfStage(d.stage).id) && !isLostStage(d.stage), now))
-  return { collected, proposed, targets: base.targets }
+  return { proposed, signed, collected, targets }
 }

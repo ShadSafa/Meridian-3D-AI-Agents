@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { collectEvents, keyOf, weeksFrom } from '../lib/calendarEvents'
 import { useNow } from '../lib/useNow'
 import { openDeal, useStore } from '../store'
@@ -32,6 +32,10 @@ function placeChips(days, events) {
   })
   return chips
 }
+
+// The buttons in the header: earlier weeks, later weeks, and back to this week.
+const BUTTONS = { today: { x: 975, y: 104, w: 112, h: 46 }, up: { x: 1097, y: 104, w: 52, h: 46 }, down: { x: 1158, y: 104, w: 52, h: 46 } }
+const inside = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h
 
 const rgb = (hex) => {
   const h = String(hex).replace('#', '')
@@ -69,9 +73,11 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
   const accent = useAccent()
   const now = useNow(60000)
   const today = useMemo(() => keyOf(new Date(now)), [now])
-  const days = useMemo(() => weeksFrom(new Date(now)), [now])
+  // How many weeks the window has been moved: up is earlier, down is later.
+  const [shift, setShift] = useState(0)
+  const days = useMemo(() => weeksFrom(new Date(now + shift * 7 * 86400000)), [now, shift])
   const events = useMemo(() => collectEvents(deals, days), [deals, days])
-  const sig = `${today}|${accent}|${wall}|${events.map((e) => `${e.key}${e.kind}${e.label}`).join(';')}`
+  const sig = `${shift}|${today}|${accent}|${wall}|${events.map((e) => `${e.key}${e.kind}${e.label}`).join(';')}`
   const colors = useMemo(() => ({ event: accent, close: hue(accent, 180), milestone: hue(accent, 90), post: hue(accent, 270) }), [accent])
 
   const chips = useMemo(() => placeChips(days, events), [days, events])
@@ -90,7 +96,20 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
         const last = days[27]
         ctx.fillStyle = '#9a9aa1'
         ctx.font = `600 27px ${UI_FONT}`
-        ctx.fillText(`${MON[first.getMonth()]} ${first.getDate()} – ${MON[last.getMonth()]} ${last.getDate()}, ${last.getFullYear()}  ·  last week, this week and the next two`, 52, 128)
+        ctx.fillText(`${MON[first.getMonth()]} ${first.getDate()} – ${MON[last.getMonth()]} ${last.getDate()}, ${last.getFullYear()}  ·  ${shift === 0 ? 'last week, this week and the next two' : `${Math.abs(shift)} week${Math.abs(shift) === 1 ? '' : 's'} ${shift < 0 ? 'earlier' : 'later'} than today`}`, 52, 128)
+        // week buttons
+        ;[['today', shift === 0 ? '·' : 'Today'], ['up', '▲'], ['down', '▼']].forEach(([key, label]) => {
+          const b = BUTTONS[key]
+          ctx.fillStyle = key === 'today' && shift === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.14)'
+          ctx.beginPath()
+          ctx.roundRect(b.x, b.y, b.w, b.h, 12)
+          ctx.fill()
+          ctx.fillStyle = key === 'today' && shift === 0 ? '#6c6c74' : '#ffffff'
+          ctx.font = `700 ${key === 'today' ? 22 : 20}px ${UI_FONT}`
+          ctx.textAlign = 'center'
+          ctx.fillText(label, b.x + b.w / 2, b.y + 31)
+          ctx.textAlign = 'left'
+        })
         // legend
         ctx.textAlign = 'right'
         let lx = w - 50
@@ -180,7 +199,7 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
           ctx.fillText(text, c.x + 8, c.y + 25)
         }
       }),
-    [sig, accent, colors, days, today, chips],
+    [sig, accent, colors, days, today, chips, shift],
   )
   useEffect(() => () => texture.dispose(), [texture])
   const height = (width * CH) / CW
@@ -189,6 +208,7 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
     if (!ev.uv) return null
     const x = ev.uv.x * CW
     const y = (1 - ev.uv.y) * CH
+    if (Object.values(BUTTONS).some((b) => inside(b, x, y))) return { button: true }
     const chip = chips.find((c) => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h)
     if (chip) return chip.e
     const col = Math.floor((x - X0) / COL_W)
@@ -211,6 +231,11 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
           cameraApi.touchWall()
           // The first click zooms in on the wall; once there, an event opens its card.
           if (!cameraApi.wallFocused()) return cameraApi.focusWall()
+          const x = ev.uv.x * CW
+          const y = (1 - ev.uv.y) * CH
+          if (inside(BUTTONS.up, x, y)) return setShift((n) => n - 1)
+          if (inside(BUTTONS.down, x, y)) return setShift((n) => n + 1)
+          if (inside(BUTTONS.today, x, y)) return setShift(0)
           const found = hit(ev)
           if (found) openDeal(found.dealId)
         }}

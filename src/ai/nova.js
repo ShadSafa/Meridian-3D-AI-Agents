@@ -126,6 +126,7 @@ function cardInfo(d) {
     pos: i === -1 ? 0 : i / Math.max(1, line.open.length),
     waits: Boolean(stage?.waits),
     nextLabel: nextId ? stageOf(nextId)?.label : '',
+    words: line.coach,
     missing: [...(stage?.needsMeddpicc && t.meddpicc ? meddpiccMissing(d) : []), ...(stage?.needsRates && t.rates ? ratesMissing(d) : [])],
   }
 }

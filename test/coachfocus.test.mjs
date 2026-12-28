@@ -34,3 +34,14 @@ test('a card sent back with remarks, or without a contact, is called out; nothin
   assert.ok(coachFocus({ member, deals: [{ ...none }], now, info: () => ({ ...steps.Discovery, missing: [] }) }).some((x) => x.kind === 'contact'))
   assert.deepEqual(coachFocus({ member, deals: [], now, info }), [])
 })
+
+test('each pipeline words its own advice', () => {
+  const now = Date.now()
+  const old = now - 9 * 86400000
+  const member = { id: 'm1' }
+  const card = { id: 'X1', ownerId: 'm1', title: 'Invoice 7', company: '', createdAt: old, updatedAt: old, history: [], stage: 's' }
+  const words = { stalled: '{who} has sat at "{label}" for {days} days. Chase the payment.' }
+  const mine = coachFocus({ member, deals: [card], now, info: () => ({ open: true, label: 'Sent', pos: 0.7, words }) })
+  assert.deepEqual(mine.map((o) => o.kind), ['stalled'])
+  assert.equal(mine[0].text, 'Invoice 7 has sat at "Sent" for 9 days. Chase the payment.')
+})

@@ -1399,7 +1399,12 @@
           }
         }
       ],
-      "sales": true
+      "sales": true,
+      "coach": {
+        "stalled": "{who} has sat at \"{label}\" for {days} days. Ask the client for a decision date today and write it on the card.",
+        "closing": "{who}{value} is at \"{label}\", close to a signed engagement. Confirm the next date with the client{next} this week.",
+        "contact": "{who} has no contact on the card. Find the decision maker's name and email so the next step can be booked."
+      }
     },
     {
       "id": "leads",
@@ -1532,6 +1537,10 @@
           "build a list of"
         ],
         "contact": "Sales & Marketing Director"
+      },
+      "coach": {
+        "stalled": "{who} has sat at \"{label}\" for {days} days. Reach the lead again today, by a different channel from last time, and write the reply on the card.",
+        "contact": "{who} has no contact on the card. Find a name and an email or phone number so the lead can be reached."
       }
     },
     {
@@ -1638,6 +1647,11 @@
         "valueLabel": "Estimated fee",
         "valueRequired": false,
         "course": true
+      },
+      "coach": {
+        "stalled": "{who} has sat at \"{label}\" for {days} days. Ask the client when they will answer, write that date on the card and chase it.",
+        "closing": "{who}{value} is at \"{label}\", close to approval. Confirm when the client will answer{next} this week.",
+        "contact": "{who} has no contact on the card. Find who approves training budgets there, with their email."
       }
     },
     {
@@ -1780,6 +1794,10 @@
         "valueRequired": false,
         "pillar": true,
         "rates": true
+      },
+      "coach": {
+        "stalled": "{who} has not moved from \"{label}\" for {days} days. Find out what is blocking the engagement and agree the next milestone with the client.",
+        "closing": "{who} is at \"{label}\", close to handover. Confirm the final deliverable date with the client{next} this week."
       }
     },
     {
@@ -1940,6 +1958,9 @@
           "open a cohort"
         ],
         "contact": "Public Training Program Manager"
+      },
+      "coach": {
+        "stalled": "{who} has sat at \"{label}\" for {days} days. Check registrations and the venue, then decide whether to push, move or cancel the date."
       }
     },
     {
@@ -2042,7 +2063,11 @@
           "weight": 1
         }
       ],
-      "sales": true
+      "sales": true,
+      "coach": {
+        "stalled": "{who} has sat at \"{label}\" for {days} days. Chase the seat confirmation or the payment today and note the reply.",
+        "closing": "{who}{value} is at \"{label}\". Confirm the seats and the payment{next} this week."
+      }
     },
     {
       "id": "content",
@@ -2165,6 +2190,9 @@
         "strong": [
           "campaign"
         ]
+      },
+      "coach": {
+        "stalled": "{who} has been at \"{label}\" for {days} days. Find out who is holding it up, finish that step today or hand it to a colleague."
       }
     },
     {
@@ -2252,6 +2280,10 @@
           "invoice"
         ],
         "client": "external"
+      },
+      "coach": {
+        "stalled": "{who} has sat at \"{label}\" for {days} days. Check whether it reached the client and chase the payment or the approval today.",
+        "contact": "{who} has no contact on the card. Find who in accounts payable should receive it."
       }
     },
     {
@@ -2355,6 +2387,10 @@
           "recruit a trainer",
           "hire a trainer"
         ]
+      },
+      "coach": {
+        "stalled": "{who} has sat at \"{label}\" for {days} days. Reply to the candidate today and book the next step, or close it.",
+        "contact": "{who} has no contact on the card. Get an email or phone number so the next step can be booked."
       }
     },
     {
@@ -2461,6 +2497,9 @@
           "research and draft",
           "course outline"
         ]
+      },
+      "coach": {
+        "stalled": "{who} has sat at \"{label}\" for {days} days. Tell the requester where it stands and agree a date for the next step."
       }
     }
   ],

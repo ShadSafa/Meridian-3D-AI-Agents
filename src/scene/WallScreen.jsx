@@ -29,7 +29,8 @@ function hatch(ctx, accent) {
 // The office TV: revenue (white) stacked with what's left to target (orange stripes).
 function drawRevenue(ctx, totals, accent, credits) {
   const { revenue, targets, prev } = revenueSeries(totals, credits)
-  const delta = ((totals.sales - prev) / prev) * 100
+  // Nothing was collected last month, so there is no percentage to show.
+  const delta = prev > 0 ? ((totals.sales - prev) / prev) * 100 : null
 
   ctx.fillStyle = '#161618'
   ctx.fillRect(0, 0, CW, CH)
@@ -44,8 +45,8 @@ function drawRevenue(ctx, totals, accent, credits) {
   ctx.fillText(fmtMetric(totals.sales), 66, 188)
   const width = ctx.measureText(fmtMetric(totals.sales)).width
   ctx.font = `700 34px ${UI_FONT}`
-  ctx.fillStyle = delta >= 0 ? '#4ade80' : '#f87171'
-  ctx.fillText(`${delta >= 0 ? '↑' : '↓'} ${Math.abs(delta).toFixed(1)}% vs ${MONTHS[10]}`, 96 + width, 182)
+  ctx.fillStyle = delta == null ? '#9a9aa1' : delta >= 0 ? '#4ade80' : '#f87171'
+  ctx.fillText(delta == null ? `${totals.sales > 0 ? 'First fees' : 'No fees yet'} since ${MONTHS[10]}` : `${delta >= 0 ? '↑' : '↓'} ${Math.abs(delta).toFixed(1)}% vs ${MONTHS[10]}`, 96 + width, 182)
 
   ctx.textAlign = 'right'
   ctx.fillStyle = '#9a9aa1'

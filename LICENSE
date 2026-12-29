@@ -1,0 +1,49 @@
+Meridian 3D AI Agents: Proprietary Software Licence
+
+Copyright (c) 2026 Meridian Intelligence. All rights reserved.
+
+This software, including its source code, office packs, documents, templates
+and documentation (the "Software"), is the property of Meridian Intelligence
+("Meridian") and is not open source. Third-party components included in or
+used by the Software remain under their own licences, listed in
+THIRD-PARTY.md, and nothing here changes those licences.
+
+1. Grant. Meridian grants the client named in the order or agreement
+   (the "Licensee") a non-exclusive, non-transferable right to install and
+   use the Software for the Licensee's own internal business, on one
+   deployment (one installation and its copies for backup and testing).
+
+2. Restrictions. Without Meridian's written permission the Licensee may not:
+   (a) copy, sell, sub-license, rent or distribute the Software, or offer it
+       to third parties as a product or service;
+   (b) use it for more than one deployment or for another company;
+   (c) remove copyright notices or this licence;
+   (d) publish the source code.
+   The Licensee may configure the Software (packs, pipelines, templates,
+   branding) and keep what it creates with it: its own data, documents and
+   configuration belong to the Licensee.
+
+3. Client materials. Logos, brand assets, catalogues, photographs and other
+   materials supplied by a client belong to that client and are included only
+   to run that client's deployment. They may not be reused for another client.
+
+4. AI services. The Software connects to AI providers using keys supplied by
+   the Licensee, who is responsible for those accounts, their costs and their
+   terms of use. Output of the Software should be reviewed by a person before
+   it is sent to anyone.
+
+5. No warranty. The Software is provided "as is", without warranty of any
+   kind, express or implied, including merchantability, fitness for a
+   particular purpose and non-infringement. To the extent the law allows,
+   Meridian is not liable for indirect or consequential loss, and its total
+   liability is limited to the fees paid for the Software in the previous
+   twelve months.
+
+6. Term. This licence lasts while the Licensee complies with it and ends
+   automatically if it does not. On ending, the Licensee stops using the
+   Software and deletes its copies.
+
+Contact Meridian Intelligence for other terms, including additional
+deployments.
+
+[Draft for review: have a lawyer check this text before it is sent to a client.]

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { collectEvents, keyOf, weeksFrom } from '../lib/calendarEvents'
 import { useNow } from '../lib/useNow'
-import { openDeal, useStore } from '../store'
+import { openDeal, setState, useStore } from '../store'
 import { cameraApi } from './cameraApi'
 import { useAccent } from './materials'
 import { canvasTexture, UI_FONT } from './textures'
@@ -203,18 +203,18 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
   )
   useEffect(() => () => texture.dispose(), [texture])
   const height = (width * CH) / CW
-  // The chip (or the day's first event, when a day cell is clicked) under the pointer.
+  // What is under the pointer: a button, an event chip, or a day (opens the day screen).
   const hit = (ev) => {
     if (!ev.uv) return null
     const x = ev.uv.x * CW
     const y = (1 - ev.uv.y) * CH
     if (Object.values(BUTTONS).some((b) => inside(b, x, y))) return { button: true }
-    const chip = chips.find((c) => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h)
-    if (chip) return chip.e
+    const chip = chips.find((c) => !c.more && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h)
+    if (chip) return { event: chip.e }
     const col = Math.floor((x - X0) / COL_W)
     const row = Math.floor((y - Y_GRID) / ROW_H)
     if (col < 0 || col > 6 || row < 0 || row > 3) return null
-    return chips.find((c) => c.i === row * 7 + col)?.e ?? null
+    return { day: keyOf(days[row * 7 + col]) }
   }
   return (
     <group position={position}>
@@ -237,7 +237,8 @@ export default function CalendarScreen({ position, width = 2.5, wall = '#8a8f9c'
           if (inside(BUTTONS.down, x, y)) return setShift((n) => n + 1)
           if (inside(BUTTONS.today, x, y)) return setShift(0)
           const found = hit(ev)
-          if (found) openDeal(found.dealId)
+          if (found?.event) openDeal(found.event.dealId)
+          else if (found?.day) setState({ calendarDay: found.day })
         }}
       >
         <planeGeometry args={[width, height]} />

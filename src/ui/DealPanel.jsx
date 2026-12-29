@@ -21,6 +21,7 @@ import AttendeesTab from './AttendeesTab'
 import CallsTab from './CallsTab'
 import { DocumentsTab } from './DocFiles'
 import ProjectTab from './ProjectTab'
+import JobTeam from './JobTeam'
 import Icon from './Icon'
 import { attendeeStats } from '../lib/attendees'
 import { metric } from '../metrics'
@@ -191,6 +192,7 @@ function Overview({ deal, owner, now, emails, ask }) {
         </p>
       )}
       {PACK.attendees && (deal.attendees ?? []).length > 0 && <AttendeeLine deal={deal} />}
+      <JobTeam deal={deal} />
       {deal.note && (
         <blockquote className="dp-note">
           <small>Latest agent note</small>“{deal.note}”

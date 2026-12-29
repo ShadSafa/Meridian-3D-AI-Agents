@@ -61,6 +61,7 @@ let state = {
   nova: { mode: 'patrol', targetId: null, bubble: null },
   head: { bubble: null, busy: false },
   coachRemarksOpen: false,
+  calendarDay: null,
   // The AI workforce list survives a reload (this browser only).
   agentLog: Array.isArray(load('meridian.agentLog')) ? load('meridian.agentLog').slice(0, 40) : [],
   emails: (saved.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),

@@ -6,6 +6,7 @@ import { startAdapter } from './adapters'
 import { startSync } from './sync'
 import { selectMember, setState, useStore } from './store'
 import AgentConfig from './ui/AgentConfig'
+import DayScreen from './ui/DayScreen'
 import CoachRemarks from './ui/CoachRemarks'
 import AgentMenu from './ui/AgentMenu'
 import DealModal from './ui/DealModal'
@@ -112,6 +113,7 @@ export default function App() {
       <AgentConfig />
       <AgentMenu />
       <CoachRemarks />
+      <DayScreen />
       <Toasts />
     </div>
   )

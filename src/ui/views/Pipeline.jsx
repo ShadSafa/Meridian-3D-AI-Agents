@@ -8,8 +8,9 @@ import { realizedOf } from '../../lib/attendees'
 import { fmtMetric, fmtMetricShort, holdersOf, pipelineStats, timeAgo } from '../../lib/stats'
 import { useNow } from '../../lib/useNow'
 import { openDeal, openModal, setState, useStore } from '../../store'
-import { Avatar, CompanyLogo } from '../bits'
+import { CompanyLogo } from '../bits'
 import Icon from '../Icon'
+import { Contributors, Relations } from '../JobTeam'
 import PipelineEditor from '../PipelineEditor'
 import { canEditPipelines } from '../../pipelineAccess'
 import NewPipeline from '../NewPipeline'
@@ -39,6 +40,7 @@ function DealCard({ deal, owner, now, focused, drafts }) {
           <small>{deal.title}</small>
         </div>
       </div>
+      <Relations deal={deal} />
       {deal.note && <p className="deal-note">“{deal.note}”</p>}
       <div className="deal-bottom">
         {terms.valueLabel ? <b>{fmtMetric(deal.value)}</b> : <span className="grow" />}
@@ -53,7 +55,7 @@ function DealCard({ deal, owner, now, focused, drafts }) {
           </span>
         )}
         <span className="muted">{timeAgo(deal.updatedAt, now)}</span>
-        {owner && <Avatar name={owner.name} color={owner.color} size={24} />}
+        {owner ? <Contributors deal={deal} /> : null}
       </div>
       <span className="mono id">{deal.id}</span>
     </article>

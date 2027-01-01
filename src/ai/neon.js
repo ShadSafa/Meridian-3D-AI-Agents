@@ -1,4 +1,4 @@
-import { addDeal, moveDeal, updateDeal } from '../crm'
+import { addDeal, addDealNote, moveDeal, updateDeal } from '../crm'
 import { KINDS, FORMATS } from '../docs/content'
 import { addRemark, createDocument, sendBack } from '../docs/documents'
 import { bestColleague, coverage, documentHelper, formatFromText, gapReport, kindFromText, kindsFromText } from '../handoff'
@@ -7,7 +7,7 @@ import { metric } from '../metrics'
 import { ALL_STAGES as STAGES, DEAL_TITLES, PIPELINES, isOpen } from '../data/crm'
 import { fmtMetric, ranked } from '../lib/stats'
 import { walking } from '../scene/nav'
-import { findMember, getState, nextId, pushChat, setHead, setState, toast, updateMember } from '../store'
+import { findMember, getState, nextId, pushChat, setHead, setState, updateMember } from '../store'
 import { runAgentTask } from './agents'
 import { startBriefProject, startOrder } from './projects'
 import { intakeFor, startIntake } from './intake'
@@ -24,6 +24,7 @@ import { keyOf, parseDate } from '../lib/calendarEvents'
 import { canActOn } from '../lib/canAct'
 import { parseNewProposal } from '../lib/newProposal'
 import { fitOfSkill, parseDelegation, pickBySkill } from '../lib/delegateTask'
+import { formatFor, specFromText, titleFor } from '../lib/deliverable'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
 // The head agent's name and role come from the office pack (and the Agent Config popup).
@@ -116,30 +117,37 @@ function startDelegation(task, repName, onlyAsk = false) {
   const alt = others.length ? ` Also a fit: ${others.map((o) => o.member.name).join(', ')}.` : ''
   if (onlyAsk) return `${rep.name} has the ${why}, the best fit for “${text}”.${alt}`
   if (!online()) return `${rep.name} has the ${why} and is the right ${worker} for “${text}”, but the AI service is offline, so nothing can be written now. Ask again when it is back.`
+  // The job gets its own card (in the content pipeline when there is one) so it can be followed, and ends as a document in the cabinet.
+  const line = PIPELINES.find((p) => p.id === 'content') ?? PIPELINES[0]
+  const title = titleFor(text)
+  const format = formatFor(text)
+  const card = addDeal({ title, company: s.settings.brand || 'Internal', value: 0, ownerId: rep.id, stage: line.open[0], delegated: true }, PACK.head.name)
   delegate(rep.id, `${rep.name}, new job for you: ${text}. It fits your ${why}.`, async () => {
-    updateMember(rep.id, { working: { label: `${text.slice(0, 40)}…`, dealId: null }, bubble: `Working on: ${text}` })
+    updateMember(rep.id, { working: { label: `${title.slice(0, 40)}…`, dealId: card.id }, bubble: `Working on: ${title}` })
     try {
       const msg = await llmChat({
         messages: [
-          { role: 'system', content: `${persona()}\nYou are ${rep.name}, ${rep.role}. ${PACK.head.name} has given you a job that is not tied to one ${item}. Do the job: write the finished piece the way your skills describe it, using only real details you were given (fill any gaps with clearly marked [placeholders], never invent contact details). Start with the deliverable itself, no preamble, and keep it under 250 words.\n${agentStyle(rep, text)}` },
+          { role: 'system', content: `${persona()}\nYou are ${rep.name}, ${rep.role}. ${PACK.head.name} has given you a job that is not tied to one ${item}. Do the job: write the finished piece the way your skills describe it, using only real details you were given (fill any gaps with clearly marked [placeholders], never invent contact details). It will be filed as a document, so start with the deliverable itself, no preamble. Put a heading on its own line in **bold** before each part (the piece itself, then any usage notes), use "- " for lists, keep each line of a layout (such as a signature) on its own line, and stay under 350 words.\n${agentStyle(rep, text)}` },
           { role: 'user', content: text },
         ],
-        options: { temperature: 0.5, num_predict: 500 },
+        options: { temperature: 0.5, num_predict: 800 },
         priority: 2,
         meta: { agent: rep.id, who: rep.name, job: 'delegated', task: text, activity: `Doing the job: ${text.slice(0, 90)}` },
       })
-      const out = String(msg.content ?? '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim() // keeps line breaks: a signature needs them
+      const out = String(msg.content ?? '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim()
       if (!out) throw new Error('empty')
-      pushChat({ role: 'assistant', content: `${rep.name} finished “${text}” (${why}):\n\n${out}` })
-      setState((st) => ({ agentLog: [{ id: nextId(), at: Date.now(), repId: rep.id, dealId: null, company: 'Delegated job', title: text, text: out.slice(0, 300), from: null, to: null }, ...st.agentLog].slice(0, 40) }))
-      toast({ tone: 'info', title: `${rep.name} finished a job`, body: text })
+      const file = await createDocument(card.id, { kind: 'deliverable', format, by: rep.id, gate: true, spec: specFromText(out, { title, client: card.company, by: rep.name }) })
+      if (!file) throw new Error('not filed')
+      addDealNote(card.id, `${rep.name} did the job from ${PACK.head.name}'s order: ${text}`)
+      pushChat({ role: 'assistant', content: `${rep.name} finished “${title}” (${why}). It is filed as a ${FORMATS[format]} document on ${card.id}, in the filing cabinet, waiting for your review. Open the card to read, download or send it back with remarks.` })
+      setState((st) => ({ agentLog: [{ id: nextId(), at: Date.now(), repId: rep.id, dealId: card.id, company: card.company, title, text: out.slice(0, 300), from: null, to: null }, ...st.agentLog].slice(0, 40) }))
     } catch {
-      pushChat({ role: 'assistant', content: `${rep.name} could not finish “${text}” just now. Try again in a moment.` })
+      pushChat({ role: 'assistant', content: `${rep.name} could not finish “${title}” just now. The card ${card.id} is still open: ask again in a moment.` })
     } finally {
       updateMember(rep.id, { working: null, bubble: null })
     }
   })
-  return `${rep.name} has the ${why}, the best fit for “${text}”. Calling them in.${alt}`
+  return `${rep.name} has the ${why}, the best fit for “${text}”. Calling them in. I opened ${card.id} for it; the result will be filed there as a ${FORMATS[format]} document.${alt}`
 }
 
 // ---------- commands ----------

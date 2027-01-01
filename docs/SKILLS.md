@@ -56,3 +56,7 @@ A new workspace starts with them, and **Add a starter** on any Skills list resto
 ## Delegating a job by skill
 
 Tell the CEO to hand a job to whoever has the skill: "Delegate the job of creating the email signature", "Get someone to design the LinkedIn banner", "Ask Yara to write the welcome note", or "Who can create an email signature?". The CEO reads every rep's SKILL.md files (name, tags, description and the text inside), picks the best fit (then the least busy), calls them in, and the rep does the job with those skills in their prompt. The finished piece comes back in the chat and the AI workforce log. If nobody's skills cover it, the CEO says so and names the skills the team has. This needs the AI to be online; the choice of rep does not.
+
+## Jobs the CEO hands to one rep
+
+"Delegate the job of creating the email signature" (or the same ask in plain words) picks the rep whose skill files fit best. The job gets its own card, owned by that rep, in the Content pipeline (the first pipeline if there is none). The rep writes it with their skill in the prompt and files it as a document in the filing cabinet, ready for your review. It is Word unless the order says spreadsheet, slides or PDF. The chat only reports that it is done and on which card. You can read it, download it or send it back with remarks from the card, like any other document.

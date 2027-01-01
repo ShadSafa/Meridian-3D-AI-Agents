@@ -58,7 +58,7 @@ function addCourseFromOutline(deal, spec) {
   toast({ tone: 'info', title: 'New course in the catalogue', body: `${course.title} (draft from R&D)` })
 }
 
-export async function createDocument(dealId, { kind, format, by, stage, gate = false, template } = {}) {
+export async function createDocument(dealId, { kind, format, by, stage, gate = false, template, spec: given } = {}) {
   const deal = getState().deals.find((d) => d.id === dealId)
   if (!deal || !KINDS[kind]) return null
   const rep = findMember(by ?? deal.ownerId)
@@ -66,7 +66,7 @@ export async function createDocument(dealId, { kind, format, by, stage, gate = f
   const label = `${KINDS[kind].label} (${FORMATS[format]})`
   updateMember(rep.id, { working: { label: `Writing ${KINDS[kind].label.toLowerCase()}…`, dealId } })
   try {
-    const spec = await buildSpec(kind, deal, rep)
+    const spec = given ?? (await buildSpec(kind, deal, rep))
     const blob = await renderDocument(spec, format, kind, template)
     const id = uid()
     await putBlob(id, blob)

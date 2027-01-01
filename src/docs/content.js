@@ -35,6 +35,8 @@ export const KINDS = {
   statement: { label: 'Fee statement', formats: ['pdf', 'xlsx'], pipelines: ['accounts', 'consultancy-sales', 'events', 'finance', 'enrollments'] },
   summary: { label: 'Status report', formats: ['docx', 'pdf'] },
   // Made by the head agent's team from a brief (see src/ai/projects.js); not offered in the new-document menu.
+  // A job the head agent gave to one rep outside any card (src/ai/neon.js startDelegation).
+  deliverable: { label: 'Delegated job', formats: ['docx', 'pdf', 'pptx', 'xlsx'], hidden: true },
   briefProposal: { label: 'Proposal from brief', formats: ['pptx', 'docx', 'pdf'], hidden: true },
 }
 

@@ -339,7 +339,7 @@ function WorkforceCard() {
               <Avatar name={rep(a.repId)?.name ?? '?'} color={rep(a.repId)?.color} size={26} />
               <span className="grow open-card" role="button" tabIndex={0} title="Open this card" onClick={() => openDeal(a.dealId)} onKeyDown={(e) => e.key === 'Enter' && openDeal(a.dealId)}>
                 <b>
-                  <span className="job-no">{a.dealId}</span> {a.company}: {a.from} → {a.to}
+                  <span className="job-no">{a.dealId}</span> {a.company}: {a.to ? `${a.from} → ${a.to}` : a.title}
                 </b>
                 <small>“{a.text}”</small>
                 {a.headAdvice?.summary && (

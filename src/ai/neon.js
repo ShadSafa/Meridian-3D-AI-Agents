@@ -139,7 +139,9 @@ function startDelegation(task, repName, onlyAsk = false) {
       const file = await createDocument(card.id, { kind: 'deliverable', format, by: rep.id, gate: true, spec: specFromText(out, { title, client: card.company, by: rep.name }) })
       if (!file) throw new Error('not filed')
       addDealNote(card.id, `${rep.name} did the job from ${PACK.head.name}'s order: ${text}`)
-      pushChat({ role: 'assistant', content: `${rep.name} finished “${title}” (${why}). It is filed as a ${FORMATS[format]} document on ${card.id}, in the filing cabinet, waiting for your review. Open the card to read, download or send it back with remarks.` })
+      // It waits in the approvals list with the other jobs; approving just releases it (nothing moves, there is no next step).
+      setState((st) => ({ approvals: [{ id: nextId(), at: Date.now(), repId: rep.id, dealId: card.id, company: card.company, title, text: `Filed “${file.title}” in the cabinet for your review.`, from: card.stage, to: null, fileId: file.id }, ...st.approvals].slice(0, 50) }))
+      pushChat({ role: 'assistant', content: `${rep.name} finished “${title}” (${why}). It is filed as a ${FORMATS[format]} document on ${card.id}, in the filing cabinet, and is in your approvals list. Open the card to read, download or send it back with remarks.` })
       setState((st) => ({ agentLog: [{ id: nextId(), at: Date.now(), repId: rep.id, dealId: card.id, company: card.company, title, text: out.slice(0, 300), from: null, to: null }, ...st.agentLog].slice(0, 40) }))
     } catch {
       pushChat({ role: 'assistant', content: `${rep.name} could not finish “${title}” just now. The card ${card.id} is still open: ask again in a moment.` })

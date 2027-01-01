@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { orgTree } from '../lib/orgTree'
 import { openConfig, useStore } from '../store'
+import { PACK } from '../pack'
 import { Avatar, Card } from './bits'
 
 function Person({ node }) {
@@ -51,10 +52,9 @@ function Branch({ node }) {
   )
 }
 
-// The company chart, full width: the boss at the top, then every rep under whoever they report to.
+// The company chart, full width: the head agent at the top, then every rep under whoever they report to.
 export default function OrgChart() {
   const members = useStore((s) => s.members)
-  const settings = useStore((s) => s.settings)
   const roots = useMemo(() => orgTree(members), [members])
   return (
     <Card className="org-card">
@@ -67,11 +67,12 @@ export default function OrgChart() {
       <div className="org-scroll">
         <ul className="org-tree">
           <li>
-            <div className="org-person org-boss">
-              <Avatar name={settings.adminName || 'Admin'} color="#2A2A2E" size={34} />
-              <b>{settings.adminName || 'Admin'}</b>
-              <small>{settings.adminRole || 'Owner'}</small>
-            </div>
+            <button type="button" className="org-person org-boss" onClick={() => openConfig({ kind: 'head' })} title={`Configure ${PACK.head.name}`}>
+              <Avatar name={PACK.head.name} color={PACK.head.look?.color ?? '#202A44'} size={34} />
+              <b>{PACK.head.name}</b>
+              <small>{PACK.head.role}</small>
+              <i className="org-count">{roots.length}</i>
+            </button>
             <Kids kids={roots} />
           </li>
         </ul>

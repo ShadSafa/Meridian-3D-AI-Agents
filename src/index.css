@@ -5747,7 +5747,7 @@ button.team-who { cursor: pointer; }
 .org-person:hover { border-color: var(--accent); }
 .org-person b { font-size: 13px; }
 .org-person small { font-size: 11px; color: var(--muted); line-height: 1.25; }
-.org-boss { cursor: default; background: var(--ink); color: #fff; border-color: var(--ink); }
+.org-boss { cursor: pointer; background: var(--ink); color: #fff; border-color: var(--ink); }
 .org-boss small { color: rgba(255, 255, 255, 0.7); }
 .org-count { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 20px; font-style: normal; text-align: center; }
 .org-block { display: grid; grid-template-columns: repeat(var(--cols, 6), 150px); gap: 12px; margin-top: 22px; position: relative; }

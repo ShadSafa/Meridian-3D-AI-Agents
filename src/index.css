@@ -5803,3 +5803,14 @@ button.team-who { cursor: pointer; }
 .modal.deal-panel.wide { width: min(1240px, 100%); }
 .icon-btn.expand-arrow { color: #1f9d55; }
 .icon-btn.expand-arrow:not(:disabled):hover { color: #17824a; }
+
+/* The head agent's guidance on a card: one status line, what you do, what the rep does, and a Details link. */
+.dp-head .dp-status { margin: 0; font-weight: 700; font-size: 14.5px; }
+.dp-head .dp-status.ok { color: #17824a; }
+.dp-head .dp-status.wait { color: #b26a00; }
+.dp-head .dp-status.late { color: #c0392b; }
+.dp-do { display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: start; font-size: 14px; }
+.dp-do > b { font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding-top: 2px; }
+.dp-do ul { margin: 0; padding-left: 16px; display: grid; gap: 2px; }
+.dp-more summary { cursor: pointer; font-size: 13px; color: var(--muted); text-decoration: underline; width: max-content; }
+.dp-more p { margin-top: 6px; font-size: 13.5px; }

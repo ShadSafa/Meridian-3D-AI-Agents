@@ -4,7 +4,7 @@ import { docContext } from './docContext'
 import { updateDeal } from '../crm'
 import { pipelineOfStage, stageOf, termsOf } from '../data/crm'
 import { agentExtra } from '../agentCfg'
-import { parseAdvice, ruleAdvice } from '../headAdviceCore'
+import { mergeAdvice, parseAdvice, ruleAdvice } from '../headAdviceCore'
 import { MEDDPICC, meddpiccLines, meddpiccMissing } from '../meddpicc'
 import { PACK, fill, packVars } from '../pack'
 import { RATES, ratesLines, ratesMissing } from '../rates'
@@ -46,6 +46,7 @@ function factsOf(deal) {
     dwell,
     sla: stage?.sla,
     overdue: stage?.sla && /day|hour/i.test(stage.sla) && dwell > 4 * 24 * 60 * MIN ? stage.sla : '',
+    closed: i === -1,
   }
 }
 
@@ -76,23 +77,23 @@ function brief(deal, f, approval) {
 async function adviceFor(deal, approval) {
   const f = factsOf(deal)
   const allowed = approval ? {} : emptyFields(deal)
-  const built = ruleAdvice({ step: f.stage?.label ?? deal.stage, next: f.next, expects: f.expects, missing: f.missing, overdue: f.overdue ? `${f.sla}` : '', approval: Boolean(approval) })
+  const built = ruleAdvice({ step: f.stage?.label ?? deal.stage, next: f.next, expects: f.expects, missing: f.missing, overdue: f.overdue ? `${f.sla}` : '', approval: Boolean(approval), closed: f.closed, dwell: ago(f.dwell), sla: f.sla, owner: findMember(deal.ownerId)?.name ?? '', hasFiles: Boolean(deal.files?.length) })
   if (!online()) return built
   try {
     const fields = Object.entries(allowed)
     const raw = await llm(
-      `${brief(deal, f, approval)}\n\nGive guidance as ${PACK.head.name}, the head. Reply with ONLY JSON: {"verdict": "approve" | "hold" | "info", "summary": "1 or 2 sentences, max 45 words", "next": ["up to 3 short, concrete actions for the owner"]${fields.length ? ', "suggest": [{"field": "one of the field ids below", "value": "a short suggested value", "why": "the basis in 8 words"}]' : ''}}.\n${
+      `${brief(deal, f, approval)}\n\nGive guidance as ${PACK.head.name}, the head, SHORT and plain. Reply with ONLY JSON: {"verdict": "approve" | "hold" | "info", "summary": "one sentence, max 20 words", "you": ["0 to 3 things the boss must do now, each max 12 words, starting with a verb and naming a field, person or document from the card; [] if nothing is needed"], "rep": "max 15 words: what ${findMember(deal.ownerId)?.name ?? 'the owner'} does next", "detail": "max 60 words: the reasoning, for someone who wants more"${fields.length ? ', "suggest": [{"field": "one of the field ids below", "value": "a short suggested value", "why": "the basis in 8 words"}]' : ''}}.\n${
         approval ? 'verdict: "approve" if the step is complete and nothing needed is missing, "hold" if something needed is missing or wrong (say what), otherwise "info". ' : 'verdict: always "info". '
-      }Use ONLY the facts above. Never invent client names, people, dates or amounts the card does not show.${
+      }Do not repeat what the card already shows (the step, the time in it, the value). No vague steps such as "review" or "confirm the scope": say what to review or confirm, or leave it out. Use ONLY the facts above. Never invent client names, people, dates or amounts the card does not show.${
         fields.length
           ? `\nSuggest a sensible starting value for the empty fields below that you can reasonably work out from the card or from normal practice for this kind of work in this country (use the currency of the card's value). For a fact only the client can know, write "To confirm: " followed by the question to ask, not a made-up answer. Suggest only these field ids, and skip any you cannot help with:\n${fields.map(([k, v]) => `- ${k}: ${v}`).join('\n')}`
           : ''
       }`,
-      { temperature: 0.4, num_predict: 420 },
+      { temperature: 0.3, num_predict: 380 },
       system(`${deal.stage} ${deal.title}`),
       { context: false, priority: 1, model: agentExtra('head').model || undefined, meta: { agent: 'head', who: PACK.head.name, job: 'advice', task: `${deal.company}: ${deal.title}`, activity: approval ? 'Reviewing an approval' : 'Guidance on a card' } },
     )
-    return parseAdvice(raw, allowed) ?? built
+    return mergeAdvice(built, parseAdvice(raw, allowed))
   } catch {
     return built
   }
@@ -114,7 +115,7 @@ export async function reviewApproval(approvalId) {
   const deal = item && getState().deals.find((d) => d.id === item.dealId)
   if (!deal) return
   const advice = await adviceFor(deal, item)
-  setState((s) => ({ approvals: s.approvals.map((a) => (a.id === approvalId ? { ...a, headAdvice: { verdict: advice.verdict, summary: advice.summary, next: advice.next, builtIn: advice.builtIn } } : a)) }))
+  setState((s) => ({ approvals: s.approvals.map((a) => (a.id === approvalId ? { ...a, headAdvice: { verdict: advice.verdict, summary: advice.summary, next: advice.you ?? advice.next, builtIn: advice.builtIn } } : a)) }))
 }
 
 // Puts suggested values on the card (only into fields that are still empty). `items` are entries of hady.suggest.

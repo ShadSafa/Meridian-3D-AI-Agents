@@ -228,6 +228,7 @@ function Overview({ deal, owner, now, emails, ask }) {
 // The head agent's guidance on this card: what he sees, what to do next, and values he suggests for empty fields (applied only when you press Use).
 function HeadGuidance({ deal }) {
   const h = deal.headAdvice
+  const ownerName = useStore((s) => s.members.find((m) => m.id === deal.ownerId)?.name)
   const now = useNow(30000)
   const stale = h.stage && h.stage !== deal.stage
   return (
@@ -237,13 +238,45 @@ function HeadGuidance({ deal }) {
         {h.builtIn ? ' · built-in (the AI was not available)' : ''}
         {stale ? ' · written at an earlier step, ask again' : ''}
       </small>
-      <p>{h.summary}</p>
-      {h.next?.length > 0 && (
-        <ol>
-          {h.next.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ol>
+      {h.status ? (
+        <>
+          <p className={`dp-status ${h.tone ?? 'ok'}`}>{h.status}</p>
+          <div className="dp-do">
+            <b>You</b>
+            {h.you?.length ? (
+              <ul>
+                {h.you.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            ) : (
+              <span>Nothing needed from you.</span>
+            )}
+          </div>
+          {h.rep && (
+            <div className="dp-do">
+              <b>{ownerName ?? 'Owner'}</b>
+              <span>{h.rep}</span>
+            </div>
+          )}
+          {(h.detail || h.summary) && (
+            <details className="dp-more">
+              <summary>Details</summary>
+              <p>{h.detail || h.summary}</p>
+            </details>
+          )}
+        </>
+      ) : (
+        <>
+          <p>{h.summary}</p>
+          {h.next?.length > 0 && (
+            <ol>
+              {h.next.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
       {h.suggest?.length > 0 && (
         <div className="dp-head-suggest">

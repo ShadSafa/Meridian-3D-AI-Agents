@@ -236,7 +236,8 @@ export default function Character({ member, index }) {
           )}
         </Html>
       )}
-      {member.lastDeal && <DealBurst key={member.lastDeal.at} seed={member.lastDeal.at} color={member.color} amount={member.lastDeal.amount} />}
+      {/* Only a win that just happened: the last deal is kept with the rep, so after a refresh it would replay for an old sale. */}
+      {member.lastDeal && Date.now() - member.lastDeal.at < 10_000 && <DealBurst key={member.lastDeal.at} seed={member.lastDeal.at} color={member.color} amount={member.lastDeal.amount} />}
     </group>
   )
 }

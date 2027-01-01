@@ -187,13 +187,30 @@ export function revenueSeries(totals, credits = {}) {
   return { revenue: [...past, current], targets: [...PAST_TARGET, totals.target], prev: past[past.length - 1] }
 }
 
+// The twelve monthly targets ending `shift` months back. Only this month's target is the live one; earlier months use the
+// history, and months before it reuse its oldest value.
+export function targetsWindow(totals, shift = 0) {
+  return Array.from({ length: 12 }, (_, i) => {
+    const back = 11 - i + shift
+    return back === 0 ? totals.target : PAST_TARGET[Math.max(0, 11 - back)]
+  })
+}
+
+// "Mar", "Apr"... for the twelve months ending `shift` months back, and the name of the last one ("March 2026").
+export function monthLabels(shift = 0, now = new Date()) {
+  const at = (i) => new Date(now.getFullYear(), now.getMonth() - shift - 11 + i, 1)
+  return { short: Array.from({ length: 12 }, (_, i) => at(i).toLocaleString('en-US', { month: 'short' })), last: at(11).toLocaleString('en-US', { month: 'long' }), year: at(11).getFullYear() }
+}
+
 // The wall chart, when the pack asks for it (`chart` in the pack): twelve months of what was proposed, what was signed
 // (the fee of every sales card in the month it was signed) and what was collected (money actually received: invoices that
 // reached their paid step and attendee payments), with the target. null for a pack with no `chart`: the older chart is drawn.
-export function chartSeries(deals, totals, now = new Date()) {
+// `shift` moves the window back by that many months: twelve months ending `shift` months ago.
+export function chartSeries(deals, totals, now = new Date(), shift = 0) {
   const cfg = PACK.chart
   if (!cfg) return null
-  const targets = revenueSeries(totals, {}).targets
+  now = new Date(now.getFullYear(), now.getMonth() - shift, 1)
+  const targets = targetsWindow(totals, shift)
   const { holders } = holdersOf(deals)
   const signed = toSeries(collectedByMonth(deals, (d) => isSalesWon(d.stage) && holders.has(d.id), now))
   const invoices = toSeries(

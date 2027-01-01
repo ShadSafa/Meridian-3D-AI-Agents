@@ -38,3 +38,11 @@ test('attendee payments land in the month they were paid, credited ones only', a
   const s = toSeries(paymentsByMonth(deals, now))
   assert.deepEqual([s[10], s[11]], [250, 400])
 })
+
+test('a chart moved back a month leaves out what happened after that month', () => {
+  const now = new Date(2026, 5, 15) // the window ends May 2026
+  const shifted = new Date(2026, 4, 1)
+  const deals = [{ id: 'a', value: 100, createdAt: new Date(2026, 4, 10).getTime() }, { id: 'b', value: 50, createdAt: new Date(2026, 5, 2).getTime() }]
+  assert.deepEqual(proposedByMonth(deals, () => true, shifted), { 0: 100 })
+  assert.deepEqual(proposedByMonth(deals, () => true, now), { 0: 50, 1: 100 })
+})

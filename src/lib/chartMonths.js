@@ -11,8 +11,9 @@ export const reachedAt = (d) => [...(d.history ?? [])].reverse().find((h) => h.k
 
 const add = (out, at, amount, now) => {
   if (!(amount > 0) || !at) return
-  const back = monthsBack(at, now)
-  if (back <= 11) out[back] = (out[back] ?? 0) + amount
+  const d = new Date(at)
+  const back = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth())
+  if (back >= 0 && back <= 11) out[back] = (out[back] ?? 0) + amount
 }
 
 // Fees on invoices (or other cards) that reached their pipeline's paid step, in the month they got there.

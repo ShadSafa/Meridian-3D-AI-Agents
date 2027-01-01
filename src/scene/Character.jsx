@@ -14,6 +14,9 @@ import { useLabelReady } from './useLabelReady'
 
 const SPEED = 2.4
 
+// The last win is kept with the rep, so after a refresh it would replay for an old sale: only wins since the page opened get the burst.
+const PAGE_LOADED = Date.now()
+
 function DealBurst({ seed, color, amount }) {
   const group = useRef()
   const ripple = useRef()
@@ -236,8 +239,7 @@ export default function Character({ member, index }) {
           )}
         </Html>
       )}
-      {/* Only a win that just happened: the last deal is kept with the rep, so after a refresh it would replay for an old sale. */}
-      {member.lastDeal && Date.now() - member.lastDeal.at < 10_000 && <DealBurst key={member.lastDeal.at} seed={member.lastDeal.at} color={member.color} amount={member.lastDeal.amount} />}
+      {member.lastDeal && member.lastDeal.at > PAGE_LOADED - 10_000 && <DealBurst key={member.lastDeal.at} seed={member.lastDeal.at} color={member.color} amount={member.lastDeal.amount} />}
     </group>
   )
 }

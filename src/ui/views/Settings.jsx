@@ -18,6 +18,7 @@ import { session } from '../../session'
 import { Choice, Swatches } from '../controls'
 import { CHARACTERS, DECOR, DEFAULT_OFFICE, FLOORS, LIGHTS, SEASONS, WALLS, officeOf } from '../../officeLook'
 import Icon from '../Icon'
+import OrgChart from '../OrgChart'
 import { playSfx, setSound } from '../../audio/sfx'
 import { useSound } from '../../audio/useSound'
 
@@ -381,8 +382,9 @@ export default function Settings() {
           <AdapterCard />
         </div>
 
-
       </div>
+
+      <OrgChart />
 
     </div>
   )

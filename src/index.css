@@ -5725,3 +5725,34 @@ button.team-who { cursor: pointer; }
 .day-main small { color: var(--muted); }
 .day-people { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .day-owner { font-size: 12.5px; }
+
+/* Company organisation chart (Settings) */
+.org-card { width: 100%; margin-top: 18px; }
+.org-scroll { overflow-x: auto; padding: 6px 4px 14px; }
+.org-tree, .org-tree ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
+.org-tree { min-width: max-content; margin: 0 auto; }
+.org-tree ul { padding-top: 22px; position: relative; }
+.org-tree li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 22px 8px 0; }
+.org-tree > li { padding-top: 0; }
+.org-tree li::before, .org-tree li::after { content: ''; position: absolute; top: 0; right: 50%; width: 50%; height: 22px; border-top: 2px solid var(--line-strong, #cfd3dc); }
+.org-tree li::after { right: auto; left: 50%; border-left: 2px solid var(--line-strong, #cfd3dc); }
+.org-tree li:only-child::before, .org-tree li:only-child::after { display: none; }
+.org-tree li:only-child { padding-top: 0; }
+.org-tree li:first-child::before, .org-tree li:last-child::after { border-top: 0; }
+.org-tree li:last-child::before { border-right: 2px solid var(--line-strong, #cfd3dc); border-radius: 0 8px 0 0; }
+.org-tree li:first-child::after { border-radius: 8px 0 0 0; }
+.org-tree > li::before, .org-tree > li::after { display: none; }
+.org-tree ul::before { content: ''; position: absolute; top: 0; left: 50%; height: 22px; border-left: 2px solid var(--line-strong, #cfd3dc); }
+.org-person { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 132px; max-width: 168px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); text-align: center; cursor: pointer; font: inherit; }
+.org-person:hover { border-color: var(--accent); }
+.org-person b { font-size: 13px; }
+.org-person small { font-size: 11px; color: var(--muted); line-height: 1.25; }
+.org-boss { cursor: default; background: var(--ink); color: #fff; border-color: var(--ink); }
+.org-boss small { color: rgba(255, 255, 255, 0.7); }
+.org-count { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 20px; font-style: normal; text-align: center; }
+.org-block { display: grid; grid-template-columns: repeat(var(--cols, 6), 150px); gap: 12px; margin-top: 22px; position: relative; }
+.org-block::before { content: ''; position: absolute; top: -22px; left: 50%; height: 22px; border-left: 2px solid var(--line-strong, #cfd3dc); }
+.org-block .org-person { max-width: none; min-width: 0; }
+.org-tree > li > .org-block { margin-inline: auto; }
+.org-group > .org-block { margin-top: 0; }
+.org-group > .org-block::before { display: none; }

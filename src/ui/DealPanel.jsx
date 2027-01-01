@@ -618,6 +618,23 @@ function Panel({ id }) {
   const deal = useStore((s) => s.deals.find((d) => d.id === id))
   const [tab, setTab] = useState('overview')
   const [confirm, setConfirm] = useState(null)
+  // Wide window for cards with a lot on them; remembered for the next card.
+  const [wide, setWide] = useState(() => {
+    try {
+      return localStorage.getItem('meridian.dealPanelWide') === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggleWide = () =>
+    setWide((w) => {
+      try {
+        localStorage.setItem('meridian.dealPanelWide', w ? '0' : '1')
+      } catch {
+        /* not remembered */
+      }
+      return !w
+    })
   const members = useStore((s) => s.members)
   const allEmails = useStore((s) => s.emails)
   const allDeals = useStore((s) => s.deals)
@@ -643,7 +660,7 @@ function Panel({ id }) {
 
   return createPortal(
     <div className="modal-layer" onPointerDown={(e) => e.target === e.currentTarget && closeDeal()}>
-      <div className="modal deal-panel" role="dialog" aria-label={`${deal.company} details`}>
+      <div className={`modal deal-panel${wide ? ' wide' : ''}`} role="dialog" aria-label={`${deal.company} details`}>
         <header>
           <div className="dp-head dp-id">
             <CompanyLogo name={deal.company} size={42} />
@@ -658,6 +675,9 @@ function Panel({ id }) {
           <div className="dp-head-right">
             <StagePill stage={deal.stage} />
             {owner && <Avatar name={owner.name} color={owner.color} size={28} />}
+            <button type="button" className="icon-btn ghost expand-arrow" onClick={toggleWide} aria-label={wide ? 'Collapse' : 'Expand'} title={wide ? 'Collapse' : 'Expand'} aria-pressed={wide}>
+              <Icon name={wide ? 'arrow' : 'arrowLeft'} size={18} stroke={2.4} />
+            </button>
             <button type="button" className="icon-btn ghost" onClick={closeDeal} aria-label="Close">
               <Icon name="x" size={18} />
             </button>

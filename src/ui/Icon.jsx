@@ -37,6 +37,7 @@ const PATHS = {
   file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',
   calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
   arrow: 'M5 12h14M12 5l7 7-7 7',
+  arrowLeft: 'M19 12H5M12 19l-7-7 7-7',
   reset: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
   activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
   settings: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',

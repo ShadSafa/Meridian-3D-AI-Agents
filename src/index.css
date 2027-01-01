@@ -5798,3 +5798,8 @@ button.team-who { cursor: pointer; }
 .floating-panel.expanded .approval .grow small,
 .floating-panel.expanded .approval .grow b { white-space: normal; overflow: visible; text-overflow: clip; }
 .expanded-layer { z-index: 95; }
+
+/* Card details: a wider window, toggled with a green arrow beside the close button. */
+.modal.deal-panel.wide { width: min(1240px, 100%); }
+.icon-btn.expand-arrow { color: #1f9d55; }
+.icon-btn.expand-arrow:not(:disabled):hover { color: #17824a; }

@@ -25,6 +25,8 @@ import { canActOn } from '../lib/canAct'
 import { parseNewProposal } from '../lib/newProposal'
 import { fitOfSkill, parseDelegation, pickBySkill } from '../lib/delegateTask'
 import { formatFor, specFromText, titleFor } from '../lib/deliverable'
+import { isSignatureJob, signatureSpec } from '../lib/signature'
+import { docTheme } from '../docs/theme'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
 // The head agent's name and role come from the office pack (and the Agent Config popup).
@@ -116,7 +118,7 @@ function startDelegation(task, repName, onlyAsk = false) {
   const why = best.skill ? `“${best.skill.name}” skill` : 'their skills'
   const alt = others.length ? ` Also a fit: ${others.map((o) => o.member.name).join(', ')}.` : ''
   if (onlyAsk) return `${rep.name} has the ${why}, the best fit for “${text}”.${alt}`
-  if (!online()) return `${rep.name} has the ${why} and is the right ${worker} for “${text}”, but the AI service is offline, so nothing can be written now. Ask again when it is back.`
+  if (!online() && !isSignatureJob(text)) return `${rep.name} has the ${why} and is the right ${worker} for “${text}”, but the AI service is offline, so nothing can be written now. Ask again when it is back.`
   // The job gets its own card (in the content pipeline when there is one) so it can be followed, and ends as a document in the cabinet.
   const line = PIPELINES.find((p) => p.id === 'content') ?? PIPELINES[0]
   const title = titleFor(text)
@@ -125,7 +127,9 @@ function startDelegation(task, repName, onlyAsk = false) {
   delegate(rep.id, `${rep.name}, new job for you: ${text}. It fits your ${why}.`, async () => {
     updateMember(rep.id, { working: { label: `${title.slice(0, 40)}…`, dealId: card.id }, bubble: `Working on: ${title}` })
     try {
-      const msg = await llmChat({
+      // A signature is laid out from the company's logo, fonts and colours, so it needs no AI and is the same every time.
+      const signature = isSignatureJob(text)
+      const msg = signature ? { content: 'laid out' } : await llmChat({
         messages: [
           { role: 'system', content: `${persona()}\nYou are ${rep.name}, ${rep.role}. ${PACK.head.name} has given you a job that is not tied to one ${item}. Do the job: write the finished piece the way your skills describe it, using only real details you were given (fill any gaps with clearly marked [placeholders], never invent contact details). It will be filed as a document, so start with the deliverable itself, no preamble. Put a heading on its own line in **bold** before each part (the piece itself, then any usage notes), use "- " for lists, keep each line of a layout (such as a signature) on its own line, and stay under 350 words.\n${agentStyle(rep, text)}` },
           { role: 'user', content: text },
@@ -136,7 +140,7 @@ function startDelegation(task, repName, onlyAsk = false) {
       })
       const out = String(msg.content ?? '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim()
       if (!out) throw new Error('empty')
-      const file = await createDocument(card.id, { kind: 'deliverable', format, by: rep.id, gate: true, spec: specFromText(out, { title, client: card.company, by: rep.name }) })
+      const file = await createDocument(card.id, { kind: 'deliverable', format: signature ? 'docx' : format, by: rep.id, gate: true, spec: signature ? signatureSpec({ task: text, title, by: rep.name, theme: docTheme(), members: getState().members }) : specFromText(out, { title, client: card.company, by: rep.name }) })
       if (!file) throw new Error('not filed')
       addDealNote(card.id, `${rep.name} did the job from ${PACK.head.name}'s order: ${text}`)
       // It waits in the approvals list with the other jobs; approving just releases it (nothing moves, there is no next step).

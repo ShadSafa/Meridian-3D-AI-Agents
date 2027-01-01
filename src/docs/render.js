@@ -141,6 +141,36 @@ async function toPdf(spec, t) {
 }
 
 // ---------- Word ----------
+// One email signature as a borderless table: the logo in a cell with a gold rule beside it, the text in the other.
+function signatureBlock(sig, t, d) {
+  const { Paragraph, TextRun, Table, TableRow, TableCell, WidthType, BorderStyle, ImageRun, VerticalAlign } = d
+  const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+  const gold = { style: BorderStyle.SINGLE, size: 12, color: t.hex.accent }
+  const text = (s, o) => new TextRun({ text: String(s), font: t.bodyFont, color: t.hex.ink, size: 18, ...o })
+  const para = (runs, after = 0) => new Paragraph({ spacing: { after }, children: runs })
+  const logo = t.logos.light
+  const right = [
+    para([text(sig.name, { font: t.headingFont, bold: true, size: 26, color: t.hex.primary })]),
+    para([text(sig.title, { size: 20, color: t.hex.accent })], 80),
+    ...(sig.company ? [para([text(sig.company, { font: t.headingFont, bold: true, size: 17, color: t.hex.primary })], 20)] : []),
+    ...sig.offices.map((o) => para([text(o, { size: 16, color: t.hex.muted })])),
+    para([], 60),
+    ...sig.lines.map(([k, v]) => para([text(`${k}  `, { font: t.headingFont, bold: true, color: t.hex.accent }), text(v)])),
+  ]
+  const cell = (children, width, borders, extra = {}) => new TableCell({ width: { size: width, type: WidthType.DXA }, margins: { top: 80, bottom: 80, left: 140, right: 140 }, borders: { top: none, bottom: none, left: none, right: none, ...borders }, children, ...extra })
+  const rows = [
+    new TableRow({
+      cantSplit: true,
+      children: [
+        cell(logo ? [para([new ImageRun({ type: logo.type === 'jpg' ? 'jpg' : 'png', data: Uint8Array.from(atob(logo.base64), (c) => c.charCodeAt(0)), transformation: { width: 120, height: Math.round(120 / logo.ratio) } })])] : [para([])], 2400, { right: gold }, { verticalAlign: VerticalAlign.CENTER }),
+        cell(right, 6600, {}),
+      ],
+    }),
+    ...(sig.tagline ? [new TableRow({ cantSplit: true, children: [cell([para([text(sig.tagline, { italics: true, color: t.hex.accent, size: 19 })])], 9000, { top: gold }, { columnSpan: 2 })] })] : []),
+  ]
+  return [new Table({ width: { size: 9000, type: WidthType.DXA }, columnWidths: [2400, 6600], rows }), new Paragraph({ spacing: { after: 320 }, children: [] })]
+}
+
 async function toDocx(spec, t) {
   const d = await import('docx')
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, Footer, PageNumber, AlignmentType, BorderStyle, ImageRun } = d
@@ -186,7 +216,9 @@ async function toDocx(spec, t) {
         children: [new TextRun({ text: sec.heading, font: t.headingFont, bold: true, size: 30, color: t.hex.primary })],
       }),
     )
-    for (const p of sec.paragraphs ?? []) children.push(new Paragraph({ spacing: { after: 120 }, children: [run(p)] }))
+    // Email signatures are drawn as they will look: logo on the left, name, title, offices and contacts on the right.
+    for (const sig of sec.signatures ?? []) children.push(...signatureBlock(sig, t, d))
+    if (!sec.signatures) for (const p of sec.paragraphs ?? []) children.push(new Paragraph({ spacing: { after: 120 }, children: [run(p)] }))
     for (const b of sec.bullets ?? []) children.push(new Paragraph({ bullet: { level: 0 }, spacing: { after: 60 }, children: [run(b)] }))
     if (sec.table) {
       const cell = (text, header) =>

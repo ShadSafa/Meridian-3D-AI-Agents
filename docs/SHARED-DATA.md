@@ -55,3 +55,12 @@ Thinning: every version of the last 30 minutes and the newest 20 are kept, then 
 Settings > **Data history** (admins, or anyone on a single-user install) lists the versions with who saved them, when, and how many cards and reps they held. You can **Save a restore point** (name a moment before a risky change), **Download** any version as JSON, or **Restore** one: it becomes the newest version for everyone, and the version you left stays in the list, so a restore can be undone. Other people's browsers switch to it within a second or two.
 
 Users, pipeline edits, AI settings, usage and generated documents are still files in the same folder; they are not part of this history. If the server's Node has no SQLite, the old single `workspace.json` is used, without history.
+
+## Record tables (step 1 of per-record saving)
+
+Next to the version history, the server keeps every card, rep, email, approval, log line and settings group as its own row (`records`), with its own revision, and a change log (`changes`: who, when, which fields, before and after). `server/records.js` holds this.
+
+- Every whole-workspace save is also copied into the tables, so they always match. On first start they are filled from the current workspace.
+- `POST /api/records` `{ changes: [{ kind, id, baseRev, set | unset | data | del }] }` edits single records. Two people changing different cards, or different fields of one card, both go through; the same field is refused and the current record comes back. The result becomes the next workspace version, so browsers that still save the whole document stay in step.
+- `GET /api/records/changes?since=N` returns what changed after change number N. `GET /api/records/history?kind=deal&id=1` returns one record's edits.
+- The browser does not use these yet; that is the next step. Back up `meridian.db` as before: it now holds both the versions and the tables.

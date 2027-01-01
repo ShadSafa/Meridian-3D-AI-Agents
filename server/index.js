@@ -11,7 +11,7 @@ import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
 import { readEdits, saveEdit } from './pipelines.js'
 import { MAX_TEMPLATE, integrationStatus, listTemplates, readTemplate, removeTemplate, saveTemplate, seedStarters, validTemplate } from './templates.js'
-import { claimLease, getRevision, getWorkspace, listRevisions, markRestorePoint, onWorkspaceChange, putWorkspace, restoreRevision, storageKind } from './store.js'
+import { applyRecordChanges, claimLease, getRevision, getWorkspace, listRevisions, markRestorePoint, onWorkspaceChange, putWorkspace, records, restoreRevision, storageKind } from './store.js'
 import { budgetStatus, callLog, flush as flushUsage, priceTable, setBudget, summary as usageSummary } from './usage.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
@@ -246,6 +246,18 @@ async function api(req, res, url) {
       const body = await readJson(req, 8_000_000)
       const out = putWorkspace(body.data, body.rev, user?.name ?? 'someone', String(body.clientId ?? '').slice(0, 40))
       return out.ok ? send(res, 200, { rev: out.workspace.rev }) : send(res, 409, { error: 'Someone else saved first.', workspace: out.workspace })
+    }
+  }
+  // ---- single records: changes since a point, edits, and one record's history ----
+  if (url.pathname.startsWith('/api/records')) {
+    if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
+    if (!records) return send(res, 400, { error: 'Record tables need SQLite.' })
+    if (req.method === 'GET' && url.pathname === '/api/records/changes') return send(res, 200, records.changesSince(url.searchParams.get('since') ?? 0))
+    if (req.method === 'GET' && url.pathname === '/api/records/history') return send(res, 200, { history: records.history(String(url.searchParams.get('kind')), String(url.searchParams.get('id')), 50) })
+    if (req.method === 'POST' && url.pathname === '/api/records') {
+      if (req.headers['x-mhq'] !== '1') return send(res, 403, { error: 'Missing request header.' })
+      const body = await readJson(req, 8_000_000)
+      return send(res, 200, applyRecordChanges(body.changes, user?.name ?? 'someone', String(body.clientId ?? '').slice(0, 40)))
     }
   }
   // ---- version history of the workspace (admins; or anyone on a single-user install) ----

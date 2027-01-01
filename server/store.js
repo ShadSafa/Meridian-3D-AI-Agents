@@ -43,6 +43,8 @@ try {
   console.warn(`SQLite is not available (${err.message}); the workspace is stored in workspace.json without history.`)
 }
 export const storageKind = () => (db ? 'sqlite' : 'file')
+import { createRecords } from './records.js'
+export const records = db ? createRecords(db) : null
 
 const pack = (data) => zlib.gzipSync(JSON.stringify(data))
 const unpack = (blob) => JSON.parse(zlib.gunzipSync(blob).toString('utf8'))
@@ -74,6 +76,8 @@ if (db) {
     workspace = loadLatest()
   }
 } else workspace = readJson('workspace.json')
+// First start with record tables: fill them from the current workspace.
+if (records && workspace && records.isEmpty()) records.syncFromWorkspace(workspace.data, 'import')
 const listeners = new Set()
 
 export const getWorkspace = () => workspace
@@ -91,6 +95,7 @@ function commit(data, current, by, client, note = null) {
   workspace = { rev: current + 1, updatedAt: Date.now(), updatedBy: by, data }
   if (db) {
     insertRev({ rev: workspace.rev, at: workspace.updatedAt, by, client, note, data })
+    records?.syncFromWorkspace(data, by, client)
     prune()
   } else writeJson('workspace.json', workspace)
   for (const fn of listeners) fn({ rev: workspace.rev, by, client })
@@ -104,6 +109,18 @@ export function putWorkspace(data, baseRev, by, client = '') {
   const current = workspace?.rev ?? 0
   if (Number(baseRev) !== current) return { ok: false, workspace }
   return { ok: true, workspace: commit(clean(data), current, by, client) }
+}
+
+// Edits to single records (see records.js). The whole workspace is rebuilt from the tables and saved as the next
+// version, so browsers that still save the whole document stay in step.
+export function applyRecordChanges(ops, by, client = '', allow) {
+  if (!records) throw Object.assign(new Error('Record tables need SQLite.'), { status: 400 })
+  const out = records.applyChanges(ops, { by, client, allow })
+  if (out.results.some((r) => r.ok)) {
+    const data = clean(records.snapshot())
+    if (JSON.stringify(data) !== JSON.stringify(workspace?.data)) commit(data, workspace?.rev ?? 0, by, client)
+  }
+  return { ...out, rev: workspace?.rev ?? 0 }
 }
 
 // ---- history ----

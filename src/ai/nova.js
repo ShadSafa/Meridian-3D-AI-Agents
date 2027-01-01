@@ -2,7 +2,7 @@ import { isOnCall } from '../calls'
 import { CURRENT_MONTH } from '../data/team'
 import { fmtMetric, fmtMoney, pctOf, pipelineStats, ranked, teamTotals } from '../lib/stats'
 import { walking } from '../scene/nav'
-import { findMember, getState, pushActivity, setNova, setState, updateMember } from '../store'
+import { findMember, getState, setNova, setState, updateMember } from '../store'
 import { PACK, fill, packVars } from '../pack'
 import { agentExtra, kpiBrief } from '../agentCfg'
 import { agentStyle, dealJob } from './skills'
@@ -177,7 +177,6 @@ export async function coach(memberId, { auto = false } = {}) {
   updateMember(memberId, { guidedUntil: at + 45000, lastTip: tip, coachLog })
   // The tip is also kept on the card it is about, so it shows there and the rep's AI sees it on its next turn.
   if (focus[0]) setState((s) => ({ deals: s.deals.map((d) => (d.id === focus[0].dealId ? { ...d, coachTip: { text: focus[0].text, tip, at } } : d)) }))
-  pushActivity({ type: 'coach', memberId, color: member.color, text: `${PACK.coach.name} coached ${member.name}`, detail: tip })
   await sleep(readTime(tip) + 1500)
   if (mine !== session) return
   setNova({ mode: 'patrol', targetId: null, bubble: null })

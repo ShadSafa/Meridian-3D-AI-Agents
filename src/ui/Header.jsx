@@ -63,8 +63,11 @@ function SearchPopover({ onClose }) {
   )
 }
 
+// Compass's coaching visits are not news: his tips are in the Remarks window, so the bell leaves them out.
+const newsOnly = (list) => list.filter((a) => a.type !== 'coach')
+
 function NotificationsPopover() {
-  const activity = useStore((s) => s.activity)
+  const activity = newsOnly(useStore((s) => s.activity))
   const now = useNow(5000)
   return (
     <div className="popover notif-pop">
@@ -99,7 +102,7 @@ export default function Header() {
   const allApprovals = useStore((s) => s.approvals)
   const approvals = allApprovals.filter((a) => scope.has(a.repId)).length
   const settings = useStore((s) => s.settings)
-  const activity = useStore((s) => s.activity)
+  const activity = newsOnly(useStore((s) => s.activity))
   const [open, setOpen] = useState(null)
   const [seen, setSeen] = useState(0)
   const ref = useRef()

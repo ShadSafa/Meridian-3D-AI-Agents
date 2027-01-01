@@ -2,6 +2,12 @@
 // client's document theme, and the only words that come from the order are the tagline and who it is for.
 
 export const isSignatureJob = (text) => /\be-?mail\s+signatures?\b|\bsignature\s+(template|block)\b/i.test(String(text))
+// A document that is an email signature (made by the layout, or an older text version of one).
+export const isSignatureSpec = (spec) => Boolean(spec?.sections?.some((x) => x.signatures)) || isSignatureJob(spec?.title ?? '')
+
+// A tagline asked for in a remark ("the tagline should be ..."), with nothing guessed from other quotes.
+export const taglineInRemarks = (remarks) => remarks.map((r) => String(r).match(/tag\s?line[^"“'‘]*["“'‘]([^"”'’]+)["”'’]/i)?.[1]?.trim().replace(/!/g, '')).find(Boolean)
+
 export const wantsEveryone = (text) => /\b(all|every|each)\b[^.]{0,30}\b(staff|team|employees?|members?|reps?|people|colleagues)\b|\beveryone\b/i.test(String(text))
 
 // The tagline the order gives in quotes, else the middle part of the theme's footer ("NAME · Tagline · website").
@@ -34,8 +40,8 @@ export function signatureOf({ person, theme, tagline, offices }) {
 export const linesOf = (s) => [s.name, s.title, s.company, ...s.offices, ...s.lines.map(([k, v]) => `${k}: ${v}`), s.tagline].filter(Boolean)
 
 // The document: the template first, then one ready signature per person when the order is for everyone.
-export function signatureSpec({ task, title, by, theme, members = [] }) {
-  const tagline = taglineFor(task, theme.footer)
+export function signatureSpec({ task, title, by, theme, members = [], tagline: given }) {
+  const tagline = given ?? taglineFor(task, theme.footer)
   const make = (person) => signatureOf({ person, theme, tagline })
   const tpl = make(null)
   const sections = [{ heading: 'Signature template', signatures: [tpl], paragraphs: linesOf(tpl) }]

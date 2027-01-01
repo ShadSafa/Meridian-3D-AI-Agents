@@ -26,3 +26,11 @@ test('the document has the template, one per active person, and the how-to', () 
   assert.ok(linesOf(spec.sections[0].signatures[0]).includes('W: www.standards-hrc.com'))
   assert.equal(signatureSpec({ task: 'an email signature', title: 'S', theme, members }).sections.length, 2)
 })
+
+test('an older text version counts as a signature document, and a remark can change the tagline', async () => {
+  const { isSignatureSpec, taglineInRemarks } = await import('../src/lib/signature.js')
+  assert.ok(isSignatureSpec({ title: 'Unified email signature template for all the staff', sections: [{ heading: 'x', paragraphs: ['[Full name]'] }] }))
+  assert.ok(!isSignatureSpec({ title: 'Proposal', sections: [] }))
+  assert.equal(taglineInRemarks(['Use the logo', 'The tagline should be "Learn. Lead."']), 'Learn. Lead.')
+  assert.equal(taglineInRemarks(['Use "Garet" for the body']), undefined)
+})

@@ -10,6 +10,8 @@ import { PACK } from '../pack'
 import { briefSpec } from '../projects'
 import { courseFor, courseSection } from '../library'
 import { toMarkdown } from './markdown'
+import { isSignatureSpec, signatureSpec, taglineInRemarks } from '../lib/signature'
+import { docTheme } from './theme'
 import { periodOf, periodText, proposeDates } from './calendarDates'
 import { getState, toast } from '../store'
 
@@ -386,6 +388,14 @@ function putSection(spec, section, same) {
 // (the course outline, trainers, timeline) is applied directly; the rest goes to the AI when it
 // is online, and stays open when it is not.
 export async function reviseSpec(spec, remarks, owner, deal) {
+  // An email signature is laid out from the company theme, so a revision rebuilds it that way (an older plain-text version
+  // becomes the designed one) instead of asking the AI to rewrite text.
+  if (isSignatureSpec(spec)) {
+    const everyone = spec.sections.some((x) => /^one for each person$/i.test(x.heading))
+    const old = spec.sections.find((x) => x.signatures)?.signatures?.[0]?.tagline
+    const next = signatureSpec({ task: `${spec.title}${everyone ? ' for all staff' : ''}`, title: spec.title, by: owner?.name ?? spec.meta?.find(([k]) => /prepared by/i.test(k))?.[1], theme: docTheme(), members: getState().members, tagline: taglineInRemarks(remarks) ?? old })
+    return { spec: { ...next, client: spec.client || next.client }, handled: remarks.map((_, i) => i) }
+  }
   const wantsOutline = (r) => /outline|syllabus|curriculum|agenda|objectives?|course (content|catalog)|catalog(ue)?/i.test(r)
   const wantsTrainers = (r) => /trainers?|bios?\b|biograph|presenters?|facilitators?|speakers?/i.test(r)
   const wantsTimeline = (r) => /timeline|milestones?|schedule|roadmap/i.test(r)

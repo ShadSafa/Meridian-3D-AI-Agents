@@ -23,52 +23,6 @@ function removeRep(id) {
   setState({ members: rest, deals: deals.map((d) => (d.ownerId === id ? { ...d, ownerId: rest[0].id } : d)), selectedId: null })
 }
 
-// The head agent's card, first in the list: who runs the floor, who reports straight to them, what waits for them.
-function HeadCard({ members }) {
-  const busy = useStore((s) => s.head.busy)
-  const waiting = useStore((s) => s.approvals.length)
-  const direct = members.filter((m) => !m.reportsTo || !members.some((x) => x.id === m.reportsTo)).length
-  return (
-    <Card className="rep head-card">
-      <div className="rep-head">
-        <Avatar name={PACK.head.name} color={PACK.head.look?.color ?? '#202A44'} size={48} />
-        <div className="grow">
-          <b>{PACK.head.name}</b>
-          <small>{PACK.head.role}</small>
-          <small>Runs the floor</small>
-        </div>
-      </div>
-      <div className="rep-meta">
-        <span className={`status-chip tone-${busy ? 'ai' : 'green'}`}>{busy ? 'Working' : 'Ready'}</span>
-        <span className="rank-badge">Head</span>
-      </div>
-      <dl className="rep-stats">
-        <div>
-          <dt>Team</dt>
-          <dd>{members.length}</dd>
-        </div>
-        <div>
-          <dt>Direct reports</dt>
-          <dd>{direct}</dd>
-        </div>
-        <div>
-          <dt>Waiting</dt>
-          <dd>{waiting}</dd>
-        </div>
-      </dl>
-      <div className="rep-actions">
-        <button className="btn dark" onClick={() => setState({ novaOpen: true })}>
-          <Icon name="sparkle" size={14} />
-          Give an order
-        </button>
-        <button className="icon-btn soft" title="Configure" aria-label={`Configure ${PACK.head.name}`} onClick={() => openConfig({ kind: 'head' })}>
-          <Icon name="settings" size={15} />
-        </button>
-      </div>
-    </Card>
-  )
-}
-
 export default function Team() {
   const members = useStore((s) => s.members)
   const deals = useStore((s) => s.deals)
@@ -138,7 +92,6 @@ export default function Team() {
       )}
 
       <div className="team-grid">
-        <HeadCard members={members} />
         {list.map((m, i) => {
           const rk = rankKpi ? kpiOf(m, rankBy) : null
           const pct = pctOf(m.sales, m.target)

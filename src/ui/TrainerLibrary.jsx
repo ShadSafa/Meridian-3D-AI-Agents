@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { getState, setState, useStore } from '../store'
+import { PACK } from '../pack'
+import { trainersInOrder } from '../lib/trainerOrder'
 import EditModal from './EditModal'
 import Icon from './Icon'
 
@@ -28,7 +30,7 @@ function shrink(file, size = 240) {
   })
 }
 
-const EMPTY = { name: '', role: '', credentials: '', context: '', bio: '', expertise: [], photo: '' }
+const EMPTY = { name: '', role: '', credentials: '', context: '', bio: '', expertise: [], photo: '', pinned: false }
 const tagsOf = (v) => (Array.isArray(v) ? v : String(v ?? '').split(','))
 const cleanTags = (v) => [...new Set(tagsOf(v).map((x) => x.trim()).filter(Boolean))]
 
@@ -75,6 +77,10 @@ function TrainerForm({ initial, onDone }) {
           <span>Short bio</span>
           <textarea rows={4} value={f.bio ?? ''} onChange={set('bio')} placeholder="Experience, sectors, certifications. The coach and the head agent use this to pick trainers for a topic." />
         </label>
+        <label className="span-2 pe-gate">
+          <input type="checkbox" checked={Boolean(f.pinned)} onChange={(e) => setF((x) => ({ ...x, pinned: e.target.checked }))} />
+          Show first in the trainers list
+        </label>
         <label className="span-2 trainer-photo">
           <span>Photo (optional)</span>
           <span className="tl-photo">
@@ -120,7 +126,7 @@ export default function TrainerLibrary() {
         </EditModal>
       )}
       <div className="tl-grid">
-        {list.map((t) => (
+        {trainersInOrder(list, [PACK.head.name, ...(PACK.head.aka ?? [])]).map((t) => (
           <div key={t.id} className="tl-card">
             <span className="tl-avatar">{t.photo ? <img src={t.photo} alt="" /> : t.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
             <b>{t.name}</b>

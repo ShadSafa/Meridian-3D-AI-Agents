@@ -4,7 +4,7 @@ import Icon from './Icon'
 
 export function Avatar({ name, color, size = 32 }) {
   return (
-    <span className="avatar" style={{ '--c': color, width: size, height: size, fontSize: size * 0.4 }}>
+    <span className="avatar" title={name && name !== '?' ? name : undefined} style={{ '--c': color, width: size, height: size, fontSize: size * 0.4 }}>
       {initials(name)}
     </span>
   )

@@ -779,8 +779,8 @@ function WidgetPanel() {
   const panel = (
     <div key={open} className={`floating-panel${meta.wide ? ' wide' : ''}${expanded ? ' expanded' : ''}`}>
       <div className="panel-bar">
-        <button className="btn light sm" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-          {expanded ? 'Collapse' : 'Expand'}
+        <button className="icon-btn sm expand-arrow" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label={expanded ? 'Collapse' : 'Expand'} title={expanded ? 'Collapse' : 'Expand'}>
+          <Icon name={expanded ? 'arrow' : 'arrowLeft'} size={14} stroke={2.6} />
         </button>
         <button className="icon-btn sm" onClick={() => setState({ panel: null })} aria-label="Close panel">
           <Icon name="x" size={14} />

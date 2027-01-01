@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { playSfx } from '../audio/sfx'
 import { positions } from './nav'
 
 // Straight on and centred: the whole office, facing forward, every time the page opens.
@@ -70,6 +71,7 @@ export const cameraApi = {
   focusWall(which = 'calendar') {
     if (!controls) return
     const w = WALLS[which]
+    playSfx('whoosh')
     if (!saved) saved = view()
     onWall = which
     const cam = controls.camera
@@ -97,6 +99,7 @@ export const cameraApi = {
   unfocus() {
     if (!controls) return
     const view = saved ?? homeView()
+    if (onWall) playSfx('whooshBack')
     saved = null
     onWall = false
     controls.setLookAt(...view, true)

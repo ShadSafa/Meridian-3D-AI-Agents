@@ -1,4 +1,5 @@
 import { FLOOR_SEATS } from '../config'
+import { playSfx } from '../audio/sfx'
 import { moveDeal } from '../crm'
 import { ALL_OPEN, PIPELINES, companyOf, pipelineOf, isLostStage, pipelineOfStage, stageOf } from '../data/crm'
 import { focusOf } from '../agentCfg'
@@ -144,6 +145,7 @@ export async function runAgentTask(repId, dealId) {
 }
 
 export function approve(id, accept) {
+  playSfx(accept ? 'approved' : 'rejected')
   const item = getState().approvals.find((a) => a.id === id)
   if (!item) return
   const deal = getState().deals.find((d) => d.id === item.dealId)

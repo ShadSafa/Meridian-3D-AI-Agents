@@ -18,6 +18,8 @@ import { session } from '../../session'
 import { Choice, Swatches } from '../controls'
 import { CHARACTERS, DECOR, DEFAULT_OFFICE, FLOORS, LIGHTS, SEASONS, WALLS, officeOf } from '../../officeLook'
 import Icon from '../Icon'
+import { playSfx, setSound } from '../../audio/sfx'
+import { useSound } from '../../audio/useSound'
 
 const ACCENTS = ['#F26B3A', '#2F6FEB', '#1FA971', '#7B61FF', '#E5484D', '#0EA5E9', '#2A2A2E']
 const CURRENCIES = [
@@ -29,6 +31,52 @@ const CURRENCIES = [
   ['AED', 'en-AE'],
   ['SAR', 'en-SA'],
 ]
+
+// Office sounds: off until someone turns them on. This choice is kept in this browser only.
+function SoundCard() {
+  const sound = useSound()
+  const box = (key, label) => (
+    <label className="pe-gate">
+      <input type="checkbox" checked={Boolean(sound[key])} disabled={key !== 'on' && !sound.on} onChange={(e) => setSound({ [key]: e.target.checked })} />
+      {label}
+    </label>
+  )
+  return (
+    <Card>
+      <div className="card-head">
+        <div>
+          <h3>Sounds</h3>
+          <p>Short chimes when something needs you, a sale is won or a document is filed. Off by default; saved in this browser</p>
+        </div>
+      </div>
+      <div className="form-grid">
+        <div className="field">
+          <span>Office sounds</span>
+          <div className="choice-checks">
+            {box('on', 'On')}
+            {box('alerts', 'Alerts (approvals, wins, documents, chat)')}
+            {box('ui', 'Screen (zoom and clicks)')}
+            {box('ambience', 'Room tone and keyboards')}
+          </div>
+        </div>
+        <div className="field">
+          <span>Volume</span>
+          <input type="range" min="0.1" max="1" step="0.05" value={sound.volume} onChange={(e) => setSound({ volume: Number(e.target.value) })} />
+        </div>
+        <div className="field">
+          <span>Try them</span>
+          <div className="choice-checks">
+            {[['approval', 'Approval waiting'], ['win', 'Sale won'], ['approved', 'Approved'], ['rejected', 'Sent back'], ['file', 'Document filed'], ['whoosh', 'Zoom']].map(([k, l]) => (
+              <button key={k} className="btn ghost" disabled={!sound.on} onClick={() => playSfx(k)}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Card>
+  )
+}
 
 // How the 3D office looks: floor, walls, decor, a seasonal dressing and the lighting mood.
 function OfficeLookCard() {
@@ -148,6 +196,7 @@ export default function Settings() {
           </div>
         </Card>
           <OfficeLookCard />
+          <SoundCard />
           <IntegrationsCard />
           <TemplatesCard />
           <HubspotCard />

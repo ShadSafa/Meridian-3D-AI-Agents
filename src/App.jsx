@@ -18,6 +18,7 @@ import Header from './ui/Header'
 import NovaDrawer from './ui/NovaDrawer'
 import Sidebar from './ui/Sidebar'
 import { TABS } from './ui/tabs'
+import SoundEvents from './ui/SoundEvents'
 import Toasts from './ui/Toasts'
 import Contacts from './ui/views/Contacts'
 import Overview from './ui/views/Overview'
@@ -115,6 +116,7 @@ export default function App() {
       <CoachRemarks />
       <DayScreen />
       <Toasts />
+      <SoundEvents />
     </div>
   )
 }

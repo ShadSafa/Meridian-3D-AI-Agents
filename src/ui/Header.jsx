@@ -3,6 +3,8 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { COMPANIES } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
 import { useClickOutside } from '../lib/useClickOutside'
+import { playSfx, setSound } from '../audio/sfx'
+import { useSound } from '../audio/useSound'
 import { useNow } from '../lib/useNow'
 import { selectMember, setState, setTab, togglePanel, useStore } from '../store'
 import { Avatar } from './bits'
@@ -89,6 +91,7 @@ function NotificationsPopover() {
 }
 
 export default function Header() {
+  const sound = useSound()
   const tab = useStore((s) => s.tab)
   const panel = useStore((s) => s.panel)
   const approvals = useStore((s) => s.approvals.length)
@@ -143,6 +146,9 @@ export default function Header() {
 
       <div className="header-right" ref={ref}>
         <div className="icon-group">
+          <button className={sound.on ? 'on' : ''} onClick={() => { setSound({ on: !sound.on }); if (!sound.on) setTimeout(() => playSfx('pop'), 60) }} aria-label={sound.on ? 'Turn office sounds off' : 'Turn office sounds on'} title={sound.on ? 'Sounds on' : 'Sounds off'}>
+            <Icon name={sound.on ? 'volume' : 'volumeOff'} />
+          </button>
           <button className={open === 'search' ? 'on' : ''} onClick={() => toggle('search')} aria-label="Search">
             <Icon name="search" />
           </button>

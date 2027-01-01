@@ -17,8 +17,10 @@ export const RECIPES = {
   // Compass flies to a rep.
   blip: { channel: 'alerts', steps: [{ noise: true, from: 600, to: 2200, t: 0, d: 0.25, g: 0.18 }, { f: [900, 1250], t: 0.18, d: 0.1, g: 0.35, type: 'triangle' }] },
   // The camera zooms in on the wall, and back out.
-  whoosh: { channel: 'ui', steps: [{ noise: true, from: 300, to: 2200, t: 0, d: 0.5, g: 0.4 }] },
-  whooshBack: { channel: 'ui', steps: [{ noise: true, from: 2200, to: 300, t: 0, d: 0.5, g: 0.4 }] },
+  // The camera zooms in on the wall: air that swells and rushes past, rising in pitch, then fades. `peak` is where the swell tops out.
+  whoosh: { channel: 'ui', steps: [{ noise: true, from: 200, to: 3200, t: 0, d: 0.75, g: 0.6, peak: 0.6, q: 2.2 }, { f: [70, 200], t: 0, d: 0.7, g: 0.22, peak: 0.6 }] },
+  // Zooming back out: the same rush, falling in pitch, swelling early.
+  whooshBack: { channel: 'ui', steps: [{ noise: true, from: 3200, to: 200, t: 0, d: 0.75, g: 0.6, peak: 0.4, q: 2.2 }, { f: [200, 70], t: 0, d: 0.7, g: 0.22, peak: 0.4 }] },
   // A button.
   click: { channel: 'ui', steps: [{ f: 1800, t: 0, d: 0.025, g: 0.12, type: 'square' }] },
   // One key of the keyboard hum.

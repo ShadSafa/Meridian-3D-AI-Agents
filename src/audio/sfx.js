@@ -79,7 +79,9 @@ function play(name, at = 0) {
     const start = t0 + s.t
     const g = ctx.createGain()
     g.gain.setValueAtTime(0.0001, start)
-    g.gain.exponentialRampToValueAtTime(s.g, start + 0.008)
+    // A swell (a whoosh) builds up to its peak and then falls away; a chime or click hits at once and decays.
+    const rise = s.peak ? s.d * s.peak : 0.008
+    g.gain.exponentialRampToValueAtTime(s.g, start + rise)
     g.gain.exponentialRampToValueAtTime(0.0001, start + s.d)
     g.connect(master)
     let src
@@ -88,7 +90,7 @@ function play(name, at = 0) {
       src.buffer = noise()
       const f = ctx.createBiquadFilter()
       f.type = 'bandpass'
-      f.Q.value = 1.2
+      f.Q.value = s.q ?? 1.2
       f.frequency.setValueAtTime(s.from, start)
       f.frequency.exponentialRampToValueAtTime(s.to, start + s.d)
       src.connect(f)

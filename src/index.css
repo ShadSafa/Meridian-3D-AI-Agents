@@ -5756,3 +5756,13 @@ button.team-who { cursor: pointer; }
 .org-tree > li > .org-block { margin-inline: auto; }
 .org-group > .org-block { margin-top: 0; }
 .org-group > .org-block::before { display: none; }
+
+/* Data history (Settings) */
+.history-save { display: flex; gap: 10px; margin: 6px 0 12px; }
+.history-save input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.history-list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+.history-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.history-list li.current { background: rgba(46, 139, 87, 0.06); }
+.history-list b, .history-list small { display: block; }
+.history-list small { font-size: 12px; color: var(--muted); }
+.history-list .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(46, 139, 87, 0.15); color: #2e8b57; }

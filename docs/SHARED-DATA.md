@@ -4,7 +4,7 @@ With the Meridian server running (`npm start`, Docker, or `npm run server` next 
 
 ## How it works
 
-- Data lives in `DATA_DIR` (`./data`, or the `/data` volume in Docker): `workspace.json`, `users.json`, `secret.json` and the saved AI settings. Back this folder up.
+- Data lives in `DATA_DIR` (`./data`, or the `/data` volume in Docker): `meridian.db` (the shared workspace, with its history), `users.json`, `secret.json` and the saved AI settings. Back this folder up (while the server runs, copy `meridian.db` together with `meridian.db-wal` if it is there, or stop the container first).
 - A browser sends its changes a moment after they happen. Other browsers get them over a live connection, so a change shows up in about a second.
 - If two people save at the same moment the server keeps the first save, and the other browser switches to the server's version with a short notice.
 - A brand-new server starts from the first browser that opens it (the demo data, or what was already stored in that browser).
@@ -31,7 +31,7 @@ Put the server behind HTTPS (Caddy, Nginx or Traefik on the VPS) before real use
 ## Not in this version
 
 - Read-only (viewer) role.
-- SQLite or Postgres. The file store handles one client's team; replace `server/store.js` for more.
+- Postgres, or separate tables per record (cards, reps). The workspace is still saved as one document per version; changes are not merged record by record.
 - Merging simultaneous edits to the same record (the first save wins).
 
 ## Managers and who reports to whom
@@ -45,3 +45,13 @@ What a manager sees is limited to their team: the Pipeline board and its counts,
 **Approvals and the AI workforce list are shared.** They used to live only in the browser that runs the agents, so a second person saw an empty list. They are now saved with the workspace (last 50 approvals, last 40 log entries), so everyone who signs in sees the same list.
 
 **Organisation chart.** The bottom of Settings shows the company chart in full width: the owner at the top, then every rep with their position under whoever they report to. Reps with nobody under them are grouped together; click a person to open their Config. Reps without a "Reports to" sit directly under the owner.
+
+## Database and version history
+
+The shared workspace (team, cards, emails, settings, approvals, AI log) is stored in **SQLite** (`DATA_DIR/meridian.db`, Node's built-in `node:sqlite`, no extra package). Every save is kept as a compressed version (a typical workspace is about 10 KB compressed, so history is cheap). The first start after updating takes over an existing `workspace.json` and keeps it as `workspace.json.migrated`.
+
+Thinning: every version of the last 30 minutes and the newest 20 are kept, then the last version of each hour for 2 days and of each day for 90 days. A version with a name (restore point, import, restore) is kept for ever.
+
+Settings > **Data history** (admins, or anyone on a single-user install) lists the versions with who saved them, when, and how many cards and reps they held. You can **Save a restore point** (name a moment before a risky change), **Download** any version as JSON, or **Restore** one: it becomes the newest version for everyone, and the version you left stays in the list, so a restore can be undone. Other people's browsers switch to it within a second or two.
+
+Users, pipeline edits, AI settings, usage and generated documents are still files in the same folder; they are not part of this history. If the server's Node has no SQLite, the old single `workspace.json` is used, without history.

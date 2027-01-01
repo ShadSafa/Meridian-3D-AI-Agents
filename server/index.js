@@ -11,7 +11,7 @@ import { chat, clearSaved, publicStatus, resolveConfig, saveConfig } from './llm
 import { readBody, readFile, removeFile, saveFile, validId } from './files.js'
 import { readEdits, saveEdit } from './pipelines.js'
 import { MAX_TEMPLATE, integrationStatus, listTemplates, readTemplate, removeTemplate, saveTemplate, seedStarters, validTemplate } from './templates.js'
-import { claimLease, getWorkspace, onWorkspaceChange, putWorkspace } from './store.js'
+import { claimLease, getRevision, getWorkspace, listRevisions, markRestorePoint, onWorkspaceChange, putWorkspace, restoreRevision, storageKind } from './store.js'
 import { budgetStatus, callLog, flush as flushUsage, priceTable, setBudget, summary as usageSummary } from './usage.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
@@ -247,6 +247,25 @@ async function api(req, res, url) {
       const out = putWorkspace(body.data, body.rev, user?.name ?? 'someone', String(body.clientId ?? '').slice(0, 40))
       return out.ok ? send(res, 200, { rev: out.workspace.rev }) : send(res, 409, { error: 'Someone else saved first.', workspace: out.workspace })
     }
+  }
+  // ---- version history of the workspace (admins; or anyone on a single-user install) ----
+  if (url.pathname === '/api/workspace/revisions' || url.pathname.startsWith('/api/workspace/revisions/') || url.pathname === '/api/workspace/restore' || url.pathname === '/api/workspace/snapshot') {
+    if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
+    if (!budgetEditable(req)) return send(res, 403, { error: 'Only an admin can see or restore earlier versions.' })
+    if (req.method !== 'GET' && req.headers['x-mhq'] !== '1') return send(res, 403, { error: 'Missing request header.' })
+    if (req.method === 'GET' && url.pathname === '/api/workspace/revisions') return send(res, 200, { storage: storageKind(), current: getWorkspace()?.rev ?? 0, revisions: listRevisions() })
+    if (req.method === 'GET') {
+      const data = getRevision(url.pathname.split('/')[4])
+      if (!data) return send(res, 404, { error: 'That version is no longer kept.' })
+      const body = Buffer.from(JSON.stringify(data, null, 2))
+      res.writeHead(200, { 'content-type': 'application/json', 'content-length': body.length, 'content-disposition': `attachment; filename="workspace-v${Number(url.pathname.split('/')[4])}.json"`, 'cache-control': 'no-store' })
+      return res.end(body)
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workspace/restore') {
+      const out = restoreRevision((await readJson(req)).rev, user?.name ?? 'an admin')
+      return send(res, 200, { rev: out.rev })
+    }
+    if (req.method === 'POST' && url.pathname === '/api/workspace/snapshot') return send(res, 200, markRestorePoint((await readJson(req)).note, user?.name ?? 'an admin'))
   }
   if (req.method === 'GET' && url.pathname === '/api/events') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' })

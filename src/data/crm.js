@@ -35,6 +35,14 @@ export const termsOf = (p) => ({
   meddpicc: false,
   rates: false,
   email: true,
+  // The card's Details form: what the date, the contact and the two lists are called in this pipeline. A null title or
+  // contact: false hides that part (the data stays on the card).
+  closeLabel: 'Expected close',
+  contactLabel: 'Contact',
+  contact: true,
+  country: true,
+  trainersTitle: "Trainers (for the proposal's Trainer Bios slide)",
+  timelineTitle: "Timeline (for the proposal's Timeline & Milestones slide)",
   ...(p?.terms ?? {}),
 })
 export const termsOfStage = (stage) => termsOf(pipelineOfStage(stage))

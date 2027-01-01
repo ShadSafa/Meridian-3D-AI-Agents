@@ -117,7 +117,7 @@ function Progress({ deal, now, owner, ask }) {
       </ol>
       {lost && (
         <p className="dp-lost">
-          <i /> This {PACK.terms.item} was marked <b>{lab(lostId)}</b>
+          <i /> This {termsOf(line).item} was marked <b>{lab(lostId)}</b>
           {time[lostId] != null && ` ${span(time[lostId])} ago`}.{deal.closeReason && <> Reason: <b>{deal.closeReason}</b>{deal.closeNote ? ` (${deal.closeNote})` : ''}.</>}
         </p>
       )}
@@ -158,7 +158,7 @@ function AttendeeLine({ deal }) {
   )
 }
 
-function Overview({ deal, owner, now, emails, ask }) {
+function Overview({ deal, owner, now, emails, ask, goTab }) {
   const company = companyOf(deal.company)
   const contact = deal.contact || company.contact
   return (
@@ -180,11 +180,11 @@ function Overview({ deal, owner, now, emails, ask }) {
           <b>{span(now - deal.createdAt)}</b>
         </div>
         <div>
-          <small>Expected close</small>
+          <small>{termsOf(pipelineOfStage(deal.stage)).closeLabel}</small>
           <b>{deal.expectedClose ? new Date(`${deal.expectedClose}T12:00`).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '—'}</b>
         </div>
       </div>
-      {contact && (
+      {contact && termsOf(pipelineOfStage(deal.stage)).contact && (
         <p className="dp-contact">
           <Icon name="contacts" size={15} /> {contact}
           {(deal.email || emailOf(deal.company)) && <span> · {deal.email || emailOf(deal.company)}</span>}
@@ -204,6 +204,8 @@ function Overview({ deal, owner, now, emails, ask }) {
         </blockquote>
       )}
       <div className="dp-actions">
+        {termsOf(pipelineOfStage(deal.stage)).email && (
+          <>
         <button type="button" className="btn soft" onClick={() => openEmail(deal.id)}>
           <Icon name="mail" size={16} />
           {emails ? `Open the latest email (${emails} saved)` : 'Write email'}
@@ -213,6 +215,8 @@ function Overview({ deal, owner, now, emails, ask }) {
             Write another
           </button>
         )}
+          </>
+        )}
         {isOpen(deal.stage) && (
           <button type="button" className="btn soft" disabled={deal.headAdvice?.thinking} onClick={() => askHead(deal.id)}>
             <Icon name="sparkle" size={16} />
@@ -220,17 +224,34 @@ function Overview({ deal, owner, now, emails, ask }) {
           </button>
         )}
       </div>
-      {deal.headAdvice?.summary && <HeadGuidance deal={deal} />}
+      {deal.headAdvice?.summary && <HeadGuidance deal={deal} goTab={goTab} />}
     </div>
   )
 }
 
 // The head agent's guidance on this card: what he sees, what to do next, and values he suggests for empty fields (applied only when you press Use).
-function HeadGuidance({ deal }) {
+function HeadGuidance({ deal, goTab }) {
   const h = deal.headAdvice
   const ownerName = useStore((s) => s.members.find((m) => m.id === deal.ownerId)?.name)
   const now = useNow(30000)
   const stale = h.stage && h.stage !== deal.stage
+  // What the guidance says can be done from here in one click.
+  const line = pipelineOfStage(deal.stage)
+  const T = termsOf(line)
+  const open = isOpen(deal.stage)
+  const next = open ? (line.open[line.open.indexOf(deal.stage) + 1] ?? line.won) : null
+  const openDetails = (focus) => {
+    goTab('details')
+    if (focus) setTimeout(() => document.getElementById(focus)?.focus(), 80)
+  }
+  const valueLabel = isMainDeal(deal) ? metric().valueLabel : T.valueLabel
+  const actions = stale
+    ? []
+    : [
+        ...(open && valueLabel && !(Number(deal.value) > 0) ? [{ label: `Set the ${valueLabel.toLowerCase()}`, run: () => openDetails('dp-value') }] : []),
+        ...(h.you?.some((x) => /^fill in/i.test(x)) ? [{ label: 'Open Details', run: () => openDetails() }] : []),
+        ...(next && h.tone !== 'wait' ? [{ label: next === line.won ? `Mark ${lab(next).toLowerCase()}` : `Advance to ${lab(next)}`, primary: true, run: () => requestMove(deal.id, next, { force: true }) }] : []),
+      ]
   return (
     <section className={`dp-head${stale ? ' stale' : ''}`} aria-label={`${PACK.head.name}'s guidance`}>
       <small>
@@ -257,6 +278,15 @@ function HeadGuidance({ deal }) {
             <div className="dp-do">
               <b>{ownerName ?? 'Owner'}</b>
               <span>{h.rep}</span>
+            </div>
+          )}
+          {actions.length > 0 && (
+            <div className="dp-do-actions">
+              {actions.map((a) => (
+                <button key={a.label} type="button" className={`btn sm ${a.primary ? 'dark' : 'light'}`} onClick={a.run}>
+                  {a.label}
+                </button>
+              ))}
             </div>
           )}
           {(h.detail || h.summary) && (
@@ -308,6 +338,7 @@ function HeadGuidance({ deal }) {
 
 function Details({ deal, members, owner, ask }) {
   const company = companyOf(deal.company)
+  const T = termsOf(pipelineOfStage(deal.stage))
   const initial = useMemo(
     () => ({ title: deal.title, courseId: deal.courseId ?? '', company: deal.company, value: String(deal.value), ownerId: deal.ownerId, contact: deal.contact ?? '', trainers: deal.trainers ?? [], milestones: deal.milestones ?? [], email: deal.email ?? '', phone: deal.phone ?? '', country: deal.country ?? '', pillar: deal.pillar ?? '', seatType: deal.seatType ?? '', expectedClose: deal.expectedClose ?? '', meddpicc: deal.meddpicc ?? {}, rates: deal.rates ?? {}, partner: deal.partner ?? '', commissionRate: deal.commissionRate ?? '' }),
     [deal],
@@ -344,7 +375,7 @@ function Details({ deal, members, owner, ask }) {
         {(isMainDeal(deal) || termsOf(pipelineOfStage(deal.stage)).valueLabel) && (
           <label>
             <span>{isMainDeal(deal) ? metric().valueLabel : termsOf(pipelineOfStage(deal.stage)).valueLabel}</span>
-            <input type="number" min="0" step="any" value={form.value} onChange={set('value')} />
+            <input id="dp-value" type="number" min="0" step="any" value={form.value} onChange={set('value')} />
           </label>
         )}
         <label>
@@ -437,7 +468,7 @@ function Details({ deal, members, owner, ask }) {
             </select>
           </label>
         )}
-        {PACK.countries && (
+        {PACK.countries && termsOf(pipelineOfStage(deal.stage)).country && (
           <label>
             <span>Country</span>
             <select value={form.country} onChange={set('country')}>
@@ -449,23 +480,28 @@ function Details({ deal, members, owner, ask }) {
           </label>
         )}
         <label>
-          <span>Expected close</span>
+          <span>{T.closeLabel}</span>
           <input type="date" value={form.expectedClose} onChange={set('expectedClose')} />
         </label>
-        <label>
-          <span>Contact</span>
-          <input value={form.contact} onChange={set('contact')} placeholder={company.contact || 'Contact name'} />
-        </label>
-        <label>
-          <span>Email</span>
-          <input type="email" value={form.email} onChange={set('email')} placeholder={emailOf(form.company) || 'name@company.com'} />
-        </label>
-        <label>
-          <span>Phone</span>
-          <input value={form.phone} onChange={set('phone')} placeholder={company.phone || '+1 555 0100'} />
-        </label>
+        {T.contact && (
+          <>
+            <label>
+              <span>{T.contactLabel}</span>
+              <input value={form.contact} onChange={set('contact')} placeholder={company.contact || 'Name'} />
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" value={form.email} onChange={set('email')} placeholder={emailOf(form.company) || 'name@company.com'} />
+            </label>
+            <label>
+              <span>Phone</span>
+              <input value={form.phone} onChange={set('phone')} placeholder={company.phone || '+1 555 0100'} />
+            </label>
+          </>
+        )}
+        {T.trainersTitle && (
         <ListEditor
-          title="Trainers (for the proposal's Trainer Bios slide)"
+          title={T.trainersTitle}
           fields={[{ key: 'name', label: 'Name' }, { key: 'role', label: 'Role' }, { key: 'credentials', label: 'Credentials', wide: true }, { key: 'responsibilities', label: 'Responsibilities', wide: true }, { key: 'context', label: 'Industry context', wide: true }]}
           value={form.trainers}
           onChange={(trainers) => setForm((f) => ({ ...f, trainers }))}
@@ -500,14 +536,17 @@ function Details({ deal, members, owner, ask }) {
             )
           }
         />
+        )}
+        {T.timelineTitle && (
         <ListEditor
-          title="Timeline (for the proposal's Timeline & Milestones slide)"
+          title={T.timelineTitle}
           fields={[{ key: 'label', label: 'Milestone, e.g. Discovery' }, { key: 'date', label: 'Date, e.g. May 20' }, { key: 'who', label: 'With, e.g. CMO + HR' }]}
           value={form.milestones}
           onChange={(milestones) => setForm((f) => ({ ...f, milestones }))}
           addLabel="Add a milestone"
           max={10}
         />
+        )}
       </div>
       <div className="dp-foot">
         <button
@@ -519,8 +558,8 @@ function Details({ deal, members, owner, ask }) {
               const names = kids.map((k) => k.id).join(', ')
               ask({
                 title: `Delete ${deal.company}?`,
-                body: `${isSalesWon(deal.stage) ? `${creditNote(deal, owner, 'Deleting it')} ` : ''}${kids.length ? `The ${kids.length} card${kids.length === 1 ? '' : 's'} it opened (${names}) ${kids.length === 1 ? 'goes' : 'go'} with it. ` : ''}The ${PACK.terms.item}, its emails and its notes are removed and this can't be undone.`,
-                confirm: kids.length ? `Delete with ${kids.length} linked` : `Delete ${PACK.terms.item}`,
+                body: `${isSalesWon(deal.stage) ? `${creditNote(deal, owner, 'Deleting it')} ` : ''}${kids.length ? `The ${kids.length} card${kids.length === 1 ? '' : 's'} it opened (${names}) ${kids.length === 1 ? 'goes' : 'go'} with it. ` : ''}The ${T.item}, its emails and its notes are removed and this can't be undone.`,
+                confirm: kids.length ? `Delete with ${kids.length} linked` : `Delete ${T.item}`,
                 danger: true,
                 run: () => deleteDeal(deal.id, 'You', { withLinked: true }),
               })
@@ -529,7 +568,7 @@ function Details({ deal, members, owner, ask }) {
           }}
           onBlur={() => setConfirm(false)}
         >
-          {confirm && !isSalesWon(deal.stage) && !linkedCards(deal.id).length ? 'Click again to delete' : `Delete ${PACK.terms.item}`}
+          {confirm && !isSalesWon(deal.stage) && !linkedCards(deal.id).length ? 'Click again to delete' : `Delete ${T.item}`}
         </button>
         <span className="grow" />
         <button type="button" className="btn light" disabled={!dirty} onClick={() => setForm(initial)}>
@@ -585,7 +624,7 @@ function Emails({ deal, emails, now }) {
         </button>
       </div>
       {emails.length === 0 ? (
-        <p className="dp-empty">No emails drafted for this {PACK.terms.item} yet.</p>
+        <p className="dp-empty">No emails drafted for this {termsOf(pipelineOfStage(deal.stage)).item} yet.</p>
       ) : (
         <ul className="dp-emails">
           {emails.map((e) => (
@@ -625,7 +664,7 @@ function Notes({ deal, now }) {
         </button>
       </div>
       {notes.length === 0 ? (
-        <p className="dp-empty">No notes yet. Notes stay with this {PACK.terms.item}.</p>
+        <p className="dp-empty">No notes yet. Notes stay with this {termsOf(pipelineOfStage(deal.stage)).item}.</p>
       ) : (
         <ul className="dp-notes">
           {notes.map((n) => (
@@ -733,7 +772,7 @@ function Panel({ id }) {
         </div>
 
         {tab === 'project' && deal.project && <ProjectTab deal={deal} />}
-        {tab === 'overview' && <Overview deal={deal} owner={owner} now={now} emails={counts.emails} ask={setConfirm} />}
+        {tab === 'overview' && <Overview deal={deal} owner={owner} now={now} emails={counts.emails} ask={setConfirm} goTab={setTab} />}
         {tab === 'details' && <Details key={`${deal.id}:${deal.updatedAt}`} deal={deal} members={members} owner={owner} ask={setConfirm} />}
         {tab === 'activity' && <Activity deal={deal} emails={emails} now={now} />}
         {tab === 'emails' && <Emails deal={deal} emails={emails} now={now} />}

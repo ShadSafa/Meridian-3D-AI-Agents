@@ -1190,7 +1190,11 @@
         "attendees": false,
         "pillar": false,
         "meddpicc": true,
-        "rates": true
+        "rates": true,
+        "closeLabel": "Expected signing",
+        "contactLabel": "Client contact",
+        "trainersTitle": null,
+        "timelineTitle": "Engagement timeline (for the proposal)"
       },
       "stages": [
         {
@@ -1516,7 +1520,11 @@
         "companyLabel": "Company",
         "valueLabel": "Estimated value",
         "valueRequired": false,
-        "pillar": true
+        "pillar": true,
+        "closeLabel": "Follow up by",
+        "contactLabel": "Lead contact",
+        "trainersTitle": null,
+        "timelineTitle": null
       },
       "intake": {
         "label": "lead list",
@@ -1646,7 +1654,9 @@
         "companyLabel": "Client",
         "valueLabel": "Estimated fee",
         "valueRequired": false,
-        "course": true
+        "course": true,
+        "closeLabel": "Proposal due",
+        "contactLabel": "Client contact"
       },
       "coach": {
         "stalled": "{who} has sat at \"{label}\" for {days} days. Ask the client when they will answer, write that date on the card and chase it.",
@@ -1793,7 +1803,11 @@
         "valueLabel": "Fee",
         "valueRequired": false,
         "pillar": true,
-        "rates": true
+        "rates": true,
+        "closeLabel": "Delivery end date",
+        "contactLabel": "Client contact",
+        "trainersTitle": "Consultants on this project",
+        "timelineTitle": "Project milestones"
       },
       "coach": {
         "stalled": "{who} has not moved from \"{label}\" for {days} days. Find out what is blocking the engagement and agree the next milestone with the client.",
@@ -1940,7 +1954,11 @@
         "companyRequired": false,
         "course": true,
         "attendees": true,
-        "pillar": false
+        "pillar": false,
+        "closeLabel": "Programme date",
+        "contactLabel": "Venue or partner contact",
+        "trainersTitle": "Trainers for this programme",
+        "timelineTitle": "Programme schedule"
       },
       "intake": {
         "label": "public cohort",
@@ -1981,7 +1999,11 @@
         "valueRequired": false,
         "course": true,
         "attendees": true,
-        "seatType": true
+        "seatType": true,
+        "closeLabel": "Programme start date",
+        "contactLabel": "Enrollee or company contact",
+        "trainersTitle": null,
+        "timelineTitle": null
       },
       "stages": [
         {
@@ -2166,7 +2188,12 @@
         "companyLabel": "Channel or campaign (optional)",
         "valueLabel": null,
         "companyRequired": false,
-        "email": false
+        "email": false,
+        "closeLabel": "Publish date",
+        "contact": false,
+        "country": false,
+        "trainersTitle": null,
+        "timelineTitle": null
       },
       "intake": {
         "label": "campaign",
@@ -2264,7 +2291,11 @@
         "titleLabel": "Invoice for",
         "companyLabel": "Client",
         "valueLabel": "Amount",
-        "valueRequired": true
+        "valueRequired": true,
+        "closeLabel": "Payment due date",
+        "contactLabel": "Client accounts contact",
+        "trainersTitle": null,
+        "timelineTitle": null
       },
       "intake": {
         "label": "invoice",
@@ -2368,7 +2399,11 @@
         "titleLabel": "Candidate and role",
         "companyLabel": "Source (optional)",
         "valueLabel": null,
-        "companyRequired": false
+        "companyRequired": false,
+        "closeLabel": "Interview or start date",
+        "contactLabel": "Candidate",
+        "trainersTitle": null,
+        "timelineTitle": null
       },
       "intake": {
         "label": "trainer candidate",
@@ -2476,7 +2511,12 @@
         "companyLabel": "For which programme (optional)",
         "valueLabel": null,
         "companyRequired": false,
-        "email": false
+        "email": false,
+        "closeLabel": "Target release date",
+        "contact": false,
+        "country": false,
+        "trainersTitle": null,
+        "timelineTitle": "Development milestones"
       },
       "intake": {
         "label": "R&D request",

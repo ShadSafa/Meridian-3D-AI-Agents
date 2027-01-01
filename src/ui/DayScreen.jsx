@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
-import { pipelineOfStage } from '../data/crm'
+import { pipelineOfStage, termsOf } from '../data/crm'
 import { collectEvents, parseDate, weeksFrom } from '../lib/calendarEvents'
 import { openDeal, setState, useStore } from '../store'
 import { Avatar, StagePill } from './bits'
@@ -54,7 +54,7 @@ export default function DayScreen() {
               return (
                 <li key={`${r.dealId}-${r.kind}-${i}`}>
                   <button type="button" onClick={() => (close(), openDeal(r.dealId))} title={`Open ${r.dealId}`}>
-                    <span className={`day-kind k-${r.kind}`}>{KIND[r.kind]}</span>
+                    <span className={`day-kind k-${r.kind}`}>{r.kind === 'close' ? termsOf(pipelineOfStage(r.deal.stage)).closeLabel : KIND[r.kind]}</span>
                     <span className="day-main">
                       <span>
                         <b className="job-no">{r.dealId}</b> <b>{r.kind === 'post' ? r.label : r.deal.title}</b>

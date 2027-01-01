@@ -3529,7 +3529,7 @@ dd {
 }
 
 .floating-panel .rc-top {
-  padding-right: 36px;
+  padding-right: 0;
 }
 
 .floating-panel .wallets {
@@ -3546,13 +3546,26 @@ dd {
   right: 14px;
   z-index: 2;
 }
+.panel-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 12px 2px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(14px);
+  border-radius: var(--radius) var(--radius) 0 0;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.floating-panel > .card { border-radius: 0 0 var(--radius) var(--radius); }
 
 .floating-panel .card-head {
-  padding-right: 40px;
+  padding-right: 0;
 }
 
 .floating-panel > .kpi-grid {
-  padding-top: 52px;
+  padding-top: 8px;
 }
 
 .member-pop {
@@ -5766,3 +5779,22 @@ button.team-who { cursor: pointer; }
 .history-list b, .history-list small { display: block; }
 .history-list small { font-size: 12px; color: var(--muted); }
 .history-list .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(46, 139, 87, 0.15); color: #2e8b57; }
+
+/* Expand: the panel in a wide window over the office. */
+.floating-panel.expanded,
+.floating-panel.expanded.wide {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: min(1180px, 100%);
+  max-height: calc(100vh - 40px);
+  background: var(--card);
+}
+.floating-panel.expanded .scroll-list,
+.floating-panel.expanded .agent-log { max-height: none; overflow: visible; }
+.floating-panel.expanded .deals-card .table-wrap { max-height: calc(100vh - 220px); }
+.floating-panel.expanded .approvals,
+.floating-panel.expanded .agent-log { grid-template-columns: 1fr; }
+.floating-panel.expanded .approval .grow small,
+.floating-panel.expanded .approval .grow b { white-space: normal; overflow: visible; text-overflow: clip; }
+.expanded-layer { z-index: 95; }

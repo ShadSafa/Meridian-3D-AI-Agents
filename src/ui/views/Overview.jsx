@@ -1,6 +1,7 @@
 import { PACK, cap } from '../../pack'
 import { useScope } from '../../lib/useScope'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { LOST, OPEN_STAGES, SALES_PIPELINES, WON, STAGE_LABEL, isClosedStage } from '../../data/crm'
 import { approve } from '../../ai/agents'
 import { morningBriefing } from '../../ai/watch'
@@ -758,23 +759,44 @@ const WIDGETS = { briefing: BriefingCard, revenue: RevenueCard, kpis: KpiGrid, c
 
 function WidgetPanel() {
   const open = useStore((s) => s.panel)
+  // Expand shows the same panel in a wide window over the office, so long lists and tables fit.
+  const [expandedFor, setExpandedFor] = useState(null)
+  const expanded = Boolean(open) && expandedFor === open
+  const setExpanded = (v) => setExpandedFor(v ? open : null)
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => e.key === 'Escape' && setState({ panel: null })
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (expanded) setExpandedFor(null)
+      else setState({ panel: null })
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, expanded])
   const meta = PANELS.find((p) => p.id === open)
   const Widget = WIDGETS[open]
   if (!Widget) return null
-  return (
-    <div key={open} className={`floating-panel${meta.wide ? ' wide' : ''}`}>
-      <button className="panel-close icon-btn sm" onClick={() => setState({ panel: null })} aria-label="Close panel">
-        <Icon name="x" size={14} />
-      </button>
+  const panel = (
+    <div key={open} className={`floating-panel${meta.wide ? ' wide' : ''}${expanded ? ' expanded' : ''}`}>
+      <div className="panel-bar">
+        <button className="btn light sm" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+          {expanded ? 'Collapse' : 'Expand'}
+        </button>
+        <button className="icon-btn sm" onClick={() => setState({ panel: null })} aria-label="Close panel">
+          <Icon name="x" size={14} />
+        </button>
+      </div>
       <Widget />
     </div>
   )
+  return expanded
+    ? createPortal(
+        <div className="modal-layer expanded-layer" onMouseDown={(e) => e.target === e.currentTarget && setExpanded(false)}>
+          {panel}
+        </div>,
+        document.body,
+      )
+    : panel
 }
 
 const today = () => new Date().toISOString().slice(0, 10)

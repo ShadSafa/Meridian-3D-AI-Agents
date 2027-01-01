@@ -1,4 +1,5 @@
 import { PACK } from '../../pack'
+import { useScope } from '../../lib/useScope'
 import { useEffect, useMemo, useState } from 'react'
 import { PIPELINES, STAGE_LABEL, STAGE_TONE, WON, isClosedStage, isOpen, pipelineOfStage, termsOf, termsOfStage } from '../../data/crm'
 import { openEmail } from '../../ai/email'
@@ -63,7 +64,9 @@ function DealCard({ deal, owner, now, focused, drafts }) {
 }
 
 export default function Pipeline() {
-  const deals = useStore((s) => s.deals)
+  const allDeals = useStore((s) => s.deals)
+  const scope = useScope()
+  const deals = useMemo(() => (scope.ids ? allDeals.filter((d) => scope.has(d.ownerId)) : allDeals), [allDeals, scope])
   const members = useStore((s) => s.members)
   const emails = useStore((s) => s.emails)
   const focusDeal = useStore((s) => s.focusDeal)

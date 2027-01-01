@@ -1,5 +1,6 @@
 import { FLOOR_SEATS } from '../config'
 import { playSfx } from '../audio/sfx'
+import { canActOn } from '../lib/canAct'
 import { moveDeal } from '../crm'
 import { ALL_OPEN, PIPELINES, companyOf, pipelineOf, isLostStage, pipelineOfStage, stageOf } from '../data/crm'
 import { focusOf } from '../agentCfg'
@@ -145,9 +146,13 @@ export async function runAgentTask(repId, dealId) {
 }
 
 export function approve(id, accept) {
-  playSfx(accept ? 'approved' : 'rejected')
   const item = getState().approvals.find((a) => a.id === id)
   if (!item) return
+  if (!canActOn(getState().members, item.repId)) {
+    toast({ tone: 'error', title: 'Not yours to approve', body: 'This belongs to a rep who does not report to you.' })
+    return
+  }
+  playSfx(accept ? 'approved' : 'rejected')
   const deal = getState().deals.find((d) => d.id === item.dealId)
   const held = item.fileId && deal ? heldFiles(deal) : []
   if (item.fileId && deal && deal.stage !== item.from) {

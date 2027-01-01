@@ -52,3 +52,7 @@ Files in `src/packs/skills/<pack id>/` ship with the pack:
 - `head.md`, `coach.md`: the head agent's job description and the coach's playbook
 
 A new workspace starts with them, and **Add a starter** on any Skills list restores one that was removed. The Standards starters are drafts from `standards.json`. They state no fee, rule or accreditation that is not in the pack, so replace them with the company's own files.
+
+## Delegating a job by skill
+
+Tell the CEO to hand a job to whoever has the skill: "Delegate the job of creating the email signature", "Get someone to design the LinkedIn banner", "Ask Yara to write the welcome note", or "Who can create an email signature?". The CEO reads every rep's SKILL.md files (name, tags, description and the text inside), picks the best fit (then the least busy), calls them in, and the rep does the job with those skills in their prompt. The finished piece comes back in the chat and the AI workforce log. If nobody's skills cover it, the CEO says so and names the skills the team has. This needs the AI to be online; the choice of rep does not.

@@ -1,4 +1,5 @@
 import { PACK, cap } from '../pack'
+import { useScope } from '../lib/useScope'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { COMPANIES } from '../data/crm'
 import { fmtMetric, timeAgo } from '../lib/stats'
@@ -94,7 +95,9 @@ export default function Header() {
   const sound = useSound()
   const tab = useStore((s) => s.tab)
   const panel = useStore((s) => s.panel)
-  const approvals = useStore((s) => s.approvals.length)
+  const scope = useScope()
+  const allApprovals = useStore((s) => s.approvals)
+  const approvals = allApprovals.filter((a) => scope.has(a.repId)).length
   const settings = useStore((s) => s.settings)
   const activity = useStore((s) => s.activity)
   const [open, setOpen] = useState(null)

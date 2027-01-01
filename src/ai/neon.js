@@ -7,7 +7,7 @@ import { metric } from '../metrics'
 import { ALL_STAGES as STAGES, DEAL_TITLES, PIPELINES, isOpen } from '../data/crm'
 import { fmtMetric, ranked } from '../lib/stats'
 import { walking } from '../scene/nav'
-import { findMember, getState, pushChat, setHead, setState, updateMember } from '../store'
+import { findMember, getState, nextId, pushChat, setHead, setState, toast, updateMember } from '../store'
 import { runAgentTask } from './agents'
 import { startBriefProject, startOrder } from './projects'
 import { intakeFor, startIntake } from './intake'
@@ -21,7 +21,9 @@ import { agentStyle, dealJob } from './skills'
 import { PACK, cap, fill, packVars } from '../pack'
 import { llmChat } from './provider'
 import { keyOf, parseDate } from '../lib/calendarEvents'
+import { canActOn } from '../lib/canAct'
 import { parseNewProposal } from '../lib/newProposal'
+import { fitOfSkill, parseDelegation, pickBySkill } from '../lib/delegateTask'
 import { PANELS, PANEL_WORDS } from '../ui/panels'
 
 // The head agent's name and role come from the office pack (and the Agent Config popup).
@@ -39,6 +41,7 @@ const TOOLS = [
   ['request_document', `Have a ${worker} write a document (proposal, invitation, attendee list, fee statement, status report) for a ${item}. If the ${worker} cannot file that file type, a colleague who can does it.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, kind: Object.keys(KINDS).filter((k) => !KINDS[k].hidden).join(' | '), format: 'pdf | pptx | xlsx | docx (optional)' }],
   ['run_job', `The user wants two or more different documents for one ${item} (for example an invitation, an attendee list and a fee statement). You split it by skill and hand each part to the ${worker} who can do it; they work side by side and you merge the result for approval. Never do it yourself.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, request: 'The documents wanted, in the user\'s words' }],
   ['check_job', `The user reports a problem with a document or the work on a ${item} (an empty table, wrong figures, a missing section) and wants a ${worker} to look into it and fix it. The ${worker} revises the document and files a new version. Pass the ${item} id, the ${worker}'s name when the user gives one, and the problem in the user's own words.`, { company: `${cap(PACK.terms.client)} company or ${item} id`, name: `First name of the ${worker} (optional)`, problem: "The problem, in the user's words" }],
+  ['delegate_task', `A job that is not about one ${item}: write something, design something, prepare something (an email signature, a banner, a welcome note). You give it to the ${worker} whose skills fit it best, or to the one the user names. Use this whenever the user asks you to delegate or give a job to whoever has the skill.`, { task: 'The job, in the user\'s words (for example: create the email signature)', name: `First name of the ${worker} (optional; leave out to pick by skills)` }],
   ['skill_gaps', `Report where the team's skills are thin: missing document types, ${items} nobody's skills match, skills only one ${worker} has.`, {}],
   ['write_email', `Have a ${worker} write a full email to a ${PACK.terms.client} about one of their ${items}.`, { name: `First name of the ${worker}`, company: `${cap(PACK.terms.client)} company (optional)` }],
 ].map(([name, description, props]) => ({
@@ -94,6 +97,51 @@ export async function delegate(repId, brief, work) {
   await work?.()
 }
 
+// A job that is not about one card ("create the email signature"): the rep whose skill files fit it does it, and the result comes back in the chat.
+function startDelegation(task, repName, onlyAsk = false) {
+  const text = String(task ?? '').trim()
+  if (!text) return null
+  const s = getState()
+  const named = repName ? findRep(repName) : null
+  const fitSkill = (m) => (m.skills ?? []).filter((k) => !k.builtin).sort((x, y) => fitOfSkill(y, text) - fitOfSkill(x, text))[0]
+  const { best, others } = named
+    ? { best: { member: named, skill: fitSkill(named) }, others: [] }
+    : pickBySkill({ members: s.members, task: text, load: (m) => s.deals.filter((d) => d.ownerId === m.id && isOpen(d.stage)).length })
+  if (!best) {
+    const names = s.members.flatMap((m) => (m.skills ?? []).filter((k) => !k.builtin).map((k) => k.name))
+    return `Nobody's skill files cover “${text}”. Add the skill to the ${worker} who should do it in Configure > Skills, or name one and I'll give it to them anyway.${names.length ? ` Skills on the team now: ${[...new Set(names)].slice(0, 12).join(', ')}.` : ''}`
+  }
+  const rep = best.member
+  const why = best.skill ? `“${best.skill.name}” skill` : 'their skills'
+  const alt = others.length ? ` Also a fit: ${others.map((o) => o.member.name).join(', ')}.` : ''
+  if (onlyAsk) return `${rep.name} has the ${why}, the best fit for “${text}”.${alt}`
+  if (!online()) return `${rep.name} has the ${why} and is the right ${worker} for “${text}”, but the AI service is offline, so nothing can be written now. Ask again when it is back.`
+  delegate(rep.id, `${rep.name}, new job for you: ${text}. It fits your ${why}.`, async () => {
+    updateMember(rep.id, { working: { label: `${text.slice(0, 40)}…`, dealId: null }, bubble: `Working on: ${text}` })
+    try {
+      const msg = await llmChat({
+        messages: [
+          { role: 'system', content: `${persona()}\nYou are ${rep.name}, ${rep.role}. ${PACK.head.name} has given you a job that is not tied to one ${item}. Do the job: write the finished piece the way your skills describe it, using only real details you were given (fill any gaps with clearly marked [placeholders], never invent contact details). Start with the deliverable itself, no preamble, and keep it under 250 words.\n${agentStyle(rep, text)}` },
+          { role: 'user', content: text },
+        ],
+        options: { temperature: 0.5, num_predict: 500 },
+        priority: 2,
+        meta: { agent: rep.id, who: rep.name, job: 'delegated', task: text, activity: `Doing the job: ${text.slice(0, 90)}` },
+      })
+      const out = String(msg.content ?? '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim() // keeps line breaks: a signature needs them
+      if (!out) throw new Error('empty')
+      pushChat({ role: 'assistant', content: `${rep.name} finished “${text}” (${why}):\n\n${out}` })
+      setState((st) => ({ agentLog: [{ id: nextId(), at: Date.now(), repId: rep.id, dealId: null, company: 'Delegated job', title: text, text: out.slice(0, 300), from: null, to: null }, ...st.agentLog].slice(0, 40) }))
+      toast({ tone: 'info', title: `${rep.name} finished a job`, body: text })
+    } catch {
+      pushChat({ role: 'assistant', content: `${rep.name} could not finish “${text}” just now. Try again in a moment.` })
+    } finally {
+      updateMember(rep.id, { working: null, bubble: null })
+    }
+  })
+  return `${rep.name} has the ${why}, the best fit for “${text}”. Calling them in.${alt}`
+}
+
 // ---------- commands ----------
 
 // Dates the user gave for a new card: they show on the wall calendar. Anything that is not a real date is left out.
@@ -108,6 +156,7 @@ const datesOf = (args) => {
 
 function runTool(name, args) {
   const rep = findRep(args.name)
+  if (rep && !canActOn(getState().members, rep.id)) return `${rep.name} does not report to you, so I can't take orders for ${rep.name} from this account.`
   switch (name) {
     case 'coach_member':
       if (!rep) return null
@@ -177,6 +226,8 @@ function runTool(name, args) {
       const deal = q && getState().deals.find((d) => d.id.toLowerCase() === q || d.company.toLowerCase().includes(q))
       return deal ? startJob(deal, String(args.request ?? '')) : null
     }
+    case 'delegate_task':
+      return startDelegation(String(args.task ?? ''), args.name)
     case 'skill_gaps': {
       const s = getState()
       return gapReport(coverage({ members: s.members, deals: s.deals.filter((d) => isOpen(d.stage)), jobText: dealJob }))
@@ -288,6 +339,8 @@ export async function askNeon(text) {
     } else if (jobComplaint(text)) {
       const { deal, rep } = jobComplaint(text)
       reply = checkJob(deal, rep, text.replace(/^\s*\w+[.,:]\s*/, '').trim())
+      isOffline = false
+    } else if ((order = parseDelegation(text, (n) => Boolean(findRep(n)))) && (reply = startDelegation(order.task, order.rep, order.onlyAsk))) {
       isOffline = false
     } else if ((order = parseNewProposal(text)) && findRep(order.name)) {
       // "Create a new proposal for X, assign it to Y, ..." needs no AI: the card is made with its dates and the consultant is called in.

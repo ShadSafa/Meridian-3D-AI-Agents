@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { wouldLoop } from '../lib/scope'
 import { createPortal } from 'react-dom'
 import { TONES, newKpi, presetFor, sourcesFor } from '../agentCfg'
 import { ACCESSORIES, BEARDS, DESK_ITEMS, EXTRAS, GENDERS, HAIR_COLORS, HAIR_STYLES, forGender, LOOK_PRESETS, OUTFITS, SHIRT_COLORS, SKIN_TONES, randomLook } from '../data/looks'
@@ -242,6 +243,19 @@ function AgentConfigForm({ config }) {
                 <label>
                   <span>Role</span>
                   <input value={draft.role ?? ''} onChange={(e) => set('role')(e.target.value)} />
+                </label>
+              )}
+              {isMember && (
+                <label>
+                  <span>Reports to</span>
+                  <select value={draft.reportsTo ?? ''} onChange={(e) => set('reportsTo')(e.target.value || null)}>
+                    <option value="">Nobody (reports to the boss)</option>
+                    {getState().members.filter((m) => m.id !== draft.id && !wouldLoop(getState().members, draft.id, m.id)).map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} · {m.role}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               )}
               {isMember && (

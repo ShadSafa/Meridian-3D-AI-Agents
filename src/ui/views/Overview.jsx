@@ -1,4 +1,5 @@
 import { PACK, cap } from '../../pack'
+import { useScope } from '../../lib/useScope'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LOST, OPEN_STAGES, SALES_PIPELINES, WON, STAGE_LABEL, isClosedStage } from '../../data/crm'
 import { approve } from '../../ai/agents'
@@ -274,10 +275,15 @@ const MODES = [
 function WorkforceCard() {
   const ai = useStore((s) => s.ai)
   const mode = useStore((s) => s.settings.agentMode)
-  const log = useStore((s) => s.agentLog)
-  const approvals = useStore((s) => s.approvals)
+  const scope = useScope()
+  const allLog = useStore((s) => s.agentLog)
+  const allApprovals = useStore((s) => s.approvals)
   const members = useStore((s) => s.members)
-  const deals = useStore((s) => s.deals)
+  const allDeals = useStore((s) => s.deals)
+  // A manager sees the work of their own rep and the reps that report to them.
+  const log = useMemo(() => allLog.filter((e) => scope.has(e.repId)), [allLog, scope])
+  const approvals = useMemo(() => allApprovals.filter((a) => scope.has(a.repId)), [allApprovals, scope])
+  const deals = useMemo(() => (scope.ids ? allDeals.filter((d) => scope.has(d.ownerId)) : allDeals), [allDeals, scope])
   const now = useNow(10000)
   const rep = (id) => members.find((m) => m.id === id)
   const [reading, setReading] = useState(null)
@@ -467,7 +473,9 @@ function RowMenu({ deal, onClose }) {
 }
 
 function DealsTable() {
-  const deals = useStore((s) => s.deals)
+  const scope = useScope()
+  const allDeals = useStore((s) => s.deals)
+  const deals = useMemo(() => (scope.ids ? allDeals.filter((d) => scope.has(d.ownerId)) : allDeals), [allDeals, scope])
   const members = useStore((s) => s.members)
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('all')

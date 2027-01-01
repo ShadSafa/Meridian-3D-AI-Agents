@@ -1,4 +1,5 @@
 import { PACK, cap } from '../../pack'
+import { useScope } from '../../lib/useScope'
 import { coach } from '../../ai/nova'
 import { timeAgo } from '../../lib/stats'
 import { isOpen } from '../../data/crm'
@@ -31,7 +32,8 @@ export default function Team() {
   const rankBy = useStore((s) => s.rankBy)
   const catalog = kpiCatalog(members)
   const rankKpi = catalog.find((k) => k.key === rankBy)
-  const list = rankedBy(members, rankKpi ? rankBy : 'sales')
+  const scope = useScope()
+  const list = rankedBy(members, rankKpi ? rankBy : 'sales').filter((m) => scope.has(m.id))
 
   const summary = [
     { label: `Team ${metric().lower}`, value: fmtMetric(t.sales), icon: 'dollar' },
@@ -103,6 +105,7 @@ export default function Team() {
                 <div className="grow">
                   <b>{m.name}</b>
                   <small>{m.role}</small>
+                  {m.reportsTo && members.find((x) => x.id === m.reportsTo) && <small>Reports to {members.find((x) => x.id === m.reportsTo).name}</small>}
                 </div>
               </div>
               <div className="rep-meta">

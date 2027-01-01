@@ -6,7 +6,8 @@ import { readJson, writeJson } from './store.js'
 
 const SESSION_DAYS = 7
 const COOKIE = 'mhq_session'
-export const ROLES = ['admin', 'member']
+// admin: everything. manager: works on their own rep and the reps that report to them (repId). member: the whole dashboard.
+export const ROLES = ['admin', 'manager', 'member']
 
 let users = readJson('users.json', { users: [] }).users
 let secret = readJson('secret.json')?.secret
@@ -22,7 +23,7 @@ const safeEqual = (a, b) => {
   const y = Buffer.from(String(b))
   return x.length === y.length && crypto.timingSafeEqual(x, y)
 }
-const pub = (u) => ({ id: u.id, username: u.username, name: u.name, role: u.role })
+const pub = (u) => ({ id: u.id, username: u.username, name: u.name, role: u.role, repId: u.repId ?? '' })
 const clean = (v, max = 60) => String(v ?? '').trim().slice(0, max)
 
 export const authEnabled = () => users.length > 0
@@ -33,13 +34,13 @@ function checkPassword(p) {
   return String(p)
 }
 
-export function createUser({ username, name, password, role = 'member' }) {
+export function createUser({ username, name, password, role = 'member', repId = '' }) {
   const login = clean(username, 40).toLowerCase()
   if (!/^[a-z0-9._-]{2,40}$/.test(login)) throw Object.assign(new Error('Usernames use letters, numbers, dots, dashes and underscores.'), { status: 400 })
   if (users.some((u) => u.username === login)) throw Object.assign(new Error('That username is taken.'), { status: 409 })
   if (!ROLES.includes(role)) throw Object.assign(new Error('Unknown role.'), { status: 400 })
   const salt = crypto.randomBytes(16).toString('hex')
-  const user = { id: crypto.randomUUID(), username: login, name: clean(name) || login, role, salt, hash: hash(checkPassword(password), salt) }
+  const user = { id: crypto.randomUUID(), username: login, name: clean(name) || login, role, repId: role === 'manager' ? clean(repId, 80) : '', salt, hash: hash(checkPassword(password), salt) }
   users = [...users, user]
   save()
   return pub(user)
@@ -47,7 +48,7 @@ export function createUser({ username, name, password, role = 'member' }) {
 
 const admins = () => users.filter((u) => u.role === 'admin')
 
-export function updateUser(id, { name, role, password }) {
+export function updateUser(id, { name, role, password, repId }) {
   const user = users.find((u) => u.id === id)
   if (!user) throw Object.assign(new Error('User not found.'), { status: 404 })
   if (role !== undefined) {
@@ -56,6 +57,8 @@ export function updateUser(id, { name, role, password }) {
     user.role = role
   }
   if (name !== undefined) user.name = clean(name) || user.username
+  if (repId !== undefined) user.repId = clean(repId, 80)
+  if (user.role !== 'manager') user.repId = ''
   if (password) {
     user.salt = crypto.randomBytes(16).toString('hex')
     user.hash = hash(checkPassword(password), user.salt)

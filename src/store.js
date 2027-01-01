@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { canActOn } from './lib/canAct'
 import { PACK } from './pack'
 import { applyAgentOverrides } from './agentCfg'
 import { STORAGE_KEY, withClientDesign } from './config'
@@ -63,10 +64,11 @@ let state = {
   coachRemarksOpen: false,
   calendarDay: null,
   // The AI workforce list survives a reload (this browser only).
-  agentLog: Array.isArray(load('meridian.agentLog')) ? load('meridian.agentLog').slice(0, 40) : [],
+  agentLog: Array.isArray(saved.agentLog) ? saved.agentLog.slice(0, 40) : Array.isArray(load('meridian.agentLog')) ? load('meridian.agentLog').slice(0, 40) : [],
   emails: (saved.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
   emailOpen: null,
-  approvals: [],
+  // What waits for a person (and the AI workforce list) is shared through the server, so every signed-in person sees it.
+  approvals: Array.isArray(saved.approvals) ? saved.approvals : [],
   ai: { status: 'checking', model: null, provider: null, models: [], budget: 'off' },
   chat: [
     {
@@ -127,7 +129,13 @@ export const setNova = (patch) => setState((s) => ({ nova: { ...s.nova, ...patch
 export const setHead = (patch) => setState((s) => ({ head: { ...s.head, ...patch } }))
 export const selectMember = (id) => setState({ selectedId: id })
 export const setRankBy = (rankBy) => setState({ rankBy })
-export const openConfig = (config) => setState({ config, ctxMenu: null })
+export function openConfig(config) {
+  if (config?.kind === 'member' && config.id && !canActOn(state.members, config.id)) {
+    setState({ ctxMenu: null })
+    return toast({ tone: 'error', title: 'Not yours to configure', body: 'This rep does not report to you.' })
+  }
+  setState({ config, ctxMenu: null })
+}
 export const closeConfig = () => setState({ config: null })
 export const openAgentMenu = (menu) => setState({ ctxMenu: menu })
 export const closeAgentMenu = () => state.ctxMenu && setState({ ctxMenu: null })
@@ -181,11 +189,13 @@ subscribe(() => {
 
 // The persisted part of a member: everything except what only exists on the 3D floor.
 export const TRANSIENT = ['bubble', 'visiting', 'working', 'coffee', 'lounge', 'filing', 'atCabinet']
-export const persistable = ({ members, deals, emails, settings }) => ({
+export const persistable = ({ members, deals, emails, settings, approvals, agentLog }) => ({
   members: members.map((m) => Object.fromEntries(Object.entries(m).filter(([k]) => !TRANSIENT.includes(k)))),
   deals,
   emails,
   settings,
+  approvals,
+  agentLog: agentLog.slice(0, 40),
 })
 
 // Replaces the shared data with what the server has (changes from other
@@ -207,6 +217,8 @@ export function applyWorkspace(data) {
     deals: credited.deals,
     emails: (data.emails ?? []).map((e) => (e.status === 'writing' ? { ...e, status: 'draft' } : e)),
     members: credited.members,
+    approvals: Array.isArray(data.approvals) ? data.approvals : s.approvals,
+    agentLog: Array.isArray(data.agentLog) ? data.agentLog.slice(0, 40) : s.agentLog,
     agentsRev: JSON.stringify(nextSettings.agents ?? {}) === prev ? s.agentsRev : s.agentsRev + 1,
     }
   })

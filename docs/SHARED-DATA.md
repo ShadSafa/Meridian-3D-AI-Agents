@@ -33,3 +33,13 @@ Put the server behind HTTPS (Caddy, Nginx or Traefik on the VPS) before real use
 - Read-only (viewer) role.
 - SQLite or Postgres. The file store handles one client's team; replace `server/store.js` for more.
 - Merging simultaneous edits to the same record (the first save wins).
+
+## Managers and who reports to whom
+
+A third role, **Manager**, is for someone who runs part of the team (for example the head of public training). In Settings > Users & access choose Role: Manager and pick **Their rep**. They then work on that rep and everyone who reports to them, directly or through others.
+
+Set who reports to whom in each rep's **Config** popup (right-click a rep > Config > Profile > **Reports to**) or when adding a rep. The Team tab shows "Reports to …". A rep cannot report to themselves or to someone below them.
+
+What a manager sees is limited to their team: the Pipeline board and its counts, the Team tab, recent activities, the AI workforce panel (approvals, documents to review, the log) and the approval badge. They can approve only their team's items, open Config only for their team's reps, and the CEO refuses orders for reps outside it. Company-wide figures on the Overview and Reports tabs are not limited yet, and this is a working scope in the app, not a security boundary: anyone signed in can still call the server. Admins and members see everything, as before.
+
+**Approvals and the AI workforce list are shared.** They used to live only in the browser that runs the agents, so a second person saw an empty list. They are now saved with the workspace (last 50 approvals, last 40 log entries), so everyone who signs in sees the same list.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiJson } from '../lib/http'
 import { session } from '../session'
-import { toast } from '../store'
+import { toast, useStore } from '../store'
 import { Card } from './bits'
 import EditModal from './EditModal'
 
@@ -18,6 +18,8 @@ function Field({ label, children }) {
 }
 
 function Users() {
+  const members = useStore((s) => s.members)
+  const repName = (id) => members.find((m) => m.id === id)?.name
   const [users, setUsers] = useState([])
   const [editing, setEditing] = useState(null) // null | a user to edit | a blank user to add
   const setEdit = (k) => (e) => setEditing((f) => ({ ...f, [k]: e.target.value }))
@@ -44,7 +46,7 @@ function Users() {
             <span className="grow">
               <b>{u.name}</b>
               <small>
-                {u.username} · {u.role === 'admin' ? 'Admin' : 'Member'}
+                {u.username} · {u.role === 'admin' ? 'Admin' : u.role === 'manager' ? `Manager${repName(u.repId) ? ` of ${repName(u.repId)}'s team` : ' (no rep chosen yet)'}` : 'Member'}
               </small>
             </span>
             <button className="btn light sm" onClick={() => setEditing({ ...u, password: '' })}>
@@ -58,7 +60,7 @@ function Users() {
           </li>
         ))}
       </ul>
-      <button className="btn dark" onClick={() => setEditing({ name: '', username: '', password: '', role: 'member' })}>
+      <button className="btn dark" onClick={() => setEditing({ name: '', username: '', password: '', role: 'member', repId: '' })}>
         Add a user
       </button>
 
@@ -70,7 +72,7 @@ function Users() {
               e.preventDefault()
               run(async () => {
                 if (editing.id) {
-                  const patch = { role: editing.role }
+                  const patch = { role: editing.role, repId: editing.role === 'manager' ? editing.repId ?? '' : '' }
                   if (editing.password) patch.password = editing.password
                   await apiJson('PATCH', `/api/users/${editing.id}`, patch)
                 } else await apiJson('POST', '/api/users', editing)
@@ -93,10 +95,23 @@ function Users() {
             </Field>
             <Field label="Role">
               <select value={editing.role} onChange={setEdit('role')}>
-                <option value="member">Member</option>
+                <option value="member">Member (the whole dashboard)</option>
+                <option value="manager">Manager (their rep and the reps that report to them)</option>
                 <option value="admin">Admin</option>
               </select>
             </Field>
+            {editing.role === 'manager' && (
+              <Field label="Their rep (they work on this rep and everyone who reports to them)">
+                <select value={editing.repId ?? ''} onChange={setEdit('repId')}>
+                  <option value="">Choose a rep…</option>
+                  {members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} · {m.role}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
             <div className="add-course-actions span-2">
               <button type="button" className="btn light sm" onClick={() => setEditing(null)}>
                 Cancel

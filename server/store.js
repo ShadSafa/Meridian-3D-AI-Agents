@@ -77,7 +77,7 @@ if (db) {
   }
 } else workspace = readJson('workspace.json')
 // First start with record tables: fill them from the current workspace.
-if (records && workspace && records.isEmpty()) records.syncFromWorkspace(workspace.data, 'import')
+if (records && workspace) records.syncFromWorkspace(workspace.data, records.isEmpty() ? 'import' : 'upgrade') // no-op when the tables already match
 const listeners = new Set()
 
 export const getWorkspace = () => workspace

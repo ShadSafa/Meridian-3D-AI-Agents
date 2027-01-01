@@ -1,6 +1,7 @@
 import { apiJson } from './lib/http'
 import { session } from './session'
-import { applyWorkspace, getState, persistable, subscribe, toast } from './store'
+import { allOps, applyIncoming, applyResults, entriesOf, keyOf, syncedFrom } from './lib/recordSync'
+import { applyWorkspace, getState, persistable, subscribe, toast, TRANSIENT } from './store'
 
 // Keeps this browser and the Meridian server in step so everyone sees the
 // same team and pipeline.
@@ -72,9 +73,94 @@ async function renewLease() {
   }
 }
 
+// ---- per-record mode (server with record tables) ----
+// Only the records that changed are sent; changes from others are folded in record by record, so two people editing
+// different cards (or different fields of one card) never lose each other's work.
+let synced = null
+let seq = 0
+let busy = Promise.resolve()
+const inQueue = (fn) => (busy = busy.then(fn, fn).catch(() => {}))
+
+const stripMember = (m) => Object.fromEntries(Object.entries(m).filter(([k]) => !TRANSIENT.includes(k)))
+const workingCopy = () => {
+  const s = getState()
+  return { members: s.members.map(stripMember), deals: [...s.deals], emails: [...s.emails], approvals: [...s.approvals], agentLog: s.agentLog.slice(0, 40), settings: { ...s.settings } }
+}
+const localOps = () => allOps(persistable(getState()), synced)
+
+function fold(ws, touched) {
+  if (!touched.size) return
+  const before = new Map()
+  for (const kind of ['deal', 'member', 'email', 'approval', 'log', 'setting']) for (const [id, data] of entriesOf(ws, kind)) before.set(keyOf(kind, id), data)
+  applyWorkspace(ws)
+  // Whatever the app itself derives from a record (skills, credits…) is not an edit to send back.
+  const now = persistable(getState())
+  const after = new Map()
+  for (const kind of ['deal', 'member', 'email', 'approval', 'log', 'setting']) for (const [id, data] of entriesOf(now, kind)) after.set(keyOf(kind, id), data)
+  for (const key of touched) {
+    const have = synced.get(key)
+    if (have && after.has(key) && JSON.stringify(have.data) === JSON.stringify(before.get(key))) synced.set(key, { ...have, data: after.get(key) })
+  }
+}
+
+async function catchUp() {
+  for (let more = true; more; ) {
+    const res = await apiJson('GET', `/api/records/changes?since=${seq}`)
+    seq = res.seq
+    more = res.more
+    if (res.changes.length) {
+      const ws = workingCopy()
+      fold(ws, applyIncoming(ws, synced, res.changes))
+    }
+  }
+}
+
+async function pushRecords() {
+  const ops = localOps()
+  if (ops.length) {
+    try {
+      const res = await apiJson('POST', '/api/records', { changes: ops, clientId })
+      const ws = workingCopy()
+      const refused = applyResults(ws, synced, ops, res.results)
+      if (refused.length) {
+        applyWorkspace(ws)
+        toast({ tone: 'info', title: 'Updated', body: `${refused.length === 1 ? 'Someone changed the same thing first, so one item' : `Someone changed the same things first, so ${refused.length} items`} now show their version.` })
+      }
+    } catch (err) {
+      if (err.status === 401) location.reload()
+      return
+    }
+  }
+  await catchUp()
+}
+
+function startRecords() {
+  synced = syncedFrom(session.records)
+  seq = session.seq
+  let scheduled
+  const check = () => {
+    clearTimeout(scheduled)
+    if (localOps().length) scheduled = setTimeout(() => inQueue(pushRecords), SEND_DELAY)
+  }
+  subscribe(check)
+  renewLease()
+  setInterval(renewLease, 10_000)
+  const events = new EventSource('/api/events')
+  events.addEventListener('rev', (e) => {
+    if (JSON.parse(e.data).client === clientId) return
+    inQueue(async () => {
+      await pushRecords() // our own edits first, so they are merged rather than overwritten
+    })
+  })
+  // Reconnects can miss events: catch up whenever the stream reopens, and a new server gets this browser's data first.
+  events.addEventListener('open', () => inQueue(pushRecords))
+  if (!session.records.length) inQueue(pushRecords)
+}
+
 export function startSync() {
   if (!session.server || started) return
   started = true
+  if (session.records) return startRecords()
   lastJson = session.rev ? snapshot() : ''
   subscribe(() => {
     if (snapshot() !== lastJson) schedule()

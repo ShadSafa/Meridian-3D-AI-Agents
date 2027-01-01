@@ -14,6 +14,9 @@ const FRONT = new Set(['deal', 'email', 'approval', 'log'])
 const LIMITS = { approval: 50, log: 40 }
 
 const WS_KEYS = { deal: 'deals', member: 'members', email: 'emails', approval: 'approvals', log: 'agentLog' }
+// A settings group is stored as its own object so two people editing different keys merge; anything else is wrapped.
+export const wrapSetting = (v) => (v && typeof v === 'object' && !Array.isArray(v) && !('__v' in v) ? v : { __v: v })
+export const unwrapSetting = (d) => (d && Object.keys(d).length === 1 && '__v' in d ? d.__v : d)
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const fail = (status, message) => Object.assign(new Error(message), { status })
 
@@ -142,7 +145,7 @@ export function createRecords(db) {
           if (item && item.id !== undefined && item.id !== null) touch(kind, String(item.id), item, i)
         })
       }
-      for (const [k, v] of Object.entries(ws.settings ?? {})) touch('setting', k, { v }, 0)
+      for (const [k, v] of Object.entries(ws.settings ?? {})) touch('setting', k, wrapSetting(v), 0)
       // Anything the workspace no longer has is gone.
       for (const row of q.all.all()) {
         if (!seen.has(`${row.kind}\u0000${row.id}`)) write({ kind: row.kind, id: row.id, data: JSON.parse(row.data), deleted: true }, by, client, now)
@@ -155,7 +158,7 @@ export function createRecords(db) {
   function snapshot() {
     const out = { members: [], deals: [], emails: [], settings: {}, approvals: [], agentLog: [] }
     for (const row of q.all.all()) {
-      if (row.kind === 'setting') out.settings[row.id] = JSON.parse(row.data).v
+      if (row.kind === 'setting') out.settings[row.id] = unwrapSetting(JSON.parse(row.data))
       else out[WS_KEYS[row.kind]].push(JSON.parse(row.data))
     }
     out.approvals = out.approvals.slice(0, LIMITS.approval)
@@ -165,6 +168,8 @@ export function createRecords(db) {
 
   return {
     isEmpty: () => q.count.get().n === 0,
+    // Every live record with its revision, plus the change number to catch up from.
+    all: () => ({ seq: currentSeq(), records: q.all.all().map(view) }),
     seq: currentSeq,
     get: (kind, id) => {
       const row = rowOf(kind, id)

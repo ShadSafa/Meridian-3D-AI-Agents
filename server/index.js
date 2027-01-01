@@ -252,6 +252,7 @@ async function api(req, res, url) {
   if (url.pathname.startsWith('/api/records')) {
     if (authEnabled() && !user) return send(res, 401, { error: 'Sign in first.' })
     if (!records) return send(res, 400, { error: 'Record tables need SQLite.' })
+    if (req.method === 'GET' && url.pathname === '/api/records/all') return send(res, 200, records.all())
     if (req.method === 'GET' && url.pathname === '/api/records/changes') return send(res, 200, records.changesSince(url.searchParams.get('since') ?? 0))
     if (req.method === 'GET' && url.pathname === '/api/records/history') return send(res, 200, { history: records.history(String(url.searchParams.get('kind')), String(url.searchParams.get('id')), 50) })
     if (req.method === 'POST' && url.pathname === '/api/records') {
